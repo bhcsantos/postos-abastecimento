@@ -8,6 +8,8 @@ Lista do que ficou combinado para mais tarde.
 
 ## Funcionalidades
 
+Nenhuma de momento.
+
 ## Descontos por confirmar ou acrescentar
 
 6. **Moeve Gow:** o desconto do cartão DECO PROteste no combustível.
