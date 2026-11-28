@@ -5627,8 +5627,8 @@
    "direto": 0.12,
    "saldo": 0,
    "cumulativo": false,
-   "verificado": "2026-11-26",
-   "estado": "a confirmar",
+   "verificado": "2026-11-29",
+   "estado": "confirmado",
    "id": "ab-quarta",
    "titulo": "Pontos AB à quarta-feira",
    "requer": [
@@ -5638,12 +5638,14 @@
     3
    ],
    "quando": "à quarta-feira",
-   "condicoes": "Às quartas-feiras, até 12 cênt./litro num único abastecimento a partir de 40 €. O site usa o valor máximo (12 cênt.); a página não diz se é na hora ou em pontos.",
+   "condicoes": "Às quartas-feiras, até 12 cênt./litro de desconto imediato num abastecimento de 40 € ou mais, com o cartão Pontos AB. O desconto é imediato (na hora) e soma-se ao desconto que o posto já faz na bomba, mas o total não passa de 12 cênt./l face ao preço de referência do dia. Por isso, num posto que já tenha preço baixado, o desconto extra pode ser menor; o site mostra o valor máximo.",
    "comoUsar": "Mostre o cartão Pontos AB (ou a app Alves Bandeira) ao pagar.",
-   "limite": "Um abastecimento por quarta-feira, de 40 € ou mais.",
-   "fonte": "https://www.alvesbandeira.pt/pt/pontos-ab/",
+   "limite": "Abastecimento de 40 € ou mais. Não vale com cartões Frota nem abVantagem Profissional. Só nos postos Alves Bandeira aderentes ao Pontos AB.",
+   "fonte": "https://pontosab.pt/",
    "fontes": [
-    "https://www.alvesbandeira.pt/pt/pontos-ab/"
+    "https://pontosab.pt/",
+    "https://www.alvesbandeira.pt/pt/pontos-ab/",
+    "https://www.alvesbandeira.pt/pt/perguntas-frequentes/"
    ]
   },
   {
@@ -5658,8 +5660,8 @@
    "direto": 0.06,
    "saldo": 0,
    "cumulativo": false,
-   "verificado": "2026-11-26",
-   "estado": "a confirmar",
+   "verificado": "2026-11-29",
+   "estado": "confirmado",
    "id": "ab-fds",
    "titulo": "Pontos AB ao fim de semana",
    "requer": [
@@ -5670,12 +5672,14 @@
     6
    ],
    "quando": "ao fim de semana",
-   "condicoes": "Aos sábados e domingos, até 6 cênt./litro em todos os abastecimentos. O site usa o valor máximo (6 cênt.).",
+   "condicoes": "Aos sábados e domingos, até 6 cênt./litro de desconto imediato em todos os abastecimentos (sem mínimo), com o cartão Pontos AB. O desconto é imediato (na hora) e soma-se ao desconto que o posto já faz na bomba, mas o total não passa de 12 cênt./l face ao preço de referência do dia. Por isso, num posto que já tenha preço baixado, o desconto extra pode ser menor; o site mostra o valor máximo.",
    "comoUsar": "Mostre o cartão Pontos AB (ou a app Alves Bandeira) ao pagar.",
-   "limite": "Valor \"até\": o desconto real pode ser menor.",
-   "fonte": "https://www.alvesbandeira.pt/pt/pontos-ab/",
+   "limite": "Não vale com cartões Frota nem abVantagem Profissional. Só nos postos Alves Bandeira aderentes ao Pontos AB.",
+   "fonte": "https://pontosab.pt/",
    "fontes": [
-    "https://www.alvesbandeira.pt/pt/pontos-ab/"
+    "https://pontosab.pt/",
+    "https://www.alvesbandeira.pt/pt/pontos-ab/",
+    "https://www.alvesbandeira.pt/pt/perguntas-frequentes/"
    ]
   },
   {
