@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-11-27",
+ "atualizado": "2026-11-29",
  "grupos": [
   "Repsol",
   "Galp",
@@ -740,17 +740,18 @@
   },
   {
    "id": "moeve-gow-deco",
-   "nome": "Moeve — Moeve Gow DECO (sócios DECO PROteste)",
+   "nome": "Moeve — cartão DECO PROteste associado ao Clube Moeve Gow",
    "grupo": "Moeve",
    "marca": "MOEVE",
    "pesquisa": [
-    "moeve",
-    "gow",
+    "cepsa",
     "deco",
-    "proteste",
-    "cepsa"
+    "gow",
+    "juntos damos o litro",
+    "moeve",
+    "proteste"
    ],
-   "fonte": "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/condicoes-gerais-da-promocao-opc-ceme-moeve-260831.pdf"
+   "fonte": "https://www.deco.proteste.pt/moeve/"
   },
   {
    "id": "mbway-up",
@@ -5731,6 +5732,65 @@
    "estado": "confirmado"
   },
   {
+   "id": "moeve-deco-simples",
+   "titulo": "DECO PROteste + Moeve Gow",
+   "marcas": [
+    "MOEVE"
+   ],
+   "combustiveis": [
+    "Gasóleo simples",
+    "Gasolina 95 simples"
+   ],
+   "requer": [
+    "moeve-gow-deco"
+   ],
+   "exclui": [],
+   "direto": 0.07,
+   "saldo": 0.05,
+   "saldoOnde": "saldo Gow",
+   "cumulativo": false,
+   "condicoes": "Combustíveis simples: 7 cênt./litro de desconto imediato na fatura e 5 cênt./litro em saldo Moeve Gow (12 cênt./l). Inclui o saldo Gow normal (não é preciso marcar também o Moeve Gow). O desconto sobre o preço afixado (até 7 cênt./l, em postos aderentes) já está no preço da bomba, por isso não é somado. Não acumula com a promoção Poupe a Dobrar.",
+   "comoUsar": "Associe o cartão DECO PROteste ao Clube Moeve Gow em juntosdamosolitro.pt (gratuito; não é preciso ser assinante da DECO). Ao pagar, mostre o cartão da parceria com os dois códigos QR (DECO e Gow), ou o cartão DECO e o QR da app Moeve.",
+   "limite": "Limites do saldo Gow: até 90 litros por abastecimento, 270 litros e 3 abastecimentos por dia.",
+   "fonte": "https://www.deco.proteste.pt/moeve/",
+   "fontes": [
+    "https://www.deco.proteste.pt/moeve/",
+    "https://www.deco.proteste.pt/moeve/termos-e-condicoes"
+   ],
+   "verificado": "2026-11-29",
+   "estado": "confirmado"
+  },
+  {
+   "id": "moeve-deco-max",
+   "titulo": "DECO PROteste + Moeve Gow (Max/Óptima)",
+   "marcas": [
+    "MOEVE"
+   ],
+   "combustiveis": [
+    "Gasóleo especial",
+    "Gasolina 95 especial",
+    "Gasolina 98 especial"
+   ],
+   "requer": [
+    "moeve-gow-deco"
+   ],
+   "exclui": [],
+   "direto": 0.07,
+   "saldo": 0.06,
+   "saldoOnde": "saldo Gow",
+   "cumulativo": false,
+   "condicoes": "Combustíveis premium Max ou Óptima: 7 cênt./litro de desconto imediato na fatura e 6 cênt./litro em saldo Moeve Gow (13 cênt./l). Inclui o saldo Gow normal (não é preciso marcar também o Moeve Gow). O desconto sobre o preço afixado (até 7 cênt./l, em postos aderentes) já está no preço da bomba, por isso não é somado. Não acumula com a promoção Poupe a Dobrar.",
+   "comoUsar": "Associe o cartão DECO PROteste ao Clube Moeve Gow em juntosdamosolitro.pt (gratuito; não é preciso ser assinante da DECO). Ao pagar, mostre o cartão da parceria com os dois códigos QR (DECO e Gow), ou o cartão DECO e o QR da app Moeve.",
+   "limite": "Limites do saldo Gow: até 90 litros por abastecimento, 270 litros e 3 abastecimentos por dia.",
+   "fonte": "https://www.deco.proteste.pt/moeve/",
+   "fontes": [
+    "https://www.deco.proteste.pt/moeve/",
+    "https://www.deco.proteste.pt/moeve/termos-e-condicoes"
+   ],
+   "verificado": "2026-11-29",
+   "estado": "confirmado"
+  },
+  {
    "id": "moeve-dobrar-simples",
    "titulo": "Moeve Gow — Poupe a Dobrar (saldo extra)",
    "marcas": [
@@ -5747,7 +5807,9 @@
    "requer": [
     "moeve-gow"
    ],
-   "exclui": [],
+   "exclui": [
+    "moeve-gow-deco"
+   ],
    "direto": 0,
    "saldo": 0.05,
    "saldoOnde": "saldo Gow",
@@ -5783,7 +5845,9 @@
    "requer": [
     "moeve-gow"
    ],
-   "exclui": [],
+   "exclui": [
+    "moeve-gow-deco"
+   ],
    "direto": 0,
    "saldo": 0.06,
    "saldoOnde": "saldo Gow",
