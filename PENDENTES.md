@@ -8,11 +8,6 @@ Lista do que ficou combinado para mais tarde.
 
 ## Funcionalidades
 
-1. **Emails e notificações push — serviço ligado a 28/11 (primeira volta: 8 emails enviados).** Falta confirmar com o dono do site:
-   - que os emails chegaram (e não foram para o spam);
-   - ativar as notificações push num dispositivo e receber uma;
-   - um alerta de preço e um pedido novo com número (#1…), depois de publicadas as regras novas.
-
 ## Descontos por confirmar ou acrescentar
 
 6. **Moeve Gow:** o desconto do cartão DECO PROteste no combustível.
