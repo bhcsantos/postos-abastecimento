@@ -93,6 +93,7 @@ class Push:
                 vivas.append(s); ok = True; self.n += 1
             except WebPushException as e:
                 code = getattr(e.response, "status_code", 0)
+                print("Resposta do serviço de push:", code, (getattr(e.response, "text", "") or "")[:200])
                 if code not in (404, 410):
                     vivas.append(s)
                 print("Push falhou", code)
@@ -141,6 +142,14 @@ def main():
     users = {d.id: d.to_dict() for d in db.collection("users").stream()}
     sistema = db.collection("sistema").document("notificacoes")
     sis = (sistema.get().to_dict() or {})
+
+    # 0) teste: notificação push para os administradores (workflow_dispatch com "teste")
+    if "--teste-push" in sys.argv:
+        for d in db.collection("admins").stream():
+            u = users.get(d.id) or {}
+            print(f"Teste push para {d.id}: {len(u.get('push') or [])} dispositivo(s)")
+            push.enviar(d.id, u, "Teste de notificação", "Se está a ver isto, as notificações do site funcionam neste dispositivo.", SITE + "conta.html#avisos")
+        mail.fechar(); print(f"Notificações push enviadas: {push.n}"); return
 
     # 1) alertas de preço
     fichas = {}

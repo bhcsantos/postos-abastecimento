@@ -2,7 +2,12 @@ name: Avisos (email e push)
 on:
   schedule:
     - cron: "11,41 * * * *"   # a cada 30 minutos
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      teste:
+        description: "Enviar só uma notificação push de teste aos administradores"
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -25,7 +30,7 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
-        run: python scripts/notificacoes.py
+        run: python scripts/notificacoes.py ${{ inputs.teste && '--teste-push' || '' }}
       - name: Gravar a chave pública das notificações (se mudou)
         run: |
           git config user.name "avisos-bot"
