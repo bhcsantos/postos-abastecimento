@@ -507,7 +507,7 @@
     "telemovel",
     "operadora"
    ],
-   "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/vodafone/"
+   "fonte": "https://www.vodafone.pt/energia-vodafone-repsol.html"
   },
   {
    "id": "p-associacao-sorriso-solidario",
@@ -4612,9 +4612,13 @@
    "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/vodafone/",
-   "verificado": "2026-11-25",
+   "verificado": "2026-11-29",
    "estado": "a confirmar",
-   "nota": "Divisão 6 cênt. imediatos + resto em saldo indicada pelo dono do site; a página da Vodafone só indica o total."
+   "nota": "A Vodafone indica 6 cênt./l de desconto imediato; o saldo My Repsol exige a app My Repsol com o cartão Vodafone associado (códigos copiados da app My Vodafone).",
+   "fontes": [
+    "https://www.repsol.pt/particulares/parceiros/outros-parceiros/vodafone/",
+    "https://www.vodafone.pt/energia-vodafone-repsol.html"
+   ]
   },
   {
    "id": "p-vodafone-repsol-motor",
@@ -4641,11 +4645,12 @@
    "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/vodafone/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/outros-parceiros/vodafone/",
-    "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.vodafone.pt/energia-vodafone-repsol.html"
    ],
-   "verificado": "2026-11-25",
-   "estado": "a confirmar",
-   "nota": "Divisão 6 cênt. imediatos + resto em saldo indicada pelo dono do site; a página da Vodafone só indica o total."
+   "verificado": "2026-11-29",
+   "estado": "confirmado",
+   "nota": "Divisão confirmada na página Vodafone + Repsol: 6 cênt./l de desconto imediato Vodafone e o resto em saldo My Repsol (4, 9 ou 14 cênt./l conforme o plano)."
   },
   {
    "id": "p-vodafone-repsol-luz",
@@ -4672,11 +4677,12 @@
    "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/vodafone/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/outros-parceiros/vodafone/",
-    "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.vodafone.pt/energia-vodafone-repsol.html"
    ],
-   "verificado": "2026-11-25",
-   "estado": "a confirmar",
-   "nota": "Divisão 6 cênt. imediatos + resto em saldo indicada pelo dono do site; a página da Vodafone só indica o total."
+   "verificado": "2026-11-29",
+   "estado": "confirmado",
+   "nota": "Divisão confirmada na página Vodafone + Repsol: 6 cênt./l de desconto imediato Vodafone e o resto em saldo My Repsol (4, 9 ou 14 cênt./l conforme o plano)."
   },
   {
    "id": "p-vodafone-repsol-luzgas",
@@ -4703,11 +4709,12 @@
    "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/vodafone/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/outros-parceiros/vodafone/",
-    "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.vodafone.pt/energia-vodafone-repsol.html"
    ],
-   "verificado": "2026-11-25",
-   "estado": "a confirmar",
-   "nota": "Divisão 6 cênt. imediatos + resto em saldo indicada pelo dono do site; a página da Vodafone só indica o total."
+   "verificado": "2026-11-29",
+   "estado": "confirmado",
+   "nota": "Divisão confirmada na página Vodafone + Repsol: 6 cênt./l de desconto imediato Vodafone e o resto em saldo My Repsol (4, 9 ou 14 cênt./l conforme o plano)."
   },
   {
    "id": "p-associacao-sorriso-solidario-sem-app",

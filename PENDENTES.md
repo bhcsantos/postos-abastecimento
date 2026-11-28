@@ -13,7 +13,6 @@ Nenhuma de momento.
 ## Descontos por confirmar ou acrescentar
 
 7. **Alves Bandeira (Pontos AB):** os valores são "até 12 / até 6 cênt."; confirmar se são na hora ou em pontos.
-8. **Vodafone na Repsol:** confirmar a divisão entre o desconto imediato e o saldo.
 9. **Parceiros Repsol sem divisão publicada:** confirmar a divisão. Ageas, Seguro Directo, Santander, Interpass, Benfica, Porto e Sporting contam, por agora, como todo em saldo.
 10. **BP:** os valores dos cartões BP Bónus de parceiros (Castrol Service e outros).
 11. **BP:** o "desconto local" de cada posto.
