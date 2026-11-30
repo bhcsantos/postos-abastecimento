@@ -993,8 +993,8 @@
     "https://www.segurodirecto.pt/vantagens/parcerias/repsol/"
    ],
    "verificado": "2026-11-30",
-   "estado": "a confirmar",
-   "nota": "A página do Seguro Directo não abre a partir daqui; usa-se a divisão mais comum dos parceiros Repsol (6 cênt./l na hora + o restante em saldo)."
+   "estado": "confirmado",
+   "nota": "Divisão igual à dos outros parceiros Repsol (6 cênt./l na hora + o restante em saldo My Repsol), por decisão do dono do site: a página do Seguro Directo não abre a partir daqui."
   },
   {
    "id": "p-seguro-directo-repsol-luz",
@@ -1025,8 +1025,8 @@
     "https://www.segurodirecto.pt/vantagens/parcerias/repsol/"
    ],
    "verificado": "2026-11-30",
-   "estado": "a confirmar",
-   "nota": "A página do Seguro Directo não abre a partir daqui; usa-se a divisão mais comum dos parceiros Repsol (6 cênt./l na hora + o restante em saldo)."
+   "estado": "confirmado",
+   "nota": "Divisão igual à dos outros parceiros Repsol (6 cênt./l na hora + o restante em saldo My Repsol), por decisão do dono do site: a página do Seguro Directo não abre a partir daqui."
   },
   {
    "id": "p-seguro-directo-repsol-luzgas",
@@ -1057,8 +1057,8 @@
     "https://www.segurodirecto.pt/vantagens/parcerias/repsol/"
    ],
    "verificado": "2026-11-30",
-   "estado": "a confirmar",
-   "nota": "A página do Seguro Directo não abre a partir daqui; usa-se a divisão mais comum dos parceiros Repsol (6 cênt./l na hora + o restante em saldo)."
+   "estado": "confirmado",
+   "nota": "Divisão igual à dos outros parceiros Repsol (6 cênt./l na hora + o restante em saldo My Repsol), por decisão do dono do site: a página do Seguro Directo não abre a partir daqui."
   },
   {
    "id": "p-santander-repsol-motor",
@@ -5376,7 +5376,7 @@
    "direto": 0.2,
    "saldo": 0.04,
    "cumulativo": false,
-   "verificado": "2026-11-26",
+   "verificado": "2026-11-30",
    "estado": "confirmado",
    "id": "bp-poupamais",
    "titulo": "Poupa Mais (Pingo Doce ↔ bp)",
@@ -5392,7 +5392,8 @@
     "https://www.bp.com/pt_pt/portugal/home/campanhas/feitas-as-contas--a-bp-compensa.html",
     "https://www.pingodoce.pt/parcerias/desconto-poupa-mais-bp/",
     "https://www.bp.com/pt_pt/portugal/home/produtos-e-servicos/solucoes-particulares/parcerias-e-descontos.html"
-   ]
+   ],
+   "nota": "A bp indica que o Poupa Mais pode ser usado pagando com o cartão de crédito ACP Master; o desconto do cartão ACP (cartão Bónus) é que não se soma ao Poupa Mais."
   },
   {
    "marcas": [
@@ -5747,7 +5748,7 @@
    "direto": 0.06,
    "saldo": 0,
    "cumulativo": false,
-   "verificado": "2026-11-26",
+   "verificado": "2026-11-30",
    "estado": "confirmado",
    "id": "bp-bonus",
    "titulo": "Cartão BP Bonus",
@@ -5760,7 +5761,8 @@
    "fonte": "https://www.bp.com/pt_pt/portugal/home/produtos-e-servicos/solucoes-particulares/parcerias-e-descontos.html",
    "fontes": [
     "https://www.bp.com/pt_pt/portugal/home/produtos-e-servicos/solucoes-particulares/parcerias-e-descontos.html"
-   ]
+   ],
+   "nota": "Há ainda um \"desconto local\" de até 7 cênt./l (só combustíveis simples), próprio de cada posto e anunciado no local; não está publicado por posto, por isso o site não o inclui. Não se soma ao BP Bonus."
   },
   {
    "marcas": [
@@ -6333,13 +6335,13 @@
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/",
    "verificado": "2026-11-30",
-   "estado": "a confirmar",
+   "estado": "confirmado",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/",
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.segurodirecto.pt/vantagens/parcerias/repsol/"
    ],
-   "nota": "A página do Seguro Directo não abre a partir daqui; usa-se a divisão mais comum dos parceiros Repsol (6 cênt./l na hora + o restante em saldo)."
+   "nota": "Divisão igual à dos outros parceiros Repsol (6 cênt./l na hora + o restante em saldo My Repsol), por decisão do dono do site: a página do Seguro Directo não abre a partir daqui."
   },
   {
    "id": "p-interpass-sem-app-simples",
