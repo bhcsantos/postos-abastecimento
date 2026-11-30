@@ -356,7 +356,7 @@ $("btnPerto").onclick=()=>{
 function valores(){return{data:$("iData").value||hoje(),km:+$("iKm").value||null,litros:+$("iLitros").value||null,preco:+$("iPreco").value||null,total:+$("iTotal").value||null,desc:+$("iDesc").value||0,fuel:+$("iFuel").value}}
 function esperado(v){
   const s=perto.find(x=>x.id===+$("iPosto").value);if(!s)return null;
-  if(!isFinite(s.price)){const f=editId&&fills.find(x=>x.id===editId);return{id:s.id,nome:s.n,marca:s.b,semPreco:true,antigo:f&&f.esperado||null}}
+  if(s.price==null||!isFinite(s.price)||s.price<=0){const f=editId&&fills.find(x=>x.id===editId);return{id:s.id,nome:s.n,marca:s.b,semPreco:true,antigo:f&&f.esperado||null}}
   const a=window.Discounts&&Discounts.data?Discounts.apply(s.b,FN[v.fuel],s.price,s.id):{final:s.price,efetivo:s.price,regras:[]};
   return{id:s.id,nome:s.n,marca:s.b,distrito:s.dist||"",precoBomba:s.price,precoComDesc:+a.final.toFixed(3),custoReal:+a.efetivo.toFixed(3),descontos:a.regras.map(r=>r.titulo)};
 }
@@ -403,6 +403,22 @@ $("btnSave").onclick=async()=>{
 };
 
 /* ---------- Estatísticas ---------- */
+const okEsp=e=>!!(e&&e.precoBomba>0&&e.precoComDesc>0&&e.custoReal>0);
+/* Repara registos com o preço esperado em falta ou inválido: usa o preço desse posto nesse dia (histórico diário da DGEG) */
+async function reparar(){
+  const maus=fills.filter(f=>f.posto&&f.posto.id&&!okEsp(f.esperado));if(!maus.length||!window.Discounts)return false;
+  if(!Discounts.data)await Discounts.load();let mudou=false;
+  for(const f of maus){
+    try{const sh=await fetch(`data/historico/${String(f.posto.id%64).padStart(2,"0")}.json`).then(r=>r.ok?r.json():null);
+      const serie=sh&&sh[f.posto.id]&&sh[f.posto.id][f.combustivel];if(!serie||!serie.length)continue;
+      let pr=null;for(const [d,v] of serie){if(d<=f.data)pr=v;else break}if(pr==null)pr=serie[0][1];
+      const a=Discounts.apply(f.posto.marca,FN[f.combustivel],pr,f.posto.id);
+      const esp={precoBomba:pr,precoComDesc:+a.final.toFixed(3),custoReal:+a.efetivo.toFixed(3)};
+      await A.updateFill(f.id,{esperado:esp});f.esperado=esp;mudou=true;
+    }catch(e){}
+  }
+  return mudou;
+}
 function doPerfil(){const p=A.profile();return fills.filter(f=>!p||!f.perfil||f.perfil===p.id)}
 function periodo(l){const v=$("iPeriodo").value,d=new Date();if(v==="all")return l;
   const desde=v==="ano"?`${d.getFullYear()}-01-01`:new Date(d.getFullYear(),d.getMonth()-(+v),d.getDate()).toISOString().slice(0,10);return l.filter(f=>f.data>=desde)}
@@ -416,7 +432,7 @@ function calc(l){
   /* Poupança: (1) com os cartões = desconto na hora (preço da bomba × litros − total pago) + saldo a receber;
      (2) face à mediana do distrito nesse dia = (mediana − custo real por litro) × litros */
   let pHora=0,pSaldo=0,pMed=0,nMed=0;
-  for(const f of l){const e=f.esperado;
+  for(const f of l){const e=okEsp(f.esperado)?f.esperado:null;
     if(e&&e.precoBomba)pHora+=Math.max(0,e.precoBomba*f.litros-f.total);else if(f.desconto)pHora+=f.desconto;
     const saldo=e&&e.precoComDesc&&e.custoReal?Math.max(0,(e.precoComDesc-e.custoReal)*f.litros):0;pSaldo+=saldo;
     const md=mediana(f.combustivel,f.posto&&f.posto.distrito,f.data);if(md){pMed+=(md-(f.total-saldo)/f.litros)*f.litros;nMed++}}
@@ -451,7 +467,7 @@ function renderBase(s){
 }
 function renderFills(){
   const l=doPerfil().slice().sort((a,b)=>(b.data||"").localeCompare(a.data||"")||(b.km||0)-(a.km||0));
-  $("fills").innerHTML=l.length?l.map(f=>{const e=f.esperado,d=e&&f.litros?f.total/f.litros-e.precoComDesc:null;
+  $("fills").innerHTML=l.length?l.map(f=>{const e=okEsp(f.esperado)?f.esperado:null,d=e&&f.litros?f.total/f.litros-e.precoComDesc:null;
     return `<details class="fill"><summary><span class="fd"><b>${f.data.split("-").reverse().join("/")}</b><span>${esc(f.posto?f.posto.marca+" · "+f.posto.nome:FN[f.combustivel]||"")}</span></span><span class="fv">${eur(f.total)}<small>${num(f.litros,2)} L</small></span><button type="button" class="ico" data-ed="${f.id}" title="Editar" aria-label="Editar">✏️</button><button type="button" class="ico" data-del="${f.id}" title="Apagar" aria-label="Apagar">🗑️</button></summary>
     <div class="fb"><span>${esc(FN[f.combustivel]||"")} · ${eur(f.precoLitro,3)}/L${f.km?` · ${f.km.toLocaleString("pt-PT")} km`:""}${f.cheio===false?" · sem atestar":""}</span>
     ${e?`<span class="${d>0.0055?"bad":"muted"}">${d>0.0055?`✗ Pagou ${num(d*100,1)} cênt./L acima do esperado com os cartões (${eur(e.precoComDesc,3)}).`:`Preço esperado com os cartões: ${eur(e.precoComDesc,3)}/L (na bomba ${eur(e.precoBomba,3)}).`}</span>`:""}
@@ -466,7 +482,7 @@ function renderFills(){
     $("iData").value=f.data;$("iKm").value=f.km||"";$("iLitros").value=f.litros;$("iPreco").value=f.precoLitro;$("iTotal").value=f.total;$("iDesc").value=f.desconto||"";$("iFuel").value=f.combustivel;$("iCheio").checked=f.cheio!==false;validar();$("novo").scrollIntoView({behavior:"smooth"})});
 }
 async function carregar(){
-  try{fills=await A.listFills()}catch(e){fills=[];$("saveMsg").className="msg err";$("saveMsg").textContent="Não foi possível ler os abastecimentos: "+A.msg(e)}
+  try{fills=await A.listFills();if(await reparar())fills=await A.listFills()}catch(e){fills=[];$("saveMsg").className="msg err";$("saveMsg").textContent="Não foi possível ler os abastecimentos: "+A.msg(e)}
   render();
 }
 function render(){
