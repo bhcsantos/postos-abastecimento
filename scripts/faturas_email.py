@@ -200,6 +200,40 @@ def adivinhar_posto(r, texto, fid):
     return None
 
 
+def escolher_perfil(perfis, ativo, corpo, texto, fuel, km, fills):
+    """Em que carro pôr o abastecimento: matrícula > nome do carro > combustível > quilómetros > perfil ativo.
+    Devolve (perfil, motivo, certo)."""
+    carros = [p for p in perfis if p.get("tipo") != "eletrico"] or perfis
+    if len(carros) <= 1:
+        return (carros[0] if carros else {}), "único carro", True
+    sem = lambda t: re.sub(r"[^A-Z0-9]", "", sem_acentos(str(t).upper()))
+    tudo = sem(corpo + " " + texto)
+    m = [p for p in carros if p.get("matricula") and sem(p["matricula"]) in tudo]
+    if len(m) == 1:
+        return m[0], f"matrícula {m[0]['matricula']}", True
+    topo = sem_acentos(re.split(r"-{3,}\s*(Forwarded|Mensagem encaminhada)", corpo, flags=re.I)[0].upper())
+    m = [p for p in carros if p.get("nome") and len(p["nome"]) >= 3 and sem_acentos(p["nome"].upper()) in topo]
+    if not m:  # basta uma palavra distintiva do nome (ex.: "BMW", "Clio")
+        def palavras(p): return [w for w in re.findall(r"[A-Z0-9]{3,}", sem_acentos(str(p.get("nome", "")).upper())) if not w.isdigit()]
+        m = [p for p in carros if any(re.search(r"\b" + w + r"\b", topo) and all(w not in palavras(q) for q in carros if q is not p) for w in palavras(p))]
+    if len(m) == 1:
+        return m[0], f"nome \"{m[0].get('nome')}\" no email", True
+    if fuel:
+        m = [p for p in carros if fuel in [int(x) for x in (p.get("combustiveis") or [p.get("combustivel")]) if x]]
+        if len(m) == 1:
+            return m[0], "único carro com este combustível", True
+    if km:
+        delta = []
+        for p in carros:
+            ks = [f.get("km") for f in fills if f.get("perfil") == p.get("id") and f.get("km") and not f.get("pendente")]
+            if ks and 0 < km - max(ks) <= 3000:
+                delta.append((km - max(ks), p))
+        if len(delta) == 1:
+            return delta[0][1], "quilómetros a seguir aos do último registo", True
+    p = next((p for p in carros if p.get("id") == ativo), carros[0])
+    return p, "perfil ativo", False
+
+
 def eur(v, d=2):
     return f"{v:.{d}f}".replace(".", ",") + " €"
 
@@ -261,7 +295,8 @@ def main():
         km = ler_km(corpo)
         ud = db.collection("users").document(u.uid).get().to_dict() or {}
         perfis = ud.get("perfis") or []
-        perfil = next((p for p in perfis if p.get("id") == ud.get("perfilAtivo")), perfis[0] if perfis else {})
+        fills = [d.to_dict() for d in db.collection("users").document(u.uid).collection("abastecimentos").stream()]
+        perfil, motivo, certo = escolher_perfil(perfis, ud.get("perfilAtivo"), corpo, texto, r.get("fuel"), km, fills)
         fid = r.get("fuel") or int(perfil.get("combustivel") or 2101)
         posto = adivinhar_posto(r, texto, fid) if r.get("marca") else None
         avisos = []
@@ -271,7 +306,8 @@ def main():
             avisos.append(f"{r['litros']:.2f} L × {eur(r['preco'], 3)} não dá o total {eur(r['total'])}: algum valor foi mal lido.")
         if not r.get("data"):
             avisos.append("Não encontrei a data: usei a data de hoje.")
-        fills = [d.to_dict() for d in db.collection("users").document(u.uid).collection("abastecimentos").stream()]
+        if not certo:
+            avisos.append(f"Tem mais de um carro e não consegui saber qual: ficou no \"{perfil.get('nome') or 'perfil ativo'}\". Confirme o carro (da próxima vez, escreva a matrícula ou o nome do carro no email).")
         ult = max([f.get("km") or 0 for f in fills if f.get("perfil") == perfil.get("id") and not f.get("pendente")] or [0])
         if km is None:
             avisos.append("Sem quilómetros: escreva \"km 123456\" no email da próxima vez, ou acrescente-os na app.")
@@ -293,7 +329,7 @@ def main():
             print("[abastecimento]", u.uid, {k: v for k, v in x.items() if k != "criado"})
         else:
             db.collection("users").document(u.uid).collection("abastecimentos").add(x)
-        linhas = [f"Data: {x['data']}", f"Posto: {posto['marca'] + ' · ' + posto['nome'] if posto else (r.get('marca') or 'por indicar')}",
+        linhas = [f"Carro: {perfil.get('nome') or '—'}{(' · ' + perfil['matricula']) if perfil.get('matricula') else ''} ({motivo})", f"Data: {x['data']}", f"Posto: {posto['marca'] + ' · ' + posto['nome'] if posto else (r.get('marca') or 'por indicar')}",
                   f"Combustível: {FUELS.get(fid, '')}", f"Litros: {r['litros']:.2f}" if r.get("litros") else "Litros: por ler",
                   f"Preço por litro: {eur(r['preco'], 3)}" if r.get("preco") else "Preço por litro: por ler",
                   f"Total: {eur(r['total'])}" if r.get("total") else "Total: por ler", f"Quilómetros: {km:,}".replace(",", " ") if km else "Quilómetros: por indicar"]
