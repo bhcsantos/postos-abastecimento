@@ -135,6 +135,8 @@ const A = {
     const u = this.user; if (!u) return;
     const mine = await getDocs(query(collection(db, "pedidos"), where("uid", "==", u.uid))).catch(() => null);
     if (mine) for (const d of mine.docs) await deleteDoc(d.ref).catch(() => {});
+    const ab = await getDocs(collection(db, "users", u.uid, "abastecimentos")).catch(() => null);
+    if (ab) for (const d of ab.docs) await deleteDoc(d.ref).catch(() => {});
     await deleteDoc(doc(db, "users", u.uid));
     await deleteUser(u);
     ["pp-descontos", "route-v1"].forEach(k => { try { localStorage.removeItem(k) } catch (e) {} });
@@ -142,8 +144,18 @@ const A = {
   async exportData() {
     const u = this.user; if (!u) return null;
     const pedidos = await getDocs(query(collection(db, "pedidos"), where("uid", "==", u.uid))).then(s => s.docs.map(d => ({ id: d.id, ...d.data() }))).catch(() => []);
-    return { conta: { uid: u.uid, email: u.email, nome: u.displayName, criada: u.metadata.creationTime }, preferencias: this.data, pedidos };
+    const abastecimentos = await this.listFills().catch(() => []);
+    return { conta: { uid: u.uid, email: u.email, nome: u.displayName, criada: u.metadata.creationTime }, preferencias: this.data, pedidos, abastecimentos };
   },
+  /* Abastecimentos registados (users/{uid}/abastecimentos): km, litros, preço por litro, total, posto, perfil */
+  async listFills() {
+    if (!this.user) return [];
+    const s = await getDocs(query(collection(db, "users", this.user.uid, "abastecimentos"), orderBy("data", "desc")));
+    return s.docs.map(d => ({ id: d.id, ...d.data() }));
+  },
+  async addFill(x) { return addDoc(collection(db, "users", this.user.uid, "abastecimentos"), { ...x, criado: serverTimestamp() }) },
+  async updateFill(id, x) { return updateDoc(doc(db, "users", this.user.uid, "abastecimentos", id), x) },
+  async deleteFill(id) { return deleteDoc(doc(db, "users", this.user.uid, "abastecimentos", id)) },
   async sendRequest(texto, pagina) {
     if (!this.user) throw { code: "auth/required" };
     /* Número sequencial (#1, #2…) para se poder falar de cada pedido: contador em contadores/pedidos, na mesma transação */
@@ -202,6 +214,7 @@ const A = {
     const perfis = this.data?.perfis || [];
     box.innerHTML = `${perfis.length > 1 ? `<label class="acctprof"><span class="sr">Perfil</span><select id="acctProf">${perfis.map(x => `<option value="${esc(x.id)}" ${p && x.id === p.id ? "selected" : ""}>${x.tipo === "eletrico" ? "⚡ " : x.tipo === "hibrido" ? "⛽⚡ " : "⛽ "}${esc(x.nome)}${x.matricula ? " · " + esc(x.matricula) : ""}</option>`).join("")}</select></label>` : ""}
       ${this._novos ? `<a class="acctbtn novos" href="admin.html" title="${this._novos} ${this._novos === 1 ? "pedido novo" : "pedidos novos"} de funcionalidades" aria-label="${this._novos} ${this._novos === 1 ? "pedido novo" : "pedidos novos"}">📥<span class="nb">${this._novos}</span></a>` : ""}
+      <a class="acctbtn fills" href="abastecimentos.html" title="Registar um abastecimento (foto do talão)" aria-label="Os meus abastecimentos">🧾</a>
       <a class="acctbtn me" href="conta.html" title="A minha conta"><span class="av">${esc(ini)}</span><span class="nm">${esc((u.displayName || u.email || "").split(" ")[0])}</span></a>`;
     this.checkNovos();
     const sel = document.getElementById("acctProf"); if (sel) sel.onchange = () => this.switchProfile(sel.value);
@@ -219,6 +232,7 @@ css.textContent = `.topbar{display:flex;flex-wrap:wrap;align-items:center;justif
 .acctbtn.me{padding:5px 12px 5px 5px}
 .acctbtn .av{width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--surface);display:grid;place-items:center;font-weight:700}
 .acctprof select{font:inherit;font-weight:600;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);max-width:46vw}
+.acctbtn.fills{padding:6px 10px;font-size:1.1rem}
 .acctbtn.novos{position:relative;padding:6px 12px;gap:6px;border-color:#c0392b}
 .acctbtn.novos .nb{background:#c0392b;color:#fff;border-radius:999px;font-size:.78rem;font-weight:700;min-width:20px;height:20px;display:grid;place-items:center;padding:0 6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}

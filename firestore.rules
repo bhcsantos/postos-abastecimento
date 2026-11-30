@@ -13,6 +13,13 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['nome', 'perfis', 'perfilAtivo', 'favoritos', 'locais', 'alertas', 'percurso', 'criado', 'atualizado', 'emailAlertas', 'previsao', 'push']);
     }
 
+    // Abastecimentos registados pelo próprio (lidos das fotos do talão e do conta-quilómetros; as fotos não são guardadas)
+    match /users/{uid}/abastecimentos/{id} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['perfil', 'data', 'km', 'litros', 'precoLitro', 'total', 'desconto', 'combustivel', 'posto', 'esperado', 'cheio', 'nota', 'criado']);
+    }
+
     // Pedidos de funcionalidades: qualquer utilizador com sessão cria; só o autor e os administradores leem.
     match /pedidos/{id} {
       allow create: if signedIn()
