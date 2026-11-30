@@ -135,7 +135,7 @@ input[type=date]{font:inherit;padding:10px 12px;border:1px solid var(--line);bor
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .stat{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);display:grid;gap:2px}
 .stat .k{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
-.stat .v{font-family:var(--mono);font-weight:600;font-size:1.1rem}
+.stat .v{font-family:var(--mono);font-weight:600;font-size:1.1rem}.stat .v small{display:block;font-family:var(--body);font-weight:400;font-size:.74rem;color:var(--muted)}
 .fills{display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
 .fill{border:1px solid var(--line);border-radius:8px;background:var(--bg);min-width:0}
 .fill>summary{display:flex;gap:10px;align-items:center;padding:9px 12px;cursor:pointer;list-style:none}
@@ -193,6 +193,7 @@ input[type=date]{font:inherit;padding:10px 12px;border:1px solid var(--line);bor
       <div class="row"><label class="f" style="flex-direction:row;align-items:center;gap:8px">Período <select id="iPeriodo" style="width:auto"><option value="all">Desde o início</option><option value="12">Últimos 12 meses</option><option value="ano">Este ano</option><option value="3">Últimos 3 meses</option></select></label></div>
       <div class="stats" id="stats"></div>
       <div class="months" id="months"></div>
+      <p class="muted" style="margin:0">Poupança com os cartões: o desconto na hora (preço afixado na DGEG − o que pagou) mais o saldo que os cartões dão, nos abastecimentos com posto indicado. Face ao preço habitual: a diferença entre o preço mediano do combustível no distrito nesse dia e o custo real que pagou (positivo = poupou).</p>
       <p class="muted" style="margin:0">O consumo conta os litros dos abastecimentos com o depósito cheio entre o primeiro e o último registo com quilómetros. Fica mais certo com vários abastecimentos seguidos registados.</p>
     </section>
 
@@ -216,6 +217,11 @@ const A=window.Account,$=id=>document.getElementById(id);
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const FUELS=[[2101,"Gasóleo simples"],[2105,"Gasóleo especial"],[3201,"Gasolina 95 simples"],[3205,"Gasolina 95 especial"],[3405,"Gasolina 98 especial"],[1120,"GPL Auto"]];
 const FN=Object.fromEntries(FUELS);
+const DIST={1:"Aveiro",2:"Beja",3:"Braga",4:"Bragança",5:"Castelo Branco",6:"Coimbra",7:"Évora",8:"Faro",9:"Guarda",10:"Leiria",11:"Lisboa",12:"Portalegre",13:"Porto",14:"Santarém",15:"Setúbal",16:"Viana do Castelo",17:"Vila Real",18:"Viseu"};
+/* Medianas diárias dos preços (por combustível, distrito e Portugal), recolhidas todos os dias da DGEG: data/historico/medias.json */
+let MED=null;fetch("data/historico/medias.json").then(r=>r.ok?r.json():null).then(j=>{MED=j;if(fills.length)renderStats()}).catch(()=>{});
+function mediana(fid,dist,dia){if(!MED||!MED[fid])return null;const s=MED[fid][dist]||MED[fid].Portugal;if(!s||!s.length)return null;
+  let v=null;for(const e of s){if(e[0]<=dia)v=e[2];else break}return v??s[0][2]}
 const eur=(v,d=2)=>v==null||!isFinite(v)?"—":v.toFixed(d).replace(".",",")+" €";
 const num=(v,d=1)=>v==null||!isFinite(v)?"—":v.toLocaleString("pt-PT",{minimumFractionDigits:d,maximumFractionDigits:d});
 const hoje=()=>new Date().toISOString().slice(0,10);
@@ -313,9 +319,9 @@ async function listaPostos(fid){
   try{const r=await fetch(`https://mobie-proxy.bhcsantos.workers.dev/dgeg/PesquisarPostos?${q}`);if(r.ok)j=await r.json()}catch(e){}
   if(!j||!j.status){const r=await fetch(`https://precoscombustiveis.dgeg.gov.pt/api/PrecoComb/PesquisarPostos?${q}`);j=await r.json()}
   let esc2=[];try{const r=await fetch("data/escondidos.json");if(r.ok)esc2=(await r.json()).postos||[]}catch(e){}
-  const vivos=(j.resultado||[]).map(x=>({id:x.Id,n:String(x.Nome).trim(),loc:[x.Localidade,x.Municipio].filter(Boolean).join(", "),b:(/^cepsa$/i.test(String(x.Marca||"").trim())?"MOEVE":String(x.Marca||"").trim()),lat:+x.Latitude,lon:+x.Longitude,price:parseFloat(String(x.Preco).replace("€","").replace(",",".").trim())})).filter(s=>s.lat&&isFinite(s.price));
+  const vivos=(j.resultado||[]).map(x=>({id:x.Id,n:String(x.Nome).trim(),dist:x.Distrito||"",loc:[x.Localidade,x.Municipio].filter(Boolean).join(", "),b:(/^cepsa$/i.test(String(x.Marca||"").trim())?"MOEVE":String(x.Marca||"").trim()),lat:+x.Latitude,lon:+x.Longitude,price:parseFloat(String(x.Preco).replace("€","").replace(",",".").trim())})).filter(s=>s.lat&&isFinite(s.price));
   const ids=new Set(vivos.map(s=>s.id));
-  return vivos.concat(esc2.filter(x=>x.p[fid]!=null&&!ids.has(x.id)).map(x=>({id:x.id,n:x.n,b:/^cepsa$/i.test(x.b)?"MOEVE":x.b,lat:x.lat,lon:x.lon,price:x.p[fid],velho:x.d})));
+  return vivos.concat(esc2.filter(x=>x.p[fid]!=null&&!ids.has(x.id)).map(x=>({id:x.id,n:x.n,b:/^cepsa$/i.test(x.b)?"MOEVE":x.b,dist:DIST[x.dist]||"",loc:[x.locn,x.mun].filter(Boolean).join(", "),lat:x.lat,lon:x.lon,price:x.p[fid],velho:x.d})));
 }
 function listarPostos(l,sel){
   $("iPosto").innerHTML=`<option value="">— Escolha o posto —</option>`+l.map(s=>`<option value="${s.id}"${s.id===sel?" selected":""}>${esc(s.b)} · ${esc(s.n)}${s.gravado?" (gravado)":s.d!=null?` (${s.d<1?Math.round(s.d*1000)+" m":num(s.d)+" km"})`:s.loc?` · ${esc(s.loc)}`:""}</option>`).join("")+`<option value="0">Outro posto / não indicar</option>`;
@@ -352,7 +358,7 @@ function esperado(v){
   const s=perto.find(x=>x.id===+$("iPosto").value);if(!s)return null;
   if(!isFinite(s.price)){const f=editId&&fills.find(x=>x.id===editId);return{id:s.id,nome:s.n,marca:s.b,semPreco:true,antigo:f&&f.esperado||null}}
   const a=window.Discounts&&Discounts.data?Discounts.apply(s.b,FN[v.fuel],s.price,s.id):{final:s.price,efetivo:s.price,regras:[]};
-  return{id:s.id,nome:s.n,marca:s.b,precoBomba:s.price,precoComDesc:+a.final.toFixed(3),custoReal:+a.efetivo.toFixed(3),descontos:a.regras.map(r=>r.titulo)};
+  return{id:s.id,nome:s.n,marca:s.b,distrito:s.dist||"",precoBomba:s.price,precoComDesc:+a.final.toFixed(3),custoReal:+a.efetivo.toFixed(3),descontos:a.regras.map(r=>r.titulo)};
 }
 function validar(){
   const v=valores(),out=[];
@@ -390,7 +396,7 @@ $("btnSave").onclick=async()=>{
   if(!v.litros||!v.total){m.className="msg err";m.textContent="Faltam os litros ou o total.";return}
   const e=esperado(v),p=A.profile();
   const x={perfil:p?p.id:"",data:v.data,km:v.km,litros:+v.litros.toFixed(2),precoLitro:+(v.preco||v.total/v.litros).toFixed(3),total:+v.total.toFixed(2),desconto:v.desc?+v.desc.toFixed(2):null,combustivel:v.fuel,cheio:$("iCheio").checked,
-    posto:e?{id:e.id,nome:e.nome,marca:e.marca}:null,esperado:!e?null:e.semPreco?e.antigo:{precoBomba:e.precoBomba,precoComDesc:e.precoComDesc,custoReal:e.custoReal}};
+    posto:e?{id:e.id,nome:e.nome,marca:e.marca,distrito:e.distrito||(editId&&fills.find(x=>x.id===editId)?.posto?.distrito)||""}:null,esperado:!e?null:e.semPreco?e.antigo:{precoBomba:e.precoBomba,precoComDesc:e.precoComDesc,custoReal:e.custoReal}};
   $("btnSave").disabled=true;
   try{if(editId)await A.updateFill(editId,x);else await A.addFill(x);m.className="msg ok";m.textContent=editId?"Alterado.":"Abastecimento gravado.";limparForm();await carregar()}
   catch(err){m.className="msg err";m.textContent=A.msg(err)}finally{$("btnSave").disabled=false}
@@ -407,11 +413,20 @@ function calc(l){
   /* mais habitual: os litros arredondados aos 5 L que se repetem mais (empate: o maior) */
   const c={};l.forEach(f=>{const k=Math.round(f.litros/5)*5;c[k]=(c[k]||0)+1});
   const hab=Object.entries(c).sort((a,b)=>b[1]-a[1]||b[0]-a[0])[0];
-  return{n,L,E,precoMedio:L?E/L:null,litrosMedios:n?L/n:null,litrosHabituais:hab?+hab[0]:null,consumo,km,custo100:consumo&&L?consumo*E/L:null};
+  /* Poupança: (1) com os cartões = desconto na hora (preço da bomba × litros − total pago) + saldo a receber;
+     (2) face à mediana do distrito nesse dia = (mediana − custo real por litro) × litros */
+  let pHora=0,pSaldo=0,pMed=0,nMed=0;
+  for(const f of l){const e=f.esperado;
+    if(e&&e.precoBomba)pHora+=Math.max(0,e.precoBomba*f.litros-f.total);else if(f.desconto)pHora+=f.desconto;
+    const saldo=e&&e.precoComDesc&&e.custoReal?Math.max(0,(e.precoComDesc-e.custoReal)*f.litros):0;pSaldo+=saldo;
+    const md=mediana(f.combustivel,f.posto&&f.posto.distrito,f.data);if(md){pMed+=(md-(f.total-saldo)/f.litros)*f.litros;nMed++}}
+  return{n,L,E,pHora,pSaldo,pMed:nMed?pMed:null,nMed,precoMedio:L?E/L:null,litrosMedios:n?L/n:null,litrosHabituais:hab?+hab[0]:null,consumo,km,custo100:consumo&&L?consumo*E/L:null};
 }
 function renderStats(){
   const all=doPerfil(),l=periodo(all),s=calc(l);
   $("stats").innerHTML=!l.length?`<p class="muted">Ainda não há abastecimentos ${$("iPeriodo").value==="all"?"registados":"neste período"} para este perfil.</p>`:[
+    ["Poupança com os cartões",eur(s.pHora+s.pSaldo)+`<small>${eur(s.pHora)} na hora · ${eur(s.pSaldo)} em saldo</small>`],
+    ["Face ao preço habitual",s.pMed==null?"—":(s.pMed>=0?"":"−")+eur(Math.abs(s.pMed))+`<small>${s.pMed>=0?"poupou":"gastou a mais"} face à mediana do distrito no dia${s.nMed<s.n?` (${s.nMed} de ${s.n})`:""}</small>`],
     ["Abastecimentos",s.n],["Litros",num(s.L,1)+" L"],["Gasto",eur(s.E)],["Preço médio",eur(s.precoMedio,3)+"/L"],
     ["Média por abastecimento",num(s.litrosMedios,1)+" L · "+eur(s.n?s.E/s.n:null)],["Mais habitual","≈ "+num(s.litrosHabituais,0)+" L"],
     ["Consumo",s.consumo?num(s.consumo,1)+" L/100 km":"—"],["Custo por 100 km",s.custo100?eur(s.custo100):"—"],["Km registados",s.km?s.km.toLocaleString("pt-PT")+" km":"—"]
