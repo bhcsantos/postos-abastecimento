@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f4fa8">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Ajuda · Postos de Abastecimento</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Inter:wght@500;600&display=swap">
+<style>
+/* Layout: coluna única de cartões — entrar/registar, ou perfis, favoritos, locais, alertas, pedidos e privacidade */
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --fg:#14202e; --muted:#5b6878; --line:#d9dfe7;
+  --accent:#1f4fa8; --accent-soft:#e3ebf8; --good:#1d7a46; --bad:#b3261e; --sel:#e8a317;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,sans-serif;
+  --mono:"Inter",system-ui,sans-serif;font-variant-numeric:tabular-nums;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1520; --surface:#172030; --fg:#e7edf5; --muted:#9aa8b9; --line:#2a3647;
+  --accent:#7fa8ec; --accent-soft:#1f2e48; --good:#5cc98a; --bad:#f2847b; --sel:#f0b43a; color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45}
+[hidden]{display:none!important}
+.wrap{max-width:820px;margin:0 auto;padding-block:18px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+nav.tabs{display:inline-flex;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 3px rgba(20,32,46,.08);max-width:100%}
+nav.tabs a{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:9px;text-decoration:none;color:var(--fg);font-weight:600;white-space:nowrap}
+nav.tabs a:hover{background:var(--accent-soft)}
+nav.tabs svg{width:20px;height:20px}
+@media (max-width:520px){nav.tabs a{padding:10px 10px;font-size:.92rem}}
+h1{font-family:var(--display);font-size:2.2rem;line-height:1;margin:0}
+h2{font-family:var(--display);font-size:1.4rem;margin:0}
+.sub{color:var(--muted);margin:4px 0 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:12px;min-width:0}
+.card h2+p{margin:-6px 0 0;color:var(--muted);font-size:.9rem}
+label.f{display:grid;gap:4px;font-weight:600;font-size:.9rem}
+input[type=text],input[type=email],input[type=password],input[type=number],select,textarea{font:inherit;font-weight:400;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:100%}
+textarea{min-height:110px;resize:vertical}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:560px){.grid2{grid-template-columns:1fr}}
+.btn{font:inherit;font-weight:600;font-size:.92rem;border-radius:8px;padding:9px 16px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--surface);text-decoration:none;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.danger{background:transparent;color:var(--bad);border-color:var(--bad)}
+.btn.google{background:var(--surface);color:var(--fg);border-color:var(--line);width:100%;padding:11px}
+.btn:disabled{opacity:.5;cursor:default}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.85rem}
+.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
+.msg{font-size:.88rem;min-height:1.2em}
+.msg.err{color:var(--bad)} .msg.ok{color:var(--good)}
+.prof{border:1px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:10px;background:var(--bg)}
+.prof.active{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.prof header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.prof header strong{font-size:1.05rem}
+.pill{font-size:.72rem;border-radius:999px;padding:2px 9px;border:1px solid var(--line);color:var(--muted)}
+.pill.on{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.chk{display:flex;flex-wrap:wrap;gap:6px 14px}
+.chk label{display:inline-flex;align-items:center;gap:6px;font-weight:400}
+.list{display:grid;gap:6px}
+.li{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);flex-wrap:wrap}
+.li .t{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.li a{color:var(--accent);font-weight:600;text-decoration:none}
+.muted{color:var(--muted);font-size:.86rem}
+.kind{font-size:.72rem;border-radius:4px;padding:1px 6px;color:#fff}
+.fp{display:block;margin-top:4px;font-size:.9rem;font-family:var(--mono)}.fp .best{font-family:var(--body);font-size:.72rem;font-weight:700;background:var(--good,#1d8a4a);color:#fff;border-radius:999px;padding:1px 8px;margin-right:4px}.fp .good{color:var(--good,#1d8a4a)}.fp .stale{font-family:var(--body);font-size:.78rem;color:#b35c00}
+.favd{border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.favd>summary{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;list-style:none}
+.favd>summary::-webkit-details-marker{display:none}
+.favd>summary::before{content:"▸";color:var(--muted);font-size:.8rem;transition:transform .15s}
+.favd[open]>summary::before{transform:rotate(90deg)}
+.favd .fn{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.favd .fwarn{display:block;font-weight:500;font-size:.78rem;color:#b35c00;white-space:normal}
+@media (prefers-color-scheme:dark){.favd .fwarn,.favd.old .fv{color:#f0a35a}}
+.favd .fv{font-family:var(--mono);font-weight:600;font-size:1.05rem;white-space:nowrap}
+.favd.best .fv{color:var(--good)}
+.favd.best{border-color:var(--good)}
+.favd.old .fv{color:#b35c00}
+.fdet{display:grid;gap:4px;padding:0 12px 12px 30px;font-size:.88rem}
+.fdet .row{display:flex;gap:12px;align-items:center;margin-top:4px}
+.fdet .stale{color:#b35c00}
+@media (prefers-color-scheme:dark){.favd.old .fv{color:#f0a35a}}
+.fuels{border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:grid;gap:4px;margin:0}.fuels legend{padding:0 4px}.chk{display:flex;flex-wrap:nowrap;gap:8px;align-items:flex-start;font-weight:400}.chk input{width:18px;height:18px;flex:none;margin-top:2px}.chk>span{flex:1;min-width:0}
+.fsec{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:10px 0 2px;font-family:var(--body)}
+.ftab{border-collapse:collapse;font-size:.86rem;width:100%;max-width:420px}
+.ftab th{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;font-weight:600;padding:2px 6px 2px 0}
+.ftab td{padding:3px 6px 3px 0;border-top:1px solid var(--line)}
+.ftab .n{text-align:right;font-family:var(--mono);white-space:nowrap}
+.ftab tr.cur td{font-weight:600}
+.ftab .good{color:var(--good)}
+.ftab .fwarn{display:inline;font-size:.75rem}
+.reqd{border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.reqd>summary{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;cursor:pointer;list-style:none}
+.reqd>summary::-webkit-details-marker{display:none}
+.reqd .rq{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.reqd[open] .rq{display:none}
+.reqd[open]>summary{justify-content:flex-end;padding-bottom:0}
+.reqd .rs{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.pn{color:var(--accent)}
+.reqd .rnew{font-size:.72rem;color:var(--good);font-weight:600}
+.rfull{padding:0 12px 12px;display:grid;gap:6px}.rfull p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.kind.fuel{background:#1d1f23}.kind.ev{background:#1d8a4a}
+.state{font-size:.72rem;border-radius:999px;padding:1px 8px;background:var(--accent-soft);color:var(--accent)}
+a{color:var(--accent)}
+.pc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.pcico{font-size:1.4rem}
+.pctitle{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pctitle strong{font-size:1.05rem}
+.pcact{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.btn.sm{padding:5px 12px;font-size:.85rem}
+.plate{font-family:var(--mono);font-weight:500;font-size:.85rem;letter-spacing:.06em;background:#fff;color:#111;border:1px solid #9aa3ad;border-left:10px solid #1f4fa8;border-radius:4px;padding:1px 8px}
+.prof.editing{border-color:var(--accent)}
+@media (max-width:560px){.pc{grid-template-columns:auto minmax(0,1fr)}.pcact{grid-column:1/-1;justify-content:flex-start}}
+.picker{border:1px dashed var(--accent);border-radius:8px;padding:10px;display:grid;gap:8px;background:var(--surface)}
+.picker .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:640px){.picker .grid4{grid-template-columns:1fr 1fr}}
+.carinfo{font-size:.85rem;color:var(--muted)}
+.carinfo strong{color:var(--fg)}
+.man{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.man{grid-template-columns:1fr}}
+.toc{position:sticky;top:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:2px;font-size:.9rem}
+@media (max-width:860px){.toc{position:static}}
+.toc a{color:var(--accent);text-decoration:none;padding:3px 0}.toc a:hover{text-decoration:underline}
+.toc strong{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:4px}
+.doc{display:grid;gap:14px;min-width:0}
+.doc section{scroll-margin-top:12px}
+.doc h2{display:flex;align-items:center;gap:8px}
+.doc h3{font-size:1rem;margin:6px 0 0}
+.doc p,.doc li{line-height:1.55}
+.doc ul,.doc ol{margin:0;padding-left:20px;display:grid;gap:4px}
+.doc .tip{border-left:3px solid var(--accent);background:var(--accent-soft);padding:8px 12px;border-radius:0 8px 8px 0;font-size:.92rem}
+.doc kbd,.doc .ui{font-family:inherit;font-weight:600;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 5px;white-space:nowrap}
+.doc table{border-collapse:collapse;width:100%;font-size:.9rem}.doc td,.doc th{border-top:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.doc th{font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.doc details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--bg)}.doc details summary{cursor:pointer;font-weight:600}
+.search{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);width:100%}
+.hide{display:none!important}
+</style>
+<link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+<div class="wrap">
+  <nav class="tabs" aria-label="Secções"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12"/><path d="M7 7h4v4H7z"/><path d="M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>Combustíveis</a><a href="carregadores.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Carregadores<span class="tl-x"> elétricos</span></span></a></nav>
+  <header><h1>Ajuda</h1><p class="sub">Manual de todas as funcionalidades do site Postos de Abastecimento.</p></header>
+  <input type="search" class="search" id="q" placeholder="Procurar na ajuda: ex. talão, desconto, alerta, percurso…" aria-label="Procurar na ajuda">
+  <div class="man">
+    <nav class="toc" aria-label="Índice"><strong>Índice</strong>
+      <a href="#inicio">Começar</a><a href="#postos">Encontrar postos</a><a href="#precos">Preços e descontos na lista</a><a href="#ficha">Ficha do posto</a>
+      <a href="#carregadores">Carregadores elétricos</a><a href="#percurso">O meu percurso</a><a href="#cartoes">Cartões de desconto</a><a href="#conta">A minha conta e perfis</a>
+      <a href="#favoritos">Favoritos</a><a href="#alertas">Alertas e avisos</a><a href="#abastecimentos">Os meus abastecimentos</a><a href="#email">Faturas por email</a>
+      <a href="#previsao">Previsão da semana</a><a href="#app">Instalar como app</a><a href="#pedidos">Pedir uma funcionalidade</a><a href="#dados">Dados e privacidade</a><a href="#faq">Perguntas frequentes</a>
+    </nav>
+    <div class="doc" id="doc">
+
+<section class="card" id="inicio"><h2>🚀 Começar</h2>
+<p>O site mostra os <b>preços dos combustíveis</b> de todos os postos de Portugal continental, publicados pela DGEG, e os <b>carregadores elétricos</b> da rede MOBI.E com o estado em direto. Com os seus <b>cartões de desconto</b>, mostra o preço que vai realmente pagar em cada posto.</p>
+<ol><li>Escolha a <b>zona</b> (todo o país ou um distrito) e o <b>combustível</b>.</li><li>Acrescente os seus <b>cartões de desconto</b> em <span class="ui">Cartões</span> (topo da página).</li><li>Veja a lista ordenada do mais barato para o mais caro, ou ligue a <b>localização</b> para ver os mais perto.</li><li>Opcional: <a href="conta.html">crie uma conta</a> para guardar carros, favoritos, alertas e registar abastecimentos em todos os seus dispositivos.</li></ol>
+<p class="tip">Não é preciso conta para ver preços e descontos. A conta só serve para guardar as suas coisas e receber avisos.</p>
+</section>
+
+<section class="card" id="postos"><h2>⛽ Encontrar postos</h2>
+<h3>Zona e filtros</h3>
+<ul><li><b>Zona:</b> Portugal continental ou um distrito.</li>
+<li><b>Combustível:</b> pode escolher <b>mais de um</b> (ex.: gasolina 95 simples e 95 especial). Em cada posto conta o que sai mais barato com os seus cartões, e o ícone ao lado do preço mostra qual foi.</li>
+<li><b>Concelho</b> e <b>Localidade</b> (dentro de um distrito) e <b>Marca</b>: pode marcar várias opções; nas listas grandes há uma caixa de pesquisa.</li>
+<li><b>Procurar:</b> por nome do posto, rua, localidade ou código postal.</li></ul>
+<h3>Mapa e lista</h3>
+<ul><li>O mapa agrupa os postos em bolhas com o número de postos; aproxime para os separar.</li>
+<li>A lista mostra os postos da <b>zona visível do mapa</b>. Mova ou aproxime o mapa para mudar a lista.</li>
+<li>No telemóvel, o botão <span class="ui">Ver lista ↓ / Ver mapa ↑</span> salta entre os dois.</li>
+<li><span class="ui">◎</span> no mapa liga a <b>localização</b>: mostra a distância a cada posto e permite ordenar pelos mais perto.</li></ul>
+<h3>Ordenar</h3>
+<table><tr><th>Opção</th><th>O que faz</th></tr>
+<tr><td>Mais barato (custo real)</td><td>Pelo preço final com todos os seus descontos, incluindo o saldo que os cartões devolvem.</td></tr>
+<tr><td>Mais perto</td><td>Pela distância (precisa da localização).</td></tr>
+<tr><td>Mais barato com a viagem</td><td>Soma ao custo de um abastecimento o combustível gasto na ida e volta até ao posto (precisa da localização, de um carro com consumo e da quantidade habitual). Um posto mais barato mas longe pode sair mais caro.</td></tr></table>
+<h3>Postos com preço antigo</h3>
+<p>A DGEG esconde os postos que não atualizam o preço há mais de 10 dias. O site continua a mostrá-los, com o aviso <b>⚠ Preço de dd/mm</b>, e nunca os conta como "o mais barato".</p>
+</section>
+
+<section class="card" id="precos"><h2>💶 Preços e descontos na lista</h2>
+<table><tr><th>Na lista</th><th>Significa</th></tr>
+<tr><td><b>Na bomba</b> (vermelho)</td><td>O preço afixado no posto, comunicado à DGEG.</td></tr>
+<tr><td><b>Paga</b></td><td>O que paga no momento, já com os descontos imediatos dos seus cartões.</td></tr>
+<tr><td><b>Custo real</b> (verde)</td><td>O que lhe custa de facto, descontando também o saldo que recebe para usar mais tarde (My Repsol, Gow, Cartão Continente, Pingo Doce, Via Verde…).</td></tr></table>
+<p>Abaixo de cada posto, <span class="ui">Como obter este desconto</span> explica o que precisa (cartões, app, dias), como usar e os limites, com a ligação à campanha.</p>
+<p>Com um carro na conta aparece também o custo de <b>um abastecimento</b> (encher o depósito, a sua média, ou a quantidade habitual) e, com a localização, o custo <b>contando a viagem</b>.</p>
+</section>
+
+<section class="card" id="ficha"><h2>📄 Ficha do posto</h2>
+<p>Abra com <span class="ui">Entrar no posto →</span>. Mostra:</p>
+<ul><li>Todos os combustíveis e preços, com os seus descontos, a <b>média do concelho</b> e a <b>posição</b> (1.º = o mais barato).</li>
+<li>Horário, serviços, meios de pagamento, mapa e ligação ao Street View.</li>
+<li><b>Evolução do preço</b> (gráfico) contra a mediana do distrito e de Portugal.</li>
+<li><b>O seu desconto</b> explicado por combustível e <b>Como poupar mais neste posto</b>: cartões que ainda não tem e quanto ganharia, e os seus descontos que só valem noutros dias. O botão <span class="ui">Já tenho, acrescentar</span> junta logo o cartão.</li>
+<li>Botões para navegar até lá, juntar ao percurso, guardar nos favoritos e criar um <b>alerta de preço</b>.</li></ul>
+</section>
+
+<section class="card" id="carregadores"><h2>⚡ Carregadores elétricos</h2>
+<ul><li>Postos da rede MOBI.E, com o <b>estado de cada tomada</b> (livre, ocupada, fora de serviço) atualizado a cada minuto.</li>
+<li>Filtros: <b>ficha</b> (Tipo 2, CCS, CHAdeMO…), <b>potência mínima</b>, <b>só com tomada livre</b> e <b>operador</b>.</li>
+<li>Preço do operador e estimativa do custo de um carregamento (60% da bateria do seu carro, ou 20 kWh), com os descontos em saldo dos seus cartões (ex.: Repsol, Moeve).</li>
+<li>Ordenar por potência, tomadas livres, preço ou distância.</li></ul>
+<p class="tip">O preço mostrado é só a parte do operador do posto; a fatura final inclui ainda a energia do comercializador (CEME), a taxa da MOBI.E e impostos.</p>
+</section>
+
+<section class="card" id="percurso"><h2>🗺️ O meu percurso</h2>
+<ul><li>Toque na caixa <span class="ui">✓</span> de um posto (ou no mapa) para o juntar ao percurso; pode misturar postos de combustível e carregadores.</li>
+<li>Mude a ordem das paragens, ordene pela distância, escolha a partida (a sua localização, casa ou trabalho).</li>
+<li><span class="ui">Abrir percurso no Google Maps</span> (até 10 paragens) ou <span class="ui">Copiar lista</span> para enviar a alguém.</li></ul>
+</section>
+
+<section class="card" id="cartoes"><h2>💳 Cartões de desconto</h2>
+<p>Em <span class="ui">Cartões</span> (topo da página):</p>
+<ul><li><b>Adicionar:</b> procure pelo nome (ex.: vodafone, continente, poupa mais, deco, shell) ou veja a lista completa por categoria.</li>
+<li><b>O que dá:</b> cada cartão mostra todas as vantagens: marca, valor por litro, dias, se precisa de outro cartão, se se soma aos outros, até quando e a ligação à campanha.</li>
+<li><b>O seu melhor desconto em cada marca:</b> uma linha por marca; toque para ver como obter.</li></ul>
+<h3>Tipos de desconto</h3>
+<ul><li><b>Na hora:</b> desconta no momento de pagar.</li><li><b>Em saldo:</b> volta numa app ou cartão para usar depois (conta no custo real).</li>
+<li><b>Só em certos dias</b> (ex.: ACP ao fim de semana, Alves Bandeira à quarta) ou <b>só em alguns postos</b> (ex.: Shell V-Power Weekend): o site só os aplica nesses dias e postos.</li>
+<li><b>Acumuláveis ou não:</b> o site aplica a melhor combinação que as regras de cada campanha permitem.</li></ul>
+<p class="tip">As campanhas são verificadas todos os dias (datas de fim) e revistas todas as semanas. Confirme sempre as condições no posto: os descontos marcados "a confirmar" têm valores ainda por confirmar.</p>
+</section>
+
+<section class="card" id="conta"><h2>👤 A minha conta e perfis</h2>
+<ul><li><b>Entrar</b> com Google ou com email e palavra-passe.</li>
+<li><b>Perfis:</b> um por carro (combustível, híbrido ou elétrico). Pode escolher o carro no <b>catálogo</b> (preenche bateria, fichas, depósito) e indicar a <b>matrícula</b>, o depósito, o consumo e <b>um ou mais combustíveis</b> que pode usar.</li>
+<li>O <b>perfil ativo</b> (escolhido no topo) define o combustível da lista, as fichas e potência nos carregadores e o custo de abastecer.</li>
+<li><b>Casa e trabalho:</b> para partida do percurso.</li>
+<li><b>Exportar</b> todos os seus dados ou <b>apagar a conta</b> de vez.</li></ul>
+</section>
+
+<section class="card" id="favoritos"><h2>⭐ Favoritos</h2>
+<p>Marque um posto com <span class="ui">☆ Favorito</span>. Em <a href="conta.html">A minha conta</a> os favoritos aparecem com o <b>custo real</b> do combustível do perfil ativo, do mais barato para o mais caro (separados por combustível se o carro usar mais de um). Toque num para ver os preços de todos os combustíveis do perfil, o custo de atestar, a ficha ou retirar.</p>
+</section>
+
+<section class="card" id="alertas"><h2>🔔 Alertas e avisos</h2>
+<ul><li><b>Alerta de preço:</b> na ficha de um posto, "Avisar-me quando baixar de…". Recebe um aviso quando o preço chegar a esse valor (e outra vez se descer mais).</li>
+<li>Em <a href="conta.html#avisos">A minha conta → Avisos</a> escolha como recebe: <b>por email</b>, por <b>notificação neste dispositivo</b> (no iPhone, só com o site instalado no ecrã principal) e se quer a <b>previsão da semana</b> às sextas.</li>
+<li>Também é avisado quando um pedido de funcionalidade que fez muda de estado.</li></ul>
+<p class="tip">Os avisos são verificados periodicamente (normalmente até 1 hora).</p>
+</section>
+
+<section class="card" id="abastecimentos"><h2>🧾 Os meus abastecimentos</h2>
+<p>Em <a href="abastecimentos.html">Os meus abastecimentos</a> (botão 🧾 no topo, com sessão iniciada):</p>
+<h3>Registar</h3>
+<ul><li><span class="ui">📷 Fotografar</span> o talão e o conta-quilómetros, ou <span class="ui">📁 Escolher ficheiro</span> (foto guardada ou <b>PDF</b> da fatura). No computador pode <b>arrastar</b> ou <b>colar</b> a imagem.</li>
+<li>O site lê litros, preço por litro, total, desconto, data, combustível, marca e os km, e preenche o formulário. As imagens são lidas no seu dispositivo e <b>nunca são enviadas nem guardadas</b>.</li>
+<li>Escolha o <b>posto</b> com <span class="ui">📍 Postos perto de mim</span> ou procurando pelo nome, e o <b>carro</b> (se tiver mais de um).</li>
+<li>Ou <span class="ui">+ Adicionar à mão</span>, sem fotos.</li></ul>
+<h3>Verificações antes de gravar</h3>
+<ul><li>Se litros × preço − desconto dá o total; se os km fazem sentido face ao último registo.</li>
+<li>Se <b>pagou o preço certo</b> com os seus cartões (preço desse posto nesse dia), e quanto saldo vai receber.</li></ul>
+<h3>Resumo</h3>
+<p>Por carro e período: <b>poupança</b> com os cartões e face ao preço habitual da zona, abastecimentos, litros, gasto, preço médio, média e quantidade habitual, <b>consumo</b> (L/100 km), custo por 100 km e gasto por mês. Em "Custo de um abastecimento" escolhe que quantidade a lista de postos usa.</p>
+<h3>Talão que não foi lido</h3>
+<p>Pode escolher <span class="ui">Enviar ao programador</span> para melhorar a leitura desse tipo de talão. Atenção: tudo o que estiver no ficheiro fica visível para o programador; o ficheiro é apagado depois de usado.</p>
+</section>
+
+<section class="card" id="email"><h2>📧 Faturas por email</h2>
+<ol><li>Reencaminhe a fatura para <b>bhcsantos+postos@gmail.com</b> a partir do email da sua conta.</li>
+<li>No texto, escreva os km (ex.: <i>km 123456</i>) e, se tiver mais de um carro, a matrícula ou o nome do carro.</li>
+<li>Pouco depois recebe uma resposta com o que foi lido e o abastecimento aparece na app <b>por confirmar</b>, com avisos se algo não parecer certo (ex.: km abaixo do último registo).</li>
+<li>Abra a app e toque em <span class="ui">✓ Está certo, confirmar</span> ou <span class="ui">Corrigir</span>. Os abastecimentos por confirmar não contam para as médias.</li></ol>
+</section>
+
+<section class="card" id="previsao"><h2>📈 Previsão da semana</h2>
+<p>No topo da página dos combustíveis aparece a estimativa do setor para a semana seguinte (sai às sextas), com um conselho (esperar por segunda ou abastecer já). O ✕ encolhe o aviso para uma linha; toque nela para o voltar a abrir.</p>
+</section>
+
+<section class="card" id="app"><h2>📱 Instalar como app</h2>
+<ul><li><b>Android (Chrome):</b> menu ⋮ → <i>Instalar app</i> / <i>Adicionar ao ecrã principal</i>.</li>
+<li><b>iPhone (Safari):</b> Partilhar → <i>Adicionar ao ecrã principal</i>. Necessário para receber notificações.</li>
+<li>Toque longo no ícone para o atalho <i>Registar abastecimento</i>.</li></ul>
+</section>
+
+<section class="card" id="pedidos"><h2>💡 Pedir uma funcionalidade</h2>
+<p>Em <a href="conta.html#ideas">A minha conta → Pedir uma funcionalidade</a>. Os seus pedidos aparecem em resumo; toque para ver o texto completo, o estado e a resposta.</p>
+</section>
+
+<section class="card" id="dados"><h2>🔒 Dados e privacidade</h2>
+<ul><li>Preços: DGEG (combustíveis) e MOBI.E (carregadores). Confirme sempre o preço no posto.</li>
+<li>Sem conta, as escolhas ficam só no seu navegador. Com conta, ficam guardadas no Firebase (Google) e só o próprio as vê.</li>
+<li>Fotos e PDF dos talões não são guardados, exceto se escolher enviá-los ao programador.</li></ul>
+<p>Detalhes na <a href="privacidade.html">política de privacidade</a>.</p>
+</section>
+
+<section class="card" id="faq"><h2>❓ Perguntas frequentes</h2>
+<details><summary>Um posto não aparece.</summary><p>Confirme os filtros (concelho, marca, combustível) e se o mapa mostra essa zona. Se o posto não vende o combustível escolhido, não aparece. Postos sem atualizar o preço há mais de 10 dias aparecem com aviso.</p></details>
+<details><summary>O preço no posto é diferente do site.</summary><p>Os preços são os que os postos comunicam à DGEG e podem ter atrasos. Na ficha vê a data da última atualização.</p></details>
+<details><summary>O desconto não foi aplicado no posto.</summary><p>Veja em "Como obter este desconto" o que é preciso (cartão, app associada, dia da semana, mínimo). Ao registar o abastecimento, o site avisa se pagou mais do que devia.</p></details>
+<details><summary>A página parece antiga depois de uma atualização.</summary><p>Recarregue a página (ou feche e abra a app).</p></details>
+<details><summary>Não recebo notificações.</summary><p>Ative-as em A minha conta → Avisos e confirme nas definições do telemóvel que o navegador (ou a app instalada) pode mostrar notificações.</p></details>
+<details><summary>Como apago os meus dados?</summary><p>Em A minha conta → "Apagar a conta". Apaga perfis, favoritos, alertas, abastecimentos e pedidos.</p></details>
+</section>
+    </div>
+  </div>
+  <footer class="muted" style="text-align:center;padding:8px 0">Falta alguma coisa nesta ajuda? <a href="conta.html#ideas">Diga-nos</a>.</footer>
+</div>
+<script type="module">
+import "./account.js";
+/* Procurar na ajuda: mostra só as secções (e perguntas) com as palavras escritas */
+const norm=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const q=document.getElementById("q"),secs=[...document.querySelectorAll("#doc section")];
+q.oninput=()=>{const w=norm(q.value.trim()).split(/\s+/).filter(Boolean);
+  secs.forEach(s=>{const ok=!w.length||w.every(x=>norm(s.textContent).includes(x));s.classList.toggle("hide",!ok);
+    s.querySelectorAll("details").forEach(d=>{const m=w.length&&w.every(x=>norm(d.textContent).includes(x));d.open=!!m})})};
+</script>
+<script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>

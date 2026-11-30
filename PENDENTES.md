@@ -4,7 +4,7 @@ Lista do que ficou combinado para mais tarde.
 
 - Cada ponto tem um número fixo, para se poder dizer "ponto 7 resolvido".
 - Quando um ponto fica feito, sai da lista e o número não volta a ser usado. O histórico fica nos commits.
-- Pontos novos recebem o número seguinte ao maior já usado (último usado: 33).
+- Pontos novos recebem o número seguinte ao maior já usado (último usado: 34).
 
 ## Funcionalidades
 
@@ -13,6 +13,16 @@ Lista do que ficou combinado para mais tarde.
    - atualizar no GitHub (Settings → Secrets and variables → **Actions**) os segredos `GMAIL_USER` e `GMAIL_APP_PASSWORD`;
    - trocar o endereço para reencaminhar faturas (`bhcsantos+postos@gmail.com` → `<nova conta>+postos@gmail.com`) em `abastecimentos.html` e na política de privacidade;
    - correr a tarefa de avisos à mão para confirmar o envio dos emails e a leitura da caixa.
+
+34. **Conta paga para mais de um veículo (ideia para o futuro).** Gratuito: 1 carro; pago: vários carros. Por decidir:
+   - preço e forma (mensal/anual);
+   - serviço de pagamentos (ex.: Stripe, ou Stripe/MB WAY através de um intermediário português);
+   - o que acontece aos carros a mais quando a subscrição acaba (ficam só de leitura?);
+   - se há outras vantagens pagas (ex.: leitura de talões com IA, ponto 24);
+   - faturação e IVA;
+   - termos de utilização e alteração da política de privacidade.
+
+   Técnico: o limite tem de ser garantido nas regras do Firestore (não só na página), com o estado da subscrição gravado por um serviço do lado do servidor (Worker da Cloudflare ou GitHub Actions) a partir dos avisos do serviço de pagamentos.
 
 ## Descontos por confirmar ou acrescentar
 
@@ -46,3 +56,6 @@ Lista do que ficou combinado para mais tarde.
 32. **Mapas com conta própria.** Os mosaicos do OpenStreetMap só são permitidos para pouco tráfego. Se o site crescer, mudar para um fornecedor com conta gratuita até um limite (ex.: MapTiler ou Stadia Maps).
 33. **Aviso de campanhas dos meus cartões.** Notificação quando começa ou acaba uma campanha de um cartão que o utilizador marcou (ex.: "Litro a Litro BP acaba amanhã"), usando a verificação diária que já existe.
 
+## Regra
+
+- Sempre que uma funcionalidade muda ou é acrescentada, atualizar também a página de ajuda (`ajuda.html`).
