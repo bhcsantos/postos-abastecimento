@@ -166,9 +166,9 @@ input[type=date]{font:inherit;padding:10px 12px;border:1px solid var(--line);bor
 
     <section class="card" id="novo">
       <h2 id="formTitle">Registar abastecimento</h2>
-      <p>Tire uma foto ao talão e outra ao conta-quilómetros, ou escolha fotos que já tenha no telemóvel ou no computador (para preencher mais tarde): o site lê os valores e preenche o formulário. As fotos são lidas só no seu telemóvel e descartadas logo a seguir; nunca são enviadas nem guardadas. Confirme os valores antes de gravar.</p>
+      <p>Tire uma foto ao talão e outra ao conta-quilómetros, ou escolha fotos ou o PDF da fatura que já tenha no telemóvel ou no computador (para preencher mais tarde): o site lê os valores e preenche o formulário. As fotos e os PDF são lidos só no seu telemóvel ou computador e descartados logo a seguir; nunca são enviados nem guardados. Confirme os valores antes de gravar.</p>
       <div class="ocrbox">
-        <div class="shot" data-kind="talao"><strong>1. Talão</strong><div class="row"><label class="btn ghost sm" for="fTalao">📷 Fotografar</label><label class="btn ghost sm" for="fTalaoF">📁 Escolher ficheiro</label></div><input type="file" id="fTalao" accept="image/*" capture="environment"><input type="file" id="fTalaoF" accept="image/*"><span class="st" id="sTalao">Litros, preço por litro, total e data. No computador, pode arrastar a imagem para aqui.</span></div>
+        <div class="shot" data-kind="talao"><strong>1. Talão</strong><div class="row"><label class="btn ghost sm" for="fTalao">📷 Fotografar</label><label class="btn ghost sm" for="fTalaoF">📁 Escolher ficheiro</label></div><input type="file" id="fTalao" accept="image/*" capture="environment"><input type="file" id="fTalaoF" accept="image/*,application/pdf,.pdf"><span class="st" id="sTalao">Litros, preço por litro, total e data. Aceita fotos e PDF (ex.: fatura recebida por email). No computador, pode arrastar o ficheiro para aqui.</span></div>
         <div class="shot" data-kind="km"><strong>2. Conta-quilómetros</strong><div class="row"><label class="btn ghost sm" for="fKm">📷 Fotografar</label><label class="btn ghost sm" for="fKmF">📁 Escolher ficheiro</label></div><input type="file" id="fKm" accept="image/*" capture="environment"><input type="file" id="fKmF" accept="image/*"><span class="st" id="sKm">Os km totais do painel.</span></div>
       </div>
       <div class="grid3">
@@ -258,6 +258,29 @@ async function lerTexto(file,digitos,st){
     const r=await w.recognize(cv);return{texto:r.data.text||"",conf:r.data.confidence||0};
   }finally{await w.terminate();limpar()}
 }
+/* ---------- PDF (fatura por email): lê o texto do PDF; se for uma digitalização sem texto, lê a 1.ª página como imagem ---------- */
+let pdfP=null;
+const pdfjs=()=>pdfP||(pdfP=new Promise((ok,ko)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+  s.onload=()=>{const L=window.pdfjsLib;L.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";ok(L)};s.onerror=()=>{pdfP=null;ko(new Error("Não foi possível carregar o leitor de PDF."))};document.head.appendChild(s)}));
+const ehPdf=f=>f&&(f.type==="application/pdf"||/\.pdf$/i.test(f.name||""));
+async function lerPdf(f,st){
+  st.className="st";st.textContent="A abrir o PDF…";
+  const L=await pdfjs(),doc=await L.getDocument({data:await f.arrayBuffer()}).promise;
+  try{
+    let texto="";
+    for(let n=1;n<=Math.min(doc.numPages,3);n++){const pg=await doc.getPage(n),tc=await pg.getTextContent();
+      /* junta os pedaços de texto por linha (mesma altura na página) */
+      const linhas=new Map();for(const it of tc.items){const y=Math.round(it.transform[5]/3);(linhas.get(y)||linhas.set(y,[]).get(y)).push(it)}
+      texto+=[...linhas.entries()].sort((a,b)=>b[0]-a[0]).map(([,l])=>l.sort((a,b)=>a.transform[4]-b.transform[4]).map(i=>i.str).join(" ")).join("\n")+"\n"}
+    if(texto.replace(/\s/g,"").length>40)return{texto,conf:95};
+    /* sem texto: digitalização → imagem da 1.ª página e leitura como numa foto */
+    const pg=await doc.getPage(1),vp=pg.getViewport({scale:2.5}),cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;
+    await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
+    const blob=await new Promise(r=>cv.toBlob(r,"image/png"));cv.width=cv.height=1;
+    return lerTexto(new File([blob],"pagina.png",{type:"image/png"}),false,st);
+  }finally{doc.destroy()}
+}
+
 /* ---------- Interpretar o talão ---------- */
 const nr=s=>parseFloat(String(s).replace(/\s/g,"").replace(",","."));
 function lerTalao(t){
@@ -298,11 +321,11 @@ function lerKm(t){
   return Math.max(...c);
 }
 async function porTalao(f){if(!f)return;const st=$("sTalao");
-  try{const {texto,conf}=await lerTexto(f,false,st);const r=lerTalao(texto);const lidos=[];
+  try{const {texto,conf}=ehPdf(f)?await lerPdf(f,st):await lerTexto(f,false,st);const r=lerTalao(texto);const lidos=[];
     if(r.litros){$("iLitros").value=r.litros;lidos.push("litros")}if(r.preco){$("iPreco").value=r.preco;lidos.push("preço")}if(r.total){$("iTotal").value=r.total;lidos.push("total")}
     if(r.data){$("iData").value=r.data;lidos.push("data")}
     else if(f.lastModified&&Date.now()-f.lastModified>36e5){const d=new Date(f.lastModified);$("iData").value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;lidos.push("data da foto")}
-    $("iDesc").value=r.desconto||"";if(r.desconto)lidos.push("desconto");marcaTalao=r.marca||null;if(marcaTalao)lidos.push("marca "+marcaTalao);if(r.fuel&&[...$("iFuel").options].some(o=>+o.value===r.fuel)){$("iFuel").value=r.fuel;lidos.push("combustível")}
+    $("iDesc").value=r.desconto||"";if(r.desconto)lidos.push("desconto");marcaTalao=r.marca||null;if(marcaTalao)lidos.push("marca "+marcaTalao);if(r.fuel){if(![...$("iFuel").options].some(o=>+o.value===r.fuel)){$("iFuel").insertAdjacentHTML("beforeend",`<option value="${r.fuel}">${FN[r.fuel]} (não está no perfil)</option>`);lidos.push(`combustível ${FN[r.fuel]}, que não está no perfil do carro`)}else lidos.push("combustível");$("iFuel").value=r.fuel}
     st.className="st "+(lidos.length>=3&&conf>=50?"ok":"err");
     st.textContent=lidos.length?`Lido: ${lidos.join(", ")}${conf<50?" (foto pouco legível: confirme os valores)":""}.${lidos.length<3?" Complete o que falta à mão ou tire outra foto, com o talão direito e bem iluminado.":""}`:"Não consegui ler o talão. Tire outra foto, mais perto, direita e com boa luz, ou escreva os valores à mão.";
     validar();
@@ -319,8 +342,8 @@ const ligar=(id,fn)=>$(id).onchange=e=>{const f=e.target.files[0];e.target.value
 ligar("fTalao",porTalao);ligar("fTalaoF",porTalao);ligar("fKm",porKm);ligar("fKmF",porKm);
 document.querySelectorAll(".shot[data-kind]").forEach(b=>{const fn=b.dataset.kind==="km"?porKm:porTalao;
   b.addEventListener("dragover",e=>{e.preventDefault();b.classList.add("drag")});b.addEventListener("dragleave",()=>b.classList.remove("drag"));
-  b.addEventListener("drop",e=>{e.preventDefault();b.classList.remove("drag");const f=[...(e.dataTransfer?.files||[])].find(x=>x.type.startsWith("image/"));if(f)fn(f)})});
-document.addEventListener("paste",e=>{const f=[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith("image/"));if(!f)return;e.preventDefault();($("iKm").value||!$("iLitros").value?porTalao:porKm)(f)});
+  b.addEventListener("drop",e=>{e.preventDefault();b.classList.remove("drag");const f=[...(e.dataTransfer?.files||[])].find(x=>x.type.startsWith("image/")||(fn===porTalao&&ehPdf(x)));if(f)fn(f)})});
+document.addEventListener("paste",e=>{const f=[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith("image/")||ehPdf(x));if(!f)return;e.preventDefault();(ehPdf(f)||$("iKm").value||!$("iLitros").value?porTalao:porKm)(f)});
 
 /* ---------- Posto: os mais perto da localização atual ---------- */
 const dist=(a,b)=>{const R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r,h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
