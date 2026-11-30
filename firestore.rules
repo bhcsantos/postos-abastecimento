@@ -41,6 +41,16 @@ service cloud.firestore {
       allow update: if signedIn() && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n == resource.data.n + 1;
     }
 
+    // Amostras de talões/faturas que o site não conseguiu ler, enviadas pelo utilizador com autorização explícita.
+    // Só os administradores leem e apagam; ficheiro em base64 com menos de ~900 KB.
+    match /amostras/{id} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'nome', 'tipo', 'dados', 'texto', 'marca', 'tamanho', 'criado'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.dados is string && request.resource.data.dados.size() < 950000;
+      allow read, delete: if isAdmin();
+    }
+
     // Lista de administradores: criada à mão na consola (documento com o UID do administrador).
     match /admins/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;

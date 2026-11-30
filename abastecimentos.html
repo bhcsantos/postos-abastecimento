@@ -124,6 +124,8 @@ a{color:var(--accent)}
 @media (max-width:560px){.ocrbox{grid-template-columns:1fr}}
 .shot{display:grid;gap:6px;justify-items:start;border:1px dashed var(--line);border-radius:10px;padding:12px;background:var(--bg)}
 .shot input[type=file]{display:none}
+.amostra{display:grid;gap:6px;justify-self:stretch;border:1px solid #d97a00;border-radius:8px;padding:10px;background:var(--surface);font-size:.86rem}.amostra .aviso{color:#b35c00}.amostra .ok{color:var(--good)}
+@media (prefers-color-scheme:dark){.amostra .aviso{color:#f0a35a}}
 .shot.drag{border-color:var(--accent);background:var(--accent-soft)}
 .shot .st{font-size:.84rem;color:var(--muted)}
 .shot .st.ok{color:var(--good)} .shot .st.err{color:var(--bad)}
@@ -168,7 +170,7 @@ input[type=date]{font:inherit;padding:10px 12px;border:1px solid var(--line);bor
       <h2 id="formTitle">Registar abastecimento</h2>
       <p>Tire uma foto ao talão e outra ao conta-quilómetros, ou escolha fotos ou o PDF da fatura que já tenha no telemóvel ou no computador (para preencher mais tarde): o site lê os valores e preenche o formulário. As fotos e os PDF são lidos só no seu telemóvel ou computador e descartados logo a seguir; nunca são enviados nem guardados. Confirme os valores antes de gravar.</p>
       <div class="ocrbox">
-        <div class="shot" data-kind="talao"><strong>1. Talão</strong><div class="row"><label class="btn ghost sm" for="fTalao">📷 Fotografar</label><label class="btn ghost sm" for="fTalaoF">📁 Escolher ficheiro</label></div><input type="file" id="fTalao" accept="image/*" capture="environment"><input type="file" id="fTalaoF" accept="image/*,application/pdf,.pdf"><span class="st" id="sTalao">Litros, preço por litro, total e data. Aceita fotos e PDF (ex.: fatura recebida por email). No computador, pode arrastar o ficheiro para aqui.</span></div>
+        <div class="shot" data-kind="talao"><strong>1. Talão</strong><div class="row"><label class="btn ghost sm" for="fTalao">📷 Fotografar</label><label class="btn ghost sm" for="fTalaoF">📁 Escolher ficheiro</label></div><input type="file" id="fTalao" accept="image/*" capture="environment"><input type="file" id="fTalaoF" accept="image/*,application/pdf,.pdf"><div class="amostra" id="amostra" hidden></div><span class="st" id="sTalao">Litros, preço por litro, total e data. Aceita fotos e PDF (ex.: fatura recebida por email). No computador, pode arrastar o ficheiro para aqui.</span></div>
         <div class="shot" data-kind="km"><strong>2. Conta-quilómetros</strong><div class="row"><label class="btn ghost sm" for="fKm">📷 Fotografar</label><label class="btn ghost sm" for="fKmF">📁 Escolher ficheiro</label></div><input type="file" id="fKm" accept="image/*" capture="environment"><input type="file" id="fKmF" accept="image/*"><span class="st" id="sKm">Os km totais do painel.</span></div>
       </div>
       <div class="grid3">
@@ -326,10 +328,38 @@ async function porTalao(f){if(!f)return;const st=$("sTalao");
     if(r.data){$("iData").value=r.data;lidos.push("data")}
     else if(f.lastModified&&Date.now()-f.lastModified>36e5){const d=new Date(f.lastModified);$("iData").value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;lidos.push("data da foto")}
     $("iDesc").value=r.desconto||"";if(r.desconto)lidos.push("desconto");marcaTalao=r.marca||null;if(marcaTalao)lidos.push("marca "+marcaTalao);if(r.fuel){if(![...$("iFuel").options].some(o=>+o.value===r.fuel)){$("iFuel").insertAdjacentHTML("beforeend",`<option value="${r.fuel}">${FN[r.fuel]} (não está no perfil)</option>`);lidos.push(`combustível ${FN[r.fuel]}, que não está no perfil do carro`)}else lidos.push("combustível");$("iFuel").value=r.fuel}
+    const principais=[r.litros,r.preco,r.total].filter(Boolean).length;
+    if(principais<2)oferecerAmostra(f,texto,r.marca);else fecharAmostra();
     st.className="st "+(lidos.length>=3&&conf>=50?"ok":"err");
     st.textContent=lidos.length?`Lido: ${lidos.join(", ")}${conf<50?" (foto pouco legível: confirme os valores)":""}.${lidos.length<3?" Complete o que falta à mão ou tire outra foto, com o talão direito e bem iluminado.":""}`:"Não consegui ler o talão. Tire outra foto, mais perto, direita e com boa luz, ou escreva os valores à mão.";
     validar();
-  }catch(err){st.className="st err";st.textContent=err.message||"Não foi possível ler a foto."}};
+  }catch(err){st.className="st err";st.textContent=err.message||"Não foi possível ler a foto.";oferecerAmostra(f,"",null)}};
+/* ---------- Enviar ao programador um talão que não foi possível ler (só com autorização) ---------- */
+let amostra=null;
+function fecharAmostra(){amostra=null;const b=$("amostra");b.hidden=true;b.innerHTML=""}
+function oferecerAmostra(f,texto,marca){
+  amostra={f,texto,marca};const b=$("amostra");b.hidden=false;
+  b.innerHTML=`<strong>Não consegui ler bem este ${ehPdf(f)?"PDF":"talão"}.</strong>
+    <span>Pode enviá-lo ao programador do site para melhorar a leitura dos talões deste posto (e de outros iguais)?</span>
+    <span class="aviso">⚠ Tudo o que estiver no ficheiro fica visível para o programador do site: por exemplo NIF, nome, morada, número de cartão ou matrícula. O ficheiro é usado só para melhorar a leitura de talões e é apagado depois. Se preferir, tape esses dados antes de enviar.</span>
+    <div class="row"><button type="button" class="btn sm" id="amSim">Enviar ao programador</button><button type="button" class="btn ghost sm" id="amNao">Não enviar</button></div><span class="msg" id="amMsg"></span>`;
+  $("amNao").onclick=fecharAmostra;
+  $("amSim").onclick=enviarAmostra;
+}
+async function enviarAmostra(){
+  if(!amostra)return;const m=$("amMsg"),{f,texto,marca}=amostra;$("amSim").disabled=true;m.className="msg";m.textContent="A enviar…";
+  try{
+    let blob=f,tipo=f.type||(ehPdf(f)?"application/pdf":"image/jpeg");
+    /* fotos: reduz para caber (até ~1600 px, JPEG); PDF: tal como está, até 650 KB */
+    if(!ehPdf(f)){const url=URL.createObjectURL(f);try{const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=url});
+      const k=Math.min(1,1600/Math.max(img.width,img.height)),cv=document.createElement("canvas");cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);
+      cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",0.7));tipo="image/jpeg";cv.width=cv.height=1}finally{URL.revokeObjectURL(url)}}
+    if(blob.size>650000){m.className="msg err";m.textContent="O ficheiro é grande demais para enviar (máximo 650 KB).";$("amSim").disabled=false;return}
+    const b64=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=ko;r.readAsDataURL(blob)});
+    await A.sendSample({nome:(f.name||"talao").slice(0,80),tipo,dados:b64,texto:String(texto||"").slice(0,5000),marca:marca||"",tamanho:blob.size});
+    amostra=null;$("amostra").innerHTML=`<span class="ok">✓ Enviado. Obrigado! O ficheiro vai ser usado só para melhorar a leitura de talões e apagado depois.</span>`;
+  }catch(e){m.className="msg err";m.textContent="Não foi possível enviar: "+A.msg(e);$("amSim").disabled=false}
+}
 async function porKm(f){if(!f)return;const st=$("sKm");
   try{const {texto}=await lerTexto(f,true,st);const km=lerKm(texto);
     if(km){$("iKm").value=km;st.className="st ok";st.textContent=`Lido: ${km.toLocaleString("pt-PT")} km. Confirme no painel.`}
@@ -428,7 +458,7 @@ function validar(){
 $("iFuel").addEventListener("change",()=>{perto=[];$("iPosto").innerHTML=`<option value="">— Escolha o posto (use a localização) —</option>`;validar()});
 
 /* ---------- Gravar, editar, apagar ---------- */
-function limparForm(){editId=null;$("formTitle").textContent="Registar abastecimento";$("editLine").hidden=true;$("iPostoQ").value="";["iKm","iLitros","iPreco","iTotal","iDesc"].forEach(id=>$(id).value="");marcaTalao=null;$("iData").value=hoje();$("iCheio").checked=true;$("sTalao").className=$("sKm").className="st";$("sTalao").textContent="Litros, preço por litro, total e data.";$("sKm").textContent="Os km totais do painel.";validar()}
+function limparForm(){fecharAmostra();editId=null;$("formTitle").textContent="Registar abastecimento";$("editLine").hidden=true;$("iPostoQ").value="";["iKm","iLitros","iPreco","iTotal","iDesc"].forEach(id=>$(id).value="");marcaTalao=null;$("iData").value=hoje();$("iCheio").checked=true;$("sTalao").className=$("sKm").className="st";$("sTalao").textContent="Litros, preço por litro, total e data.";$("sKm").textContent="Os km totais do painel.";validar()}
 $("btnClear").onclick=limparForm;
 $("btnAdd").onclick=()=>{limparForm();$("novo").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("iLitros").focus({preventScroll:true}),400)};
 $("btnSave").onclick=async()=>{

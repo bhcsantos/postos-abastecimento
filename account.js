@@ -182,6 +182,10 @@ const A = {
     const s = await getDocs(query(collection(db, "pedidos"), orderBy("criado", "desc")));
     return s.docs.map(d => ({ id: d.id, ...d.data() }));
   },
+  /* Amostras de talões/faturas que não foi possível ler, enviadas com autorização do utilizador para melhorar a leitura (só os administradores as leem) */
+  async sendSample(x) { if (!this.user) throw { code: "auth/required" }; return addDoc(collection(db, "amostras"), { ...x, uid: this.user.uid, criado: serverTimestamp() }) },
+  async listSamples() { const s = await getDocs(query(collection(db, "amostras"), orderBy("criado", "desc"))); return s.docs.map(d => ({ id: d.id, ...d.data() })) },
+  async deleteSample(id) { return deleteDoc(doc(db, "amostras", id)) },
   async setRequestState(id, estado, resposta) { await updateDoc(doc(db, "pedidos", id), resposta != null ? { estado, resposta } : { estado }); this._novosT = 0; this.checkNovos() },
   /* Administradores: número de pedidos de funcionalidades ainda por ver (estado "novo"), no topo de todas as páginas */
   async checkNovos() {

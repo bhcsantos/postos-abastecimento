@@ -228,6 +228,16 @@ def main():
         if upd and not DRY:
             ref.update(upd)
 
+    # 4) talões/faturas enviados para melhorar a leitura
+    for d in db.collection("amostras").stream():
+        x = d.to_dict()
+        if x.get("notificado"): continue
+        for aid in admins:
+            t = f"Talão por ler enviado ({x.get('marca') or 'marca desconhecida'})"
+            mail.enviar(email_de(aid), "Postos: " + t, f"Ficheiro: {x.get('nome')} ({round((x.get('tamanho') or 0)/1024)} KB). Veja-o e apague-o na página de administração.", SITE + "admin.html")
+            push.enviar(aid, users.get(aid), t, x.get("nome") or "", SITE + "admin.html")
+        if not DRY: d.reference.update({"notificado": True})
+
     mail.fechar()
     print(f"Emails enviados: {mail.n} · notificações push: {push.n}")
 

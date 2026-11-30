@@ -80,6 +80,11 @@ a{color:var(--accent)}
   <header><h1>Pedidos de funcionalidades</h1><p class="sub" id="sub">A verificar o acesso…</p></header>
   <div class="row" id="filters" hidden><label class="f" style="flex-direction:row">Mostrar <select id="fState"><option value="">Todos</option><option value="novo">Recebidos</option><option value="analise">Em análise</option><option value="feito">Feitos</option><option value="recusado">Recusados</option></select></label></div>
   <div id="list" class="list"></div>
+  <section class="card" id="amostrasBox" hidden>
+    <h2>Talões e faturas que o site não conseguiu ler</h2>
+    <p class="muted" style="margin:0">Enviados pelos utilizadores, com autorização, para melhorar a leitura. Descarregue, use para afinar a leitura e apague. Podem conter dados pessoais (NIF, nome, morada).</p>
+    <div id="amostras" class="list"></div>
+  </section>
   <section class="card" id="howto" hidden>
     <h2>Como dar acesso a esta página</h2>
     <p>Esta página só mostra os pedidos a administradores. Para se tornar administrador:</p>
@@ -114,10 +119,19 @@ function render(){
     try{await A.setRequestState(id,e,r);Object.assign(all.find(x=>x.id===id),{estado:e,resposta:r});c.querySelector("[data-msg]").textContent="Guardado."}catch(err){c.querySelector("[data-msg]").textContent=A.msg(err)}});
 }
 $("fState").onchange=render;
+async function renderAmostras(){
+  let l=[];try{l=await A.listSamples()}catch(e){return}
+  $("amostrasBox").hidden=false;
+  $("amostras").innerHTML=l.length?l.map(x=>`<div class="card" data-am="${esc(x.id)}" style="gap:6px">
+    <div class="row" style="justify-content:space-between"><strong>${esc(x.marca||"Marca desconhecida")} · ${esc(x.nome||"")}</strong><span class="muted">${x.criado?new Date(x.criado.seconds*1000).toLocaleString("pt-PT"):""} · ${Math.round((x.tamanho||0)/1024)} KB</span></div>
+    ${x.texto?`<details><summary>Texto que o site conseguiu tirar</summary><pre style="white-space:pre-wrap;font-size:.8rem;margin:6px 0 0">${esc(x.texto)}</pre></details>`:""}
+    <div class="row"><a class="btn ghost" download="${esc(x.nome||"talao")}" href="data:${esc(x.tipo)};base64,${x.dados}">Descarregar</a><button type="button" class="btn ghost" data-amdel="${esc(x.id)}">Apagar</button></div></div>`).join(""):`<p class="muted">Não há ficheiros enviados.</p>`;
+  $("amostras").querySelectorAll("[data-amdel]").forEach(b=>b.onclick=async()=>{if(!confirm("Apagar este ficheiro de vez?"))return;try{await A.deleteSample(b.dataset.amdel);renderAmostras()}catch(e){alert(A.msg(e))}});
+}
 A.ready.then(async()=>{
   if(!A.user){$("sub").innerHTML='Precisa de <a href="conta.html?voltar=admin.html">entrar</a> primeiro.';return}
   if(!(await A.isAdmin())){$("sub").textContent="A sua conta ainda não é administradora.";$("howto").hidden=false;$("myUid").textContent=A.user.uid;return}
-  try{all=await A.allRequests();$("sub").textContent=`${all.length} ${all.length===1?"pedido":"pedidos"}, do mais recente para o mais antigo.`;$("filters").hidden=false;render()}catch(e){$("sub").textContent=A.msg(e)}
+  try{all=await A.allRequests();$("sub").textContent=`${all.length} ${all.length===1?"pedido":"pedidos"}, do mais recente para o mais antigo.`;$("filters").hidden=false;render();renderAmostras()}catch(e){$("sub").textContent=A.msg(e)}
 });
 </script>
 </body>
