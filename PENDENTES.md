@@ -12,5 +12,5 @@ Nenhuma de momento.
 
 ## Descontos por confirmar ou acrescentar
 
-13. **Outras marcas,** quando houver ligações: Prio, Intermarché, Shell, Auchan (carregamentos), Pingo Doce (postos próprios), etc. Já feitas: Moeve e Petroprix.
+13. **Outras marcas,** quando houver ligações: Prio, Intermarché, Shell, Auchan (carregamentos), Pingo Doce (postos próprios), etc. Já feitas: Moeve, Petroprix e Shell (V-Power Weekend). Prio: sem descontos por litro para particulares (só cartão de frota para empresas e o "Amigo Chama Amigo" de 3 € na app).
 

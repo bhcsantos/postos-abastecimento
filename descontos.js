@@ -44,9 +44,10 @@
       return true;
     },
     /* Melhor cenário: final = na bomba − desconto imediato; efetivo = final − saldo */
-    apply(brand,fuel,price){
+    /* id: número do posto na DGEG (para campanhas só em alguns postos, campo "postos"); sem id, conta como possível */
+    apply(brand,fuel,price,id){
       const b=norm(brand), ft=fuelType(fuel||"");
-      let rs=this.rules().filter(r=>!r.carregamento&&(r.marcas||[]).map(norm).includes(b)&&(!r.tipos||r.tipos.includes(ft))&&(!r.combustiveis||r.combustiveis.map(canon).includes(canon(fuel))));
+      let rs=this.rules().filter(r=>!r.carregamento&&(!r.postos||id==null||r.postos.includes(+id))&&(r.marcas||[]).map(norm).includes(b)&&(!r.tipos||r.tipos.includes(ft))&&(!r.combustiveis||r.combustiveis.map(canon).includes(canon(fuel))));
       if(!rs.length)return{price,final:price,efetivo:price,direto:0,saldo:0,regras:[]};
       /* Cashback em percentagem (ex.: 5% ao pagar com MB WAY): passa a cêntimos por litro com o preço deste posto */
       rs=rs.map(r=>r.percSaldo?{...r,saldo:(r.saldo||0)+price*r.percSaldo}:r);
@@ -68,12 +69,12 @@
     /* Próximo dia (até 31) em que um desconto com dias marcados vale */
     proximoDia(r){const d=new Date();for(let i=0;i<32;i++){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i,12);if(this.hoje(r,x))return x}return null},
     /* O que mais pode poupar nesta marca: cartões que ainda não tem, e os seus descontos que só valem noutros dias */
-    mais(brand,fuel,price,ev){
+    mais(brand,fuel,price,ev,id){
       if(!this.data)return{extra:[],outrosDias:[]};
       const b=norm(brand), ft=ev?null:fuelType(fuel||""), t=today();
-      const serve=r=>!!r.carregamento===!!ev&&(r.marcas||[]).map(norm).includes(b)&&(ev||((!r.tipos||r.tipos.includes(ft))&&(!r.combustiveis||r.combustiveis.map(canon).includes(canon(fuel)))))&&(!r.fim||r.fim>=t)&&(!r.inicio||r.inicio<=t);
+      const serve=r=>!!r.carregamento===!!ev&&(!r.postos||id==null||r.postos.includes(+id))&&(r.marcas||[]).map(norm).includes(b)&&(ev||((!r.tipos||r.tipos.includes(ft))&&(!r.combustiveis||r.combustiveis.map(canon).includes(canon(fuel)))))&&(!r.fim||r.fim>=t)&&(!r.inicio||r.inicio<=t);
       const val=a=>ev?(a.perc||0):(a.direto+a.saldo);
-      const calc=(progs,dia)=>this.simular(progs,dia,()=>ev?this.applyEv(brand,1):this.apply(brand,fuel,price));
+      const calc=(progs,dia)=>this.simular(progs,dia,()=>ev?this.applyEv(brand,1):this.apply(brand,fuel,price,id));
       const meus=this.prefs.programas, has=new Set(meus), extra=new Map(), outrosDias=[];
       for(const r of this.data.descontos.filter(serve)){
         const falta=(r.requer||[]).filter(x=>!has.has(x));
@@ -86,8 +87,8 @@
       }
       return{extra:[...extra.values()].sort((x,y)=>y.ganho-x.ganho).slice(0,8),outrosDias};
     },
-    renderMais(brand,fuel,price,ev){
-      const m=this.mais(brand,fuel,price,ev);
+    renderMais(brand,fuel,price,ev,id){
+      const m=this.mais(brand,fuel,price,ev,id);
       if(!m.extra.length&&!m.outrosDias.length)return"";
       const fmt=v=>ev?`+${Math.round(v*100)}% em saldo`:`+${cent(v)}/litro`;
       const own=r=>ev?`${Math.round((r.percSaldo||0)*100)}% em saldo`:[r.direto?`${cent(r.direto)} na hora`:"",r.saldo?`${cent(r.saldo)} em ${esc(r.saldoOnde||"saldo")}`:""].filter(Boolean).join(" + ");

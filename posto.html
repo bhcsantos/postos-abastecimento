@@ -233,17 +233,17 @@ async function main(){
       <h2>Combustíveis e preços</h2>
       <div class="tablewrap"><table>
         <thead><tr><th>Combustível</th><th class="num">Preço por litro</th><th class="num">Com os seus descontos</th><th class="num">Média no concelho</th><th class="num">Posição no concelho</th><th>Atualizado</th></tr></thead>
-        <tbody>${fuels.map((c,i)=>`<tr><td data-l="Combustível"><span style="display:inline-flex;align-items:center;gap:8px">${fuelBadge(c.name,26)}${esc(c.name)}</span></td><td data-l="Preço por litro" class="num price">${eur(c.price)}</td><td data-l="Com os seus descontos" class="num">${(()=>{const a=Discounts.apply(p.Marca,c.name,c.price);return a.regras.length?`${eur(a.final)}<small class="mut cheaper">${Discounts.resumo(a)}${a.saldo?` · custo real ${eur(a.efetivo)}`:""}</small>`:`<span class="skel">—</span>`})()}</td><td data-l="Média no concelho" class="num" id="avg${i}"><span class="skel">…</span></td><td data-l="Posição no concelho" class="num" id="rank${i}"><span class="skel">…</span></td><td data-l="Atualizado">${fmtDate(c.date)}</td></tr>`).join("")
+        <tbody>${fuels.map((c,i)=>`<tr><td data-l="Combustível"><span style="display:inline-flex;align-items:center;gap:8px">${fuelBadge(c.name,26)}${esc(c.name)}</span></td><td data-l="Preço por litro" class="num price">${eur(c.price)}</td><td data-l="Com os seus descontos" class="num">${(()=>{const a=Discounts.apply(p.Marca,c.name,c.price,id);return a.regras.length?`${eur(a.final)}<small class="mut cheaper">${Discounts.resumo(a)}${a.saldo?` · custo real ${eur(a.efetivo)}`:""}</small>`:`<span class="skel">—</span>`})()}</td><td data-l="Média no concelho" class="num" id="avg${i}"><span class="skel">…</span></td><td data-l="Posição no concelho" class="num" id="rank${i}"><span class="skel">…</span></td><td data-l="Atualizado">${fmtDate(c.date)}</td></tr>`).join("")
           || `<tr><td colspan="6">Este posto não tem preços publicados.</td></tr>`}</tbody>
       </table></div>
       ${(()=>{
         /* O seu desconto, explicado por combustível (os que têm as mesmas regras ficam juntos) */
-        const g=new Map();fuels.forEach(c=>{const a=Discounts.apply(p.Marca,c.name,c.price);if(!a.regras.length)return;const k=a.regras.map(r=>r.id).join();if(!g.has(k))g.set(k,{a,names:[]});g.get(k).names.push(c.name)});
+        const g=new Map();fuels.forEach(c=>{const a=Discounts.apply(p.Marca,c.name,c.price,id);if(!a.regras.length)return;const k=a.regras.map(r=>r.id).join();if(!g.has(k))g.set(k,{a,names:[]});g.get(k).names.push(c.name)});
         const mine=[...g.values()].map(x=>`<details class="discd" style="margin:10px 0 0"${g.size===1?" open":""}><summary>O seu desconto${g.size>1?` em ${esc(x.names.join(", "))}`:""}: ${Discounts.describe(x.a)}</summary>${Discounts.explain(x.a)}</details>`).join("");
         /* Como poupar mais: para o combustível que usa (o escolhido na página principal), ou o primeiro */
         const pref=Object.keys(FUEL_ID).find(n=>FUEL_ID[n]===+store.get("pp-fuel",0)&&fuels.some(c=>c.name===n));
         const f=fuels.find(c=>c.name===pref)||fuels.find(c=>/gas[óo]leo simples/i.test(c.name))||fuels[0];
-        const more=f?Discounts.renderMais(p.Marca,f.name,f.price):"";
+        const more=f?Discounts.renderMais(p.Marca,f.name,f.price,false,id):"";
         return mine+(more?`<details class="discd" style="margin:10px 0 0" open><summary>Como poupar mais neste posto (${esc(f.name)})</summary>${more}</details>`:"");
       })()}
       <p class="note" style="margin:10px 0 0"><button type="button" class="discbtn" id="discBtn" style="margin-bottom:8px"></button><br>A média e a posição comparam com os postos do mesmo concelho que vendem esse combustível (1.º = o mais barato).</p>

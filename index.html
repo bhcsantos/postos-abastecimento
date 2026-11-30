@@ -325,7 +325,7 @@ const setFuel=id=>setFuels([id]);
 function pick(s){
   let best=null;
   for(const [f,price] of Object.entries(s.o||{[fuelId]:s.price})){
-    const velho=!!(s.ov?s.ov[f]:s.velho), dc=Discounts.apply(s.b,FUEL_NAME[f],price);
+    const velho=!!(s.ov?s.ov[f]:s.velho), dc=Discounts.apply(s.b,FUEL_NAME[f],price,s.id);
     const r={...dc,f:+f,velho}; if(!best||(r.velho-best.velho||r.efetivo-best.efetivo)<0)best=r;
   }
   return best;

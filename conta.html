@@ -364,11 +364,11 @@ const eur=v=>v.toFixed(3).replace(".",",")+" €";
 const pnum=v=>parseFloat(String(v).replace(/[^\d,.-]/g,"").replace(",","."));
 async function ficha(id){
   const m=fichas.get(id); if(m&&Date.now()-m.t<15*60e3)return m.p;
-  if(!m){try{const s=JSON.parse(localStorage.getItem("pp-p1:"+id));if(s&&s.p)fichas.set(id,{p:s.p,t:0})}catch(e){}}
+  if(!m){try{const s=JSON.parse(localStorage.getItem("pp-p1:"+id));if(s&&s.p){s.p._id=+id;fichas.set(id,{p:s.p,t:0})}}catch(e){}}
   let p=null;
   try{const r=await fetch(`https://mobie-proxy.bhcsantos.workers.dev/dgeg/GetDadosPosto?id=${id}`);if(r.ok){const j=await r.json();if(j.status)p=j.resultado}}catch(e){}
   if(!p)try{const r=await fetch(`https://precoscombustiveis.dgeg.gov.pt/api/PrecoComb/GetDadosPosto?id=${id}`);if(r.ok){const j=await r.json();if(j.status)p=j.resultado}}catch(e){}
-  if(p){if(/^cepsa$/i.test(String(p.Marca||"").trim()))p.Marca="MOEVE";fichas.set(id,{p,t:Date.now()})}
+  if(p){if(/^cepsa$/i.test(String(p.Marca||"").trim()))p.Marca="MOEVE";p._id=+id;fichas.set(id,{p,t:Date.now()})}
   return(fichas.get(id)||{}).p||null;
 }
 let favSeq=0; const favOpen=new Set();
@@ -390,7 +390,7 @@ async function renderFavs(){
   const isOld=c=>Date.now()-new Date(String(c.DataAtualizacao||"").replace(" ","T"))>10*864e5;
   /* Preço de um combustível num posto: na bomba, paga e custo real (com os cartões) */
   const val=(p,fid)=>{const c=(p.Combustiveis||[]).find(x=>x.TipoCombustivel===FICHA_NOME[fid]);if(!c)return null;const pr=pnum(c.Preco);
-    const a=window.Discounts&&Discounts.data?Discounts.apply(p.Marca,FICHA_NOME[fid],pr):{final:pr,efetivo:pr,regras:[]};return{c,pr,a,velho:isOld(c)}};
+    const a=window.Discounts&&Discounts.data?Discounts.apply(p.Marca,FICHA_NOME[fid],pr,p._id):{final:pr,efetivo:pr,regras:[]};return{c,pr,a,velho:isOld(c)}};
   /* Uma linha por posto; ao tocar abre os preços de todos os combustíveis do perfil, o custo de atestar, a morada, a ficha e "Retirar" */
   const row=(o,key,valor,detalhe,cls="",aviso="")=>`<details class="favd${cls}" data-fid="${esc(key)}"${favOpen.has(key)?" open":""}><summary><span class="fn">${esc(o.x.t)}${aviso?`<span class="fwarn">${aviso}</span>`:""}</span><span class="fv">${valor}</span></summary>
     <div class="fdet"><span class="muted">${esc(o.x.sub||"")}</span>${detalhe}<div class="row"><a href="posto.html?id=${esc(o.x.id)}">Abrir ficha</a><button type="button" class="btn ghost" data-rmf="${o.i}">Retirar</button></div></div></details>`;

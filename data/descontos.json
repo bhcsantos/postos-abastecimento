@@ -7,6 +7,7 @@
   "Alves Bandeira",
   "Moeve",
   "Petroprix",
+  "Shell",
   "Meios de pagamento",
   "Operadoras de telecomunicações",
   "Seguros e bancos",
@@ -778,6 +779,20 @@
     "black"
    ],
    "fonte": "https://petroprix.pt/black-weekend-2026/"
+  },
+  {
+   "id": "shell-first",
+   "nome": "Shell — programa Shell First Loyalty (cartão ou app)",
+   "grupo": "Shell",
+   "marca": "SHELL",
+   "pesquisa": [
+    "shell",
+    "first",
+    "loyalty",
+    "v-power",
+    "disa"
+   ],
+   "fonte": "https://cdn.sanity.io/files/vhzx0u3q/production/c2ee425add3e67c2d48b8b7050c4bf3dd5cedd9f.pdf"
   }
  ],
  "descontos": [
@@ -6420,6 +6435,83 @@
     "GPL Auto"
    ],
    "nota": ""
+  },
+  {
+   "id": "shell-vpower-weekend",
+   "titulo": "Shell V-Power Weekend",
+   "marcas": [
+    "SHELL"
+   ],
+   "combustiveis": [
+    "Gasóleo especial",
+    "Gasolina 95 especial",
+    "Gasolina 98 especial"
+   ],
+   "requer": [
+    "shell-first"
+   ],
+   "exclui": [],
+   "direto": 0.14,
+   "saldo": 0,
+   "cumulativo": false,
+   "diasSemana": [
+    0,
+    6
+   ],
+   "quando": "ao fim de semana",
+   "inicio": "2026-05-09",
+   "fim": "2026-12-31",
+   "postos": [
+    94281,
+    94647,
+    93078,
+    93077,
+    93228,
+    93229,
+    93231,
+    93232,
+    93234,
+    93238,
+    93235,
+    70728,
+    93233,
+    93236,
+    93237,
+    93230,
+    93284,
+    93294,
+    93416,
+    93398,
+    93410,
+    93597,
+    93286,
+    94668,
+    94513,
+    93904,
+    94450,
+    79729,
+    65570,
+    92155,
+    77565,
+    93317,
+    70270,
+    71275,
+    93048,
+    93334,
+    93335,
+    67040,
+    93051,
+    81644
+   ],
+   "condicoes": "Aos sábados e domingos, 14 cênt./litro de desconto nos combustíveis aditivados Shell V-Power (Diesel, Gasolina 95 e Gasolina 98 Racing), nos 40 postos Shell aderentes (geridos pela DISA). Não acumula com os descontos habituais do Shell First Loyalty.",
+   "comoUsar": "Seja membro do Shell First Loyalty (ou adira no posto antes de pagar) e identifique-se com o cartão ou a app ao pagar.",
+   "limite": "Até 100 litros por fim de semana (sábado e domingo). Não vale com cartões frota nem a pagar no terminal da bomba (exceto em 10 postos: Amarante, Constituição, Moure, Cartaxo, Terrugem, Frades, Bouro, Pombal e Vilar de Andorinho).",
+   "fonte": "https://cdn.sanity.io/files/vhzx0u3q/production/c2ee425add3e67c2d48b8b7050c4bf3dd5cedd9f.pdf",
+   "fontes": [
+    "https://cdn.sanity.io/files/vhzx0u3q/production/c2ee425add3e67c2d48b8b7050c4bf3dd5cedd9f.pdf"
+   ],
+   "verificado": "2026-11-30",
+   "estado": "confirmado"
   }
  ],
  "fontesGerais": [
