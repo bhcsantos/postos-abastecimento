@@ -31,6 +31,14 @@ jobs:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
         run: python scripts/notificacoes.py ${{ inputs.teste && '--teste-push' || '' }}
+      - name: Faturas recebidas por email
+        if: ${{ !inputs.teste }}
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: python scripts/faturas_email.py
+        continue-on-error: true
       - name: Gravar a chave pública das notificações (se mudou)
         run: |
           git config user.name "avisos-bot"

@@ -1,2 +1,5 @@
 firebase-admin
 pywebpush
+pypdf
+pytesseract
+Pillow

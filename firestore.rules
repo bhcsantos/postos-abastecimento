@@ -17,7 +17,7 @@ service cloud.firestore {
     match /users/{uid}/abastecimentos/{id} {
       allow read, delete: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['perfil', 'data', 'km', 'litros', 'precoLitro', 'total', 'desconto', 'combustivel', 'posto', 'esperado', 'cheio', 'nota', 'criado']);
+        && request.resource.data.keys().hasOnly(['perfil', 'data', 'km', 'litros', 'precoLitro', 'total', 'desconto', 'combustivel', 'posto', 'esperado', 'cheio', 'nota', 'criado', 'pendente', 'origem', 'avisos']);
     }
 
     // Pedidos de funcionalidades: qualquer utilizador com sessão cria; só o autor e os administradores leem.

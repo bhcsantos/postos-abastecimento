@@ -1,0 +1,310 @@
+"""Faturas enviadas por email: lê a caixa do Gmail do site, cria abastecimentos "pendentes" e responde ao utilizador.
+
+O utilizador reencaminha a fatura (PDF, foto, ou o próprio email da fatura) para <GMAIL_USER com +postos>,
+por exemplo bhcsantos+postos@gmail.com, a partir do email da sua conta no site. Pode escrever os km no
+corpo do email ("km 123456"). Este script (GitHub Actions, junto com os avisos):
+
+  1. procura no Gmail os emails enviados para o endereço +postos;
+  2. identifica a conta pelo remetente;
+  3. lê o anexo (PDF com texto, ou imagem/PDF digitalizado com o Tesseract) ou o texto do email;
+  4. tenta reconhecer o posto (marca + código postal + nome) na lista da DGEG;
+  5. grava em users/{uid}/abastecimentos um registo com pendente=true e os avisos encontrados
+     (valores em falta, contas que não batem certo, km abaixo do último registo…);
+  6. responde ao remetente com o que leu e o que falta confirmar;
+  7. manda o email para o lixo. Os ficheiros não são guardados em lado nenhum.
+
+Segredos: os mesmos dos avisos (FIREBASE_SERVICE_ACCOUNT, GMAIL_USER, GMAIL_APP_PASSWORD).
+"""
+import email, imaplib, io, json, os, re, shutil, smtplib, subprocess, sys, unicodedata, urllib.request
+from datetime import datetime, timedelta, timezone
+from email.header import decode_header, make_header
+from email.message import EmailMessage
+from email.utils import parseaddr
+
+SITE = "https://bhcsantos.github.io/postos-abastecimento/"
+DGEG = "https://precoscombustiveis.dgeg.gov.pt/api/PrecoComb/PesquisarPostos"
+FUELS = {2101: "Gasóleo simples", 2105: "Gasóleo especial", 3201: "Gasolina 95 simples",
+         3205: "Gasolina 95 especial", 3405: "Gasolina 98 especial", 1120: "GPL Auto"}
+MARCAS = ["REPSOL", "GALP", "BP", "MOEVE", "CEPSA", "PRIO", "SHELL", "INTERMARCHÉ", "INTERMARCHE", "AUCHAN",
+          "ALVES BANDEIRA", "PETROPRIX", "PINGO DOCE", "LECLERC", "JUMBO", "CONTINENTE"]
+DRY = "--teste" in sys.argv
+
+
+def sem_acentos(s):
+    return unicodedata.normalize("NFD", s).encode("ascii", "ignore").decode()
+
+
+def nr(s):
+    return float(re.sub(r"\s", "", s).replace(",", "."))
+
+
+# ---------- leitura do talão (igual à da página abastecimentos.html) ----------
+def ler_talao(t):
+    T = t.upper().replace("|", " ")
+    T = re.sub(r"(\d)\s*[,.]\s*(\d)", r"\1,\2", T)
+    r = {}
+    m = re.search(r"(\d{1,3},\d{2,3})\s*(L|LT|LTS|LITROS)\b", T) or re.search(r"(QTD|QUANT[A-Z.]*|LITROS|VOLUME|LTS)[^\d\n]{0,15}(\d{1,3},\d{2,3})", T)
+    if m:
+        r["litros"] = nr(m.group(2) if re.search(r"\d", m.group(2) or "") else m.group(1))
+    m = re.search(r"(\d,\d{3})\s*(€|EUR)?\s*/\s*L", T) or re.search(r"(P\.?\s?UNIT[A-Z.]*|PRE[CÇ]O(\s*/\s*L)?|PVP|UNIT[A-Z.]*)[^\d\n]{0,15}(\d,\d{3})", T)
+    if m:
+        r["preco"] = nr(m.group(3) if m.lastindex and m.lastindex >= 3 and m.group(3) else m.group(1))
+    if "preco" not in r:
+        c = [nr(x) for x in re.findall(r"\b(\d,\d{3})\b", T) if 0.7 < nr(x) < 3.5]
+        if c:
+            r["preco"] = c[0]
+    m = re.search(r"(DESC[A-Z.]*|DESCONTO|PROMO[A-Z.]*|CAMPANHA)[^\d\n]{0,30}-?\s*(\d{1,3},\d{2})\b", T)
+    if m and nr(m.group(2)) > 0:
+        r["desconto"] = nr(m.group(2))
+    m = re.search(r"(TOTAL|A\s*PAGAR|VALOR|MONTANTE|PAGO)[^\d\n]{0,20}(\d{1,4},\d{2})\b", T)
+    if m:
+        r["total"] = nr(m.group(2))
+    if "total" not in r:
+        c = [nr(x) for x in re.findall(r"\b(\d{1,4},\d{2})\b", T) if 2 < nr(x) < 500]
+        if c:
+            r["total"] = max(c)
+    m = re.search(r"\b(\d{2})[-/.](\d{2})[-/.](\d{4}|\d{2})\b", T) or re.search(r"\b(\d{4})[-/.](\d{2})[-/.](\d{2})\b", T)
+    if m:
+        a, b, c = m.groups()
+        y, mo, d = (a, b, c) if len(a) == 4 else ("20" + c if len(c) == 2 else c, b, a)
+        if 1 <= int(mo) <= 12 and 1 <= int(d) <= 31 and int(y) >= 2020:
+            r["data"] = f"{y}-{mo}-{d}"
+    adit = re.search(r"ADIT|ULTIMATE|V-?POWER|NEOTECH|EVOLOGIC|\bMAX\b|[ÓO]PTIMA|ACTIVE|ESPECIAL|PREMIUM|PLUS", T)
+    if re.search(r"GPL|AUTOG[AÁ]S", T):
+        r["fuel"] = 1120
+    elif re.search(r"GAS[OÓ]LEO|DIESEL|\bGASOIL", T):
+        r["fuel"] = 2105 if adit else 2101
+    elif re.search(r"98", T) and re.search(r"GASOLINA|SP\s?98|SEM\s*CHUMBO", T):
+        r["fuel"] = 3405
+    elif re.search(r"GASOLINA|SP\s?95|SEM\s*CHUMBO|\b95\b", T):
+        r["fuel"] = 3205 if adit else 3201
+    mk = next((x for x in MARCAS if re.search(r"\b" + re.escape(x) + r"\b", T)), None)
+    if mk:
+        r["marca"] = {"CEPSA": "MOEVE", "INTERMARCHE": "INTERMARCHÉ"}.get(mk, mk)
+    cp = re.search(r"\b(\d{4})-(\d{3})\b", T)
+    if cp:
+        r["cp"] = cp.group(0)
+    if r.get("litros") and r.get("preco") and not r.get("total"):
+        r["total"] = round(r["litros"] * r["preco"] - r.get("desconto", 0), 2)
+    if r.get("litros") and r.get("total") and not r.get("preco"):
+        r["preco"] = round((r["total"] + r.get("desconto", 0)) / r["litros"], 3)
+    if r.get("preco") and r.get("total") and not r.get("litros"):
+        r["litros"] = round((r["total"] + r.get("desconto", 0)) / r["preco"], 2)
+    return r
+
+
+def ler_km(corpo):
+    """Km escritos pelo utilizador no topo do email (antes da mensagem reencaminhada)."""
+    topo = re.split(r"-{3,}\s*(Forwarded|Mensagem encaminhada|Mensagem original|Original Message)|^\s*(De|From):", corpo, flags=re.I | re.M)[0]
+    m = re.search(r"\bkms?\b\s*[:=]?\s*([\d][\d .]{2,9}\d)", topo, re.I) or re.search(r"([\d][\d .]{2,9}\d)\s*kms?\b", topo, re.I)
+    if not m:
+        return None
+    v = int(re.sub(r"[ .]", "", m.group(1)))
+    return v if 100 <= v <= 2_000_000 else None
+
+
+# ---------- anexos ----------
+def texto_pdf(dados):
+    from pypdf import PdfReader
+    try:
+        rd = PdfReader(io.BytesIO(dados))
+        return "\n".join((p.extract_text() or "") for p in rd.pages[:3])
+    except Exception:
+        return ""
+
+
+def tesseract_ok():
+    if shutil.which("tesseract"):
+        return True
+    if DRY:
+        return False
+    subprocess.run(["sudo", "apt-get", "install", "-y", "-qq", "tesseract-ocr", "tesseract-ocr-por"], capture_output=True)
+    return bool(shutil.which("tesseract"))
+
+
+def texto_imagem(dados):
+    if not tesseract_ok():
+        return ""
+    import pytesseract
+    from PIL import Image, ImageOps
+    img = ImageOps.exif_transpose(Image.open(io.BytesIO(dados))).convert("L")
+    if max(img.size) > 2000:
+        img.thumbnail((2000, 2000))
+    return pytesseract.image_to_string(img, lang="por")
+
+
+def texto_pdf_digitalizado(dados):
+    """PDF sem texto: converte a 1.ª página em imagem (pdftoppm) e lê-a."""
+    if not shutil.which("pdftoppm") and not DRY:
+        subprocess.run(["sudo", "apt-get", "install", "-y", "-qq", "poppler-utils"], capture_output=True)
+    try:
+        p = subprocess.run(["pdftoppm", "-r", "200", "-f", "1", "-l", "1", "-png", "-", "-"], input=dados, capture_output=True, timeout=60)
+        return texto_imagem(p.stdout) if p.stdout else ""
+    except Exception:
+        return ""
+
+
+def corpo_e_anexos(msg):
+    corpo, html, anexos = "", "", []
+    for part in msg.walk():
+        if part.get_content_maintype() == "multipart":
+            continue
+        ct, fn = part.get_content_type(), part.get_filename()
+        dados = part.get_payload(decode=True) or b""
+        if fn or ct in ("application/pdf",) or ct.startswith("image/"):
+            if ct == "application/pdf" or (fn or "").lower().endswith(".pdf"):
+                anexos.append(("pdf", dados))
+            elif ct.startswith("image/"):
+                anexos.append(("img", dados))
+        elif ct == "text/plain":
+            corpo += dados.decode(part.get_content_charset() or "utf-8", "replace") + "\n"
+        elif ct == "text/html":
+            html += dados.decode(part.get_content_charset() or "utf-8", "replace")
+    if not corpo and html:
+        corpo = re.sub(r"<(br|/p|/div|/tr)[^>]*>", "\n", html, flags=re.I)
+        corpo = re.sub(r"<[^>]+>", " ", corpo)
+        corpo = re.sub(r"&nbsp;", " ", corpo)
+    return corpo, anexos
+
+
+# ---------- posto: marca + código postal + nome ----------
+_postos = {}
+
+
+def postos(fid):
+    if fid not in _postos:
+        try:
+            with urllib.request.urlopen(urllib.request.Request(f"{DGEG}?idsTiposComb={fid}&qtdPorPagina=5000&pagina=1", headers={"User-Agent": "postos-abastecimento (faturas)"}), timeout=60) as r:
+                _postos[fid] = json.load(r).get("resultado") or []
+        except Exception:
+            _postos[fid] = []
+    return _postos[fid]
+
+
+def adivinhar_posto(r, texto, fid):
+    if not r.get("marca"):
+        return None
+    marca = r["marca"]
+    cand = [x for x in postos(fid) if {"CEPSA": "MOEVE"}.get(str(x.get("Marca", "")).strip().upper(), str(x.get("Marca", "")).strip().upper()) == marca]
+    if r.get("cp"):
+        mesmo_cp = [x for x in cand if str(x.get("CodPostal", "")).startswith(r["cp"][:4])]
+        cand = mesmo_cp or cand
+    T = set(re.findall(r"[A-Z]{4,}", sem_acentos(texto.upper())))
+    def pont(x):
+        palavras = set(re.findall(r"[A-Z]{4,}", sem_acentos((str(x.get("Nome", "")) + " " + str(x.get("Morada", "")) + " " + str(x.get("Localidade", ""))).upper())))
+        return len(palavras & T) + (3 if r.get("cp") and str(x.get("CodPostal", "")) == r["cp"] else 0)
+    cand = sorted(cand, key=pont, reverse=True)
+    if cand and pont(cand[0]) >= 2 and (len(cand) == 1 or pont(cand[0]) > pont(cand[1])):
+        x = cand[0]
+        return {"id": x["Id"], "nome": str(x["Nome"]).strip(), "marca": marca, "distrito": x.get("Distrito") or ""}
+    return None
+
+
+def eur(v, d=2):
+    return f"{v:.{d}f}".replace(".", ",") + " €"
+
+
+def main():
+    sa_txt, user, pw = os.environ.get("FIREBASE_SERVICE_ACCOUNT"), os.environ.get("GMAIL_USER"), os.environ.get("GMAIL_APP_PASSWORD")
+    if not (sa_txt and user and pw):
+        print("Faltam segredos; nada a fazer."); return
+    alias = user.replace("@", "+postos@", 1)
+    im = imaplib.IMAP4_SSL("imap.gmail.com")
+    im.login(user, pw)
+    im.select("INBOX")
+    typ, data = im.search(None, "X-GM-RAW", f'"to:{alias}"')
+    ids = data[0].split() if typ == "OK" else []
+    print(f"{len(ids)} email(s) para {alias}")
+    if not ids:
+        im.logout(); return
+    import firebase_admin
+    from firebase_admin import credentials, firestore, auth
+    if not firebase_admin._apps:
+        firebase_admin.initialize_app(credentials.Certificate(json.loads(sa_txt)))
+    db = firestore.client()
+    smtp = smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30)
+    smtp.login(user, pw)
+
+    def responder(para, assunto, texto):
+        m = EmailMessage()
+        m["From"], m["To"], m["Subject"] = f"Postos de Abastecimento <{user}>", para, assunto
+        m.set_content(texto + f"\n\nVer e confirmar: {SITE}abastecimentos.html\n\n—\nResposta automática do site Postos de Abastecimento. O anexo não foi guardado.")
+        if DRY:
+            print("[resposta]", para, assunto, "\n", texto)
+        else:
+            smtp.send_message(m)
+
+    for num in ids:
+        typ, md = im.fetch(num, "(RFC822)")
+        msg = email.message_from_bytes(md[0][1])
+        remetente = parseaddr(msg.get("From", ""))[1].lower()
+        assunto = str(make_header(decode_header(msg.get("Subject", ""))))
+        try:
+            u = auth.get_user_by_email(remetente)
+        except Exception:
+            responder(remetente, "Não encontrei a sua conta", f"Recebemos o email \"{assunto}\", mas não há nenhuma conta no site Postos de Abastecimento com o endereço {remetente}.\nReencaminhe a fatura a partir do email com que entra no site, ou crie uma conta em {SITE}conta.html.")
+            if not DRY: im.store(num, "+X-GM-LABELS", "\\Trash")
+            continue
+        corpo, anexos = corpo_e_anexos(msg)
+        texto = ""
+        for tipo, dados in anexos:
+            t = texto_pdf(dados) if tipo == "pdf" else ""
+            if tipo == "pdf" and len(re.sub(r"\s", "", t)) < 40:
+                t = texto_pdf_digitalizado(dados)
+            elif tipo == "img":
+                t = texto_imagem(dados)
+            if len(re.sub(r"\s", "", t)) > 40:
+                texto = t; break
+        if not texto:
+            texto = corpo  # a fatura pode vir no próprio corpo do email
+        r = ler_talao(texto)
+        km = ler_km(corpo)
+        ud = db.collection("users").document(u.uid).get().to_dict() or {}
+        perfis = ud.get("perfis") or []
+        perfil = next((p for p in perfis if p.get("id") == ud.get("perfilAtivo")), perfis[0] if perfis else {})
+        fid = r.get("fuel") or int(perfil.get("combustivel") or 2101)
+        posto = adivinhar_posto(r, texto, fid) if r.get("marca") else None
+        avisos = []
+        if not r.get("litros") or not r.get("total"):
+            avisos.append("Não consegui ler os litros ou o total: complete-os.")
+        if r.get("litros") and r.get("preco") and r.get("total") and abs(r["litros"] * r["preco"] - r.get("desconto", 0) - r["total"]) > 0.06:
+            avisos.append(f"{r['litros']:.2f} L × {eur(r['preco'], 3)} não dá o total {eur(r['total'])}: algum valor foi mal lido.")
+        if not r.get("data"):
+            avisos.append("Não encontrei a data: usei a data de hoje.")
+        fills = [d.to_dict() for d in db.collection("users").document(u.uid).collection("abastecimentos").stream()]
+        ult = max([f.get("km") or 0 for f in fills if f.get("perfil") == perfil.get("id") and not f.get("pendente")] or [0])
+        if km is None:
+            avisos.append("Sem quilómetros: escreva \"km 123456\" no email da próxima vez, ou acrescente-os na app.")
+        elif ult and km <= ult:
+            avisos.append(f"Os km ({km:,}) são menos do que no último registo ({ult:,}): confirme se escreveu bem.".replace(",", " "))
+        elif ult and km - ult > 3000:
+            avisos.append(f"{km - ult:,} km desde o último registo: confirme o valor.".replace(",", " "))
+        if r.get("fuel") and perfil.get("tipo") != "eletrico":
+            fl = [int(x) for x in (perfil.get("combustiveis") or [perfil.get("combustivel")]) if x]
+            if fl and r["fuel"] not in fl:
+                avisos.append(f"A fatura diz {FUELS[r['fuel']]}, que não está no perfil do carro.")
+        if r.get("marca") and not posto:
+            avisos.append(f"Não consegui saber qual o posto {r['marca']}: escolha-o na app.")
+        hoje = (datetime.now(timezone.utc) + timedelta(hours=1)).strftime("%Y-%m-%d")
+        x = {"perfil": perfil.get("id", ""), "data": r.get("data") or hoje, "km": km, "litros": r.get("litros"), "precoLitro": r.get("preco"),
+             "total": r.get("total"), "desconto": r.get("desconto"), "combustivel": fid, "cheio": True, "posto": posto, "esperado": None,
+             "pendente": True, "origem": "email", "avisos": avisos, "criado": firestore.SERVER_TIMESTAMP}
+        if DRY:
+            print("[abastecimento]", u.uid, {k: v for k, v in x.items() if k != "criado"})
+        else:
+            db.collection("users").document(u.uid).collection("abastecimentos").add(x)
+        linhas = [f"Data: {x['data']}", f"Posto: {posto['marca'] + ' · ' + posto['nome'] if posto else (r.get('marca') or 'por indicar')}",
+                  f"Combustível: {FUELS.get(fid, '')}", f"Litros: {r['litros']:.2f}" if r.get("litros") else "Litros: por ler",
+                  f"Preço por litro: {eur(r['preco'], 3)}" if r.get("preco") else "Preço por litro: por ler",
+                  f"Total: {eur(r['total'])}" if r.get("total") else "Total: por ler", f"Quilómetros: {km:,}".replace(",", " ") if km else "Quilómetros: por indicar"]
+        responder(remetente, f"Abastecimento recebido ({'confirme' if avisos else 'por confirmar'})",
+                  "Lemos a fatura que reencaminhou e criámos um abastecimento pendente:\n\n" + "\n".join(linhas)
+                  + ("\n\nA verificar:\n- " + "\n- ".join(avisos) if avisos else "\n\nTudo parece certo.") + "\n\nAbra a app para confirmar ou corrigir.")
+        if not DRY:
+            im.store(num, "+X-GM-LABELS", "\\Trash")
+    smtp.quit()
+    im.logout()
+
+
+if __name__ == "__main__":
+    main()

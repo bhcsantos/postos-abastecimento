@@ -124,6 +124,10 @@ a{color:var(--accent)}
 @media (max-width:560px){.ocrbox{grid-template-columns:1fr}}
 .shot{display:grid;gap:6px;justify-items:start;border:1px dashed var(--line);border-radius:10px;padding:12px;background:var(--bg)}
 .shot input[type=file]{display:none}
+.mailtip{margin:0;font-size:.88rem;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg)}.mailtip a{color:var(--accent);font-weight:600}
+.pend{border:1px solid #d97a00;border-radius:10px;padding:10px 14px;background:var(--surface);font-size:.92rem}.pend a{color:var(--accent);font-weight:600}
+.fill.pendente{border-color:#d97a00}.fill .fd .pbadge{font-style:normal;font-size:.7rem;font-weight:700;background:#d97a00;color:#fff;border-radius:999px;padding:1px 8px;justify-self:start;margin:2px 0;max-width:100%;box-sizing:border-box}
+.warnline{color:#b35c00}@media (prefers-color-scheme:dark){.warnline{color:#f0a35a}}
 .amostra{display:grid;gap:6px;justify-self:stretch;border:1px solid #d97a00;border-radius:8px;padding:10px;background:var(--surface);font-size:.86rem}.amostra .aviso{color:#b35c00}.amostra .ok{color:var(--good)}
 @media (prefers-color-scheme:dark){.amostra .aviso{color:#f0a35a}}
 .shot.drag{border-color:var(--accent);background:var(--accent-soft)}
@@ -166,9 +170,11 @@ input[type=date]{font:inherit;padding:10px 12px;border:1px solid var(--line);bor
   <div id="in" hidden>
     <header><h1>Os meus abastecimentos</h1><p class="sub" id="profLine"></p></header>
 
+    <div class="pend" id="pendBox" hidden></div>
     <section class="card" id="novo">
       <h2 id="formTitle">Registar abastecimento</h2>
       <p>Tire uma foto ao talão e outra ao conta-quilómetros, ou escolha fotos ou o PDF da fatura que já tenha no telemóvel ou no computador (para preencher mais tarde): o site lê os valores e preenche o formulário. As fotos e os PDF são lidos só no seu telemóvel ou computador e descartados logo a seguir; nunca são enviados nem guardados. Confirme os valores antes de gravar.</p>
+      <p class="mailtip">📧 <b>Ou por email:</b> reencaminhe a fatura para <a href="mailto:bhcsantos+postos@gmail.com?subject=Fatura&body=km%20">bhcsantos+postos@gmail.com</a> a partir do email da sua conta, e escreva os km no texto (por exemplo, <i>km 123456</i>). Até 30 minutos depois aparece aqui um abastecimento <b>por confirmar</b> e recebe uma resposta com o que foi lido.</p>
       <div class="ocrbox">
         <div class="shot" data-kind="talao"><strong>1. Talão</strong><div class="row"><label class="btn ghost sm" for="fTalao">📷 Fotografar</label><label class="btn ghost sm" for="fTalaoF">📁 Escolher ficheiro</label></div><input type="file" id="fTalao" accept="image/*" capture="environment"><input type="file" id="fTalaoF" accept="image/*,application/pdf,.pdf"><div class="amostra" id="amostra" hidden></div><span class="st" id="sTalao">Litros, preço por litro, total e data. Aceita fotos e PDF (ex.: fatura recebida por email). No computador, pode arrastar o ficheiro para aqui.</span></div>
         <div class="shot" data-kind="km"><strong>2. Conta-quilómetros</strong><div class="row"><label class="btn ghost sm" for="fKm">📷 Fotografar</label><label class="btn ghost sm" for="fKmF">📁 Escolher ficheiro</label></div><input type="file" id="fKm" accept="image/*" capture="environment"><input type="file" id="fKmF" accept="image/*"><span class="st" id="sKm">Os km totais do painel.</span></div>
@@ -208,7 +214,7 @@ input[type=date]{font:inherit;padding:10px 12px;border:1px solid var(--line);bor
 
     <section class="card">
       <div class="row" style="justify-content:space-between"><h2>Histórico</h2><button type="button" class="btn sm" id="btnAdd">+ Adicionar à mão</button></div>
-      <div class="fills" id="fills"></div>
+      <div class="fills" id="fills" style="scroll-margin-top:16px"></div>
     </section>
   </div>
 </div>
@@ -315,7 +321,7 @@ function lerTalao(t){
   if(r.preco&&r.total&&!r.litros)r.litros=+(r.total/r.preco).toFixed(2);
   return r;
 }
-function ultimoKm(){const l=fills.filter(f=>f.km&&f.id!==editId&&(!A.profile()||f.perfil===A.profile().id)).sort((a,b)=>b.km-a.km);return l.length?l[0].km:null}
+function ultimoKm(){const l=fills.filter(f=>f.km&&f.id!==editId&&!f.pendente&&(!A.profile()||f.perfil===A.profile().id)).sort((a,b)=>b.km-a.km);return l.length?l[0].km:null}
 function lerKm(t){
   const c=[...t.replace(/[^\d\s]/g," ").matchAll(/\d{3,7}/g)].map(x=>+x[0]);if(!c.length)return null;
   const u=ultimoKm();
@@ -469,6 +475,7 @@ $("btnSave").onclick=async()=>{
   if(!v.litros||!v.total){m.className="msg err";m.textContent="Faltam os litros ou o total.";return}
   const e=esperado(v),p=A.profile();
   const x={perfil:p?p.id:"",data:v.data,km:v.km,litros:+v.litros.toFixed(2),precoLitro:+(v.preco||v.total/v.litros).toFixed(3),total:+v.total.toFixed(2),desconto:v.desc?+v.desc.toFixed(2):null,combustivel:v.fuel,cheio:$("iCheio").checked,
+    pendente:false,avisos:[],
     posto:e?{id:e.id,nome:e.nome,marca:e.marca,distrito:e.distrito||(editId&&fills.find(x=>x.id===editId)?.posto?.distrito)||""}:null,esperado:!e?null:e.semPreco?e.antigo:{precoBomba:e.precoBomba,precoComDesc:e.precoComDesc,custoReal:e.custoReal}};
   $("btnSave").disabled=true;
   try{if(editId)await A.updateFill(editId,x);else await A.addFill(x);m.className="msg ok";m.textContent=editId?"Alterado.":"Abastecimento gravado.";limparForm();await carregar()}
@@ -492,7 +499,7 @@ async function reparar(){
   }
   return mudou;
 }
-function doPerfil(){const p=A.profile();return fills.filter(f=>!p||!f.perfil||f.perfil===p.id)}
+function doPerfil(todos){const p=A.profile();return fills.filter(f=>(!p||!f.perfil||f.perfil===p.id)&&(todos||!f.pendente))}
 function periodo(l){const v=$("iPeriodo").value,d=new Date();if(v==="all")return l;
   const desde=v==="ano"?`${d.getFullYear()}-01-01`:new Date(d.getFullYear(),d.getMonth()-(+v),d.getDate()).toISOString().slice(0,10);return l.filter(f=>f.data>=desde)}
 function calc(l){
@@ -539,15 +546,17 @@ function renderBase(s){
   $("base").querySelectorAll("input").forEach(i=>i.onchange=()=>{const perfis=(A.data.perfis||[]).map(x=>x.id===p.id?{...x,baseAtestar:i.value}:x);A.save({perfis},true)});
 }
 function renderFills(){
-  const l=doPerfil().slice().sort((a,b)=>(b.data||"").localeCompare(a.data||"")||(b.km||0)-(a.km||0));
+  const l=doPerfil(true).slice().sort((a,b)=>(b.data||"").localeCompare(a.data||"")||(b.km||0)-(a.km||0));
   $("fills").innerHTML=l.length?l.map(f=>{const e=okEsp(f.esperado)?f.esperado:null,d=e&&f.litros?f.total/f.litros-e.precoComDesc:null;
-    return `<details class="fill"><summary><span class="fd"><b>${f.data.split("-").reverse().join("/")}</b><span>${esc(f.posto?f.posto.marca+" · "+f.posto.nome:FN[f.combustivel]||"")}</span></span><span class="fv">${eur(f.total)}<small>${num(f.litros,2)} L</small></span><button type="button" class="ico" data-ed="${f.id}" title="Editar" aria-label="Editar">✏️</button><button type="button" class="ico" data-del="${f.id}" title="Apagar" aria-label="Apagar">🗑️</button></summary>
-    <div class="fb"><span>${esc(FN[f.combustivel]||"")} · ${eur(f.precoLitro,3)}/L${f.km?` · ${f.km.toLocaleString("pt-PT")} km`:""}${f.cheio===false?" · sem atestar":""}</span>
+    return `<details class="fill${f.pendente?" pendente":""}"${f.pendente?" open":""}><summary><span class="fd"><b>${f.data.split("-").reverse().join("/")}</b>${f.pendente?`<em class="pbadge">por confirmar${f.origem==="email"?" · email":""}</em>`:""}<span>${esc(f.posto?f.posto.marca+" · "+f.posto.nome:FN[f.combustivel]||"")}</span></span><span class="fv">${f.total?eur(f.total):"—"}<small>${f.litros?num(f.litros,2)+" L":"litros?"}</small></span><button type="button" class="ico" data-ed="${f.id}" title="Editar" aria-label="Editar">✏️</button><button type="button" class="ico" data-del="${f.id}" title="Apagar" aria-label="Apagar">🗑️</button></summary>
+    <div class="fb">${f.pendente?`${(f.avisos||[]).map(a=>`<span class="warnline">⚠ ${esc(a)}</span>`).join("")}<div class="row"><button type="button" class="btn sm" data-ok="${f.id}"${f.litros&&f.total?"":" disabled"}>✓ Está certo, confirmar</button><button type="button" class="btn ghost sm" data-ed2="${f.id}">Corrigir</button></div>`:""}<span>${esc(FN[f.combustivel]||"")} · ${eur(f.precoLitro,3)}/L${f.km?` · ${f.km.toLocaleString("pt-PT")} km`:""}${f.cheio===false?" · sem atestar":""}</span>
     ${e?`<span class="${d>0.0055?"bad":"muted"}">${d>0.0055?`✗ Pagou ${num(d*100,1)} cênt./L acima do esperado com os cartões (${eur(e.precoComDesc,3)}).`:`Preço esperado com os cartões: ${eur(e.precoComDesc,3)}/L (na bomba ${eur(e.precoBomba,3)}).`}</span>`:""}
     </div></details>`}).join(""):`<p class="muted">Ainda não registou abastecimentos para este perfil.</p>`;
   $("fills").querySelectorAll("[data-del]").forEach(b=>b.onclick=async ev=>{ev.preventDefault();ev.stopPropagation();const f=fills.find(x=>x.id===b.dataset.del);
     if(!confirm(`Apagar o abastecimento de ${f?f.data.split("-").reverse().join("/"):""}${f?` (${num(f.litros,2)} L, ${eur(f.total)})`:""}?`))return;
     try{await A.deleteFill(b.dataset.del);if(editId===b.dataset.del)limparForm();await carregar()}catch(e){alert("Não foi possível apagar: "+A.msg(e))}});
+  $("fills").querySelectorAll("[data-ed2]").forEach(b=>b.onclick=()=>$("fills").querySelector(`[data-ed="${b.dataset.ed2}"]`).click());
+  $("fills").querySelectorAll("[data-ok]").forEach(b=>b.onclick=async()=>{try{await A.updateFill(b.dataset.ok,{pendente:false,avisos:[]});await carregar()}catch(e){alert(A.msg(e))}});
   $("fills").querySelectorAll("[data-ed]").forEach(b=>b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();const f=fills.find(x=>x.id===b.dataset.ed);if(!f)return;editId=f.id;$("formTitle").textContent="Editar abastecimento";
     $("editLine").hidden=false;$("editLine").innerHTML=`A editar o abastecimento de ${f.data.split("-").reverse().join("/")}. <button type="button" class="btn ghost sm" id="btnCancelEd">Cancelar edição</button>`;$("btnCancelEd").onclick=limparForm;
     /* mantém o posto gravado (mesmo sem procurar outra vez) */
@@ -564,6 +573,8 @@ function render(){
   const fl=p&&p.tipo!=="eletrico"?(p.combustiveis&&p.combustiveis.length?p.combustiveis:[p.combustivel]).map(Number):FUELS.map(f=>f[0]);
   const cur=+$("iFuel").value;$("iFuel").innerHTML=FUELS.filter(([v])=>fl.includes(v)||fl.length===0).map(([v,n])=>`<option value="${v}"${v===cur?" selected":""}>${n}</option>`).join("");
   const s=renderStats();renderBase(s);renderFills();guardarMedias(s);validar();
+  const np=doPerfil(true).filter(f=>f.pendente).length;$("pendBox").hidden=!np;
+  $("pendBox").innerHTML=np?`📧 Tem <b>${np}</b> ${np===1?"abastecimento recebido por email":"abastecimentos recebidos por email"} por confirmar. <a href="#fills">Ver no histórico</a>. Não contam para as médias até os confirmar.`:"";
 }
 $("iPeriodo").onchange=()=>renderStats();
 $("iData").value=hoje();
