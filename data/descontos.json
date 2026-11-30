@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-11-29",
+ "atualizado": "2026-11-30",
  "grupos": [
   "Repsol",
   "Galp",
@@ -883,21 +883,22 @@
     "repsol-motor"
    ],
    "exclui": [],
-   "direto": 0.0,
-   "saldo": 0.1,
+   "direto": 0.06,
+   "saldo": 0.04,
    "saldoOnde": "saldo My Repsol",
    "cumulativo": false,
-   "condicoes": "10 cênt./litro no total: 10 cênt. em saldo My Repsol.",
+   "condicoes": "10 cênt./litro no total: 6 cênt. de desconto imediato do parceiro e 4 cênt. em saldo My Repsol.",
    "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/ageas/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/ageas/",
-    "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://cartaomundo.ageas.pt/offer-details.action?o=177519"
    ],
-   "verificado": "2026-11-25",
+   "verificado": "2026-11-30",
    "estado": "confirmado",
-   "nota": "A página do parceiro não separa o desconto imediato do saldo; aqui conta-se tudo como saldo."
+   "nota": "Divisão confirmada na página do Cartão Mundo Ageas: 6 cênt./l de desconto imediato e o restante em saldo My Repsol."
   },
   {
    "id": "p-ageas-repsol-luz",
@@ -914,21 +915,22 @@
     "repsol-luz"
    ],
    "exclui": [],
-   "direto": 0.0,
-   "saldo": 0.15,
+   "direto": 0.06,
+   "saldo": 0.09,
    "saldoOnde": "saldo My Repsol",
    "cumulativo": false,
-   "condicoes": "15 cênt./litro no total: 15 cênt. em saldo My Repsol.",
+   "condicoes": "15 cênt./litro no total: 6 cênt. de desconto imediato do parceiro e 9 cênt. em saldo My Repsol.",
    "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/ageas/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/ageas/",
-    "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://cartaomundo.ageas.pt/offer-details.action?o=177519"
    ],
-   "verificado": "2026-11-25",
+   "verificado": "2026-11-30",
    "estado": "confirmado",
-   "nota": "A página do parceiro não separa o desconto imediato do saldo; aqui conta-se tudo como saldo."
+   "nota": "Divisão confirmada na página do Cartão Mundo Ageas: 6 cênt./l de desconto imediato e o restante em saldo My Repsol."
   },
   {
    "id": "p-ageas-repsol-luzgas",
@@ -945,21 +947,22 @@
     "repsol-luzgas"
    ],
    "exclui": [],
-   "direto": 0.0,
-   "saldo": 0.2,
+   "direto": 0.06,
+   "saldo": 0.14,
    "saldoOnde": "saldo My Repsol",
    "cumulativo": false,
-   "condicoes": "20 cênt./litro no total: 20 cênt. em saldo My Repsol.",
+   "condicoes": "20 cênt./litro no total: 6 cênt. de desconto imediato do parceiro e 14 cênt. em saldo My Repsol.",
    "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/ageas/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/ageas/",
-    "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://cartaomundo.ageas.pt/offer-details.action?o=177519"
    ],
-   "verificado": "2026-11-25",
+   "verificado": "2026-11-30",
    "estado": "confirmado",
-   "nota": "A página do parceiro não separa o desconto imediato do saldo; aqui conta-se tudo como saldo."
+   "nota": "Divisão confirmada na página do Cartão Mundo Ageas: 6 cênt./l de desconto imediato e o restante em saldo My Repsol."
   },
   {
    "id": "p-seguro-directo-repsol-motor",
@@ -976,21 +979,22 @@
     "repsol-motor"
    ],
    "exclui": [],
-   "direto": 0.0,
-   "saldo": 0.1,
+   "direto": 0.06,
+   "saldo": 0.04,
    "saldoOnde": "saldo My Repsol",
    "cumulativo": false,
-   "condicoes": "10 cênt./litro no total: 10 cênt. em saldo My Repsol.",
+   "condicoes": "10 cênt./litro no total: 6 cênt. de desconto imediato do parceiro e 4 cênt. em saldo My Repsol.",
    "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/",
-    "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.segurodirecto.pt/vantagens/parcerias/repsol/"
    ],
-   "verificado": "2026-11-25",
-   "estado": "confirmado",
-   "nota": "A página do parceiro não separa o desconto imediato do saldo; aqui conta-se tudo como saldo."
+   "verificado": "2026-11-30",
+   "estado": "a confirmar",
+   "nota": "A página do Seguro Directo não abre a partir daqui; usa-se a divisão mais comum dos parceiros Repsol (6 cênt./l na hora + o restante em saldo)."
   },
   {
    "id": "p-seguro-directo-repsol-luz",
@@ -1007,21 +1011,22 @@
     "repsol-luz"
    ],
    "exclui": [],
-   "direto": 0.0,
-   "saldo": 0.15,
+   "direto": 0.06,
+   "saldo": 0.09,
    "saldoOnde": "saldo My Repsol",
    "cumulativo": false,
-   "condicoes": "15 cênt./litro no total: 15 cênt. em saldo My Repsol.",
+   "condicoes": "15 cênt./litro no total: 6 cênt. de desconto imediato do parceiro e 9 cênt. em saldo My Repsol.",
    "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/",
-    "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.segurodirecto.pt/vantagens/parcerias/repsol/"
    ],
-   "verificado": "2026-11-25",
-   "estado": "confirmado",
-   "nota": "A página do parceiro não separa o desconto imediato do saldo; aqui conta-se tudo como saldo."
+   "verificado": "2026-11-30",
+   "estado": "a confirmar",
+   "nota": "A página do Seguro Directo não abre a partir daqui; usa-se a divisão mais comum dos parceiros Repsol (6 cênt./l na hora + o restante em saldo)."
   },
   {
    "id": "p-seguro-directo-repsol-luzgas",
@@ -1038,21 +1043,22 @@
     "repsol-luzgas"
    ],
    "exclui": [],
-   "direto": 0.0,
-   "saldo": 0.2,
+   "direto": 0.06,
+   "saldo": 0.14,
    "saldoOnde": "saldo My Repsol",
    "cumulativo": false,
-   "condicoes": "20 cênt./litro no total: 20 cênt. em saldo My Repsol.",
+   "condicoes": "20 cênt./litro no total: 6 cênt. de desconto imediato do parceiro e 14 cênt. em saldo My Repsol.",
    "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/",
-    "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.segurodirecto.pt/vantagens/parcerias/repsol/"
    ],
-   "verificado": "2026-11-25",
-   "estado": "confirmado",
-   "nota": "A página do parceiro não separa o desconto imediato do saldo; aqui conta-se tudo como saldo."
+   "verificado": "2026-11-30",
+   "estado": "a confirmar",
+   "nota": "A página do Seguro Directo não abre a partir daqui; usa-se a divisão mais comum dos parceiros Repsol (6 cênt./l na hora + o restante em saldo)."
   },
   {
    "id": "p-santander-repsol-motor",
@@ -1069,21 +1075,22 @@
     "repsol-motor"
    ],
    "exclui": [],
-   "direto": 0.0,
-   "saldo": 0.1,
+   "direto": 0.06,
+   "saldo": 0.04,
    "saldoOnde": "saldo My Repsol",
    "cumulativo": false,
-   "condicoes": "10 cênt./litro no total: 10 cênt. em saldo My Repsol.",
+   "condicoes": "10 cênt./litro no total: 6 cênt. de desconto imediato do parceiro e 4 cênt. em saldo My Repsol.",
    "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/santander/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/santander/",
-    "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.santander.pt/descontos/repsol/combustiveis"
    ],
-   "verificado": "2026-11-25",
+   "verificado": "2026-11-30",
    "estado": "confirmado",
-   "nota": "A página do parceiro não separa o desconto imediato do saldo; aqui conta-se tudo como saldo."
+   "nota": "Divisão confirmada pelo Santander: até 6 cênt./l de desconto imediato ao pagar com um cartão Santander, e o restante em saldo My Repsol."
   },
   {
    "id": "p-santander-repsol-luz",
@@ -1100,21 +1107,22 @@
     "repsol-luz"
    ],
    "exclui": [],
-   "direto": 0.0,
-   "saldo": 0.15,
+   "direto": 0.06,
+   "saldo": 0.09,
    "saldoOnde": "saldo My Repsol",
    "cumulativo": false,
-   "condicoes": "15 cênt./litro no total: 15 cênt. em saldo My Repsol.",
+   "condicoes": "15 cênt./litro no total: 6 cênt. de desconto imediato do parceiro e 9 cênt. em saldo My Repsol.",
    "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/santander/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/santander/",
-    "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.santander.pt/descontos/repsol/combustiveis"
    ],
-   "verificado": "2026-11-25",
+   "verificado": "2026-11-30",
    "estado": "confirmado",
-   "nota": "A página do parceiro não separa o desconto imediato do saldo; aqui conta-se tudo como saldo."
+   "nota": "Divisão confirmada pelo Santander: até 6 cênt./l de desconto imediato ao pagar com um cartão Santander, e o restante em saldo My Repsol."
   },
   {
    "id": "p-santander-repsol-luzgas",
@@ -1131,21 +1139,22 @@
     "repsol-luzgas"
    ],
    "exclui": [],
-   "direto": 0.0,
-   "saldo": 0.2,
+   "direto": 0.06,
+   "saldo": 0.14,
    "saldoOnde": "saldo My Repsol",
    "cumulativo": false,
-   "condicoes": "20 cênt./litro no total: 20 cênt. em saldo My Repsol.",
+   "condicoes": "20 cênt./litro no total: 6 cênt. de desconto imediato do parceiro e 14 cênt. em saldo My Repsol.",
    "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/santander/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/santander/",
-    "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.santander.pt/descontos/repsol/combustiveis"
    ],
-   "verificado": "2026-11-25",
+   "verificado": "2026-11-30",
    "estado": "confirmado",
-   "nota": "A página do parceiro não separa o desconto imediato do saldo; aqui conta-se tudo como saldo."
+   "nota": "Divisão confirmada pelo Santander: até 6 cênt./l de desconto imediato ao pagar com um cartão Santander, e o restante em saldo My Repsol."
   },
   {
    "id": "p-cgd-sem-app",
@@ -1502,7 +1511,7 @@
    "estado": "confirmado"
   },
   {
-   "id": "p-interpass-repsol-motor",
+   "id": "p-interpass-repsol-motor-simples",
    "titulo": "Interpass + Plano Motor",
    "marcas": [
     "REPSOL"
@@ -1516,24 +1525,67 @@
     "repsol-motor"
    ],
    "exclui": [],
-   "direto": 0.0,
-   "saldo": 0.1,
+   "direto": 0.05,
+   "saldo": 0.05,
    "saldoOnde": "saldo My Repsol",
    "cumulativo": false,
-   "condicoes": "10 cênt./litro no total: 10 cênt. em saldo My Repsol.",
+   "condicoes": "10 cênt./litro no total: 5 cênt. de desconto imediato do parceiro e 5 cênt. em saldo My Repsol.",
    "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
-    "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.interpass.pt/combustiveis"
    ],
-   "verificado": "2026-11-25",
+   "verificado": "2026-11-30",
    "estado": "confirmado",
-   "nota": "A página do parceiro não separa o desconto imediato do saldo; aqui conta-se tudo como saldo."
+   "nota": "Interpass: 5 cênt./l de desconto imediato nos combustíveis simples; o restante em saldo My Repsol.",
+   "combustiveis": [
+    "Gasóleo simples",
+    "Gasolina 95 simples"
+   ]
   },
   {
-   "id": "p-interpass-repsol-luz",
+   "id": "p-interpass-repsol-motor-neotech",
+   "titulo": "Interpass + Plano Motor (Neotech e Autogás)",
+   "marcas": [
+    "REPSOL"
+   ],
+   "tipos": [
+    "gasolina",
+    "gasoleo"
+   ],
+   "requer": [
+    "p-interpass",
+    "repsol-motor"
+   ],
+   "exclui": [],
+   "direto": 0.06,
+   "saldo": 0.04,
+   "saldoOnde": "saldo My Repsol",
+   "cumulativo": false,
+   "condicoes": "10 cênt./litro no total: 6 cênt. de desconto imediato do parceiro e 4 cênt. em saldo My Repsol.",
+   "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
+   "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
+   "fontes": [
+    "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.interpass.pt/combustiveis"
+   ],
+   "verificado": "2026-11-30",
+   "estado": "confirmado",
+   "nota": "Interpass: 6 cênt./l de desconto imediato nos combustíveis Neotech, Autogás e AdBlue; o restante em saldo My Repsol.",
+   "combustiveis": [
+    "Gasóleo especial",
+    "Gasolina 95 especial",
+    "Gasolina 98 especial",
+    "GPL Auto"
+   ]
+  },
+  {
+   "id": "p-interpass-repsol-luz-simples",
    "titulo": "Interpass + Plano Motor e Luz",
    "marcas": [
     "REPSOL"
@@ -1547,24 +1599,67 @@
     "repsol-luz"
    ],
    "exclui": [],
-   "direto": 0.0,
-   "saldo": 0.15,
+   "direto": 0.05,
+   "saldo": 0.1,
    "saldoOnde": "saldo My Repsol",
    "cumulativo": false,
-   "condicoes": "15 cênt./litro no total: 15 cênt. em saldo My Repsol.",
+   "condicoes": "15 cênt./litro no total: 5 cênt. de desconto imediato do parceiro e 10 cênt. em saldo My Repsol.",
    "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
-    "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.interpass.pt/combustiveis"
    ],
-   "verificado": "2026-11-25",
+   "verificado": "2026-11-30",
    "estado": "confirmado",
-   "nota": "A página do parceiro não separa o desconto imediato do saldo; aqui conta-se tudo como saldo."
+   "nota": "Interpass: 5 cênt./l de desconto imediato nos combustíveis simples; o restante em saldo My Repsol.",
+   "combustiveis": [
+    "Gasóleo simples",
+    "Gasolina 95 simples"
+   ]
   },
   {
-   "id": "p-interpass-repsol-luzgas",
+   "id": "p-interpass-repsol-luz-neotech",
+   "titulo": "Interpass + Plano Motor e Luz (Neotech e Autogás)",
+   "marcas": [
+    "REPSOL"
+   ],
+   "tipos": [
+    "gasolina",
+    "gasoleo"
+   ],
+   "requer": [
+    "p-interpass",
+    "repsol-luz"
+   ],
+   "exclui": [],
+   "direto": 0.06,
+   "saldo": 0.09,
+   "saldoOnde": "saldo My Repsol",
+   "cumulativo": false,
+   "condicoes": "15 cênt./litro no total: 6 cênt. de desconto imediato do parceiro e 9 cênt. em saldo My Repsol.",
+   "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
+   "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
+   "fontes": [
+    "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.interpass.pt/combustiveis"
+   ],
+   "verificado": "2026-11-30",
+   "estado": "confirmado",
+   "nota": "Interpass: 6 cênt./l de desconto imediato nos combustíveis Neotech, Autogás e AdBlue; o restante em saldo My Repsol.",
+   "combustiveis": [
+    "Gasóleo especial",
+    "Gasolina 95 especial",
+    "Gasolina 98 especial",
+    "GPL Auto"
+   ]
+  },
+  {
+   "id": "p-interpass-repsol-luzgas-simples",
    "titulo": "Interpass + Plano Motor, Luz e Calor",
    "marcas": [
     "REPSOL"
@@ -1578,21 +1673,64 @@
     "repsol-luzgas"
    ],
    "exclui": [],
-   "direto": 0.0,
-   "saldo": 0.2,
+   "direto": 0.05,
+   "saldo": 0.15,
    "saldoOnde": "saldo My Repsol",
    "cumulativo": false,
-   "condicoes": "20 cênt./litro no total: 20 cênt. em saldo My Repsol.",
+   "condicoes": "20 cênt./litro no total: 5 cênt. de desconto imediato do parceiro e 15 cênt. em saldo My Repsol.",
    "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
-    "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.interpass.pt/combustiveis"
    ],
-   "verificado": "2026-11-25",
+   "verificado": "2026-11-30",
    "estado": "confirmado",
-   "nota": "A página do parceiro não separa o desconto imediato do saldo; aqui conta-se tudo como saldo."
+   "nota": "Interpass: 5 cênt./l de desconto imediato nos combustíveis simples; o restante em saldo My Repsol.",
+   "combustiveis": [
+    "Gasóleo simples",
+    "Gasolina 95 simples"
+   ]
+  },
+  {
+   "id": "p-interpass-repsol-luzgas-neotech",
+   "titulo": "Interpass + Plano Motor, Luz e Calor (Neotech e Autogás)",
+   "marcas": [
+    "REPSOL"
+   ],
+   "tipos": [
+    "gasolina",
+    "gasoleo"
+   ],
+   "requer": [
+    "p-interpass",
+    "repsol-luzgas"
+   ],
+   "exclui": [],
+   "direto": 0.06,
+   "saldo": 0.14,
+   "saldoOnde": "saldo My Repsol",
+   "cumulativo": false,
+   "condicoes": "20 cênt./litro no total: 6 cênt. de desconto imediato do parceiro e 14 cênt. em saldo My Repsol.",
+   "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
+   "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
+   "fontes": [
+    "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.interpass.pt/combustiveis"
+   ],
+   "verificado": "2026-11-30",
+   "estado": "confirmado",
+   "nota": "Interpass: 6 cênt./l de desconto imediato nos combustíveis Neotech, Autogás e AdBlue; o restante em saldo My Repsol.",
+   "combustiveis": [
+    "Gasóleo especial",
+    "Gasolina 95 especial",
+    "Gasolina 98 especial",
+    "GPL Auto"
+   ]
   },
   {
    "id": "p-benfica-repsol-motor",
@@ -1609,21 +1747,22 @@
     "repsol-motor"
    ],
    "exclui": [],
-   "direto": 0.0,
-   "saldo": 0.1,
+   "direto": 0.06,
+   "saldo": 0.04,
    "saldoOnde": "saldo My Repsol",
    "cumulativo": false,
-   "condicoes": "10 cênt./litro no total: 10 cênt. em saldo My Repsol.",
+   "condicoes": "10 cênt./litro no total: 6 cênt. de desconto imediato do parceiro e 4 cênt. em saldo My Repsol.",
    "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/desporto/benfica/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/desporto/benfica/",
-    "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.slbenfica.pt/pt-pt/socios/mais-vantagens/parceiros/repsol"
    ],
-   "verificado": "2026-11-25",
+   "verificado": "2026-11-30",
    "estado": "confirmado",
-   "nota": "A página do parceiro não separa o desconto imediato do saldo; aqui conta-se tudo como saldo."
+   "nota": "O Benfica indica 6 cênt./l de desconto direto para sócios (5 cênt. para adeptos) e o restante em saldo My Repsol; sócios aderentes ao Mais Vantagens têm ainda 2 cênt./l no Repsol Neotech (não incluído)."
   },
   {
    "id": "p-benfica-repsol-luz",
@@ -1640,21 +1779,22 @@
     "repsol-luz"
    ],
    "exclui": [],
-   "direto": 0.0,
-   "saldo": 0.15,
+   "direto": 0.06,
+   "saldo": 0.09,
    "saldoOnde": "saldo My Repsol",
    "cumulativo": false,
-   "condicoes": "15 cênt./litro no total: 15 cênt. em saldo My Repsol.",
+   "condicoes": "15 cênt./litro no total: 6 cênt. de desconto imediato do parceiro e 9 cênt. em saldo My Repsol.",
    "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/desporto/benfica/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/desporto/benfica/",
-    "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.slbenfica.pt/pt-pt/socios/mais-vantagens/parceiros/repsol"
    ],
-   "verificado": "2026-11-25",
+   "verificado": "2026-11-30",
    "estado": "confirmado",
-   "nota": "A página do parceiro não separa o desconto imediato do saldo; aqui conta-se tudo como saldo."
+   "nota": "O Benfica indica 6 cênt./l de desconto direto para sócios (5 cênt. para adeptos) e o restante em saldo My Repsol; sócios aderentes ao Mais Vantagens têm ainda 2 cênt./l no Repsol Neotech (não incluído)."
   },
   {
    "id": "p-benfica-repsol-luzgas",
@@ -1671,21 +1811,22 @@
     "repsol-luzgas"
    ],
    "exclui": [],
-   "direto": 0.0,
-   "saldo": 0.2,
+   "direto": 0.06,
+   "saldo": 0.14,
    "saldoOnde": "saldo My Repsol",
    "cumulativo": false,
-   "condicoes": "20 cênt./litro no total: 20 cênt. em saldo My Repsol.",
+   "condicoes": "20 cênt./litro no total: 6 cênt. de desconto imediato do parceiro e 14 cênt. em saldo My Repsol.",
    "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/desporto/benfica/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/desporto/benfica/",
-    "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.slbenfica.pt/pt-pt/socios/mais-vantagens/parceiros/repsol"
    ],
-   "verificado": "2026-11-25",
+   "verificado": "2026-11-30",
    "estado": "confirmado",
-   "nota": "A página do parceiro não separa o desconto imediato do saldo; aqui conta-se tudo como saldo."
+   "nota": "O Benfica indica 6 cênt./l de desconto direto para sócios (5 cênt. para adeptos) e o restante em saldo My Repsol; sócios aderentes ao Mais Vantagens têm ainda 2 cênt./l no Repsol Neotech (não incluído)."
   },
   {
    "id": "p-porto-repsol-motor",
@@ -1702,21 +1843,22 @@
     "repsol-motor"
    ],
    "exclui": [],
-   "direto": 0.0,
-   "saldo": 0.1,
+   "direto": 0.06,
+   "saldo": 0.04,
    "saldoOnde": "saldo My Repsol",
    "cumulativo": false,
-   "condicoes": "10 cênt./litro no total: 10 cênt. em saldo My Repsol.",
+   "condicoes": "10 cênt./litro no total: 6 cênt. de desconto imediato do parceiro e 4 cênt. em saldo My Repsol.",
    "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/desporto/porto/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/desporto/porto/",
-    "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.fcporto.pt/pt/noticias/20220208-pt-beneficios-para-socios-do-fc-porto-junto-dos-parceiros"
    ],
-   "verificado": "2026-11-25",
+   "verificado": "2026-11-30",
    "estado": "confirmado",
-   "nota": "A página do parceiro não separa o desconto imediato do saldo; aqui conta-se tudo como saldo."
+   "nota": "O FC Porto indica 6 cênt./l de desconto para sócios; o restante é saldo My Repsol (formato igual aos outros parceiros)."
   },
   {
    "id": "p-porto-repsol-luz",
@@ -1733,21 +1875,22 @@
     "repsol-luz"
    ],
    "exclui": [],
-   "direto": 0.0,
-   "saldo": 0.15,
+   "direto": 0.06,
+   "saldo": 0.09,
    "saldoOnde": "saldo My Repsol",
    "cumulativo": false,
-   "condicoes": "15 cênt./litro no total: 15 cênt. em saldo My Repsol.",
+   "condicoes": "15 cênt./litro no total: 6 cênt. de desconto imediato do parceiro e 9 cênt. em saldo My Repsol.",
    "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/desporto/porto/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/desporto/porto/",
-    "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.fcporto.pt/pt/noticias/20220208-pt-beneficios-para-socios-do-fc-porto-junto-dos-parceiros"
    ],
-   "verificado": "2026-11-25",
+   "verificado": "2026-11-30",
    "estado": "confirmado",
-   "nota": "A página do parceiro não separa o desconto imediato do saldo; aqui conta-se tudo como saldo."
+   "nota": "O FC Porto indica 6 cênt./l de desconto para sócios; o restante é saldo My Repsol (formato igual aos outros parceiros)."
   },
   {
    "id": "p-porto-repsol-luzgas",
@@ -1764,21 +1907,22 @@
     "repsol-luzgas"
    ],
    "exclui": [],
-   "direto": 0.0,
-   "saldo": 0.2,
+   "direto": 0.06,
+   "saldo": 0.14,
    "saldoOnde": "saldo My Repsol",
    "cumulativo": false,
-   "condicoes": "20 cênt./litro no total: 20 cênt. em saldo My Repsol.",
+   "condicoes": "20 cênt./litro no total: 6 cênt. de desconto imediato do parceiro e 14 cênt. em saldo My Repsol.",
    "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/desporto/porto/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/desporto/porto/",
-    "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.fcporto.pt/pt/noticias/20220208-pt-beneficios-para-socios-do-fc-porto-junto-dos-parceiros"
    ],
-   "verificado": "2026-11-25",
+   "verificado": "2026-11-30",
    "estado": "confirmado",
-   "nota": "A página do parceiro não separa o desconto imediato do saldo; aqui conta-se tudo como saldo."
+   "nota": "O FC Porto indica 6 cênt./l de desconto para sócios; o restante é saldo My Repsol (formato igual aos outros parceiros)."
   },
   {
    "id": "p-sporting-repsol-motor",
@@ -1795,21 +1939,22 @@
     "repsol-motor"
    ],
    "exclui": [],
-   "direto": 0.0,
-   "saldo": 0.1,
+   "direto": 0.06,
+   "saldo": 0.04,
    "saldoOnde": "saldo My Repsol",
    "cumulativo": false,
-   "condicoes": "10 cênt./litro no total: 10 cênt. em saldo My Repsol.",
+   "condicoes": "10 cênt./litro no total: 6 cênt. de desconto imediato do parceiro e 4 cênt. em saldo My Repsol.",
    "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/desporto/sporting/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/desporto/sporting/",
-    "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.epcol.pt/folder/galerianoticia/ficheiro/850_190924_PR%20Parceria%20Sporting_owls7sl2tz.pdf"
    ],
-   "verificado": "2026-11-25",
+   "verificado": "2026-11-30",
    "estado": "confirmado",
-   "nota": "A página do parceiro não separa o desconto imediato do saldo; aqui conta-se tudo como saldo."
+   "nota": "O comunicado da parceria indica 6 cênt./l de desconto para sócios com o cartão de sócio; o restante é saldo My Repsol (formato igual aos outros parceiros)."
   },
   {
    "id": "p-sporting-repsol-luz",
@@ -1826,21 +1971,22 @@
     "repsol-luz"
    ],
    "exclui": [],
-   "direto": 0.0,
-   "saldo": 0.15,
+   "direto": 0.06,
+   "saldo": 0.09,
    "saldoOnde": "saldo My Repsol",
    "cumulativo": false,
-   "condicoes": "15 cênt./litro no total: 15 cênt. em saldo My Repsol.",
+   "condicoes": "15 cênt./litro no total: 6 cênt. de desconto imediato do parceiro e 9 cênt. em saldo My Repsol.",
    "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/desporto/sporting/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/desporto/sporting/",
-    "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.epcol.pt/folder/galerianoticia/ficheiro/850_190924_PR%20Parceria%20Sporting_owls7sl2tz.pdf"
    ],
-   "verificado": "2026-11-25",
+   "verificado": "2026-11-30",
    "estado": "confirmado",
-   "nota": "A página do parceiro não separa o desconto imediato do saldo; aqui conta-se tudo como saldo."
+   "nota": "O comunicado da parceria indica 6 cênt./l de desconto para sócios com o cartão de sócio; o restante é saldo My Repsol (formato igual aos outros parceiros)."
   },
   {
    "id": "p-sporting-repsol-luzgas",
@@ -1857,21 +2003,22 @@
     "repsol-luzgas"
    ],
    "exclui": [],
-   "direto": 0.0,
-   "saldo": 0.2,
+   "direto": 0.06,
+   "saldo": 0.14,
    "saldoOnde": "saldo My Repsol",
    "cumulativo": false,
-   "condicoes": "20 cênt./litro no total: 20 cênt. em saldo My Repsol.",
+   "condicoes": "20 cênt./litro no total: 6 cênt. de desconto imediato do parceiro e 14 cênt. em saldo My Repsol.",
    "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/desporto/sporting/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/desporto/sporting/",
-    "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.epcol.pt/folder/galerianoticia/ficheiro/850_190924_PR%20Parceria%20Sporting_owls7sl2tz.pdf"
    ],
-   "verificado": "2026-11-25",
+   "verificado": "2026-11-30",
    "estado": "confirmado",
-   "nota": "A página do parceiro não separa o desconto imediato do saldo; aqui conta-se tudo como saldo."
+   "nota": "O comunicado da parceria indica 6 cênt./l de desconto para sócios com o cartão de sócio; o restante é saldo My Repsol (formato igual aos outros parceiros)."
   },
   {
    "id": "p-braga-sem-app",
@@ -5989,6 +6136,288 @@
    ],
    "verificado": "2026-11-27",
    "estado": "confirmado"
+  },
+  {
+   "id": "p-ageas-sem-app",
+   "titulo": "Ageas (sem My Repsol)",
+   "marcas": [
+    "REPSOL"
+   ],
+   "tipos": [
+    "gasolina",
+    "gasoleo"
+   ],
+   "requer": [
+    "p-ageas"
+   ],
+   "exclui": [
+    "repsol-motor",
+    "repsol-luz",
+    "repsol-luzgas"
+   ],
+   "direto": 0.06,
+   "saldo": 0,
+   "cumulativo": false,
+   "condicoes": "6 cênt./litro de desconto imediato com o cartão Ageas, mesmo sem a App My Repsol.",
+   "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
+   "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/ageas/",
+   "verificado": "2026-11-30",
+   "estado": "confirmado",
+   "fontes": [
+    "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/ageas/",
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://cartaomundo.ageas.pt/offer-details.action?o=177519"
+   ],
+   "nota": "Divisão confirmada na página do Cartão Mundo Ageas: 6 cênt./l de desconto imediato e o restante em saldo My Repsol."
+  },
+  {
+   "id": "p-santander-sem-app",
+   "titulo": "Santander (sem My Repsol)",
+   "marcas": [
+    "REPSOL"
+   ],
+   "tipos": [
+    "gasolina",
+    "gasoleo"
+   ],
+   "requer": [
+    "p-santander"
+   ],
+   "exclui": [
+    "repsol-motor",
+    "repsol-luz",
+    "repsol-luzgas"
+   ],
+   "direto": 0.06,
+   "saldo": 0,
+   "cumulativo": false,
+   "condicoes": "6 cênt./litro de desconto imediato com o cartão Santander, mesmo sem a App My Repsol.",
+   "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
+   "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/santander/",
+   "verificado": "2026-11-30",
+   "estado": "confirmado",
+   "fontes": [
+    "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/santander/",
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.santander.pt/descontos/repsol/combustiveis"
+   ],
+   "nota": "Divisão confirmada pelo Santander: até 6 cênt./l de desconto imediato ao pagar com um cartão Santander, e o restante em saldo My Repsol."
+  },
+  {
+   "id": "p-benfica-sem-app",
+   "titulo": "Benfica (sem My Repsol)",
+   "marcas": [
+    "REPSOL"
+   ],
+   "tipos": [
+    "gasolina",
+    "gasoleo"
+   ],
+   "requer": [
+    "p-benfica"
+   ],
+   "exclui": [
+    "repsol-motor",
+    "repsol-luz",
+    "repsol-luzgas"
+   ],
+   "direto": 0.06,
+   "saldo": 0,
+   "cumulativo": false,
+   "condicoes": "6 cênt./litro de desconto imediato com o cartão Benfica, mesmo sem a App My Repsol.",
+   "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
+   "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/desporto/benfica/",
+   "verificado": "2026-11-30",
+   "estado": "confirmado",
+   "fontes": [
+    "https://www.repsol.pt/particulares/parceiros/desporto/benfica/",
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.slbenfica.pt/pt-pt/socios/mais-vantagens/parceiros/repsol"
+   ],
+   "nota": "O Benfica indica 6 cênt./l de desconto direto para sócios (5 cênt. para adeptos) e o restante em saldo My Repsol; sócios aderentes ao Mais Vantagens têm ainda 2 cênt./l no Repsol Neotech (não incluído)."
+  },
+  {
+   "id": "p-porto-sem-app",
+   "titulo": "FC Porto (sem My Repsol)",
+   "marcas": [
+    "REPSOL"
+   ],
+   "tipos": [
+    "gasolina",
+    "gasoleo"
+   ],
+   "requer": [
+    "p-porto"
+   ],
+   "exclui": [
+    "repsol-motor",
+    "repsol-luz",
+    "repsol-luzgas"
+   ],
+   "direto": 0.06,
+   "saldo": 0,
+   "cumulativo": false,
+   "condicoes": "6 cênt./litro de desconto imediato com o cartão FC Porto, mesmo sem a App My Repsol.",
+   "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
+   "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/desporto/porto/",
+   "verificado": "2026-11-30",
+   "estado": "confirmado",
+   "fontes": [
+    "https://www.repsol.pt/particulares/parceiros/desporto/porto/",
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.fcporto.pt/pt/noticias/20220208-pt-beneficios-para-socios-do-fc-porto-junto-dos-parceiros"
+   ],
+   "nota": "O FC Porto indica 6 cênt./l de desconto para sócios; o restante é saldo My Repsol (formato igual aos outros parceiros)."
+  },
+  {
+   "id": "p-sporting-sem-app",
+   "titulo": "Sporting CP (sem My Repsol)",
+   "marcas": [
+    "REPSOL"
+   ],
+   "tipos": [
+    "gasolina",
+    "gasoleo"
+   ],
+   "requer": [
+    "p-sporting"
+   ],
+   "exclui": [
+    "repsol-motor",
+    "repsol-luz",
+    "repsol-luzgas"
+   ],
+   "direto": 0.06,
+   "saldo": 0,
+   "cumulativo": false,
+   "condicoes": "6 cênt./litro de desconto imediato com o cartão Sporting CP, mesmo sem a App My Repsol.",
+   "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
+   "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/desporto/sporting/",
+   "verificado": "2026-11-30",
+   "estado": "confirmado",
+   "fontes": [
+    "https://www.repsol.pt/particulares/parceiros/desporto/sporting/",
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.epcol.pt/folder/galerianoticia/ficheiro/850_190924_PR%20Parceria%20Sporting_owls7sl2tz.pdf"
+   ],
+   "nota": "O comunicado da parceria indica 6 cênt./l de desconto para sócios com o cartão de sócio; o restante é saldo My Repsol (formato igual aos outros parceiros)."
+  },
+  {
+   "id": "p-seguro-directo-sem-app",
+   "titulo": "Seguro Directo (sem My Repsol)",
+   "marcas": [
+    "REPSOL"
+   ],
+   "tipos": [
+    "gasolina",
+    "gasoleo"
+   ],
+   "requer": [
+    "p-seguro-directo"
+   ],
+   "exclui": [
+    "repsol-motor",
+    "repsol-luz",
+    "repsol-luzgas"
+   ],
+   "direto": 0.06,
+   "saldo": 0,
+   "cumulativo": false,
+   "condicoes": "6 cênt./litro de desconto imediato com o cartão Seguro Directo, mesmo sem a App My Repsol.",
+   "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
+   "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/",
+   "verificado": "2026-11-30",
+   "estado": "a confirmar",
+   "fontes": [
+    "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/",
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.segurodirecto.pt/vantagens/parcerias/repsol/"
+   ],
+   "nota": "A página do Seguro Directo não abre a partir daqui; usa-se a divisão mais comum dos parceiros Repsol (6 cênt./l na hora + o restante em saldo)."
+  },
+  {
+   "id": "p-interpass-sem-app-simples",
+   "titulo": "Interpass (sem My Repsol)",
+   "marcas": [
+    "REPSOL"
+   ],
+   "tipos": [
+    "gasolina",
+    "gasoleo"
+   ],
+   "requer": [
+    "p-interpass"
+   ],
+   "exclui": [
+    "repsol-motor",
+    "repsol-luz",
+    "repsol-luzgas"
+   ],
+   "direto": 0.05,
+   "saldo": 0,
+   "cumulativo": false,
+   "condicoes": "5 cênt./litro de desconto imediato com o cartão Interpass Repsol, mesmo sem a App My Repsol.",
+   "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
+   "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
+   "verificado": "2026-11-30",
+   "estado": "confirmado",
+   "fontes": [
+    "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.interpass.pt/combustiveis"
+   ],
+   "combustiveis": [
+    "Gasóleo simples",
+    "Gasolina 95 simples"
+   ],
+   "nota": ""
+  },
+  {
+   "id": "p-interpass-sem-app-neotech",
+   "titulo": "Interpass (sem My Repsol)",
+   "marcas": [
+    "REPSOL"
+   ],
+   "tipos": [
+    "gasolina",
+    "gasoleo"
+   ],
+   "requer": [
+    "p-interpass"
+   ],
+   "exclui": [
+    "repsol-motor",
+    "repsol-luz",
+    "repsol-luzgas"
+   ],
+   "direto": 0.06,
+   "saldo": 0,
+   "cumulativo": false,
+   "condicoes": "6 cênt./litro de desconto imediato com o cartão Interpass Repsol, mesmo sem a App My Repsol.",
+   "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
+   "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
+   "verificado": "2026-11-30",
+   "estado": "confirmado",
+   "fontes": [
+    "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
+    "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+    "https://www.interpass.pt/combustiveis"
+   ],
+   "combustiveis": [
+    "Gasóleo especial",
+    "Gasolina 95 especial",
+    "Gasolina 98 especial",
+    "GPL Auto"
+   ],
+   "nota": ""
   }
  ],
  "fontesGerais": [
