@@ -136,12 +136,13 @@ input[type=date]{font:inherit;padding:10px 12px;border:1px solid var(--line);bor
 .stat{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);display:grid;gap:2px}
 .stat .k{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
 .stat .v{font-family:var(--mono);font-weight:600;font-size:1.1rem}
-.fills{display:grid;gap:6px}
-.fill{border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.fills{display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+.fill{border:1px solid var(--line);border-radius:8px;background:var(--bg);min-width:0}
 .fill>summary{display:flex;gap:10px;align-items:center;padding:9px 12px;cursor:pointer;list-style:none}
 .fill>summary::-webkit-details-marker{display:none}
-.fill .fd{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fill .fv{font-family:var(--mono);font-weight:600;white-space:nowrap}
+.fill .fd{flex:1;min-width:0;display:grid;line-height:1.25}.fill .fd>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fill .fd span{font-size:.82rem;color:var(--muted)}
+.fill .fv{font-family:var(--mono);font-weight:600;white-space:nowrap;font-size:.95rem;display:grid;justify-items:end;line-height:1.25}.fill .fv small{font-size:.78rem;color:var(--muted);font-weight:500}
+.fill .ico{border:0;background:none;cursor:pointer;font-size:1rem;padding:4px;border-radius:6px;line-height:1}.fill .ico:hover{background:var(--accent-soft)}
 .fill .fb{padding:0 12px 12px;display:grid;gap:6px;font-size:.88rem}
 .months{display:grid;gap:4px;font-size:.86rem}
 .months div{display:grid;grid-template-columns:90px 1fr auto;gap:8px;align-items:center}
@@ -178,6 +179,8 @@ input[type=date]{font:inherit;padding:10px 12px;border:1px solid var(--line);bor
         <label class="f">Total pago (€)<input type="number" id="iTotal" inputmode="decimal" min="0" step="0.01"></label>
         <label class="f">Desconto no talão (€)<input type="number" id="iDesc" inputmode="decimal" min="0" step="0.01" placeholder="0,00"></label>
       </div>
+      <div class="msg" id="editLine" hidden></div>
+      <label class="f">Procurar o posto pelo nome ou localidade<input type="text" id="iPostoQ" placeholder="Ex.: Repsol Antas, Galp Boavista, Maia…" autocomplete="off"></label>
       <label class="f">Posto<select id="iPosto"><option value="">— Escolha o posto (use a localização) —</option></select></label>
       <div class="row"><button type="button" class="btn ghost sm" id="btnPerto">📍 Postos perto de mim</button><label class="chk" style="font-weight:400"><input type="checkbox" id="iCheio" checked> <span>Atestei (depósito cheio)</span></label></div>
       <div class="checks" id="checks" aria-live="polite"></div>
@@ -200,7 +203,7 @@ input[type=date]{font:inherit;padding:10px 12px;border:1px solid var(--line);bor
     </section>
 
     <section class="card">
-      <h2>Histórico</h2>
+      <div class="row" style="justify-content:space-between"><h2>Histórico</h2><button type="button" class="btn sm" id="btnAdd">+ Adicionar à mão</button></div>
       <div class="fills" id="fills"></div>
     </section>
   </div>
@@ -310,16 +313,30 @@ async function listaPostos(fid){
   try{const r=await fetch(`https://mobie-proxy.bhcsantos.workers.dev/dgeg/PesquisarPostos?${q}`);if(r.ok)j=await r.json()}catch(e){}
   if(!j||!j.status){const r=await fetch(`https://precoscombustiveis.dgeg.gov.pt/api/PrecoComb/PesquisarPostos?${q}`);j=await r.json()}
   let esc2=[];try{const r=await fetch("data/escondidos.json");if(r.ok)esc2=(await r.json()).postos||[]}catch(e){}
-  const vivos=(j.resultado||[]).map(x=>({id:x.Id,n:String(x.Nome).trim(),b:(/^cepsa$/i.test(String(x.Marca||"").trim())?"MOEVE":String(x.Marca||"").trim()),lat:+x.Latitude,lon:+x.Longitude,price:parseFloat(String(x.Preco).replace("€","").replace(",",".").trim())})).filter(s=>s.lat&&isFinite(s.price));
+  const vivos=(j.resultado||[]).map(x=>({id:x.Id,n:String(x.Nome).trim(),loc:[x.Localidade,x.Municipio].filter(Boolean).join(", "),b:(/^cepsa$/i.test(String(x.Marca||"").trim())?"MOEVE":String(x.Marca||"").trim()),lat:+x.Latitude,lon:+x.Longitude,price:parseFloat(String(x.Preco).replace("€","").replace(",",".").trim())})).filter(s=>s.lat&&isFinite(s.price));
   const ids=new Set(vivos.map(s=>s.id));
   return vivos.concat(esc2.filter(x=>x.p[fid]!=null&&!ids.has(x.id)).map(x=>({id:x.id,n:x.n,b:/^cepsa$/i.test(x.b)?"MOEVE":x.b,lat:x.lat,lon:x.lon,price:x.p[fid],velho:x.d})));
 }
+function listarPostos(l,sel){
+  $("iPosto").innerHTML=`<option value="">— Escolha o posto —</option>`+l.map(s=>`<option value="${s.id}"${s.id===sel?" selected":""}>${esc(s.b)} · ${esc(s.n)}${s.gravado?" (gravado)":s.d!=null?` (${s.d<1?Math.round(s.d*1000)+" m":num(s.d)+" km"})`:s.loc?` · ${esc(s.loc)}`:""}</option>`).join("")+`<option value="0">Outro posto / não indicar</option>`;
+  validar();
+}
+let listaCache={};
+async function postosDo(fid){return listaCache[fid]||(listaCache[fid]=listaPostos(fid))}
+let qT=null;
+$("iPostoQ").oninput=()=>{clearTimeout(qT);qT=setTimeout(async()=>{
+  const q=$("iPostoQ").value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");if(q.length<3)return;
+  try{const l=await postosDo(+$("iFuel").value),w=q.split(/\s+/);
+    const hits=l.filter(s=>{const h=(s.b+" "+s.n+" "+(s.loc||"")).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");return w.every(x=>h.includes(x))}).slice(0,15);
+    perto=hits;listarPostos(hits,hits.length===1?hits[0].id:null);
+    if(!hits.length)$("iPosto").options[0].textContent="— Nenhum posto encontrado —";
+  }catch(e){}},350)};
 $("btnPerto").onclick=()=>{
   if(!("geolocation" in navigator)){$("saveMsg").textContent="Este navegador não permite usar a localização.";return}
   $("btnPerto").disabled=true;$("btnPerto").textContent="A procurar…";
   navigator.geolocation.getCurrentPosition(async pos=>{
     try{const me={lat:pos.coords.latitude,lon:pos.coords.longitude},fid=+$("iFuel").value;
-      const l=await listaPostos(fid);perto=l.map(s=>({...s,d:dist(me,s)})).sort((a,b)=>a.d-b.d).slice(0,10);
+      const l=await postosDo(fid);perto=l.map(s=>({...s,d:dist(me,s)})).sort((a,b)=>a.d-b.d).slice(0,10);
       /* sugere o posto: o mais perto da marca escrita no talão (até 1,5 km); sem marca, o mais perto se estiver a menos de 400 m */
       const alvo=(marcaTalao&&perto.find(s=>s.d<1.5&&s.b.toUpperCase()===marcaTalao))||(!marcaTalao&&perto[0]&&perto[0].d<0.4?perto[0]:null);
       $("iPosto").innerHTML=`<option value="">— Escolha o posto —</option>`+perto.map((s,i)=>`<option value="${s.id}"${s===alvo?" selected":""}>${esc(s.b)} · ${esc(s.n)} (${s.d<1?Math.round(s.d*1000)+" m":num(s.d)+" km"})</option>`).join("")+`<option value="0">Outro posto / não indicar</option>`;
@@ -333,6 +350,7 @@ $("btnPerto").onclick=()=>{
 function valores(){return{data:$("iData").value||hoje(),km:+$("iKm").value||null,litros:+$("iLitros").value||null,preco:+$("iPreco").value||null,total:+$("iTotal").value||null,desc:+$("iDesc").value||0,fuel:+$("iFuel").value}}
 function esperado(v){
   const s=perto.find(x=>x.id===+$("iPosto").value);if(!s)return null;
+  if(!isFinite(s.price)){const f=editId&&fills.find(x=>x.id===editId);return{id:s.id,nome:s.n,marca:s.b,semPreco:true,antigo:f&&f.esperado||null}}
   const a=window.Discounts&&Discounts.data?Discounts.apply(s.b,FN[v.fuel],s.price,s.id):{final:s.price,efetivo:s.price,regras:[]};
   return{id:s.id,nome:s.n,marca:s.b,precoBomba:s.price,precoComDesc:+a.final.toFixed(3),custoReal:+a.efetivo.toFixed(3),descontos:a.regras.map(r=>r.titulo)};
 }
@@ -350,7 +368,7 @@ function validar(){
     else out.push(`<span class="ok">✓ ${(v.km-u).toLocaleString("pt-PT")} km desde o último abastecimento registado.</span>`)}
   const e=esperado(v);
   const pago=v.litros&&v.total?v.total/v.litros:v.preco;
-  if(e&&pago){const d=pago-e.precoComDesc;
+  if(e&&!e.semPreco&&pago){const d=pago-e.precoComDesc;
     out.push(Math.abs(d)<=0.0055?`<span class="ok">✓ Pagou o preço esperado: ${eur(e.precoBomba,3)} na bomba${e.precoComDesc<e.precoBomba?` e ${eur(e.precoComDesc,3)} com o desconto na hora dos seus cartões`:""}.</span>`
       :d>0?`<span class="bad">✗ Pagou ${eur(pago,3)}/L, mas com os seus cartões devia pagar ${eur(e.precoComDesc,3)}/L (${num(d*100,1)} cênt./L a mais${v.litros?`, ${eur(d*v.litros)} no total`:""}). Confirme se apresentou o cartão ou se o preço mudou entretanto (na DGEG está ${eur(e.precoBomba,3)}).</span>`
       :`<span class="ok">✓ Pagou ${num(-d*100,1)} cênt./L menos do que o esperado (${eur(e.precoComDesc,3)}): talvez uma campanha que o site não conhece, ou o preço baixou.</span>`);
@@ -361,8 +379,9 @@ function validar(){
 $("iFuel").addEventListener("change",()=>{perto=[];$("iPosto").innerHTML=`<option value="">— Escolha o posto (use a localização) —</option>`;validar()});
 
 /* ---------- Gravar, editar, apagar ---------- */
-function limparForm(){editId=null;$("formTitle").textContent="Registar abastecimento";["iKm","iLitros","iPreco","iTotal","iDesc"].forEach(id=>$(id).value="");marcaTalao=null;$("iData").value=hoje();$("iCheio").checked=true;$("sTalao").className=$("sKm").className="st";$("sTalao").textContent="Litros, preço por litro, total e data.";$("sKm").textContent="Os km totais do painel.";validar()}
+function limparForm(){editId=null;$("formTitle").textContent="Registar abastecimento";$("editLine").hidden=true;$("iPostoQ").value="";["iKm","iLitros","iPreco","iTotal","iDesc"].forEach(id=>$(id).value="");marcaTalao=null;$("iData").value=hoje();$("iCheio").checked=true;$("sTalao").className=$("sKm").className="st";$("sTalao").textContent="Litros, preço por litro, total e data.";$("sKm").textContent="Os km totais do painel.";validar()}
 $("btnClear").onclick=limparForm;
+$("btnAdd").onclick=()=>{limparForm();$("novo").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("iLitros").focus({preventScroll:true}),400)};
 $("btnSave").onclick=async()=>{
   const v=valores(),m=$("saveMsg");
   if(v.litros&&v.preco&&!v.total)v.total=+(v.litros*v.preco).toFixed(2);
@@ -371,7 +390,7 @@ $("btnSave").onclick=async()=>{
   if(!v.litros||!v.total){m.className="msg err";m.textContent="Faltam os litros ou o total.";return}
   const e=esperado(v),p=A.profile();
   const x={perfil:p?p.id:"",data:v.data,km:v.km,litros:+v.litros.toFixed(2),precoLitro:+(v.preco||v.total/v.litros).toFixed(3),total:+v.total.toFixed(2),desconto:v.desc?+v.desc.toFixed(2):null,combustivel:v.fuel,cheio:$("iCheio").checked,
-    posto:e?{id:e.id,nome:e.nome,marca:e.marca}:null,esperado:e?{precoBomba:e.precoBomba,precoComDesc:e.precoComDesc,custoReal:e.custoReal}:null};
+    posto:e?{id:e.id,nome:e.nome,marca:e.marca}:null,esperado:!e?null:e.semPreco?e.antigo:{precoBomba:e.precoBomba,precoComDesc:e.precoComDesc,custoReal:e.custoReal}};
   $("btnSave").disabled=true;
   try{if(editId)await A.updateFill(editId,x);else await A.addFill(x);m.className="msg ok";m.textContent=editId?"Alterado.":"Abastecimento gravado.";limparForm();await carregar()}
   catch(err){m.className="msg err";m.textContent=A.msg(err)}finally{$("btnSave").disabled=false}
@@ -418,12 +437,17 @@ function renderBase(s){
 function renderFills(){
   const l=doPerfil().slice().sort((a,b)=>(b.data||"").localeCompare(a.data||"")||(b.km||0)-(a.km||0));
   $("fills").innerHTML=l.length?l.map(f=>{const e=f.esperado,d=e&&f.litros?f.total/f.litros-e.precoComDesc:null;
-    return `<details class="fill"><summary><span class="fd">${f.data.split("-").reverse().join("/")} · ${esc(f.posto?f.posto.marca+" "+f.posto.nome:FN[f.combustivel]||"")}</span><span class="fv">${num(f.litros,2)} L · ${eur(f.total)}</span></summary>
+    return `<details class="fill"><summary><span class="fd"><b>${f.data.split("-").reverse().join("/")}</b><span>${esc(f.posto?f.posto.marca+" · "+f.posto.nome:FN[f.combustivel]||"")}</span></span><span class="fv">${eur(f.total)}<small>${num(f.litros,2)} L</small></span><button type="button" class="ico" data-ed="${f.id}" title="Editar" aria-label="Editar">✏️</button><button type="button" class="ico" data-del="${f.id}" title="Apagar" aria-label="Apagar">🗑️</button></summary>
     <div class="fb"><span>${esc(FN[f.combustivel]||"")} · ${eur(f.precoLitro,3)}/L${f.km?` · ${f.km.toLocaleString("pt-PT")} km`:""}${f.cheio===false?" · sem atestar":""}</span>
     ${e?`<span class="${d>0.0055?"bad":"muted"}">${d>0.0055?`✗ Pagou ${num(d*100,1)} cênt./L acima do esperado com os cartões (${eur(e.precoComDesc,3)}).`:`Preço esperado com os cartões: ${eur(e.precoComDesc,3)}/L (na bomba ${eur(e.precoBomba,3)}).`}</span>`:""}
-    <div class="row"><button type="button" class="btn ghost sm" data-ed="${f.id}">Editar</button><button type="button" class="btn danger sm" data-del="${f.id}">Apagar</button></div></div></details>`}).join(""):`<p class="muted">Ainda não registou abastecimentos para este perfil.</p>`;
-  $("fills").querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(!confirm("Apagar este abastecimento?"))return;await A.deleteFill(b.dataset.del);await carregar()});
-  $("fills").querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>{const f=fills.find(x=>x.id===b.dataset.ed);if(!f)return;editId=f.id;$("formTitle").textContent="Editar abastecimento";
+    </div></details>`}).join(""):`<p class="muted">Ainda não registou abastecimentos para este perfil.</p>`;
+  $("fills").querySelectorAll("[data-del]").forEach(b=>b.onclick=async ev=>{ev.preventDefault();ev.stopPropagation();const f=fills.find(x=>x.id===b.dataset.del);
+    if(!confirm(`Apagar o abastecimento de ${f?f.data.split("-").reverse().join("/"):""}${f?` (${num(f.litros,2)} L, ${eur(f.total)})`:""}?`))return;
+    try{await A.deleteFill(b.dataset.del);if(editId===b.dataset.del)limparForm();await carregar()}catch(e){alert("Não foi possível apagar: "+A.msg(e))}});
+  $("fills").querySelectorAll("[data-ed]").forEach(b=>b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();const f=fills.find(x=>x.id===b.dataset.ed);if(!f)return;editId=f.id;$("formTitle").textContent="Editar abastecimento";
+    $("editLine").hidden=false;$("editLine").innerHTML=`A editar o abastecimento de ${f.data.split("-").reverse().join("/")}. <button type="button" class="btn ghost sm" id="btnCancelEd">Cancelar edição</button>`;$("btnCancelEd").onclick=limparForm;
+    /* mantém o posto gravado (mesmo sem procurar outra vez) */
+    if(f.posto){perto=perto.filter(x=>x.id!==f.posto.id);perto.unshift({id:f.posto.id,n:f.posto.nome,b:f.posto.marca,price:null,d:0,gravado:true});listarPostos(perto,f.posto.id)}
     $("iData").value=f.data;$("iKm").value=f.km||"";$("iLitros").value=f.litros;$("iPreco").value=f.precoLitro;$("iTotal").value=f.total;$("iDesc").value=f.desconto||"";$("iFuel").value=f.combustivel;$("iCheio").checked=f.cheio!==false;validar();$("novo").scrollIntoView({behavior:"smooth"})});
 }
 async function carregar(){
