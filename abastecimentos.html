@@ -124,6 +124,7 @@ a{color:var(--accent)}
 @media (max-width:560px){.ocrbox{grid-template-columns:1fr}}
 .shot{display:grid;gap:6px;justify-items:start;border:1px dashed var(--line);border-radius:10px;padding:12px;background:var(--bg)}
 .shot input[type=file]{display:none}
+.shot.drag{border-color:var(--accent);background:var(--accent-soft)}
 .shot .st{font-size:.84rem;color:var(--muted)}
 .shot .st.ok{color:var(--good)} .shot .st.err{color:var(--bad)}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -165,10 +166,10 @@ input[type=date]{font:inherit;padding:10px 12px;border:1px solid var(--line);bor
 
     <section class="card" id="novo">
       <h2 id="formTitle">Registar abastecimento</h2>
-      <p>Tire uma foto ao talão e outra ao conta-quilómetros: o site lê os valores e preenche o formulário. As fotos são lidas só no seu telemóvel e descartadas logo a seguir; nunca são enviadas nem guardadas. Confirme os valores antes de gravar.</p>
+      <p>Tire uma foto ao talão e outra ao conta-quilómetros, ou escolha fotos que já tenha no telemóvel ou no computador (para preencher mais tarde): o site lê os valores e preenche o formulário. As fotos são lidas só no seu telemóvel e descartadas logo a seguir; nunca são enviadas nem guardadas. Confirme os valores antes de gravar.</p>
       <div class="ocrbox">
-        <div class="shot"><strong>1. Talão</strong><label class="btn ghost sm" for="fTalao">📷 Fotografar o talão</label><input type="file" id="fTalao" accept="image/*" capture="environment"><span class="st" id="sTalao">Litros, preço por litro, total e data.</span></div>
-        <div class="shot"><strong>2. Conta-quilómetros</strong><label class="btn ghost sm" for="fKm">📷 Fotografar os quilómetros</label><input type="file" id="fKm" accept="image/*" capture="environment"><span class="st" id="sKm">Os km totais do painel.</span></div>
+        <div class="shot" data-kind="talao"><strong>1. Talão</strong><div class="row"><label class="btn ghost sm" for="fTalao">📷 Fotografar</label><label class="btn ghost sm" for="fTalaoF">📁 Escolher ficheiro</label></div><input type="file" id="fTalao" accept="image/*" capture="environment"><input type="file" id="fTalaoF" accept="image/*"><span class="st" id="sTalao">Litros, preço por litro, total e data. No computador, pode arrastar a imagem para aqui.</span></div>
+        <div class="shot" data-kind="km"><strong>2. Conta-quilómetros</strong><div class="row"><label class="btn ghost sm" for="fKm">📷 Fotografar</label><label class="btn ghost sm" for="fKmF">📁 Escolher ficheiro</label></div><input type="file" id="fKm" accept="image/*" capture="environment"><input type="file" id="fKmF" accept="image/*"><span class="st" id="sKm">Os km totais do painel.</span></div>
       </div>
       <div class="grid3">
         <label class="f">Data<input type="date" id="iData"></label>
@@ -296,21 +297,30 @@ function lerKm(t){
   if(u){const ok=c.filter(v=>v>=u&&v<u+5000);if(ok.length)return Math.min(...ok)}
   return Math.max(...c);
 }
-$("fTalao").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const st=$("sTalao");
+async function porTalao(f){if(!f)return;const st=$("sTalao");
   try{const {texto,conf}=await lerTexto(f,false,st);const r=lerTalao(texto);const lidos=[];
     if(r.litros){$("iLitros").value=r.litros;lidos.push("litros")}if(r.preco){$("iPreco").value=r.preco;lidos.push("preço")}if(r.total){$("iTotal").value=r.total;lidos.push("total")}
     if(r.data){$("iData").value=r.data;lidos.push("data")}
+    else if(f.lastModified&&Date.now()-f.lastModified>36e5){const d=new Date(f.lastModified);$("iData").value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;lidos.push("data da foto")}
     $("iDesc").value=r.desconto||"";if(r.desconto)lidos.push("desconto");marcaTalao=r.marca||null;if(marcaTalao)lidos.push("marca "+marcaTalao);if(r.fuel&&[...$("iFuel").options].some(o=>+o.value===r.fuel)){$("iFuel").value=r.fuel;lidos.push("combustível")}
     st.className="st "+(lidos.length>=3&&conf>=50?"ok":"err");
     st.textContent=lidos.length?`Lido: ${lidos.join(", ")}${conf<50?" (foto pouco legível: confirme os valores)":""}.${lidos.length<3?" Complete o que falta à mão ou tire outra foto, com o talão direito e bem iluminado.":""}`:"Não consegui ler o talão. Tire outra foto, mais perto, direita e com boa luz, ou escreva os valores à mão.";
     validar();
   }catch(err){st.className="st err";st.textContent=err.message||"Não foi possível ler a foto."}};
-$("fKm").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const st=$("sKm");
+async function porKm(f){if(!f)return;const st=$("sKm");
   try{const {texto}=await lerTexto(f,true,st);const km=lerKm(texto);
     if(km){$("iKm").value=km;st.className="st ok";st.textContent=`Lido: ${km.toLocaleString("pt-PT")} km. Confirme no painel.`}
     else{st.className="st err";st.textContent="Não consegui ler os quilómetros. Tire outra foto só ao conta-quilómetros, de frente e sem reflexos, ou escreva o valor."}
     validar();
   }catch(err){st.className="st err";st.textContent=err.message||"Não foi possível ler a foto."}};
+
+/* Câmara, ficheiro do telemóvel ou do computador, arrastar a imagem para a caixa, ou colar (Ctrl+V) */
+const ligar=(id,fn)=>$(id).onchange=e=>{const f=e.target.files[0];e.target.value="";fn(f)};
+ligar("fTalao",porTalao);ligar("fTalaoF",porTalao);ligar("fKm",porKm);ligar("fKmF",porKm);
+document.querySelectorAll(".shot[data-kind]").forEach(b=>{const fn=b.dataset.kind==="km"?porKm:porTalao;
+  b.addEventListener("dragover",e=>{e.preventDefault();b.classList.add("drag")});b.addEventListener("dragleave",()=>b.classList.remove("drag"));
+  b.addEventListener("drop",e=>{e.preventDefault();b.classList.remove("drag");const f=[...(e.dataTransfer?.files||[])].find(x=>x.type.startsWith("image/"));if(f)fn(f)})});
+document.addEventListener("paste",e=>{const f=[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith("image/"));if(!f)return;e.preventDefault();($("iKm").value||!$("iLitros").value?porTalao:porKm)(f)});
 
 /* ---------- Posto: os mais perto da localização atual ---------- */
 const dist=(a,b)=>{const R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r,h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
@@ -354,11 +364,19 @@ $("btnPerto").onclick=()=>{
 
 /* ---------- Validação: legibilidade, coerência e preço esperado ---------- */
 function valores(){return{data:$("iData").value||hoje(),km:+$("iKm").value||null,litros:+$("iLitros").value||null,preco:+$("iPreco").value||null,total:+$("iTotal").value||null,desc:+$("iDesc").value||0,fuel:+$("iFuel").value}}
+/* Preço de um posto num dia passado (histórico diário da DGEG), para quem regista mais tarde */
+const shards={};
+function precoNoDia(id,fid,dia){
+  const k=id%64;if(!(k in shards)){shards[k]=null;fetch(`data/historico/${String(k).padStart(2,"0")}.json`).then(r=>r.ok?r.json():{}).then(j=>{shards[k]=j;validar()}).catch(()=>{shards[k]={}});return undefined}
+  const sh=shards[k];if(!sh)return undefined;const serie=sh[id]&&sh[id][fid];if(!serie||!serie.length)return null;
+  let pr=null;for(const [d,v] of serie){if(d<=dia)pr=v;else break}return pr;
+}
 function esperado(v){
-  const s=perto.find(x=>x.id===+$("iPosto").value);if(!s)return null;
+  let s=perto.find(x=>x.id===+$("iPosto").value);if(!s)return null;
+  if(v.data&&v.data<hoje()&&!s.gravado){const h=precoNoDia(s.id,v.fuel,v.data);if(h>0)s={...s,price:h,doDia:v.data}}
   if(s.price==null||!isFinite(s.price)||s.price<=0){const f=editId&&fills.find(x=>x.id===editId);return{id:s.id,nome:s.n,marca:s.b,semPreco:true,antigo:f&&f.esperado||null}}
   const a=window.Discounts&&Discounts.data?Discounts.apply(s.b,FN[v.fuel],s.price,s.id):{final:s.price,efetivo:s.price,regras:[]};
-  return{id:s.id,nome:s.n,marca:s.b,distrito:s.dist||"",precoBomba:s.price,precoComDesc:+a.final.toFixed(3),custoReal:+a.efetivo.toFixed(3),descontos:a.regras.map(r=>r.titulo)};
+  return{id:s.id,nome:s.n,marca:s.b,distrito:s.dist||"",doDia:s.doDia||null,precoBomba:s.price,precoComDesc:+a.final.toFixed(3),custoReal:+a.efetivo.toFixed(3),descontos:a.regras.map(r=>r.titulo)};
 }
 function validar(){
   const v=valores(),out=[];
@@ -366,7 +384,7 @@ function validar(){
     out.push(d<=0.06?`<span class="ok">✓ ${num(v.litros,2)} L × ${eur(v.preco,3)} = ${eur(bruto)}${v.desc?` − desconto ${eur(v.desc)}`:""} = total ${eur(v.total)}.</span>`
       :Math.abs(bruto-v.total)>0.06&&bruto>v.total&&!v.desc?`<span class="warn">⚠ ${num(v.litros,2)} L × ${eur(v.preco,3)} = ${eur(bruto)}, mas o total é ${eur(v.total)}: houve um desconto de ${eur(bruto-v.total)}? Se sim, escreva-o em "Desconto no talão"; senão, confirme os valores.</span>`
       :`<span class="bad">✗ ${num(v.litros,2)} L × ${eur(v.preco,3)}${v.desc?` − ${eur(v.desc)}`:""} = ${eur(bruto-v.desc)}, mas o total diz ${eur(v.total)}. Algum valor foi mal lido: confirme no talão.</span>`)}
-  else out.push(`<span class="warn">Preencha os litros, o preço por litro e o total (bastam dois: o terceiro é calculado).</span>`);
+  else if([v.litros,v.preco,v.total].filter(Boolean).length<2)out.push(`<span class="warn">Preencha os litros, o preço por litro e o total (bastam dois: o terceiro é calculado ao gravar).</span>`);
   if(v.preco&&(v.preco<0.7||v.preco>3.5))out.push(`<span class="bad">✗ O preço por litro (${eur(v.preco,3)}) não parece certo.</span>`);
   const u=ultimoKm();
   if(v.km&&u){if(v.km<=u)out.push(`<span class="bad">✗ Os quilómetros (${v.km.toLocaleString("pt-PT")}) são menos do que no último registo (${u.toLocaleString("pt-PT")}).</span>`);
@@ -375,8 +393,10 @@ function validar(){
   const e=esperado(v);
   const pago=v.litros&&v.total?v.total/v.litros:v.preco;
   if(e&&!e.semPreco&&pago){const d=pago-e.precoComDesc;
+    if(e.doDia)out.push(`<span class="muted">Preço do posto em ${e.doDia.split("-").reverse().join("/")}, do histórico diário (recolhido às 09h).</span>`);
+    else if(v.data&&v.data<hoje())out.push(`<span class="warn">⚠ Sem o preço deste posto nesse dia no histórico: a comparação usa o preço de hoje.</span>`);
     out.push(Math.abs(d)<=0.0055?`<span class="ok">✓ Pagou o preço esperado: ${eur(e.precoBomba,3)} na bomba${e.precoComDesc<e.precoBomba?` e ${eur(e.precoComDesc,3)} com o desconto na hora dos seus cartões`:""}.</span>`
-      :d>0?`<span class="bad">✗ Pagou ${eur(pago,3)}/L, mas com os seus cartões devia pagar ${eur(e.precoComDesc,3)}/L (${num(d*100,1)} cênt./L a mais${v.litros?`, ${eur(d*v.litros)} no total`:""}). Confirme se apresentou o cartão ou se o preço mudou entretanto (na DGEG está ${eur(e.precoBomba,3)}).</span>`
+      :d>0?`<span class="bad">✗ Pagou ${eur(pago,3)}/L, mas com os seus cartões devia pagar ${eur(e.precoComDesc,3)}/L (${num(d*100,1)} cênt./L a mais${v.litros?`, ${eur(d*v.litros)} no total`:""}). Confirme se apresentou o cartão${e.doDia?"":" ou se o preço mudou entretanto"} (na DGEG ${e.doDia?"estava":"está"} ${eur(e.precoBomba,3)}).</span>`
       :`<span class="ok">✓ Pagou ${num(-d*100,1)} cênt./L menos do que o esperado (${eur(e.precoComDesc,3)}): talvez uma campanha que o site não conhece, ou o preço baixou.</span>`);
     if(e.custoReal<e.precoComDesc-1e-9)out.push(`<span class="muted">Saldo a receber dos cartões: ${num((e.precoComDesc-e.custoReal)*100,1)} cênt./L${v.litros?` (${eur((e.precoComDesc-e.custoReal)*v.litros)})`:""}; não aparece no talão.</span>`)}
   $("checks").innerHTML=out.join("");
