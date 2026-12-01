@@ -1446,6 +1446,31 @@
     "https://www.audi-technology-portal.de/en/drivetrain/hybrid-technologies/audi-a3-sportback-40-tfsi-e-drive"
    ],
    "verificado": "2026-11-25"
+  },
+  {
+   "marca": "DS",
+   "modelo": "DS 4 / DS N°4 (2.ª geração)",
+   "ano": "2021–2025",
+   "versao": "E-Tense 225 (PHEV, 225 cv)",
+   "tipo": "hibrido",
+   "combustivel": 3201,
+   "deposito": 40,
+   "bateria": 12.4,
+   "bateriaTipo": "bruta",
+   "fichas": [
+    "Mennekes"
+   ],
+   "acKw": 7.4,
+   "dcKw": null,
+   "consumo": null,
+   "consumoEletrico": null,
+   "fontes": [
+    "https://www.automobile-propre.com/voitures/ds-4-e-tense/fiche-technique",
+    "https://pod-point.com/guides/vehicles/ds/2021/4-e-tense",
+    "https://www.adac.de/rund-ums-fahrzeug/autokatalog/marken-modelle/ds-automobiles/ds-4/2generation/321098/"
+   ],
+   "verificado": "2026-12-01",
+   "nota": "Desde 2025 chama-se DS N°4. Bateria de 12,4 kWh brutos (cerca de 11,2 kWh úteis). Carregamento AC até 7,4 kW (Tipo 2); algumas versões trazem carregador de 3,7 kW. Depósito de 40 L segundo o ADAC."
   }
  ],
  "fonteRanking": "Modelos mais vendidos em Portugal (ACAP 2024, via autto.pt e Forbes Portugal; top 10 de 2025 via ECO)."
