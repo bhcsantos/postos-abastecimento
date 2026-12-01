@@ -1,7 +1,8 @@
 {
- "verificado": "2026-11-30",
- "paginasVerificadas": true,
- "terminaEmBreve": [
+ "verificado": "2026-12-01",
+ "paginasVerificadas": false,
+ "terminaEmBreve": [],
+ "terminouRecentemente": [
   {
    "id": "moeve-dobrar-simples",
    "titulo": "Moeve Gow — Poupe a Dobrar (saldo extra)",
@@ -19,9 +20,7 @@
    "titulo": "MB WAY UP! — cashback na bp",
    "fim": "2026-11-30",
    "fonte": "https://www.mbway.pt/mb-way-up/cashback-e-desafios/"
-  }
- ],
- "terminouRecentemente": [
+  },
   {
    "id": "petroprix-black-2026",
    "titulo": "Petroprix — Black Weekend",
@@ -30,100 +29,7 @@
   }
  ],
  "paginasQueMudaram": [],
- "paginasSemAcesso": [
-  {
-   "url": "https://cartaocontinente.pt/ParceiroDetalhe.aspx?InsigniaId=2",
-   "erro": "HTTP Error 400: Bad Request",
-   "campanhas": [
-    "Cartão Continente + eletricidade Galp — cupão de combustível (compras de 30 € ou mais)",
-    "Cartão Continente — cupão de combustível (compras de 30 € ou mais)",
-    "Cupão Cartão Continente",
-    "Cupão Cartão Continente (cliente de eletricidade Galp)"
-   ]
-  },
-  {
-   "url": "https://www.alvesbandeira.pt/pt/perguntas-frequentes/",
-   "erro": "HTTP Error 403: Forbidden",
-   "campanhas": [
-    "Pontos AB ao fim de semana",
-    "Pontos AB à quarta-feira"
-   ]
-  },
-  {
-   "url": "https://www.alvesbandeira.pt/pt/pontos-ab/",
-   "erro": "HTTP Error 403: Forbidden",
-   "campanhas": [
-    "Alves Bandeira — cartão Pontos AB",
-    "Pontos AB ao fim de semana",
-    "Pontos AB à quarta-feira"
-   ]
-  },
-  {
-   "url": "https://www.bp.com/content/dam/bp/country-sites/pt_pt/portugal/home/products-and-services/campanhas/litro-a-litro/Termos%20e%20Condi%C3%A7%C3%B5es_campanha%20Litro%20a%20Litro%20Q4%202026.pdf",
-   "erro": "HTTP Error 403: Forbidden",
-   "campanhas": [
-    "Campanha bp Litro a Litro",
-    "Campanha bp Litro a Litro (bp Ultimate)"
-   ]
-  },
-  {
-   "url": "https://www.bp.com/pt_pt/portugal/home/campanhas/campanha-litro-a-litro.html",
-   "erro": "HTTP Error 403: Forbidden",
-   "campanhas": [
-    "Campanha bp Litro a Litro",
-    "Campanha bp Litro a Litro (bp Ultimate)"
-   ]
-  },
-  {
-   "url": "https://www.bp.com/pt_pt/portugal/home/campanhas/feitas-as-contas--a-bp-compensa.html",
-   "erro": "HTTP Error 403: Forbidden",
-   "campanhas": [
-    "BP — cartão BP premierplus",
-    "BP — cartão Poupa Mais (Pingo Doce)",
-    "Desconto na fatura EDP Comercial",
-    "Desconto na fatura EDP Comercial (Pack EDP)",
-    "EDP Comercial associada ao cartão Poupa Mais"
-   ]
-  },
-  {
-   "url": "https://www.bp.com/pt_pt/portugal/home/produtos-e-servicos/solucoes-particulares/parcerias-e-descontos.html",
-   "erro": "HTTP Error 403: Forbidden",
-   "campanhas": [
-    "BP — cartão ACP (sócio ACP)",
-    "BP — cartão BP Bonus (grupos e associações)",
-    "Cartão ACP na bp (dia 15, bp Ultimate)",
-    "Cartão ACP na bp (dias úteis)",
-    "Cartão ACP na bp (dias úteis, bp Ultimate)"
-   ]
-  },
-  {
-   "url": "https://www.deco.proteste.pt/moeve/",
-   "erro": "HTTP Error 403: Forbidden",
-   "campanhas": [
-    "DECO PROteste + Moeve Gow",
-    "DECO PROteste + Moeve Gow (Max/Óptima)",
-    "Moeve — cartão DECO PROteste associado ao Clube Moeve Gow"
-   ]
-  },
-  {
-   "url": "https://www.deco.proteste.pt/moeve/termos-e-condicoes",
-   "erro": "HTTP Error 403: Forbidden",
-   "campanhas": [
-    "DECO PROteste + Moeve Gow",
-    "DECO PROteste + Moeve Gow (Max/Óptima)"
-   ]
-  },
-  {
-   "url": "https://www.fcporto.pt/pt/noticias/20220208-pt-beneficios-para-socios-do-fc-porto-junto-dos-parceiros",
-   "erro": "HTTP Error 403: Forbidden",
-   "campanhas": [
-    "FC Porto (sem My Repsol)",
-    "FC Porto + Plano Motor",
-    "FC Porto + Plano Motor e Luz",
-    "FC Porto + Plano Motor, Luz e Calor"
-   ]
-  }
- ],
+ "paginasSemAcesso": [],
  "hashes": {
   "https://cartaomundo.ageas.pt/offer-details.action?o=177519": "5811b3cceedd6497ae1392a08fdef23bcca0c43469c8f851a6a96f8c7e6048ef",
   "https://cdn.sanity.io/files/vhzx0u3q/production/c2ee425add3e67c2d48b8b7050c4bf3dd5cedd9f.pdf": "d01c178f8bb4206f4eba7c27b78f33fb07344fedc975fd23a4b61876a2177ddd",
