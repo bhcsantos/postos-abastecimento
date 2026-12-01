@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-11-30",
+ "atualizado": "2026-12-01",
  "grupos": [
   "Repsol",
   "Galp",
@@ -822,7 +822,7 @@
     "https://www.repsol.pt/particulares/beneficios/",
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
-   "verificado": "2026-11-25",
+   "verificado": "2026-12-01",
    "estado": "confirmado"
   },
   {
@@ -851,7 +851,7 @@
     "https://www.repsol.pt/particulares/beneficios/",
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
-   "verificado": "2026-11-25",
+   "verificado": "2026-12-01",
    "estado": "confirmado"
   },
   {
@@ -880,7 +880,7 @@
     "https://www.repsol.pt/particulares/beneficios/",
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
-   "verificado": "2026-11-25",
+   "verificado": "2026-12-01",
    "estado": "confirmado"
   },
   {
@@ -5085,6 +5085,36 @@
    "estado": "confirmado"
   },
   {
+   "id": "auchan-clube-20-dez-2026",
+   "titulo": "Gasolineiras Auchan — 20 cênt./litro em saldo Clube Auchan",
+   "marcas": [
+    "AUCHAN"
+   ],
+   "tipos": [
+    "gasolina",
+    "gasoleo"
+   ],
+   "requer": [
+    "auchan-clube"
+   ],
+   "exclui": [],
+   "direto": 0,
+   "saldo": 0.2,
+   "saldoOnde": "Saldo Auchan (para as lojas Auchan, até 16/12/2026)",
+   "cumulativo": false,
+   "inicio": "2026-12-01",
+   "fim": "2026-12-02",
+   "condicoes": "A 1 e 2 de dezembro de 2026: 20 cênt./litro em saldo no Cartão Clube Auchan em todo o combustível das gasolineiras Auchan, para membros do Clube Auchan. Não é desconto direto. Não acumula com a vantagem fixa do Clube Auchan (2 cênt./l).",
+   "comoUsar": "Ao pagar na gasolineira Auchan, peça a fatura com o NIF pessoal associado à sua conta Clube Auchan. O saldo pode demorar até 96 horas a aparecer.",
+   "limite": "O saldo vale até 16/12/2026 nas lojas Auchan e em Auchan.pt, exceto nas gasolineiras. Sujeito ao stock de combustível.",
+   "fonte": "https://www.auchan.pt/pt/campanhas-e-passatempos/",
+   "fontes": [
+    "https://www.auchan.pt/pt/campanhas-e-passatempos/"
+   ],
+   "verificado": "2026-12-01",
+   "estado": "confirmado"
+  },
+  {
    "id": "galp-combina-1",
    "titulo": "Plano COMBINA (1 serviço)",
    "marcas": [
@@ -5234,6 +5264,37 @@
    ]
   },
   {
+   "id": "continente-cupao-25-natal-2026",
+   "titulo": "Cupão Cartão Continente — 25 cênt./litro na Galp",
+   "marcas": [
+    "GALP"
+   ],
+   "tipos": [
+    "gasolina",
+    "gasoleo"
+   ],
+   "requer": [
+    "continente-cupao"
+   ],
+   "exclui": [],
+   "direto": 0,
+   "saldo": 0.25,
+   "saldoOnde": "saldo Cartão Continente",
+   "cumulativo": false,
+   "inicio": "2026-12-01",
+   "condicoes": "Campanha \"Quem abastece o carrinho, abastece o carro\": compras de 30 € ou mais no Continente em Portugal continental (25 € no Continente Bom Dia e no Continente da Madeira) com o Cartão Continente dão um cupão de 25 cênt./litro em saldo Cartão Continente para usar na Galp, até 15 € (60 litros).",
+   "comoUsar": "Faça as compras com o Cartão Continente e associe-o à app Mundo Galp. Ao abastecer num posto Galp aderente, use a app Mundo Galp (\"Usar na loja\") ou o Cartão Continente com o cupão ativo.",
+   "limite": "Até 15 € de saldo por cupão (60 litros). Não aplicável ao Plano COMBINA.",
+   "fonte": "https://www.galp.com/pt/pt/particulares/estrada/app-mundogalp",
+   "fontes": [
+    "https://www.galp.com/pt/pt/particulares/estrada/app-mundogalp",
+    "https://www.galp.com/pt/pt/particulares/estrada/galp-continente"
+   ],
+   "verificado": "2026-12-01",
+   "estado": "a confirmar",
+   "nota": "A página da app Mundo Galp anuncia o cupão de 25 cênt./l (até 15 €) em destaque (vista a 01/12/2026), mas não indica as datas da campanha nem se o valor muda para clientes de eletricidade Galp. Falta o regulamento; a página do Cartão Continente bloqueia o acesso automático."
+  },
+  {
    "marcas": [
     "BP"
    ],
@@ -5245,7 +5306,7 @@
    "direto": 0,
    "saldo": 0.125,
    "cumulativo": true,
-   "verificado": "2026-11-26",
+   "verificado": "2026-12-01",
    "estado": "confirmado",
    "id": "bp-litro-simples-bp-premierplus",
    "titulo": "Campanha bp Litro a Litro",
@@ -5280,7 +5341,7 @@
    "direto": 0,
    "saldo": 0.15,
    "cumulativo": true,
-   "verificado": "2026-11-26",
+   "verificado": "2026-12-01",
    "estado": "confirmado",
    "id": "bp-litro-ultimate-bp-premierplus",
    "titulo": "Campanha bp Litro a Litro (bp Ultimate)",
@@ -5318,7 +5379,7 @@
    "direto": 0,
    "saldo": 0.125,
    "cumulativo": true,
-   "verificado": "2026-11-26",
+   "verificado": "2026-12-01",
    "estado": "confirmado",
    "id": "bp-litro-simples-bp-poupamais",
    "titulo": "Campanha bp Litro a Litro",
@@ -5355,7 +5416,7 @@
    "direto": 0,
    "saldo": 0.15,
    "cumulativo": true,
-   "verificado": "2026-11-26",
+   "verificado": "2026-12-01",
    "estado": "confirmado",
    "id": "bp-litro-ultimate-bp-poupamais",
    "titulo": "Campanha bp Litro a Litro (bp Ultimate)",
@@ -5422,7 +5483,7 @@
    "direto": 0,
    "saldo": 0.05,
    "cumulativo": true,
-   "verificado": "2026-11-26",
+   "verificado": "2026-12-01",
    "estado": "confirmado",
    "id": "bp-viaverde-simples-bp-premierplus",
    "titulo": "Saldo Via Verde",
@@ -5455,7 +5516,7 @@
    "direto": 0,
    "saldo": 0.1,
    "cumulativo": true,
-   "verificado": "2026-11-26",
+   "verificado": "2026-12-01",
    "estado": "confirmado",
    "id": "bp-viaverde-ultimate-bp-premierplus",
    "titulo": "Saldo Via Verde (bp Ultimate)",
@@ -5491,7 +5552,7 @@
    "direto": 0,
    "saldo": 0.05,
    "cumulativo": true,
-   "verificado": "2026-11-26",
+   "verificado": "2026-12-01",
    "estado": "confirmado",
    "id": "bp-viaverde-simples-bp-poupamais",
    "titulo": "Saldo Via Verde",
@@ -5526,7 +5587,7 @@
    "direto": 0,
    "saldo": 0.1,
    "cumulativo": true,
-   "verificado": "2026-11-26",
+   "verificado": "2026-12-01",
    "estado": "confirmado",
    "id": "bp-viaverde-ultimate-bp-poupamais",
    "titulo": "Saldo Via Verde (bp Ultimate)",
@@ -5560,7 +5621,7 @@
    "direto": 0,
    "saldo": 0.05,
    "cumulativo": true,
-   "verificado": "2026-11-26",
+   "verificado": "2026-12-01",
    "estado": "confirmado",
    "id": "bp-edp",
    "titulo": "Desconto na fatura EDP Comercial",
@@ -5589,7 +5650,7 @@
    "direto": 0,
    "saldo": 0.1,
    "cumulativo": true,
-   "verificado": "2026-11-26",
+   "verificado": "2026-12-01",
    "estado": "confirmado",
    "id": "bp-edp-pack",
    "titulo": "Desconto na fatura EDP Comercial (Pack EDP)",
@@ -5618,7 +5679,7 @@
    "direto": 0.06,
    "saldo": 0,
    "cumulativo": false,
-   "verificado": "2026-11-26",
+   "verificado": "2026-12-01",
    "estado": "confirmado",
    "id": "bp-acp-uteis-simples",
    "titulo": "Cartão ACP na bp (dias úteis)",
@@ -5657,7 +5718,7 @@
    "direto": 0.09,
    "saldo": 0,
    "cumulativo": false,
-   "verificado": "2026-11-26",
+   "verificado": "2026-12-01",
    "estado": "confirmado",
    "id": "bp-acp-uteis-ultimate",
    "titulo": "Cartão ACP na bp (dias úteis, bp Ultimate)",
@@ -5697,7 +5758,7 @@
    "direto": 0.1,
    "saldo": 0,
    "cumulativo": false,
-   "verificado": "2026-11-26",
+   "verificado": "2026-12-01",
    "estado": "confirmado",
    "id": "bp-acp-fds",
    "titulo": "Cartão ACP na bp (fim de semana)",
@@ -5729,7 +5790,7 @@
    "direto": 0.15,
    "saldo": 0,
    "cumulativo": false,
-   "verificado": "2026-11-26",
+   "verificado": "2026-12-01",
    "estado": "confirmado",
    "id": "bp-acp-dia15",
    "titulo": "Cartão ACP na bp (dia 15, bp Ultimate)",
@@ -5763,7 +5824,7 @@
    "direto": 0.06,
    "saldo": 0,
    "cumulativo": false,
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-01",
    "estado": "confirmado",
    "id": "bp-bonus",
    "titulo": "Cartão BP Bonus",
@@ -5791,7 +5852,7 @@
    "direto": 0.12,
    "saldo": 0,
    "cumulativo": false,
-   "verificado": "2026-11-29",
+   "verificado": "2026-12-01",
    "estado": "confirmado",
    "id": "ab-quarta",
    "titulo": "Pontos AB à quarta-feira",
@@ -5824,7 +5885,7 @@
    "direto": 0.06,
    "saldo": 0,
    "cumulativo": false,
-   "verificado": "2026-11-29",
+   "verificado": "2026-12-01",
    "estado": "confirmado",
    "id": "ab-fds",
    "titulo": "Pontos AB ao fim de semana",
@@ -6121,6 +6182,33 @@
    "estado": "confirmado",
    "nota": "Condições confirmadas numa captura da campanha na app MB WAY enviada pelo dono do site (27/11/2026).",
    "fim": "2026-11-30"
+  },
+  {
+   "id": "mbway-bp-5",
+   "titulo": "MB WAY UP! — cashback na bp (5%)",
+   "marcas": [
+    "BP"
+   ],
+   "requer": [
+    "mbway-up"
+   ],
+   "exclui": [],
+   "direto": 0,
+   "saldo": 0,
+   "percSaldo": 0.05,
+   "saldoOnde": "saldo MB WAY UP!",
+   "cumulativo": true,
+   "inicio": "2026-12-01",
+   "condicoes": "5% de cashback ao pagar com MB WAY nos postos bp aderentes (substitui os 2% que terminaram a 30/11/2026).",
+   "comoUsar": "Pague com MB WAY por QR Code, NFC ou MB WAY pulse. Recebe um voucher na app MB WAY UP!; raspe-o para o valor passar para o saldo UP!.",
+   "limite": "Por confirmar: valor mínimo por compra, limite de cashback e data de fim.",
+   "fonte": "https://www.mbway.pt/mb-way-up/cashback-e-desafios/",
+   "fontes": [
+    "https://www.mbway.pt/mb-way-up/cashback-e-desafios/"
+   ],
+   "verificado": "2026-12-01",
+   "estado": "a confirmar",
+   "nota": "A página MB WAY UP! mostra \"bp — 5% cashback ao pagares com serviço MB WAY nos postos aderentes\" (visto a 01/12/2026), mas não foi possível abrir os termos e condições da campanha bp (o site passou a bloquear o acesso automático). Falta confirmar a data de fim, o mínimo por compra (a campanha anterior exigia 30 €) e o limite de cashback."
   },
   {
    "id": "petroprix-black-2026",
@@ -6510,7 +6598,7 @@
    "fontes": [
     "https://cdn.sanity.io/files/vhzx0u3q/production/c2ee425add3e67c2d48b8b7050c4bf3dd5cedd9f.pdf"
    ],
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-01",
    "estado": "confirmado"
   }
  ],
