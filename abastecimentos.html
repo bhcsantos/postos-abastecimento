@@ -323,6 +323,7 @@ function lerTalao(t){
   /* completa o que falta: litros × preço = total */
   /* marca escrita no talão (para escolher o posto certo na lista dos mais próximos) */
   const mk=T.match(/\b(REPSOL|GALP|BP|MOEVE|CEPSA|PRIO|SHELL|INTERMARCH[EÉ]|AUCHAN|ALVES BANDEIRA|PETROPRIX|PINGO DOCE|E\.?LECLERC|JUMBO|CONTINENTE)\b/);
+  const cp=T.match(/\b(\d{4})\s?-\s?(\d{3})\b/);if(cp)r.cp=cp[1]+"-"+cp[2];
   if(mk)r.marca=mk[1].replace("CEPSA","MOEVE").replace(/INTERMARCH[EÉ]/,"INTERMARCHÉ");
   if(r.litros&&r.preco&&!r.total)r.total=+(r.litros*r.preco-(r.desconto||0)-(r.saldo||0)).toFixed(2);
   if(r.litros&&r.total&&!r.preco)r.preco=+(r.total/r.litros).toFixed(3);
@@ -343,6 +344,8 @@ async function porTalao(f){if(!f)return;const st=$("sTalao");
     if(r.data){$("iData").value=r.data;lidos.push("data")}
     else if(f.lastModified&&Date.now()-f.lastModified>36e5){const d=new Date(f.lastModified);$("iData").value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;lidos.push("data da foto")}
     $("iDesc").value=r.desconto||"";if(r.desconto)lidos.push("desconto");$("iSaldo").value=r.saldo||"";if(r.saldo)lidos.push("saldo usado");marcaTalao=r.marca||null;if(marcaTalao)lidos.push("marca "+marcaTalao);if(r.fuel){if(![...$("iFuel").options].some(o=>+o.value===r.fuel)){$("iFuel").insertAdjacentHTML("beforeend",`<option value="${r.fuel}">${FN[r.fuel]} (não está no perfil)</option>`);lidos.push(`combustível ${FN[r.fuel]}, que não está no perfil do carro`)}else lidos.push("combustível");$("iFuel").value=r.fuel}
+    if(!$("iPosto").value||$("iPosto").value==="0"){try{const s=await postoDoTalao(r,texto);
+      if(s){perto=[s,...perto.filter(x=>x.id!==s.id)];listarPostos(perto,s.id);lidos.push(`posto ${s.n}`)}}catch(e){}}
     const principais=[r.litros,r.preco,r.total].filter(Boolean).length;
     if(principais<2)oferecerAmostra(f,texto,r.marca);else fecharAmostra();
     st.className="st "+(lidos.length>=3&&conf>=50?"ok":"err");
@@ -397,9 +400,9 @@ async function listaPostos(fid){
   try{const r=await fetch(`https://mobie-proxy.bhcsantos.workers.dev/dgeg/PesquisarPostos?${q}`);if(r.ok)j=await r.json()}catch(e){}
   if(!j||!j.status){const r=await fetch(`https://precoscombustiveis.dgeg.gov.pt/api/PrecoComb/PesquisarPostos?${q}`);j=await r.json()}
   let esc2=[];try{const r=await fetch("data/escondidos.json");if(r.ok)esc2=(await r.json()).postos||[]}catch(e){}
-  const vivos=(j.resultado||[]).map(x=>({id:x.Id,n:String(x.Nome).trim(),dist:x.Distrito||"",loc:[x.Localidade,x.Municipio].filter(Boolean).join(", "),b:(/^cepsa$/i.test(String(x.Marca||"").trim())?"MOEVE":String(x.Marca||"").trim()),lat:+x.Latitude,lon:+x.Longitude,price:parseFloat(String(x.Preco).replace("€","").replace(",",".").trim())})).filter(s=>s.lat&&isFinite(s.price));
+  const vivos=(j.resultado||[]).map(x=>({id:x.Id,n:String(x.Nome).trim(),dist:x.Distrito||"",loc:[x.Localidade,x.Municipio].filter(Boolean).join(", "),mor:String(x.Morada||""),cp:String(x.CodPostal||""),b:(/^cepsa$/i.test(String(x.Marca||"").trim())?"MOEVE":String(x.Marca||"").trim()),lat:+x.Latitude,lon:+x.Longitude,price:parseFloat(String(x.Preco).replace("€","").replace(",",".").trim())})).filter(s=>s.lat&&isFinite(s.price));
   const ids=new Set(vivos.map(s=>s.id));
-  return vivos.concat(esc2.filter(x=>x.p[fid]!=null&&!ids.has(x.id)).map(x=>({id:x.id,n:x.n,b:/^cepsa$/i.test(x.b)?"MOEVE":x.b,dist:DIST[x.dist]||"",loc:[x.locn,x.mun].filter(Boolean).join(", "),lat:x.lat,lon:x.lon,price:x.p[fid],velho:x.d})));
+  return vivos.concat(esc2.filter(x=>x.p[fid]!=null&&!ids.has(x.id)).map(x=>({id:x.id,n:x.n,b:/^cepsa$/i.test(x.b)?"MOEVE":x.b,dist:DIST[x.dist]||"",loc:[x.locn,x.mun].filter(Boolean).join(", "),mor:x.a||"",cp:x.cp||"",lat:x.lat,lon:x.lon,price:x.p[fid],velho:x.d})));
 }
 function listarPostos(l,sel){
   $("iPosto").innerHTML=`<option value="">— Escolha o posto —</option>`+l.map(s=>`<option value="${s.id}"${s.id===sel?" selected":""}>${esc(s.b)} · ${esc(s.n)}${s.gravado?" (gravado)":s.d!=null?` (${s.d<1?Math.round(s.d*1000)+" m":num(s.d)+" km"})`:s.loc?` · ${esc(s.loc)}`:""}</option>`).join("")+`<option value="0">Outro posto / não indicar</option>`;
@@ -407,6 +410,18 @@ function listarPostos(l,sel){
 }
 let listaCache={};
 async function postosDo(fid){return listaCache[fid]||(listaCache[fid]=listaPostos(fid))}
+/* Posto escrito no talão: mesma marca; prefere o mesmo código postal; pontua as palavras do nome e da morada que aparecem no talão.
+   Só escolhe se houver um vencedor claro (como na leitura das faturas por email). */
+const semAc=t=>String(t||"").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+async function postoDoTalao(r,texto){
+  if(!r.marca)return null;
+  let cand=(await postosDo(+$("iFuel").value)).filter(s=>s.b.toUpperCase()===r.marca);
+  if(r.cp){const m=cand.filter(s=>s.cp.slice(0,4)===r.cp.slice(0,4));if(m.length)cand=m}
+  const T=new Set(semAc(texto).match(/[A-Z]{4,}|\b[IVX]{1,4}\b/g)||[]);
+  const pont=s=>{const p=new Set(semAc(s.n+" "+s.mor+" "+s.loc).match(/[A-Z]{4,}|\b[IVX]{1,4}\b/g)||[]);let n=0;p.forEach(w=>{if(T.has(w))n++});return n+(r.cp&&s.cp===r.cp?3:0)};
+  const l=cand.map(s=>({s,p:pont(s)})).sort((a,b)=>b.p-a.p);
+  return l.length&&l[0].p>=2&&(l.length===1||l[0].p>l[1].p)?l[0].s:null;
+}
 let qT=null;
 $("iPostoQ").oninput=()=>{clearTimeout(qT);qT=setTimeout(async()=>{
   const q=$("iPostoQ").value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");if(q.length<3)return;
