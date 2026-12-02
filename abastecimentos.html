@@ -300,15 +300,17 @@ function lerTalao(t){
   m=T.match(/(\d,\d{3})\s*(€|EUR)?\s*\/\s*L/)||T.match(/(P\.?\s?UNIT[A-Z.]*|PRE[CÇ]O(\s*\/\s*L)?|PVP|UNIT[A-Z.]*)[^\d\n]{0,15}(\d,\d{3})/);
   if(m)r.preco=nr(m[3]||m[1]);
   if(!r.preco){const c=[...T.matchAll(/\b(\d,\d{3})\b/g)].map(x=>nr(x[1])).filter(v=>v>0.7&&v<3.5);if(c.length)r.preco=c[0]}
-  m=T.match(/(DESC[A-Z.]*|DESCONTO|PROMO[A-Z.]*|CAMPANHA)[^\d\n]{0,30}-?\s*(\d{1,3},\d{2})\b/);
-  if(m)r.desconto=nr(m[2]);
+  /* descontos: pode haver várias linhas (ex.: "Desconto Imediato -0,62" e "Desc. My Repsol Comb -0,60") → soma;
+     se houver uma linha de total dos descontos, usa só essa */
+  const ld=T.split("\n").filter(l=>/DESC[A-Z.]*|PROMO[A-Z.]*|CAMPANHA/.test(l)).map(l=>({tot:/TOTAL/.test(l),v:(l.match(/\d{1,3},\d{2}(?!\d)/g)||[]).map(nr).pop()})).filter(x=>x.v>0);
+  if(ld.length){const t=ld.find(x=>x.tot);r.desconto=t?t.v:+ld.reduce((s,x)=>s+x.v,0).toFixed(2)}
   m=T.match(/(TOTAL|A\s*PAGAR|VALOR|MONTANTE|PAGO)[^\d\n]{0,20}(\d{1,4},\d{2})\b/);
   if(m)r.total=nr(m[2]);
   if(!r.total){const c=[...T.matchAll(/\b(\d{1,4},\d{2})\b/g)].map(x=>nr(x[1])).filter(v=>v>2&&v<500);if(c.length)r.total=Math.max(...c)}
   m=T.match(/\b(\d{2})[-\/.](\d{2})[-\/.](\d{4}|\d{2})\b/)||T.match(/\b(\d{4})[-\/.](\d{2})[-\/.](\d{2})\b/);
   if(m){let y,mo,d;if(m[1].length===4){y=m[1];mo=m[2];d=m[3]}else{d=m[1];mo=m[2];y=m[3].length===2?"20"+m[3]:m[3]}
     if(+mo>=1&&+mo<=12&&+d>=1&&+d<=31&&+y>=2020)r.data=`${y}-${mo}-${d}`}
-  const adit=/ADIT|ULTIMATE|V-?POWER|NEOTECH|EVOLOGIC|\bMAX\b|OPTIMA|[ÓO]PTIMA|ACTIVE|ESPECIAL|PREMIUM|PLUS/.test(T);
+  const adit=/ADIT|ULTIMATE|V-?POWER|NEOTECH|EVOLOGIC|\bMAX\b|OPTIMA|[ÓO]PTIMA|ACTIVE|ESPECIAL|PREMIUM|\bPREM\b|PLUS/.test(T);
   if(/GPL|AUTOG[AÁ]S/.test(T))r.fuel=1120;
   else if(/GAS[OÓ]LEO|DIESEL|\bGASOIL/.test(T))r.fuel=adit?2105:2101;
   else if(/98/.test(T)&&/GASOLINA|SP\s?98|S\/CHUMBO|SEM\s*CHUMBO/.test(T))r.fuel=3405;

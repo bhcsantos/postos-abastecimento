@@ -53,9 +53,16 @@ def ler_talao(t):
         c = [nr(x) for x in re.findall(r"\b(\d,\d{3})\b", T) if 0.7 < nr(x) < 3.5]
         if c:
             r["preco"] = c[0]
-    m = re.search(r"(DESC[A-Z.]*|DESCONTO|PROMO[A-Z.]*|CAMPANHA)[^\d\n]{0,30}-?\s*(\d{1,3},\d{2})\b", T)
-    if m and nr(m.group(2)) > 0:
-        r["desconto"] = nr(m.group(2))
+    # descontos: soma as várias linhas; se houver uma linha com o total dos descontos, usa só essa
+    ld = []
+    for l in T.split("\n"):
+        if re.search(r"DESC[A-Z.]*|PROMO[A-Z.]*|CAMPANHA", l):
+            v = re.findall(r"\d{1,3},\d{2}(?!\d)", l)
+            if v and nr(v[-1]) > 0:
+                ld.append(("TOTAL" in l, nr(v[-1])))
+    if ld:
+        tot = [v for t, v in ld if t]
+        r["desconto"] = tot[0] if tot else round(sum(v for _, v in ld), 2)
     m = re.search(r"(TOTAL|A\s*PAGAR|VALOR|MONTANTE|PAGO)[^\d\n]{0,20}(\d{1,4},\d{2})\b", T)
     if m:
         r["total"] = nr(m.group(2))
@@ -69,7 +76,7 @@ def ler_talao(t):
         y, mo, d = (a, b, c) if len(a) == 4 else ("20" + c if len(c) == 2 else c, b, a)
         if 1 <= int(mo) <= 12 and 1 <= int(d) <= 31 and int(y) >= 2020:
             r["data"] = f"{y}-{mo}-{d}"
-    adit = re.search(r"ADIT|ULTIMATE|V-?POWER|NEOTECH|EVOLOGIC|\bMAX\b|[ÓO]PTIMA|ACTIVE|ESPECIAL|PREMIUM|PLUS", T)
+    adit = re.search(r"ADIT|ULTIMATE|V-?POWER|NEOTECH|EVOLOGIC|\bMAX\b|[ÓO]PTIMA|ACTIVE|ESPECIAL|PREMIUM|\bPREM\b|PLUS", T)
     if re.search(r"GPL|AUTOG[AÁ]S", T):
         r["fuel"] = 1120
     elif re.search(r"GAS[OÓ]LEO|DIESEL|\bGASOIL", T):
