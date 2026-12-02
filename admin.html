@@ -83,7 +83,7 @@ a{color:var(--accent)}
 <div class="wrap">
   <nav class="tabs" aria-label="Secções"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12"/><path d="M7 7h4v4H7z"/><path d="M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>Combustíveis</a><a href="carregadores.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Carregadores<span class="tl-x"> elétricos</span></span></a></nav>
   <header><h1>Pedidos de funcionalidades</h1><p class="sub" id="sub">A verificar o acesso…</p></header>
-  <div class="row" id="filters" hidden><label class="f" style="flex-direction:row">Mostrar <select id="fState"><option value="">Todos</option><option value="novo">Recebidos</option><option value="analise">Em análise</option><option value="feito">Feitos</option><option value="recusado">Recusados</option></select></label></div>
+  <div class="row" id="filters" hidden><label class="f" style="flex-direction:row">Mostrar <select id="fState"><option value="">Todos</option><option value="novo">Recebidos</option><option value="analise">Em análise</option><option value="feito">Feitos</option><option value="recusado">Recusados</option><option value="arq">Arquivados</option></select></label></div>
   <div id="list" class="list"></div>
   <section class="card" id="amostrasBox" hidden>
     <h2>Talões e faturas que o site não conseguiu ler</h2>
@@ -111,14 +111,15 @@ const fdt=ms=>ms?new Date(ms).toLocaleString("pt-PT",{day:"2-digit",month:"2-dig
 /* Conversa do pedido: mensagens do administrador à direita, do utilizador à esquerda */
 const conv=x=>{const m=A.conversa(x);return m.length?`<div class="conv">${m.map(y=>`<div class="cm ${y.de==="admin"?"me":""}"><span class="cw">${y.de==="admin"?"Administrador":esc(x.nome||"Utilizador")}${y.em?" · "+fdt(y.em):""}</span>${esc(y.texto)}</div>`).join("")}</div>`:""};
 function render(){
-  const f=$("fState").value, l=all.filter(x=>!f||x.estado===f);
+  const f=$("fState").value, l=all.filter(x=>f==="arq"?x.arquivadoAdmin:!x.arquivadoAdmin&&(!f||x.estado===f));
+  const na=all.filter(x=>x.arquivadoAdmin).length;$("fState").querySelector('[value=arq]').textContent=`Arquivados (${na})`;
   $("list").innerHTML=l.length?l.map(x=>`<div class="card" data-id="${esc(x.id)}">
     <div class="row" style="justify-content:space-between"><strong>${x.numero?`<span class="pnum">#${x.numero}</span> `:""}${esc(x.nome||"Sem nome")}</strong><span class="muted">${x.criado?new Date(x.criado.seconds*1000).toLocaleString("pt-PT"):""}${x.pagina?` · a partir de ${esc(x.pagina)}`:""}</span></div>
     <p style="margin:0;white-space:pre-wrap">${esc(x.texto)}</p>${x.respostaUser?`<span class="unew">O utilizador respondeu</span>`:""}
     ${conv(x)}
     <label class="f">Estado<select data-k="estado">${Object.entries(EST).map(([v,n])=>`<option value="${v}" ${x.estado===v?"selected":""}>${n}</option>`).join("")}</select></label>
     <label class="f">Nova mensagem ao utilizador <span class="muted">(opcional; as anteriores ficam guardadas)</span><textarea data-k="msg" rows="2" maxlength="2000" style="min-height:70px"></textarea></label>
-    <div class="row"><button type="button" class="btn" data-save>Guardar</button><button type="button" class="btn ghost" data-copy>Copiar para o Claude</button><span class="msg" data-msg></span></div></div>`).join(""):`<p class="muted">Não há pedidos${f?" neste estado":""}.</p>`;
+    <div class="row"><button type="button" class="btn" data-save>Guardar</button><button type="button" class="btn ghost" data-copy>Copiar para o Claude</button><button type="button" class="btn ghost" data-arq>${x.arquivadoAdmin?"Desarquivar":"Arquivar"}</button><span class="msg" data-msg></span></div></div>`).join(""):`<p class="muted">${f==="arq"?"Não há pedidos arquivados.":`Não há pedidos${f?" neste estado":""}.`}</p>`;
   /* Copia o pedido (número, estado, data e texto, sem nome nem email) para colar numa conversa com o Claude */
   $("list").querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{const c=b.closest(".card"),x=all.find(y=>y.id===c.dataset.id);if(!x)return;
     const t=`Pedido de funcionalidade ${x.numero?"#"+x.numero:"(sem número)"} — estado: ${EST[x.estado]||x.estado}${x.criado?" — enviado a "+new Date(x.criado.seconds*1000).toLocaleDateString("pt-PT"):""}${x.pagina?" — a partir de "+x.pagina:""}\n\n${x.texto}${A.conversa(x).map(y=>`\n\n${y.de==="admin"?"Resposta já dada":"O utilizador respondeu"}: ${y.texto}`).join("")}`;
@@ -129,6 +130,9 @@ function render(){
       const m=$("list").querySelector(`[data-id="${CSS.escape(id)}"] [data-msg]`);if(m)m.textContent=r?"Enviado.":"Guardado."}catch(err){c.querySelector("[data-msg]").textContent=A.msg(err)}});
 }
 $("fState").onchange=render;
+/* Arquivar só esconde do lado do administrador; volta a aparecer se o utilizador responder */
+$("list").addEventListener("click",async ev=>{const b=ev.target.closest("[data-arq]");if(!b)return;const c=b.closest(".card"),x=all.find(y=>y.id===c.dataset.id);
+  try{await A.archiveRequest(x.id,"admin",!x.arquivadoAdmin);x.arquivadoAdmin=!x.arquivadoAdmin;render()}catch(e){c.querySelector("[data-msg]").textContent=A.msg(e)}});
 async function renderAmostras(){
   let l=[];try{l=await A.listSamples()}catch(e){return}
   $("amostrasBox").hidden=false;

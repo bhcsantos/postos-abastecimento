@@ -106,6 +106,7 @@ textarea{min-height:110px;resize:vertical}
 .cm.me{justify-self:end;background:var(--accent-soft)}
 .cw{display:block;font-size:.72rem;color:var(--muted)}
 .rrep{min-height:60px}
+.linkbtn{background:none;border:0;padding:4px 0;color:var(--accent);font:inherit;cursor:pointer;justify-self:start;text-align:left}
 .rfull{padding:0 12px 12px;display:grid;gap:6px}.rfull p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .kind.fuel{background:#1d1f23}.kind.ev{background:#1d8a4a}
 .state{font-size:.72rem;border-radius:999px;padding:1px 8px;background:var(--accent-soft);color:var(--accent)}
@@ -491,13 +492,18 @@ $("reqText").oninput=()=>$("reqCount").textContent=`${$("reqText").value.length}
 $("reqBtn").onclick=async()=>{const t=$("reqText").value.trim();if(t.length<5){setMsg("reqMsg","Escreva um pouco mais (pelo menos 5 caracteres).");return}
   $("reqBtn").disabled=true;try{await A.sendRequest(t,document.referrer||"");$("reqText").value="";$("reqCount").textContent="0 / 2000";setMsg("reqMsg","Pedido enviado. Obrigado!",true);renderReqs()}catch(e){setMsg("reqMsg",A.msg(e))}finally{$("reqBtn").disabled=false}};
 const EST={novo:"Recebido",analise:"Em análise",feito:"Feito",recusado:"Não vamos fazer"};
-const OPEN=new Set();
-async function renderReqs(){try{const r=await A.myRequests();$("myReqs").innerHTML=r.length?`<div class="muted">Os seus pedidos</div>`+r.map(x=>{const dt=x.criado&&x.criado.seconds?new Date(x.criado.seconds*1000).toLocaleDateString("pt-PT"):"";
+const OPEN=new Set();let VER_ARQ=false;
+async function renderReqs(){try{const todos=await A.myRequests(),na=todos.filter(x=>x.arquivadoUser).length,r=todos.filter(x=>!!x.arquivadoUser===VER_ARQ);$("myReqs").innerHTML=(r.length?`<div class="muted">${VER_ARQ?"Pedidos arquivados":"Os seus pedidos"}</div>`:VER_ARQ?`<div class="muted">Não tem pedidos arquivados.</div>`:"")+r.map(x=>{const dt=x.criado&&x.criado.seconds?new Date(x.criado.seconds*1000).toLocaleDateString("pt-PT"):"";
   const m=A.conversa(x),ult=m[m.length-1];
   return `<details class="reqd" data-rid="${esc(x.id)}"${OPEN.has(x.id)?" open":""}><summary><span class="rq">${esc(x.texto)}</span><span class="rs"><span class="state">${EST[x.estado]||esc(x.estado)}</span>${ult&&ult.de==="admin"?`<span class="rnew">com resposta</span>`:""}</span></summary>
     <div class="rfull"><p>${esc(x.texto)}</p>${dt?`<span class="muted">Enviado a ${dt}</span>`:""}
     ${m.length?`<div class="conv">${m.map(y=>`<div class="cm ${y.de==="user"?"me":""}"><span class="cw">${y.de==="admin"?"Resposta":"Eu"}${y.em?" · "+new Date(y.em).toLocaleString("pt-PT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):""}</span>${esc(y.texto)}</div>`).join("")}</div>`:""}
-    ${m.length?`<textarea class="rrep" maxlength="2000" placeholder="Responder…"></textarea><div class="row"><button type="button" class="btn ghost" data-rep>Responder</button><span class="msg" data-rmsg></span></div>`:""}</div></details>`}).join(""):"";
+    ${m.length?`<textarea class="rrep" maxlength="2000" placeholder="Responder…"></textarea><div class="row"><button type="button" class="btn ghost" data-rep>Responder</button><span class="msg" data-rmsg></span></div>`:""}
+    <div class="row"><button type="button" class="btn ghost" data-arq>${x.arquivadoUser?"Desarquivar":"Arquivar"}</button>${m.length?"":`<span class="msg" data-rmsg></span>`}</div></div></details>`}).join("")
+    +(na||VER_ARQ?`<button type="button" class="linkbtn" id="verArq">${VER_ARQ?"← Voltar aos pedidos":`Ver arquivados (${na})`}</button>`:"");
+  if($("verArq"))$("verArq").onclick=()=>{VER_ARQ=!VER_ARQ;renderReqs()};
+  $("myReqs").querySelectorAll("[data-arq]").forEach(b=>b.onclick=async()=>{const d=b.closest("details");b.disabled=true;
+    try{await A.archiveRequest(d.dataset.rid,"user",!VER_ARQ);OPEN.delete(d.dataset.rid);await renderReqs()}catch(e){d.querySelector("[data-rmsg]").textContent=A.msg(e);b.disabled=false}});
   $("myReqs").querySelectorAll("details.reqd").forEach(d=>d.ontoggle=()=>d.open?OPEN.add(d.dataset.rid):OPEN.delete(d.dataset.rid));
   $("myReqs").querySelectorAll("[data-rep]").forEach(b=>b.onclick=async()=>{const d=b.closest("details"),t=d.querySelector(".rrep").value.trim(),mm=d.querySelector("[data-rmsg]");if(!t)return;
     b.disabled=true;try{await A.replyRequest(d.dataset.rid,t);OPEN.add(d.dataset.rid);await renderReqs()}catch(e){mm.textContent=A.msg(e);b.disabled=false}})}catch(e){}}

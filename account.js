@@ -189,11 +189,13 @@ const A = {
   /* Administrador: muda o estado e, se houver texto, acrescenta uma mensagem à conversa do pedido */
   async setRequestState(id, estado, texto) {
     const x = { estado };
-    if (texto) Object.assign(x, { mensagens: arrayUnion({ de: "admin", texto, em: Date.now() }), respostaUser: false });
+    if (texto) Object.assign(x, { mensagens: arrayUnion({ de: "admin", texto, em: Date.now() }), respostaUser: false, arquivadoUser: false });
     await updateDoc(doc(db, "pedidos", id), x); this._novosT = 0; this.checkNovos();
   },
   /* Quem fez o pedido responde na conversa (o administrador é avisado) */
-  async replyRequest(id, texto) { return updateDoc(doc(db, "pedidos", id), { mensagens: arrayUnion({ de: "user", texto, em: Date.now() }), respostaUser: true }) },
+  async replyRequest(id, texto) { return updateDoc(doc(db, "pedidos", id), { mensagens: arrayUnion({ de: "user", texto, em: Date.now() }), respostaUser: true, arquivadoAdmin: false, arquivadoUser: false }) },
+  /* Arquivar / desarquivar um pedido: "admin" só no lado do administrador, "user" só no lado de quem pediu */
+  async archiveRequest(id, lado, sim) { await updateDoc(doc(db, "pedidos", id), { [lado === "admin" ? "arquivadoAdmin" : "arquivadoUser"]: !!sim }); if (lado === "admin") { this._novosT = 0; this.checkNovos() } },
   /* Conversa de um pedido: a resposta antiga (campo "resposta") aparece como primeira mensagem do administrador */
   conversa(x) { return [...(x.resposta ? [{ de: "admin", texto: x.resposta, em: null }] : []), ...(x.mensagens || [])] },
   /* Administradores: número de pedidos de funcionalidades ainda por ver (estado "novo"), no topo de todas as páginas */
@@ -204,7 +206,7 @@ const A = {
     try {
       /* novos + pedidos em que o utilizador respondeu e ainda não houve resposta */
       const [a, b] = await Promise.all([getDocs(query(collection(db, "pedidos"), where("estado", "==", "novo"))), getDocs(query(collection(db, "pedidos"), where("respostaUser", "==", true)))]);
-      const n = new Set([...a.docs, ...b.docs].map(d => d.id)).size;
+      const n = new Set([...a.docs, ...b.docs].filter(d => !d.data().arquivadoAdmin).map(d => d.id)).size;
       if (n !== this._novos) { this._novos = n; this.renderBadge() }
     } catch (e) { }
   },

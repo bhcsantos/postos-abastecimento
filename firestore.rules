@@ -41,11 +41,17 @@ service cloud.firestore {
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       // Conversa: lista "mensagens" ({de, texto, em}). O administrador muda o estado e escreve;
       // quem fez o pedido só pode acrescentar uma mensagem sua no fim (as anteriores ficam iguais).
-      allow update: if (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'resposta', 'mensagens', 'respostaUser']))
+      // Arquivo: cada lado tem o seu (arquivadoAdmin / arquivadoUser). Uma mensagem nova tira o pedido do arquivo de quem a recebe.
+      allow update: if (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'resposta', 'mensagens', 'respostaUser', 'arquivadoAdmin', 'arquivadoUser'])
+          && (!('arquivadoUser' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.arquivadoUser == false))
         || (signedIn() && resource.data.uid == request.auth.uid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mensagens', 'respostaUser'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mensagens', 'respostaUser', 'arquivadoAdmin', 'arquivadoUser'])
           && request.resource.data.respostaUser == true
-          && novaMensagemDoUtilizador());
+          && request.resource.data.get('arquivadoAdmin', false) == false
+          && novaMensagemDoUtilizador())
+        || (signedIn() && resource.data.uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['arquivadoUser'])
+          && request.resource.data.arquivadoUser is bool);
       allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     }
 
