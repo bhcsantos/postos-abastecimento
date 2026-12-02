@@ -54,12 +54,15 @@ def ler_talao(t):
         if c:
             r["preco"] = c[0]
     # descontos: soma as várias linhas; se houver uma linha com o total dos descontos, usa só essa
-    ld = []
+    # saldo de cartão/app usado para pagar (ex.: "Desc. My Repsol Comb") fica à parte: não é desconto
+    ld, ls = [], []
     for l in T.split("\n"):
-        if re.search(r"DESC[A-Z.]*|PROMO[A-Z.]*|CAMPANHA", l):
+        if re.search(r"DESC[A-Z.]*|PROMO[A-Z.]*|CAMPANHA|SALDO", l):
             v = re.findall(r"\d{1,3},\d{2}(?!\d)", l)
             if v and nr(v[-1]) > 0:
-                ld.append(("TOTAL" in l, nr(v[-1])))
+                (ls if re.search(r"MY\s*REPSOL|SALDO|WAYLET", l) else ld).append(("TOTAL" in l, nr(v[-1])))
+    if ls:
+        r["saldo"] = round(sum(v for _, v in ls), 2)
     if ld:
         tot = [v for t, v in ld if t]
         r["desconto"] = tot[0] if tot else round(sum(v for _, v in ld), 2)
@@ -92,11 +95,11 @@ def ler_talao(t):
     if cp:
         r["cp"] = cp.group(0)
     if r.get("litros") and r.get("preco") and not r.get("total"):
-        r["total"] = round(r["litros"] * r["preco"] - r.get("desconto", 0), 2)
+        r["total"] = round(r["litros"] * r["preco"] - r.get("desconto", 0) - r.get("saldo", 0), 2)
     if r.get("litros") and r.get("total") and not r.get("preco"):
-        r["preco"] = round((r["total"] + r.get("desconto", 0)) / r["litros"], 3)
+        r["preco"] = round((r["total"] + r.get("desconto", 0) + r.get("saldo", 0)) / r["litros"], 3)
     if r.get("preco") and r.get("total") and not r.get("litros"):
-        r["litros"] = round((r["total"] + r.get("desconto", 0)) / r["preco"], 2)
+        r["litros"] = round((r["total"] + r.get("desconto", 0) + r.get("saldo", 0)) / r["preco"], 2)
     return r
 
 
@@ -309,7 +312,7 @@ def main():
         avisos = []
         if not r.get("litros") or not r.get("total"):
             avisos.append("Não consegui ler os litros ou o total: complete-os.")
-        if r.get("litros") and r.get("preco") and r.get("total") and abs(r["litros"] * r["preco"] - r.get("desconto", 0) - r["total"]) > 0.06:
+        if r.get("litros") and r.get("preco") and r.get("total") and abs(r["litros"] * r["preco"] - r.get("desconto", 0) - r.get("saldo", 0) - r["total"]) > 0.06:
             avisos.append(f"{r['litros']:.2f} L × {eur(r['preco'], 3)} não dá o total {eur(r['total'])}: algum valor foi mal lido.")
         if not r.get("data"):
             avisos.append("Não encontrei a data: usei a data de hoje.")
@@ -330,7 +333,7 @@ def main():
             avisos.append(f"Não consegui saber qual o posto {r['marca']}: escolha-o na app.")
         hoje = (datetime.now(timezone.utc) + timedelta(hours=1)).strftime("%Y-%m-%d")
         x = {"perfil": perfil.get("id", ""), "data": r.get("data") or hoje, "km": km, "litros": r.get("litros"), "precoLitro": r.get("preco"),
-             "total": r.get("total"), "desconto": r.get("desconto"), "combustivel": fid, "cheio": True, "posto": posto, "esperado": None,
+             "total": r.get("total"), "desconto": r.get("desconto"), "saldoUsado": r.get("saldo"), "combustivel": fid, "cheio": True, "posto": posto, "esperado": None,
              "pendente": True, "origem": "email", "avisos": avisos, "criado": firestore.SERVER_TIMESTAMP}
         if DRY:
             print("[abastecimento]", u.uid, {k: v for k, v in x.items() if k != "criado"})
