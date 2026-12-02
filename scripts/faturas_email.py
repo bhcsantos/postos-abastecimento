@@ -55,10 +55,19 @@ def ler_talao(t):
             r["preco"] = c[0]
     # descontos: soma as várias linhas; se houver uma linha com o total dos descontos, usa só essa
     # saldo de cartão/app usado para pagar (ex.: "Desc. My Repsol Comb") fica à parte: não é desconto
+    # (se o valor não estiver na mesma linha, procura nas linhas seguintes até um separador; ex.: Petroprix "Desc. Comercial")
     ld, ls = [], []
-    for l in T.split("\n"):
-        if re.search(r"DESC[A-Z.]*|PROMO[A-Z.]*|CAMPANHA|SALDO", l):
+    linhas = T.split("\n")
+    for i, l in enumerate(linhas):
+        if re.search(r"DESC(?!RI)[A-Z.]*|PROMO[A-Z.]*|CAMPANHA|SALDO", l):
             v = re.findall(r"\d{1,3},\d{2}(?!\d)", l)
+            if not v:
+                seg = []
+                for x in linhas[i + 1:i + 9]:
+                    if re.search(r"[-=]{5,}", x) or re.search(r"[A-Z]{3,}", x):
+                        break
+                    seg.append(x)
+                v = re.findall(r"\d{1,3},\d{2}(?!\d)", " ".join(seg))
             if v and nr(v[-1]) > 0:
                 (ls if re.search(r"MY\s*REPSOL|SALDO|WAYLET", l) else ld).append(("TOTAL" in l, nr(v[-1])))
     if ls:
@@ -66,7 +75,9 @@ def ler_talao(t):
     if ld:
         tot = [v for t, v in ld if t]
         r["desconto"] = tot[0] if tot else round(sum(v for _, v in ld), 2)
-    m = re.search(r"(TOTAL|A\s*PAGAR|VALOR|MONTANTE|PAGO)[^\d\n]{0,20}(\d{1,4},\d{2})\b", T)
+    # total: primeiro "TOTAL DOCUMENTO/A PAGAR…" com o valor em € (pode estar nas linhas seguintes), senão o 1.º "TOTAL"
+    m = re.search(r"TOTAL\s*(DOCUMENTO|A\s*PAGAR|PAGO|FATURA)[\s\S]{0,80}?(\d{1,4},\d{2})\s*(€|EUR)", T) \
+        or re.search(r"(TOTAL|A\s*PAGAR|VALOR|MONTANTE|PAGO)[^\d\n]{0,20}(\d{1,4},\d{2})\b", T)
     if m:
         r["total"] = nr(m.group(2))
     if "total" not in r:
@@ -84,7 +95,7 @@ def ler_talao(t):
         r["fuel"] = 1120
     elif re.search(r"GAS[OÓ]LEO|DIESEL|\bGASOIL", T):
         r["fuel"] = 2105 if adit else 2101
-    elif re.search(r"98", T) and re.search(r"GASOLINA|SP\s?98|SEM\s*CHUMBO", T):
+    elif re.search(r"\b98\b", T) and re.search(r"GASOLINA|SP\s?98|SEM\s*CHUMBO", T):
         r["fuel"] = 3405
     elif re.search(r"GASOLINA|SP\s?95|SEM\s*CHUMBO|\b95\b", T):
         r["fuel"] = 3205 if adit else 3201

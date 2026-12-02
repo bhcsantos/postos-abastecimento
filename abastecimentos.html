@@ -306,11 +306,13 @@ function lerTalao(t){
      se houver uma linha de total dos descontos, usa só essa */
   /* saldo de cartão/app usado para pagar (ex.: "Desc. My Repsol Comb"): não é desconto, é dinheiro acumulado antes */
   const SALDO=/MY\s*REPSOL|SALDO|WAYLET/;
-  const ld=T.split("\n").filter(l=>/DESC[A-Z.]*|PROMO[A-Z.]*|CAMPANHA|SALDO/.test(l)).map(l=>({tot:/TOTAL/.test(l),sal:SALDO.test(l),v:(l.match(/\d{1,3},\d{2}(?!\d)/g)||[]).map(nr).pop()})).filter(x=>x.v>0);
+  /* valor na mesma linha ou, se não houver, nas linhas seguintes até um separador (ex.: Petroprix "Desc. Comercial") */
+  const LN=T.split("\n"),valDe=(l,i)=>{let v=l.match(/\d{1,3},\d{2}(?!\d)/g);if(!v){const seg=[];for(const x of LN.slice(i+1,i+9)){if(/[-=]{5,}|[A-Z]{3,}/.test(x))break;seg.push(x)}v=seg.join(" ").match(/\d{1,3},\d{2}(?!\d)/g)}return(v||[]).map(nr).pop()};
+  const ld=LN.map((l,i)=>[l,i]).filter(([l])=>/DESC(?!RI)[A-Z.]*|PROMO[A-Z.]*|CAMPANHA|SALDO/.test(l)).map(([l,i])=>({tot:/TOTAL/.test(l),sal:SALDO.test(l),v:valDe(l,i)})).filter(x=>x.v>0);
   const ls=ld.filter(x=>x.sal),lc=ld.filter(x=>!x.sal);
   if(ls.length)r.saldo=+ls.reduce((s,x)=>s+x.v,0).toFixed(2);
   if(lc.length){const t=lc.find(x=>x.tot);r.desconto=t?t.v:+lc.reduce((s,x)=>s+x.v,0).toFixed(2)}
-  m=T.match(/(TOTAL|A\s*PAGAR|VALOR|MONTANTE|PAGO)[^\d\n]{0,20}(\d{1,4},\d{2})\b/);
+  m=T.match(/TOTAL\s*(DOCUMENTO|A\s*PAGAR|PAGO|FATURA)[\s\S]{0,80}?(\d{1,4},\d{2})\s*(€|EUR)/)||T.match(/(TOTAL|A\s*PAGAR|VALOR|MONTANTE|PAGO)[^\d\n]{0,20}(\d{1,4},\d{2})\b/);
   if(m)r.total=nr(m[2]);
   if(!r.total){const c=[...T.matchAll(/\b(\d{1,4},\d{2})\b/g)].map(x=>nr(x[1])).filter(v=>v>2&&v<500);if(c.length)r.total=Math.max(...c)}
   m=T.match(/\b(\d{2})[-\/.](\d{2})[-\/.](\d{4}|\d{2})\b/)||T.match(/\b(\d{4})[-\/.](\d{2})[-\/.](\d{2})\b/);
@@ -319,7 +321,7 @@ function lerTalao(t){
   const adit=/ADIT|ULTIMATE|V-?POWER|NEOTECH|EVOLOGIC|\bMAX\b|OPTIMA|[ÓO]PTIMA|ACTIVE|ESPECIAL|PREMIUM|\bPREM\b|PLUS/.test(T);
   if(/GPL|AUTOG[AÁ]S/.test(T))r.fuel=1120;
   else if(/GAS[OÓ]LEO|DIESEL|\bGASOIL/.test(T))r.fuel=adit?2105:2101;
-  else if(/98/.test(T)&&/GASOLINA|SP\s?98|S\/CHUMBO|SEM\s*CHUMBO/.test(T))r.fuel=3405;
+  else if(/\b98\b/.test(T)&&/GASOLINA|SP\s?98|S\/CHUMBO|SEM\s*CHUMBO/.test(T))r.fuel=3405;
   else if(/GASOLINA|SP\s?95|S\/CHUMBO|SEM\s*CHUMBO|\b95\b/.test(T))r.fuel=adit?3205:3201;
   /* completa o que falta: litros × preço = total */
   /* marca escrita no talão (para escolher o posto certo na lista dos mais próximos) */
@@ -457,7 +459,9 @@ function precoNoDia(id,fid,dia){
 }
 function esperado(v){
   let s=perto.find(x=>x.id===+$("iPosto").value);if(!s)return null;
-  if(v.data&&v.data<hoje()&&!s.gravado){const h=precoNoDia(s.id,v.fuel,v.data);if(h>0)s={...s,price:h,doDia:v.data}}
+  if(v.data&&v.data<hoje()&&!s.gravado){const h=precoNoDia(s.id,v.fuel,v.data);if(h>0)s={...s,price:h,doDia:v.data};
+    /* dia passado sem histórico: o preço de hoje não serve para comparar (nem para a poupança) */
+    else{const f=editId&&fills.find(x=>x.id===editId);return{id:s.id,nome:s.n,marca:s.b,distrito:s.dist||"",semPreco:true,semHistorico:h===null,antigo:f&&f.esperado||null}}}
   if(s.price==null||!isFinite(s.price)||s.price<=0){const f=editId&&fills.find(x=>x.id===editId);return{id:s.id,nome:s.n,marca:s.b,semPreco:true,antigo:f&&f.esperado||null}}
   const a=window.Discounts&&Discounts.data?Discounts.apply(s.b,FN[v.fuel],s.price,s.id):{final:s.price,efetivo:s.price,regras:[]};
   return{id:s.id,nome:s.n,marca:s.b,distrito:s.dist||"",doDia:s.doDia||null,precoBomba:s.price,precoComDesc:+a.final.toFixed(3),custoReal:+a.efetivo.toFixed(3),descontos:a.regras.map(r=>r.titulo)};
@@ -476,6 +480,7 @@ function validar(){
     else out.push(`<span class="ok">✓ ${(v.km-u).toLocaleString("pt-PT")} km desde o último abastecimento registado.</span>`)}
   const e=esperado(v);
   const pago=v.litros&&v.total?(v.total+v.saldo)/v.litros:v.preco; // o saldo usado também é dinheiro: conta como pago
+  if(e&&e.semHistorico&&!e.antigo)out.push(`<span class="muted">Sem o preço deste posto em ${v.data.split("-").reverse().join("/")} no histórico diário de preços: não dá para confirmar se pagou o preço certo.</span>`);
   if(e&&!e.semPreco&&pago){const d=pago-e.precoComDesc;
     if(e.doDia)out.push(`<span class="muted">Preço do posto em ${e.doDia.split("-").reverse().join("/")}, do histórico diário (recolhido às 09h).</span>`);
     else if(v.data&&v.data<hoje())out.push(`<span class="warn">⚠ Sem o preço deste posto nesse dia no histórico: a comparação usa o preço de hoje.</span>`);
