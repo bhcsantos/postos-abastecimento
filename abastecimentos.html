@@ -467,7 +467,7 @@ function validar(){
     out.push(d<=0.06?`<span class="ok">✓ ${num(v.litros,2)} L × ${eur(v.preco,3)} = ${eur(bruto)}${v.desc?` − desconto ${eur(v.desc)}`:""}${v.saldo?` − saldo usado ${eur(v.saldo)}`:""} = total ${eur(v.total)}.</span>`
       :Math.abs(bruto-v.total)>0.06&&bruto>v.total&&!v.desc&&!v.saldo?`<span class="warn">⚠ ${num(v.litros,2)} L × ${eur(v.preco,3)} = ${eur(bruto)}, mas o total é ${eur(v.total)}: houve um desconto de ${eur(bruto-v.total)}? Se sim, escreva-o em "Desconto no talão"; senão, confirme os valores.</span>`
       :`<span class="bad">✗ ${num(v.litros,2)} L × ${eur(v.preco,3)}${v.desc?` − ${eur(v.desc)}`:""}${v.saldo?` − ${eur(v.saldo)}`:""} = ${eur(bruto-v.desc-v.saldo)}, mas o total diz ${eur(v.total)}. Algum valor foi mal lido: confirme no talão.</span>`)}
-  else if([v.litros,v.preco,v.total].filter(Boolean).length<2)out.push(`<span class="warn">Preencha os litros, o preço por litro e o total (bastam dois: o terceiro é calculado ao gravar).</span>`);
+  else if([v.litros,v.preco,v.total].filter(Boolean).length===1)out.push(`<span class="warn">Preencha os litros, o preço por litro e o total (bastam dois: o terceiro é calculado ao gravar).</span>`);
   if(v.preco&&(v.preco<0.7||v.preco>3.5))out.push(`<span class="bad">✗ O preço por litro (${eur(v.preco,3)}) não parece certo.</span>`);
   const u=ultimoKm();
   if(v.km&&u){if(v.km<=u)out.push(`<span class="bad">✗ Os quilómetros (${v.km.toLocaleString("pt-PT")}) são menos do que no último registo (${u.toLocaleString("pt-PT")}).</span>`);
@@ -527,6 +527,7 @@ function doPerfil(todos){const p=A.profile();return fills.filter(f=>todos&&f.pen
 function periodo(l){const v=$("iPeriodo").value,d=new Date();if(v==="all")return l;
   const desde=v==="ano"?`${d.getFullYear()}-01-01`:new Date(d.getFullYear(),d.getMonth()-(+v),d.getDate()).toISOString().slice(0,10);return l.filter(f=>f.data>=desde)}
 /* valor pago num abastecimento: total do talão + saldo de cartão/app usado (o saldo foi ganho antes, não é poupança nova) */
+const r2=x=>Math.round(x*100)/100; // arredonda ao cêntimo (o total mostrado é a soma das partes já arredondadas)
 const pagoF=f=>f.total+(f.saldoUsado||0);
 function calc(l){
   const n=l.length,L=l.reduce((a,f)=>a+f.litros,0),E=l.reduce((a,f)=>a+pagoF(f),0);
@@ -547,7 +548,7 @@ function calc(l){
 function renderStats(){
   const all=doPerfil(),l=periodo(all),s=calc(l);
   $("stats").innerHTML=!l.length?`<p class="muted">Ainda não há abastecimentos ${$("iPeriodo").value==="all"?"registados":"neste período"} para este perfil.</p>`:[
-    ["Poupança com os cartões",eur(s.pHora+s.pSaldo)+`<small>${eur(s.pHora)} na hora · ${eur(s.pSaldo)} em saldo</small>`],
+    ["Poupança com os cartões",eur(r2(s.pHora)+r2(s.pSaldo))+`<small>${eur(s.pHora)} na hora · ${eur(s.pSaldo)} em saldo</small>`],
     ["Face ao preço habitual",s.pMed==null?"—":(s.pMed>=0?"":"−")+eur(Math.abs(s.pMed))+`<small>${s.pMed>=0?"poupou":"gastou a mais"} face à mediana do distrito no dia${s.nMed<s.n?` (${s.nMed} de ${s.n})`:""}</small>`],
     ["Abastecimentos",s.n],["Litros",num(s.L,1)+" L"],["Gasto",eur(s.E)],["Preço médio",eur(s.precoMedio,3)+"/L"],
     ["Média por abastecimento",num(s.litrosMedios,1)+" L · "+eur(s.n?s.E/s.n:null)],["Mais habitual","≈ "+num(s.litrosHabituais,0)+" L"],
