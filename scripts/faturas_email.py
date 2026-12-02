@@ -77,9 +77,20 @@ def ler_talao(t):
         r["desconto"] = tot[0] if tot else round(sum(v for _, v in ld), 2)
     # total: primeiro "TOTAL DOCUMENTO/A PAGAR…" com o valor em € (pode estar nas linhas seguintes), senão o 1.º "TOTAL"
     m = re.search(r"TOTAL\s*(DOCUMENTO|A\s*PAGAR|PAGO|FATURA)[\s\S]{0,80}?(\d{1,4},\d{2})\s*(€|EUR)", T) \
-        or re.search(r"(TOTAL|A\s*PAGAR|VALOR|MONTANTE|PAGO)[^\d\n]{0,20}(\d{1,4},\d{2})\b", T)
-    if m:
+        or re.search(r"TOTAL\s*(DOCUMENTO|A\s*PAGAR|PAGO|FATURA)?\s*:?\s*(?:€|EUR)\s*(\d{1,4},\d{2})\b", T) \
+        or re.search(r"(TOTAL|A\s*PAGAR|VALOR|MONTANTE|PAGO)[^\d\n]{0,40}(\d{1,4},\d{2})\b", T)
+    if m and nr(m.group(2)) > 0:
         r["total"] = nr(m.group(2))
+    # litros sem unidade (ex.: Moeve "16.13 023574 03 S-CH 95 1.908 30.78"): numa linha, quantidade × preço = valor
+    if "litros" not in r:
+        for l in T.split("\n"):
+            ns = [nr(x) for x in re.findall(r"(?<![\d,])\d{1,4},\d{1,3}(?![\d,])", l)]
+            hit = next(((q, p, v) for i, q in enumerate(ns) for j, p in enumerate(ns) for v in ns[j + 1:]
+                        if i < j and 0.7 < p < 3.5 and q > 1 and abs(q * p - v) <= 0.02), None)
+            if hit:
+                r.setdefault("preco", hit[1])
+                r["litros"] = hit[0]
+                break
     if "total" not in r:
         c = [nr(x) for x in re.findall(r"\b(\d{1,4},\d{2})\b", T) if 2 < nr(x) < 500]
         if c:
@@ -105,6 +116,10 @@ def ler_talao(t):
     cp = re.search(r"\b(\d{4})-(\d{3})\b", T)
     if cp:
         r["cp"] = cp.group(0)
+    # saldo pago como forma de pagamento (ex.: "PAG. SALDO GOW"): o total do talão inclui-o → total pago = total − saldo
+    if r.get("saldo") and r.get("litros") and r.get("preco") and r.get("total") \
+            and abs(r["litros"] * r["preco"] - r.get("desconto", 0) - r["total"]) <= 0.06:
+        r["total"] = round(r["total"] - r["saldo"], 2)
     if r.get("litros") and r.get("preco") and not r.get("total"):
         r["total"] = round(r["litros"] * r["preco"] - r.get("desconto", 0) - r.get("saldo", 0), 2)
     if r.get("litros") and r.get("total") and not r.get("preco"):
