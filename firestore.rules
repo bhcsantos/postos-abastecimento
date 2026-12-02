@@ -22,6 +22,15 @@ service cloud.firestore {
 
     // Pedidos de funcionalidades: qualquer utilizador com sessão cria; só o autor e os administradores leem.
     match /pedidos/{id} {
+      function novaMensagemDoUtilizador() {
+        let antes = resource.data.get('mensagens', []);
+        let depois = request.resource.data.mensagens;
+        let m = depois[depois.size() - 1];
+        return depois.size() == antes.size() + 1 && depois.size() <= 60
+          && depois[0:antes.size()] == antes
+          && m.keys().hasOnly(['de', 'texto', 'em']) && m.de == 'user'
+          && m.texto is string && m.texto.size() >= 1 && m.texto.size() <= 2000 && m.em is int;
+      }
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['uid', 'nome', 'texto', 'pagina', 'criado', 'estado', 'numero'])
         && request.resource.data.numero == getAfter(/databases/$(database)/documents/contadores/pedidos).data.n
@@ -30,7 +39,13 @@ service cloud.firestore {
         && request.resource.data.texto.size() >= 5 && request.resource.data.texto.size() <= 2000
         && request.resource.data.estado == 'novo';
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'resposta']);
+      // Conversa: lista "mensagens" ({de, texto, em}). O administrador muda o estado e escreve;
+      // quem fez o pedido só pode acrescentar uma mensagem sua no fim (as anteriores ficam iguais).
+      allow update: if (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'resposta', 'mensagens', 'respostaUser']))
+        || (signedIn() && resource.data.uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mensagens', 'respostaUser'])
+          && request.resource.data.respostaUser == true
+          && novaMensagemDoUtilizador());
       allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     }
 

@@ -30,7 +30,7 @@ Lista do que ficou combinado para mais tarde.
 
 ## Para o dono do site testar ou confirmar
 
-20. **Regras do Firestore na versão mais recente.** Confirmar que as regras publicadas incluem a coleção `amostras` e, nos abastecimentos, os campos `pendente`, `origem` e `avisos` (sem isto falham o envio de talões ao programador e o botão "Confirmar" dos abastecimentos recebidos por email).
+20. **Regras do Firestore na versão mais recente.** Confirmar que as regras publicadas incluem a coleção `amostras` e, nos abastecimentos, os campos `pendente`, `origem` e `avisos` e, nos pedidos, a conversa (`mensagens`, `respostaUser` e a função `novaMensagemDoUtilizador`). Sem isto falham o envio de talões ao programador, o botão "Confirmar" dos abastecimentos recebidos por email e as mensagens novas nos pedidos.
 21. **Abastecimentos com faturas reais.** Testar:
     - a foto de um talão verdadeiro e do conta-quilómetros;
     - o PDF de uma fatura recebida por email;

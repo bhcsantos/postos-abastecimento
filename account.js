@@ -6,7 +6,7 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, creat
   signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, signOut, deleteUser, updateProfile,
   setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, deleteDoc, addDoc, collection, serverTimestamp, query, where,
-  getDocs, orderBy, updateDoc, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  getDocs, orderBy, updateDoc, runTransaction, arrayUnion } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // Configuração pública da aplicação web (não é um segredo: a proteção está nas regras do Firestore)
 const firebaseConfig = {
@@ -186,14 +186,25 @@ const A = {
   async sendSample(x) { if (!this.user) throw { code: "auth/required" }; return addDoc(collection(db, "amostras"), { ...x, uid: this.user.uid, criado: serverTimestamp() }) },
   async listSamples() { const s = await getDocs(query(collection(db, "amostras"), orderBy("criado", "desc"))); return s.docs.map(d => ({ id: d.id, ...d.data() })) },
   async deleteSample(id) { return deleteDoc(doc(db, "amostras", id)) },
-  async setRequestState(id, estado, resposta) { await updateDoc(doc(db, "pedidos", id), resposta != null ? { estado, resposta } : { estado }); this._novosT = 0; this.checkNovos() },
+  /* Administrador: muda o estado e, se houver texto, acrescenta uma mensagem à conversa do pedido */
+  async setRequestState(id, estado, texto) {
+    const x = { estado };
+    if (texto) Object.assign(x, { mensagens: arrayUnion({ de: "admin", texto, em: Date.now() }), respostaUser: false });
+    await updateDoc(doc(db, "pedidos", id), x); this._novosT = 0; this.checkNovos();
+  },
+  /* Quem fez o pedido responde na conversa (o administrador é avisado) */
+  async replyRequest(id, texto) { return updateDoc(doc(db, "pedidos", id), { mensagens: arrayUnion({ de: "user", texto, em: Date.now() }), respostaUser: true }) },
+  /* Conversa de um pedido: a resposta antiga (campo "resposta") aparece como primeira mensagem do administrador */
+  conversa(x) { return [...(x.resposta ? [{ de: "admin", texto: x.resposta, em: null }] : []), ...(x.mensagens || [])] },
   /* Administradores: número de pedidos de funcionalidades ainda por ver (estado "novo"), no topo de todas as páginas */
   async checkNovos() {
     if (!this.user || this._novosUid === this.user.uid && Date.now() - (this._novosT || 0) < 5 * 60e3) return;
     this._novosUid = this.user.uid; this._novosT = Date.now();
     if (!(await this.isAdmin())) return;
     try {
-      const n = (await getDocs(query(collection(db, "pedidos"), where("estado", "==", "novo")))).size;
+      /* novos + pedidos em que o utilizador respondeu e ainda não houve resposta */
+      const [a, b] = await Promise.all([getDocs(query(collection(db, "pedidos"), where("estado", "==", "novo"))), getDocs(query(collection(db, "pedidos"), where("respostaUser", "==", true)))]);
+      const n = new Set([...a.docs, ...b.docs].map(d => d.id)).size;
       if (n !== this._novos) { this._novos = n; this.renderBadge() }
     } catch (e) { }
   },

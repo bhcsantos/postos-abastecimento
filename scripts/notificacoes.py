@@ -5,7 +5,7 @@ Avisos:
      (avisa uma vez; volta a avisar se descer mais, ou depois de o preço voltar a subir acima do limite).
   2. Previsão da semana: às sextas, quando sai a estimativa nova (data/previsao.json), para quem a pediu.
   3. Pedidos de funcionalidades: aos administradores quando chega um pedido novo; a quem fez o pedido
-     quando o estado ou a resposta mudam.
+     quando o estado muda ou há mensagem nova na conversa (e o administrador quando o utilizador responde).
 
 Segredos do GitHub (Settings → Secrets and variables → Actions):
   FIREBASE_SERVICE_ACCOUNT  JSON da conta de serviço do Firebase (acesso à base de dados e às contas)
@@ -216,14 +216,30 @@ def main():
                 mail.enviar(email_de(aid), "Postos: " + t, (x.get("texto") or "") + f"\n\nPágina: {x.get('pagina') or '—'}", SITE + "admin.html")
                 push.enviar(aid, users.get(aid), t, (x.get("texto") or "")[:120], SITE + "admin.html")
             upd["notificadoAdmin"] = True
-        marca = f"{x.get('estado')}|{x.get('resposta') or ''}"
+        msgs = x.get("mensagens") or []
+        num = (' #' + str(x['numero'])) if x.get('numero') else ''
+        do_admin = [m for m in msgs if m.get("de") == "admin"]
+        do_user = [m for m in msgs if m.get("de") == "user"]
+        # respostas do utilizador na conversa: avisar os administradores
+        if len(do_user) > (x.get("avisadasUser") or 0):
+            for aid in admins:
+                t = f"Resposta ao pedido{num} de {x.get('nome') or 'um utilizador'}"
+                mail.enviar(email_de(aid), "Postos: " + t, do_user[-1].get("texto") or "", SITE + "admin.html")
+                push.enviar(aid, users.get(aid), t, (do_user[-1].get("texto") or "")[:120], SITE + "admin.html")
+            upd["avisadasUser"] = len(do_user)
+        # mudança de estado ou mensagem nova do administrador: avisar quem pediu
+        # (sem mensagens novas, a marca fica no formato antigo para não repetir avisos já enviados)
+        marca = f"{x.get('estado')}|{x.get('resposta') or ''}" + (f"|{len(do_admin)}" if do_admin else "")
         if x.get("estado") != "novo" and x.get("avisadoEstado") != marca and x.get("uid"):
             u = users.get(x["uid"]) or {}
-            t = f"O seu pedido{(' #' + str(x['numero'])) if x.get('numero') else ''} está: {ESTADO.get(x.get('estado'), x.get('estado'))}"
-            corpo = f"Pedido: {(x.get('texto') or '')[:300]}" + (f"\n\nResposta: {x['resposta']}" if x.get("resposta") else "")
+            ultima = do_admin[-1]["texto"] if do_admin else x.get("resposta")
+            t = f"O seu pedido{num} está: {ESTADO.get(x.get('estado'), x.get('estado'))}"
+            if do_admin and x.get("avisadoEstado", "").split("|")[0] == x.get("estado"):
+                t = f"Nova resposta ao seu pedido{num}"
+            corpo = f"Pedido: {(x.get('texto') or '')[:300]}" + (f"\n\nResposta: {ultima}" if ultima else "") + "\n\nPode responder na página da sua conta."
             if u.get("emailAlertas", True) is not False:
                 mail.enviar(email_de(x["uid"]), "Postos: " + t, corpo, SITE + "conta.html#ideas")
-            push.enviar(x["uid"], u, t, x.get("resposta") or (x.get("texto") or "")[:120], SITE + "conta.html#ideas")
+            push.enviar(x["uid"], u, t, ultima or (x.get("texto") or "")[:120], SITE + "conta.html#ideas")
             upd["avisadoEstado"] = marca
         if upd and not DRY:
             ref.update(upd)
