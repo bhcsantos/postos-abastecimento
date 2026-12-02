@@ -176,7 +176,7 @@ input[type=date]{font:inherit;padding:10px 12px;border:1px solid var(--line);bor
       <p>Tire uma foto ao talão e outra ao conta-quilómetros, ou escolha fotos ou o PDF da fatura que já tenha no telemóvel ou no computador (para preencher mais tarde): o site lê os valores e preenche o formulário. As fotos e os PDF são lidos só no seu telemóvel ou computador e descartados logo a seguir; nunca são enviados nem guardados. Confirme os valores antes de gravar.</p>
       <p class="mailtip">📧 <b>Ou por email:</b> reencaminhe a fatura para <a href="mailto:bhcsantos+postos@gmail.com?subject=Fatura&body=km%20">bhcsantos+postos@gmail.com</a> a partir do email da sua conta, e escreva os km no texto (por exemplo, <i>km 123456</i>). Se tiver mais de um carro, escreva também a matrícula ou o nome do carro. Até 30 minutos depois aparece aqui um abastecimento <b>por confirmar</b> e recebe uma resposta com o que foi lido.</p>
       <div class="ocrbox">
-        <div class="shot" data-kind="talao"><strong>1. Talão</strong><div class="row"><label class="btn ghost sm" for="fTalao">📷 Fotografar</label><label class="btn ghost sm" for="fTalaoF">📁 Escolher ficheiro</label></div><input type="file" id="fTalao" accept="image/*" capture="environment"><input type="file" id="fTalaoF" accept="image/*,application/pdf,.pdf"><div class="amostra" id="amostra" hidden></div><span class="st" id="sTalao">Litros, preço por litro, total e data. Aceita fotos e PDF (ex.: fatura recebida por email). No computador, pode arrastar o ficheiro para aqui.</span></div>
+        <div class="shot" data-kind="talao"><strong>1. Talão</strong><div class="row"><label class="btn ghost sm" for="fTalao">📷 Fotografar</label><label class="btn ghost sm" for="fTalaoF">📁 Escolher ficheiro</label></div><input type="file" id="fTalao" accept="image/*" capture="environment"><input type="file" id="fTalaoF" accept="image/*,application/pdf,.pdf"><div class="amostra" id="amostra" hidden></div><span class="st" id="sTalao">Litros, preço, total, data, descontos e posto. Aceita fotos e PDF (ex.: fatura recebida por email). No computador, pode arrastar o ficheiro para aqui.</span></div>
         <div class="shot" data-kind="km"><strong>2. Conta-quilómetros</strong><div class="row"><label class="btn ghost sm" for="fKm">📷 Fotografar</label><label class="btn ghost sm" for="fKmF">📁 Escolher ficheiro</label></div><input type="file" id="fKm" accept="image/*" capture="environment"><input type="file" id="fKmF" accept="image/*"><span class="st" id="sKm">Os km totais do painel.</span></div>
       </div>
       <div class="grid3">
@@ -188,8 +188,9 @@ input[type=date]{font:inherit;padding:10px 12px;border:1px solid var(--line);bor
         <label class="f">Preço por litro (€)<input type="number" id="iPreco" inputmode="decimal" min="0" step="0.001"></label>
         <label class="f">Total pago (€)<input type="number" id="iTotal" inputmode="decimal" min="0" step="0.01"></label>
         <label class="f">Desconto no talão (€)<input type="number" id="iDesc" inputmode="decimal" min="0" step="0.01" placeholder="0,00"></label>
-        <label class="f">Saldo usado (€) <span class="muted">(do cartão/app, ex.: saldo My Repsol)</span><input type="number" id="iSaldo" inputmode="decimal" min="0" step="0.01" placeholder="0,00"></label>
+        <label class="f">Saldo usado (€)<input type="number" id="iSaldo" inputmode="decimal" min="0" step="0.01" placeholder="0,00"></label>
       </div>
+      <p class="muted" style="margin:0;font-size:.85rem">Saldo usado: saldo de um cartão ou app gasto neste abastecimento (ex.: saldo My Repsol). Não é desconto: foi ganho antes.</p>
       <div class="msg" id="editLine" hidden></div>
       <label class="f">Procurar o posto pelo nome ou localidade<input type="text" id="iPostoQ" placeholder="Ex.: Repsol Antas, Galp Boavista, Maia…" autocomplete="off"></label>
       <label class="f">Posto<select id="iPosto"><option value="">— Escolha o posto (use a localização) —</option></select></label>
@@ -488,7 +489,7 @@ function validar(){
 $("iFuel").addEventListener("change",()=>{perto=[];$("iPosto").innerHTML=`<option value="">— Escolha o posto (use a localização) —</option>`;validar()});
 
 /* ---------- Gravar, editar, apagar ---------- */
-function limparForm(){fecharAmostra();if(A.profile())$("iCarro").value=A.profile().id;carroMudou(true);editId=null;$("formTitle").textContent="Registar abastecimento";$("editLine").hidden=true;$("iPostoQ").value="";["iKm","iLitros","iPreco","iTotal","iDesc","iSaldo"].forEach(id=>$(id).value="");marcaTalao=null;$("iData").value=hoje();$("iCheio").checked=true;$("sTalao").className=$("sKm").className="st";$("sTalao").textContent="Litros, preço por litro, total e data.";$("sKm").textContent="Os km totais do painel.";validar()}
+function limparForm(){fecharAmostra();if(A.profile())$("iCarro").value=A.profile().id;carroMudou(true);editId=null;$("formTitle").textContent="Registar abastecimento";$("editLine").hidden=true;$("iPostoQ").value="";["iKm","iLitros","iPreco","iTotal","iDesc","iSaldo"].forEach(id=>$(id).value="");marcaTalao=null;$("iData").value=hoje();$("iCheio").checked=true;$("sTalao").className=$("sKm").className="st";$("sTalao").textContent="Litros, preço, total, data, descontos e posto.";$("sKm").textContent="Os km totais do painel.";validar()}
 $("btnClear").onclick=limparForm;
 $("btnAdd").onclick=()=>{limparForm();$("novo").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("iLitros").focus({preventScroll:true}),400)};
 $("btnSave").onclick=async()=>{
