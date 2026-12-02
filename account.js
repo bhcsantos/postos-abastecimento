@@ -189,6 +189,7 @@ const A = {
   /* Administrador: muda o estado e, se houver texto, acrescenta uma mensagem à conversa do pedido */
   async setRequestState(id, estado, texto) {
     const x = { estado };
+    if (!["feito", "recusado"].includes(estado)) Object.assign(x, { arquivadoAdmin: false, arquivadoUser: false }); // pedido reaberto: sai do arquivo
     if (texto) Object.assign(x, { mensagens: arrayUnion({ de: "admin", texto, em: Date.now() }), respostaUser: false, arquivadoUser: false });
     await updateDoc(doc(db, "pedidos", id), x); this._novosT = 0; this.checkNovos();
   },

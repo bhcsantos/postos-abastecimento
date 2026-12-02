@@ -107,6 +107,7 @@ const A=window.Account,$=id=>document.getElementById(id);
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const EST={novo:"Recebido",analise:"Em análise",feito:"Feito",recusado:"Não vamos fazer"};
 let all=[];
+const FINAL=["feito","recusado"]; // só estes podem ser arquivados
 const fdt=ms=>ms?new Date(ms).toLocaleString("pt-PT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
 /* Conversa do pedido: mensagens do administrador à direita, do utilizador à esquerda */
 const conv=x=>{const m=A.conversa(x);return m.length?`<div class="conv">${m.map(y=>`<div class="cm ${y.de==="admin"?"me":""}"><span class="cw">${y.de==="admin"?"Administrador":esc(x.nome||"Utilizador")}${y.em?" · "+fdt(y.em):""}</span>${esc(y.texto)}</div>`).join("")}</div>`:""};
@@ -119,14 +120,14 @@ function render(){
     ${conv(x)}
     <label class="f">Estado<select data-k="estado">${Object.entries(EST).map(([v,n])=>`<option value="${v}" ${x.estado===v?"selected":""}>${n}</option>`).join("")}</select></label>
     <label class="f">Nova mensagem ao utilizador <span class="muted">(opcional; as anteriores ficam guardadas)</span><textarea data-k="msg" rows="2" maxlength="2000" style="min-height:70px"></textarea></label>
-    <div class="row"><button type="button" class="btn" data-save>Guardar</button><button type="button" class="btn ghost" data-copy>Copiar para o Claude</button><button type="button" class="btn ghost" data-arq>${x.arquivadoAdmin?"Desarquivar":"Arquivar"}</button><span class="msg" data-msg></span></div></div>`).join(""):`<p class="muted">${f==="arq"?"Não há pedidos arquivados.":`Não há pedidos${f?" neste estado":""}.`}</p>`;
+    <div class="row"><button type="button" class="btn" data-save>Guardar</button><button type="button" class="btn ghost" data-copy>Copiar para o Claude</button>${x.arquivadoAdmin||FINAL.includes(x.estado)?`<button type="button" class="btn ghost" data-arq>${x.arquivadoAdmin?"Desarquivar":"Arquivar"}</button>`:""}<span class="msg" data-msg></span></div></div>`).join(""):`<p class="muted">${f==="arq"?"Não há pedidos arquivados.":`Não há pedidos${f?" neste estado":""}.`}</p>`;
   /* Copia o pedido (número, estado, data e texto, sem nome nem email) para colar numa conversa com o Claude */
   $("list").querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{const c=b.closest(".card"),x=all.find(y=>y.id===c.dataset.id);if(!x)return;
     const t=`Pedido de funcionalidade ${x.numero?"#"+x.numero:"(sem número)"} — estado: ${EST[x.estado]||x.estado}${x.criado?" — enviado a "+new Date(x.criado.seconds*1000).toLocaleDateString("pt-PT"):""}${x.pagina?" — a partir de "+x.pagina:""}\n\n${x.texto}${A.conversa(x).map(y=>`\n\n${y.de==="admin"?"Resposta já dada":"O utilizador respondeu"}: ${y.texto}`).join("")}`;
     const m=c.querySelector("[data-msg]");
     try{await navigator.clipboard.writeText(t);m.textContent="Copiado. Cole na conversa com o Claude."}catch(e){window.prompt("Copie este texto:",t)}});
   $("list").querySelectorAll("[data-save]").forEach(b=>b.onclick=async()=>{const c=b.closest(".card"),id=c.dataset.id,e=c.querySelector('[data-k=estado]').value,r=c.querySelector('[data-k=msg]').value.trim();
-    try{await A.setRequestState(id,e,r);const x=all.find(y=>y.id===id);x.estado=e;if(r){x.mensagens=[...(x.mensagens||[]),{de:"admin",texto:r,em:Date.now()}];x.respostaUser=false}render();
+    try{await A.setRequestState(id,e,r);const x=all.find(y=>y.id===id);x.estado=e;if(!FINAL.includes(e))x.arquivadoAdmin=x.arquivadoUser=false;if(r){x.mensagens=[...(x.mensagens||[]),{de:"admin",texto:r,em:Date.now()}];x.respostaUser=false}render();
       const m=$("list").querySelector(`[data-id="${CSS.escape(id)}"] [data-msg]`);if(m)m.textContent=r?"Enviado.":"Guardado."}catch(err){c.querySelector("[data-msg]").textContent=A.msg(err)}});
 }
 $("fState").onchange=render;
