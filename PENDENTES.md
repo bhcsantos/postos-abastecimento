@@ -38,14 +38,6 @@ Lista do que ficou combinado para mais tarde.
     Se algum não for bem lido, enviar o ficheiro (pela própria app ou aqui, com os dados pessoais tapados).
 22. **Alerta de preço de ponta a ponta.** Criar um alerta num posto com um valor acima do preço atual e confirmar que chegam o email e a notificação (até cerca de 1 hora).
 
-35. **Ativar a cópia de segurança semanal** (feita a 03/12/2026; falta o segredo):
-    - criar uma palavra-passe longa e aleatória (pelo menos 16 caracteres; ex.: gerada no gestor de palavras-passe) e guardá-la lá, porque sem ela as cópias não se conseguem abrir;
-    - no GitHub (Settings → Secrets and variables → **Actions**) criar o segredo `BACKUP_PASSWORD` com essa palavra-passe;
-    - em Actions → "Cópia de segurança" → **Run workflow**, para confirmar que corre (depois corre sozinha aos domingos);
-    - publicar as regras novas do Firestore (campo `avisoCampanhas` dos avisos de campanhas).
-
-    Para restaurar: instruções em `scripts/restaura_copia.py`.
-
 ## Sugestões (por decidir)
 
 24. **Ler talões com IA (Claude).** Mais fiável do que a leitura no telemóvel, sobretudo no conta-quilómetros e em talões amarrotados. Custa cerca de 0,3 a 0,5 cênt. por foto e precisa de uma chave da API da Anthropic. Ficou combinado decidir mais tarde.
