@@ -5670,18 +5670,53 @@
    "saldo": 0.25,
    "saldoOnde": "saldo Cartão Continente",
    "cumulativo": false,
-   "inicio": "2026-12-01",
-   "condicoes": "Campanha \"Quem abastece o carrinho, abastece o carro\": compras de 30 € ou mais no Continente em Portugal continental (25 € no Continente Bom Dia e no Continente da Madeira) com o Cartão Continente dão um cupão de 25 cênt./litro em saldo Cartão Continente para usar na Galp, até 15 € (60 litros).",
-   "comoUsar": "Faça as compras com o Cartão Continente e associe-o à app Mundo Galp. Ao abastecer num posto Galp aderente, use a app Mundo Galp (\"Usar na loja\") ou o Cartão Continente com o cupão ativo.",
-   "limite": "Até 15 € de saldo por cupão (60 litros). Não aplicável ao Plano COMBINA.",
-   "fonte": "https://www.galp.com/pt/pt/particulares/estrada/app-mundogalp",
+   "inicio": "2026-11-23",
+   "condicoes": "Campanha de Natal \"Quem abastece o carrinho, abastece o carro\", de 23/11 a 27/12/2026: cada compra de 30 € ou mais no Continente ou Continente Modelo (25 € no Continente Bom Dia) com o Cartão Continente dá um cupão de 25 cênt./litro em saldo Cartão Continente, para um abastecimento na Galp. O desconto cresce com os litros abastecidos, até 15 € (60 litros).",
+   "comoUsar": "Faça as compras com o Cartão Continente. Ao abastecer num posto Galp, use o cupão na app Cartão Continente ou na app Mundo Galp (com o Cartão Continente associado). Não funciona nos sistemas de pagamento automático na bomba.",
+   "limite": "Até 15 € por abastecimento (60 litros). Cupões recebidos até 27/12/2026 e válidos 21 dias (os últimos até 17/01/2027); não acumulam entre si nem com o programa COMBINA. Não se aplica a AdBlue, gasóleo agrícola e de aquecimento, GNV, GNL, nem a pagamentos com Galp Frota, Galp Frota Business, Galp+ e Ticket Car.",
+   "fonte": "https://feed.continente.pt/parceria-galp-continente/campanha",
    "fontes": [
+    "https://feed.continente.pt/parceria-galp-continente/campanha",
     "https://www.galp.com/pt/pt/particulares/estrada/app-mundogalp",
     "https://www.galp.com/pt/pt/particulares/estrada/galp-continente"
    ],
-   "verificado": "2026-12-01",
-   "estado": "a confirmar",
-   "nota": "A página da app Mundo Galp anuncia o cupão de 25 cênt./l (até 15 €) em destaque (vista a 01/12/2026), mas não indica as datas da campanha nem se o valor muda para clientes de eletricidade Galp. Falta o regulamento; a página do Cartão Continente bloqueia o acesso automático."
+   "verificado": "2026-12-03",
+   "estado": "confirmado",
+   "nota": "Termos e condições na página da campanha do Continente (vista a 03/12/2026). O fim é 17/01/2027 porque os cupões recebidos até 27/12 valem 21 dias.",
+   "fim": "2027-01-17"
+  },
+  {
+   "id": "continente-cupao-25-natal-2026-luz",
+   "titulo": "Cupão Cartão Continente — 25 cênt./litro na Galp (cliente de eletricidade Galp)",
+   "marcas": [
+    "GALP"
+   ],
+   "tipos": [
+    "gasolina",
+    "gasoleo"
+   ],
+   "requer": [
+    "continente-cupao-luz"
+   ],
+   "exclui": [],
+   "direto": 0,
+   "saldo": 0.25,
+   "saldoOnde": "saldo Cartão Continente",
+   "cumulativo": false,
+   "inicio": "2026-11-23",
+   "condicoes": "Campanha de Natal \"Quem abastece o carrinho, abastece o carro\", de 23/11 a 27/12/2026: cada compra de 30 € ou mais no Continente ou Continente Modelo (25 € no Continente Bom Dia) com o Cartão Continente dá um cupão de 25 cênt./litro em saldo Cartão Continente, para um abastecimento na Galp. O desconto cresce com os litros abastecidos, até 15 € (60 litros).",
+   "comoUsar": "Faça as compras com o Cartão Continente. Ao abastecer num posto Galp, use o cupão na app Cartão Continente ou na app Mundo Galp (com o Cartão Continente associado). Não funciona nos sistemas de pagamento automático na bomba.",
+   "limite": "Até 15 € por abastecimento (60 litros). Cupões recebidos até 27/12/2026 e válidos 21 dias (os últimos até 17/01/2027); não acumulam entre si nem com o programa COMBINA. Não se aplica a AdBlue, gasóleo agrícola e de aquecimento, GNV, GNL, nem a pagamentos com Galp Frota, Galp Frota Business, Galp+ e Ticket Car.",
+   "fonte": "https://feed.continente.pt/parceria-galp-continente/campanha",
+   "fontes": [
+    "https://feed.continente.pt/parceria-galp-continente/campanha",
+    "https://www.galp.com/pt/pt/particulares/estrada/app-mundogalp",
+    "https://www.galp.com/pt/pt/particulares/estrada/galp-continente"
+   ],
+   "verificado": "2026-12-03",
+   "estado": "confirmado",
+   "nota": "Termos e condições na página da campanha do Continente (vista a 03/12/2026). O fim é 17/01/2027 porque os cupões recebidos até 27/12 valem 21 dias. Os termos não preveem valor diferente para clientes de eletricidade Galp: recebem o mesmo cupão de 25 cênt./litro (melhor que o habitual de 14).",
+   "fim": "2027-01-17"
   },
   {
    "marcas": [
