@@ -183,7 +183,12 @@
     "porto",
     "clube"
    ],
-   "fonte": "https://www.repsol.pt/particulares/parceiros/desporto/porto/"
+   "fonte": "https://www.repsol.pt/particulares/parceiros/desporto/porto/",
+   "confirmaParceria": {
+    "marca": "Repsol",
+    "pagina": "https://www.fcporto.pt/pt/corporate/partners-club",
+    "nota": "A promoção para sócios dura enquanto a Repsol aparecer como parceira nesta página (logótipo na lista de parceiros, que a página carrega por JavaScript). A revisão semanal confirma-o abrindo a página num navegador; se a Repsol deixar de aparecer, os descontos dos sócios do FC Porto devem levar data de fim."
+   }
   },
   {
    "id": "p-sporting",
@@ -1871,7 +1876,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.fcporto.pt/pt/noticias/20220208-pt-beneficios-para-socios-do-fc-porto-junto-dos-parceiros"
    ],
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-03",
    "estado": "confirmado",
    "nota": "O FC Porto indica 6 cênt./l de desconto para sócios; o restante é saldo My Repsol (formato igual aos outros parceiros)."
   },
@@ -1903,7 +1908,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.fcporto.pt/pt/noticias/20220208-pt-beneficios-para-socios-do-fc-porto-junto-dos-parceiros"
    ],
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-03",
    "estado": "confirmado",
    "nota": "O FC Porto indica 6 cênt./l de desconto para sócios; o restante é saldo My Repsol (formato igual aos outros parceiros)."
   },
@@ -1935,7 +1940,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.fcporto.pt/pt/noticias/20220208-pt-beneficios-para-socios-do-fc-porto-junto-dos-parceiros"
    ],
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-03",
    "estado": "confirmado",
    "nota": "O FC Porto indica 6 cênt./l de desconto para sócios; o restante é saldo My Repsol (formato igual aos outros parceiros)."
   },
@@ -6281,7 +6286,7 @@
    "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/desporto/porto/",
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-03",
    "estado": "confirmado",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/desporto/porto/",

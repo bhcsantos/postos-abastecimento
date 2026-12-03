@@ -38,10 +38,6 @@ Lista do que ficou combinado para mais tarde.
     Se algum não for bem lido, enviar o ficheiro (pela própria app ou aqui, com os dados pessoais tapados).
 22. **Alerta de preço de ponta a ponta.** Criar um alerta num posto com um valor acima do preço atual e confirmar que chegam o email e a notificação (até cerca de 1 hora).
 
-## Para verificar
-
-23. **Primeira revisão semanal dos descontos** (segunda 30/11, 11:37): confirmar que correu, que comentou no issue "descontos" e, se houver alterações, que abriu um pull request para aprovar.
-
 ## Sugestões (por decidir)
 
 24. **Ler talões com IA (Claude).** Mais fiável do que a leitura no telemóvel, sobretudo no conta-quilómetros e em talões amarrotados. Custa cerca de 0,3 a 0,5 cênt. por foto e precisa de uma chave da API da Anthropic. Ficou combinado decidir mais tarde.
