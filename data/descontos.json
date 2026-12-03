@@ -916,9 +916,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://cartaomundo.ageas.pt/offer-details.action?o=177519"
    ],
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-03",
    "estado": "confirmado",
-   "nota": "Divisão confirmada na página do Cartão Mundo Ageas: 6 cênt./l de desconto imediato e o restante em saldo My Repsol."
+   "nota": "Divisão confirmada na página do Cartão Mundo Ageas: 6 cênt./l de desconto imediato e o restante em saldo My Repsol.",
+   "fim": "2026-12-31"
   },
   {
    "id": "p-ageas-repsol-luz",
@@ -948,9 +949,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://cartaomundo.ageas.pt/offer-details.action?o=177519"
    ],
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-03",
    "estado": "confirmado",
-   "nota": "Divisão confirmada na página do Cartão Mundo Ageas: 6 cênt./l de desconto imediato e o restante em saldo My Repsol."
+   "nota": "Divisão confirmada na página do Cartão Mundo Ageas: 6 cênt./l de desconto imediato e o restante em saldo My Repsol.",
+   "fim": "2026-12-31"
   },
   {
    "id": "p-ageas-repsol-luzgas",
@@ -980,9 +982,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://cartaomundo.ageas.pt/offer-details.action?o=177519"
    ],
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-03",
    "estado": "confirmado",
-   "nota": "Divisão confirmada na página do Cartão Mundo Ageas: 6 cênt./l de desconto imediato e o restante em saldo My Repsol."
+   "nota": "Divisão confirmada na página do Cartão Mundo Ageas: 6 cênt./l de desconto imediato e o restante em saldo My Repsol.",
+   "fim": "2026-12-31"
   },
   {
    "id": "p-seguro-directo-repsol-motor",
@@ -1012,9 +1015,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.segurodirecto.pt/vantagens/parcerias/repsol/"
    ],
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-03",
    "estado": "confirmado",
-   "nota": "Divisão igual à dos outros parceiros Repsol (6 cênt./l na hora + o restante em saldo My Repsol), por decisão do dono do site: a página do Seguro Directo não abre a partir daqui."
+   "nota": "Divisão igual à dos outros parceiros Repsol (6 cênt./l na hora + o restante em saldo My Repsol), por decisão do dono do site: a página do Seguro Directo não abre a partir daqui.",
+   "fim": "2026-12-31"
   },
   {
    "id": "p-seguro-directo-repsol-luz",
@@ -1044,9 +1048,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.segurodirecto.pt/vantagens/parcerias/repsol/"
    ],
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-03",
    "estado": "confirmado",
-   "nota": "Divisão igual à dos outros parceiros Repsol (6 cênt./l na hora + o restante em saldo My Repsol), por decisão do dono do site: a página do Seguro Directo não abre a partir daqui."
+   "nota": "Divisão igual à dos outros parceiros Repsol (6 cênt./l na hora + o restante em saldo My Repsol), por decisão do dono do site: a página do Seguro Directo não abre a partir daqui.",
+   "fim": "2026-12-31"
   },
   {
    "id": "p-seguro-directo-repsol-luzgas",
@@ -1076,9 +1081,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.segurodirecto.pt/vantagens/parcerias/repsol/"
    ],
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-03",
    "estado": "confirmado",
-   "nota": "Divisão igual à dos outros parceiros Repsol (6 cênt./l na hora + o restante em saldo My Repsol), por decisão do dono do site: a página do Seguro Directo não abre a partir daqui."
+   "nota": "Divisão igual à dos outros parceiros Repsol (6 cênt./l na hora + o restante em saldo My Repsol), por decisão do dono do site: a página do Seguro Directo não abre a partir daqui.",
+   "fim": "2026-12-31"
   },
   {
    "id": "p-santander-repsol-motor",
@@ -1110,7 +1116,10 @@
    ],
    "verificado": "2026-11-30",
    "estado": "confirmado",
-   "nota": "Divisão confirmada pelo Santander: até 6 cênt./l de desconto imediato ao pagar com um cartão Santander, e o restante em saldo My Repsol."
+   "nota": "Divisão confirmada pelo Santander: até 6 cênt./l de desconto imediato ao pagar com um cartão Santander, e o restante em saldo My Repsol.",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-santander-repsol-luz",
@@ -1142,7 +1151,10 @@
    ],
    "verificado": "2026-11-30",
    "estado": "confirmado",
-   "nota": "Divisão confirmada pelo Santander: até 6 cênt./l de desconto imediato ao pagar com um cartão Santander, e o restante em saldo My Repsol."
+   "nota": "Divisão confirmada pelo Santander: até 6 cênt./l de desconto imediato ao pagar com um cartão Santander, e o restante em saldo My Repsol.",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-santander-repsol-luzgas",
@@ -1174,7 +1186,10 @@
    ],
    "verificado": "2026-11-30",
    "estado": "confirmado",
-   "nota": "Divisão confirmada pelo Santander: até 6 cênt./l de desconto imediato ao pagar com um cartão Santander, e o restante em saldo My Repsol."
+   "nota": "Divisão confirmada pelo Santander: até 6 cênt./l de desconto imediato ao pagar com um cartão Santander, e o restante em saldo My Repsol.",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-cgd-sem-app",
@@ -1202,7 +1217,10 @@
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/cgd/",
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-cgd-repsol-motor",
@@ -1232,7 +1250,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-cgd-repsol-luz",
@@ -1262,7 +1283,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-cgd-repsol-luzgas",
@@ -1292,7 +1316,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-montepio-sem-app",
@@ -1320,7 +1347,10 @@
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/montepio/",
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-montepio-repsol-motor",
@@ -1350,7 +1380,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-montepio-repsol-luz",
@@ -1380,7 +1413,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-montepio-repsol-luzgas",
@@ -1410,7 +1446,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-edenred-sem-app",
@@ -1438,7 +1477,10 @@
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/edenred/",
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-edenred-repsol-motor",
@@ -1468,7 +1510,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-edenred-repsol-luz",
@@ -1498,7 +1543,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-edenred-repsol-luzgas",
@@ -1528,7 +1576,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-interpass-repsol-motor-simples",
@@ -1558,13 +1609,14 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.interpass.pt/combustiveis"
    ],
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-03",
    "estado": "confirmado",
    "nota": "Interpass: 5 cênt./l de desconto imediato nos combustíveis simples; o restante em saldo My Repsol.",
    "combustiveis": [
     "Gasóleo simples",
     "Gasolina 95 simples"
-   ]
+   ],
+   "fim": "2026-12-31"
   },
   {
    "id": "p-interpass-repsol-motor-neotech",
@@ -1594,7 +1646,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.interpass.pt/combustiveis"
    ],
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-03",
    "estado": "confirmado",
    "nota": "Interpass: 6 cênt./l de desconto imediato nos combustíveis Neotech, Autogás e AdBlue; o restante em saldo My Repsol.",
    "combustiveis": [
@@ -1602,7 +1654,8 @@
     "Gasolina 95 especial",
     "Gasolina 98 especial",
     "GPL Auto"
-   ]
+   ],
+   "fim": "2026-12-31"
   },
   {
    "id": "p-interpass-repsol-luz-simples",
@@ -1632,13 +1685,14 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.interpass.pt/combustiveis"
    ],
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-03",
    "estado": "confirmado",
    "nota": "Interpass: 5 cênt./l de desconto imediato nos combustíveis simples; o restante em saldo My Repsol.",
    "combustiveis": [
     "Gasóleo simples",
     "Gasolina 95 simples"
-   ]
+   ],
+   "fim": "2026-12-31"
   },
   {
    "id": "p-interpass-repsol-luz-neotech",
@@ -1668,7 +1722,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.interpass.pt/combustiveis"
    ],
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-03",
    "estado": "confirmado",
    "nota": "Interpass: 6 cênt./l de desconto imediato nos combustíveis Neotech, Autogás e AdBlue; o restante em saldo My Repsol.",
    "combustiveis": [
@@ -1676,7 +1730,8 @@
     "Gasolina 95 especial",
     "Gasolina 98 especial",
     "GPL Auto"
-   ]
+   ],
+   "fim": "2026-12-31"
   },
   {
    "id": "p-interpass-repsol-luzgas-simples",
@@ -1706,13 +1761,14 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.interpass.pt/combustiveis"
    ],
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-03",
    "estado": "confirmado",
    "nota": "Interpass: 5 cênt./l de desconto imediato nos combustíveis simples; o restante em saldo My Repsol.",
    "combustiveis": [
     "Gasóleo simples",
     "Gasolina 95 simples"
-   ]
+   ],
+   "fim": "2026-12-31"
   },
   {
    "id": "p-interpass-repsol-luzgas-neotech",
@@ -1742,7 +1798,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.interpass.pt/combustiveis"
    ],
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-03",
    "estado": "confirmado",
    "nota": "Interpass: 6 cênt./l de desconto imediato nos combustíveis Neotech, Autogás e AdBlue; o restante em saldo My Repsol.",
    "combustiveis": [
@@ -1750,7 +1806,8 @@
     "Gasolina 95 especial",
     "Gasolina 98 especial",
     "GPL Auto"
-   ]
+   ],
+   "fim": "2026-12-31"
   },
   {
    "id": "p-benfica-repsol-motor",
@@ -1782,7 +1839,10 @@
    ],
    "verificado": "2026-11-30",
    "estado": "confirmado",
-   "nota": "O Benfica indica 6 cênt./l de desconto direto para sócios (5 cênt. para adeptos) e o restante em saldo My Repsol; sócios aderentes ao Mais Vantagens têm ainda 2 cênt./l no Repsol Neotech (não incluído)."
+   "nota": "O Benfica indica 6 cênt./l de desconto direto para sócios (5 cênt. para adeptos) e o restante em saldo My Repsol; sócios aderentes ao Mais Vantagens têm ainda 2 cênt./l no Repsol Neotech (não incluído).",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-benfica-repsol-luz",
@@ -1814,7 +1874,10 @@
    ],
    "verificado": "2026-11-30",
    "estado": "confirmado",
-   "nota": "O Benfica indica 6 cênt./l de desconto direto para sócios (5 cênt. para adeptos) e o restante em saldo My Repsol; sócios aderentes ao Mais Vantagens têm ainda 2 cênt./l no Repsol Neotech (não incluído)."
+   "nota": "O Benfica indica 6 cênt./l de desconto direto para sócios (5 cênt. para adeptos) e o restante em saldo My Repsol; sócios aderentes ao Mais Vantagens têm ainda 2 cênt./l no Repsol Neotech (não incluído).",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-benfica-repsol-luzgas",
@@ -1846,7 +1909,10 @@
    ],
    "verificado": "2026-11-30",
    "estado": "confirmado",
-   "nota": "O Benfica indica 6 cênt./l de desconto direto para sócios (5 cênt. para adeptos) e o restante em saldo My Repsol; sócios aderentes ao Mais Vantagens têm ainda 2 cênt./l no Repsol Neotech (não incluído)."
+   "nota": "O Benfica indica 6 cênt./l de desconto direto para sócios (5 cênt. para adeptos) e o restante em saldo My Repsol; sócios aderentes ao Mais Vantagens têm ainda 2 cênt./l no Repsol Neotech (não incluído).",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-porto-repsol-motor",
@@ -1878,7 +1944,10 @@
    ],
    "verificado": "2026-12-03",
    "estado": "confirmado",
-   "nota": "O FC Porto indica 6 cênt./l de desconto para sócios; o restante é saldo My Repsol (formato igual aos outros parceiros)."
+   "nota": "O FC Porto indica 6 cênt./l de desconto para sócios; o restante é saldo My Repsol (formato igual aos outros parceiros).",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-porto-repsol-luz",
@@ -1910,7 +1979,10 @@
    ],
    "verificado": "2026-12-03",
    "estado": "confirmado",
-   "nota": "O FC Porto indica 6 cênt./l de desconto para sócios; o restante é saldo My Repsol (formato igual aos outros parceiros)."
+   "nota": "O FC Porto indica 6 cênt./l de desconto para sócios; o restante é saldo My Repsol (formato igual aos outros parceiros).",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-porto-repsol-luzgas",
@@ -1942,7 +2014,10 @@
    ],
    "verificado": "2026-12-03",
    "estado": "confirmado",
-   "nota": "O FC Porto indica 6 cênt./l de desconto para sócios; o restante é saldo My Repsol (formato igual aos outros parceiros)."
+   "nota": "O FC Porto indica 6 cênt./l de desconto para sócios; o restante é saldo My Repsol (formato igual aos outros parceiros).",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-sporting-repsol-motor",
@@ -1974,7 +2049,10 @@
    ],
    "verificado": "2026-11-30",
    "estado": "confirmado",
-   "nota": "O comunicado da parceria indica 6 cênt./l de desconto para sócios com o cartão de sócio; o restante é saldo My Repsol (formato igual aos outros parceiros)."
+   "nota": "O comunicado da parceria indica 6 cênt./l de desconto para sócios com o cartão de sócio; o restante é saldo My Repsol (formato igual aos outros parceiros).",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-sporting-repsol-luz",
@@ -2006,7 +2084,10 @@
    ],
    "verificado": "2026-11-30",
    "estado": "confirmado",
-   "nota": "O comunicado da parceria indica 6 cênt./l de desconto para sócios com o cartão de sócio; o restante é saldo My Repsol (formato igual aos outros parceiros)."
+   "nota": "O comunicado da parceria indica 6 cênt./l de desconto para sócios com o cartão de sócio; o restante é saldo My Repsol (formato igual aos outros parceiros).",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-sporting-repsol-luzgas",
@@ -2038,7 +2119,10 @@
    ],
    "verificado": "2026-11-30",
    "estado": "confirmado",
-   "nota": "O comunicado da parceria indica 6 cênt./l de desconto para sócios com o cartão de sócio; o restante é saldo My Repsol (formato igual aos outros parceiros)."
+   "nota": "O comunicado da parceria indica 6 cênt./l de desconto para sócios com o cartão de sócio; o restante é saldo My Repsol (formato igual aos outros parceiros).",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-braga-sem-app",
@@ -2066,7 +2150,10 @@
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/desporto/braga/",
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-braga-repsol-motor",
@@ -2096,7 +2183,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-braga-repsol-luz",
@@ -2126,7 +2216,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-braga-repsol-luzgas",
@@ -2156,7 +2249,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-maritimo-sem-app",
@@ -2184,7 +2280,10 @@
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/desporto/maritimo/",
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-maritimo-repsol-motor",
@@ -2214,7 +2313,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-maritimo-repsol-luz",
@@ -2244,7 +2346,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-maritimo-repsol-luzgas",
@@ -2274,7 +2379,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-os-belenenses-sem-app",
@@ -2302,7 +2410,10 @@
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/desporto/os-belenenses/",
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-os-belenenses-repsol-motor",
@@ -2332,7 +2443,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-os-belenenses-repsol-luz",
@@ -2362,7 +2476,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-os-belenenses-repsol-luzgas",
@@ -2392,7 +2509,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-cop-sem-app",
@@ -2420,7 +2540,10 @@
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/desporto/cop/",
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-cop-repsol-motor",
@@ -2450,7 +2573,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-cop-repsol-luz",
@@ -2480,7 +2606,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-cop-repsol-luzgas",
@@ -2510,7 +2639,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-casa-pia-sem-app",
@@ -2538,7 +2670,10 @@
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/desporto/casa-pia/",
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-casa-pia-repsol-motor",
@@ -2568,7 +2703,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-casa-pia-repsol-luz",
@@ -2598,7 +2736,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-casa-pia-repsol-luzgas",
@@ -2628,7 +2769,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-betano-sem-app",
@@ -2656,7 +2800,10 @@
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/desporto/Betano/",
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-betano-repsol-motor",
@@ -2686,7 +2833,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-betano-repsol-luz",
@@ -2716,7 +2866,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-betano-repsol-luzgas",
@@ -2746,7 +2899,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-el-corte-ingles-sem-app",
@@ -2774,7 +2930,10 @@
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/grande-distribuicao/el-corte-ingles/",
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-el-corte-ingles-repsol-motor",
@@ -2804,7 +2963,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-el-corte-ingles-repsol-luz",
@@ -2834,7 +2996,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-el-corte-ingles-repsol-luzgas",
@@ -2864,7 +3029,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-fnac-sem-app",
@@ -2892,7 +3060,10 @@
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/grande-distribuicao/fnac/",
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-fnac-repsol-motor",
@@ -2922,7 +3093,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-fnac-repsol-luz",
@@ -2952,7 +3126,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-fnac-repsol-luzgas",
@@ -2982,7 +3159,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-lidl-sem-app",
@@ -3010,7 +3190,10 @@
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/grande-distribuicao/lidl/",
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-lidl-repsol-motor",
@@ -3040,7 +3223,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-lidl-repsol-luz",
@@ -3070,7 +3256,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-lidl-repsol-luzgas",
@@ -3100,7 +3289,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-staples-sem-app",
@@ -3128,7 +3320,10 @@
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/grande-distribuicao/staples/",
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-staples-repsol-motor",
@@ -3158,7 +3353,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-staples-repsol-luz",
@@ -3188,7 +3386,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-staples-repsol-luzgas",
@@ -3218,7 +3419,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-recheio-sem-app",
@@ -3246,7 +3450,10 @@
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/profissionais/parceiros/grande-distribuicao/recheio/",
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-recheio-repsol-motor",
@@ -3276,7 +3483,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-recheio-repsol-luz",
@@ -3306,7 +3516,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-recheio-repsol-luzgas",
@@ -3336,7 +3549,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-norauto-sem-app",
@@ -3364,7 +3580,10 @@
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/mundo-automovel/norauto/",
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-norauto-repsol-motor",
@@ -3394,7 +3613,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-norauto-repsol-luz",
@@ -3424,7 +3646,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-norauto-repsol-luzgas",
@@ -3454,7 +3679,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-my-peugeot-sem-app",
@@ -3482,7 +3710,10 @@
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/mundo-automovel/my-peugeot/",
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-my-peugeot-repsol-motor",
@@ -3512,7 +3743,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-my-peugeot-repsol-luz",
@@ -3542,7 +3776,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-my-peugeot-repsol-luzgas",
@@ -3572,7 +3809,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-ordem-contabilistas-certificados-sem-app",
@@ -3600,7 +3840,10 @@
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/profissionais/parceiros/ordens-profissionais/ordem-contabilistas-certificados/",
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-ordem-contabilistas-certificados-repsol-motor",
@@ -3630,7 +3873,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-ordem-contabilistas-certificados-repsol-luz",
@@ -3660,7 +3906,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-ordem-contabilistas-certificados-repsol-luzgas",
@@ -3690,7 +3939,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-ordem-economistas-sem-app",
@@ -3718,7 +3970,10 @@
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/profissionais/parceiros/ordens-profissionais/ordem-economistas/",
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-ordem-economistas-repsol-motor",
@@ -3748,7 +4003,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-ordem-economistas-repsol-luz",
@@ -3778,7 +4036,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-ordem-economistas-repsol-luzgas",
@@ -3808,7 +4069,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-ordem-psicologos-sem-app",
@@ -3836,7 +4100,10 @@
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/profissionais/parceiros/ordens-profissionais/ordem-psicologos/",
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-ordem-psicologos-repsol-motor",
@@ -3866,7 +4133,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-ordem-psicologos-repsol-luz",
@@ -3896,7 +4166,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-ordem-psicologos-repsol-luzgas",
@@ -3926,7 +4199,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-ordem-enfermeiros-sem-app",
@@ -3954,7 +4230,10 @@
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/profissionais/parceiros/ordens-profissionais/ordem-enfermeiros/",
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-ordem-enfermeiros-repsol-motor",
@@ -3984,7 +4263,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-ordem-enfermeiros-repsol-luz",
@@ -4014,7 +4296,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-ordem-enfermeiros-repsol-luzgas",
@@ -4044,7 +4329,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-ordem-medicos-veterinarios-sem-app",
@@ -4072,7 +4360,10 @@
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/profissionais/parceiros/ordens-profissionais/ordem-medicos-veterinarios/",
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-ordem-medicos-veterinarios-repsol-motor",
@@ -4102,7 +4393,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-ordem-medicos-veterinarios-repsol-luz",
@@ -4132,7 +4426,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-ordem-medicos-veterinarios-repsol-luzgas",
@@ -4162,7 +4459,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-ordem-engenheiros-sul-sem-app",
@@ -4190,7 +4490,10 @@
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/profissionais/parceiros/ordens-profissionais/ordem-engenheiros-sul/",
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-ordem-engenheiros-sul-repsol-motor",
@@ -4220,7 +4523,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-ordem-engenheiros-sul-repsol-luz",
@@ -4250,7 +4556,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-ordem-engenheiros-sul-repsol-luzgas",
@@ -4280,7 +4589,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-antral-sem-app",
@@ -4308,7 +4620,10 @@
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/profissionais/parceiros/setor-transportes/antral/",
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-antral-repsol-motor",
@@ -4338,7 +4653,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-antral-repsol-luz",
@@ -4368,7 +4686,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-antral-repsol-luzgas",
@@ -4398,7 +4719,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-aitram-sem-app",
@@ -4426,7 +4750,10 @@
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/profissionais/parceiros/setor-transportes/aitram/",
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-aitram-repsol-motor",
@@ -4456,7 +4783,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-aitram-repsol-luz",
@@ -4486,7 +4816,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-aitram-repsol-luzgas",
@@ -4516,7 +4849,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-federacao-portuguesa-taxi-sem-app",
@@ -4544,7 +4880,10 @@
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/profissionais/parceiros/setor-transportes/federacao-portuguesa-taxi/",
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-federacao-portuguesa-taxi-repsol-motor",
@@ -4574,7 +4913,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-federacao-portuguesa-taxi-repsol-luz",
@@ -4604,7 +4946,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-federacao-portuguesa-taxi-repsol-luzgas",
@@ -4634,7 +4979,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-taxisram-sem-app",
@@ -4662,7 +5010,10 @@
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/profissionais/parceiros/setor-transportes/taxisRam/",
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-taxisram-repsol-motor",
@@ -4692,7 +5043,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-taxisram-repsol-luz",
@@ -4722,7 +5076,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-taxisram-repsol-luzgas",
@@ -4752,7 +5109,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-vodafone-sem-app",
@@ -4785,7 +5145,10 @@
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/outros-parceiros/vodafone/",
     "https://www.vodafone.pt/energia-vodafone-repsol.html"
-   ]
+   ],
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-vodafone-repsol-motor",
@@ -4817,7 +5180,10 @@
    ],
    "verificado": "2026-11-29",
    "estado": "confirmado",
-   "nota": "Divisão confirmada na página Vodafone + Repsol: 6 cênt./l de desconto imediato Vodafone e o resto em saldo My Repsol (4, 9 ou 14 cênt./l conforme o plano)."
+   "nota": "Divisão confirmada na página Vodafone + Repsol: 6 cênt./l de desconto imediato Vodafone e o resto em saldo My Repsol (4, 9 ou 14 cênt./l conforme o plano).",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-vodafone-repsol-luz",
@@ -4849,7 +5215,10 @@
    ],
    "verificado": "2026-11-29",
    "estado": "confirmado",
-   "nota": "Divisão confirmada na página Vodafone + Repsol: 6 cênt./l de desconto imediato Vodafone e o resto em saldo My Repsol (4, 9 ou 14 cênt./l conforme o plano)."
+   "nota": "Divisão confirmada na página Vodafone + Repsol: 6 cênt./l de desconto imediato Vodafone e o resto em saldo My Repsol (4, 9 ou 14 cênt./l conforme o plano).",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-vodafone-repsol-luzgas",
@@ -4881,7 +5250,10 @@
    ],
    "verificado": "2026-11-29",
    "estado": "confirmado",
-   "nota": "Divisão confirmada na página Vodafone + Repsol: 6 cênt./l de desconto imediato Vodafone e o resto em saldo My Repsol (4, 9 ou 14 cênt./l conforme o plano)."
+   "nota": "Divisão confirmada na página Vodafone + Repsol: 6 cênt./l de desconto imediato Vodafone e o resto em saldo My Repsol (4, 9 ou 14 cênt./l conforme o plano).",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-associacao-sorriso-solidario-sem-app",
@@ -4909,7 +5281,10 @@
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/associacao-sorriso-solidario/",
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-associacao-sorriso-solidario-repsol-motor",
@@ -4939,7 +5314,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-associacao-sorriso-solidario-repsol-luz",
@@ -4969,7 +5347,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-associacao-sorriso-solidario-repsol-luzgas",
@@ -4999,7 +5380,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/"
    ],
    "verificado": "2026-11-25",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "repsol-motor-ev",
@@ -6184,14 +6568,15 @@
    "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/ageas/",
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-03",
    "estado": "confirmado",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/ageas/",
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://cartaomundo.ageas.pt/offer-details.action?o=177519"
    ],
-   "nota": "Divisão confirmada na página do Cartão Mundo Ageas: 6 cênt./l de desconto imediato e o restante em saldo My Repsol."
+   "nota": "Divisão confirmada na página do Cartão Mundo Ageas: 6 cênt./l de desconto imediato e o restante em saldo My Repsol.",
+   "fim": "2026-12-31"
   },
   {
    "id": "p-santander-sem-app",
@@ -6225,7 +6610,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.santander.pt/descontos/repsol/combustiveis"
    ],
-   "nota": "Divisão confirmada pelo Santander: até 6 cênt./l de desconto imediato ao pagar com um cartão Santander, e o restante em saldo My Repsol."
+   "nota": "Divisão confirmada pelo Santander: até 6 cênt./l de desconto imediato ao pagar com um cartão Santander, e o restante em saldo My Repsol.",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-benfica-sem-app",
@@ -6259,7 +6647,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.slbenfica.pt/pt-pt/socios/mais-vantagens/parceiros/repsol"
    ],
-   "nota": "O Benfica indica 6 cênt./l de desconto direto para sócios (5 cênt. para adeptos) e o restante em saldo My Repsol; sócios aderentes ao Mais Vantagens têm ainda 2 cênt./l no Repsol Neotech (não incluído)."
+   "nota": "O Benfica indica 6 cênt./l de desconto direto para sócios (5 cênt. para adeptos) e o restante em saldo My Repsol; sócios aderentes ao Mais Vantagens têm ainda 2 cênt./l no Repsol Neotech (não incluído).",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-porto-sem-app",
@@ -6293,7 +6684,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.fcporto.pt/pt/noticias/20220208-pt-beneficios-para-socios-do-fc-porto-junto-dos-parceiros"
    ],
-   "nota": "O FC Porto indica 6 cênt./l de desconto para sócios; o restante é saldo My Repsol (formato igual aos outros parceiros)."
+   "nota": "O FC Porto indica 6 cênt./l de desconto para sócios; o restante é saldo My Repsol (formato igual aos outros parceiros).",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-sporting-sem-app",
@@ -6327,7 +6721,10 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.epcol.pt/folder/galerianoticia/ficheiro/850_190924_PR%20Parceria%20Sporting_owls7sl2tz.pdf"
    ],
-   "nota": "O comunicado da parceria indica 6 cênt./l de desconto para sócios com o cartão de sócio; o restante é saldo My Repsol (formato igual aos outros parceiros)."
+   "nota": "O comunicado da parceria indica 6 cênt./l de desconto para sócios com o cartão de sócio; o restante é saldo My Repsol (formato igual aos outros parceiros).",
+   "fimProvavel": "2026-12-31",
+   "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
   },
   {
    "id": "p-seguro-directo-sem-app",
@@ -6354,14 +6751,15 @@
    "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/",
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-03",
    "estado": "confirmado",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/",
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.segurodirecto.pt/vantagens/parcerias/repsol/"
    ],
-   "nota": "Divisão igual à dos outros parceiros Repsol (6 cênt./l na hora + o restante em saldo My Repsol), por decisão do dono do site: a página do Seguro Directo não abre a partir daqui."
+   "nota": "Divisão igual à dos outros parceiros Repsol (6 cênt./l na hora + o restante em saldo My Repsol), por decisão do dono do site: a página do Seguro Directo não abre a partir daqui.",
+   "fim": "2026-12-31"
   },
   {
    "id": "p-interpass-sem-app-simples",
@@ -6388,7 +6786,7 @@
    "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-03",
    "estado": "confirmado",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
@@ -6399,7 +6797,8 @@
     "Gasóleo simples",
     "Gasolina 95 simples"
    ],
-   "nota": ""
+   "nota": "",
+   "fim": "2026-12-31"
   },
   {
    "id": "p-interpass-sem-app-neotech",
@@ -6426,7 +6825,7 @@
    "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-03",
    "estado": "confirmado",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
@@ -6439,7 +6838,8 @@
     "Gasolina 98 especial",
     "GPL Auto"
    ],
-   "nota": ""
+   "nota": "",
+   "fim": "2026-12-31"
   },
   {
    "id": "shell-vpower-weekend",

@@ -183,7 +183,7 @@
       const li=rs.map(r=>{
         const outros=(r.requer||[]).filter(x=>x!==p.id).map(x=>this.prog(x)?.nome).filter(Boolean);
         const marcas=(r.marcas||[]).map(nice).join(", ");
-        return `<li><div><strong>${esc(marcas)}</strong> · ${this.valor(r)}${r.diasSemana||r.diaMes?` <span class="dst">só ${esc(r.quando||"em certos dias")}</span>`:""}${r.estado&&r.estado!=="confirmado"?` <span class="dst warn">a confirmar</span>`:""}${r.inicio&&r.inicio>t?` <span class="dst">a partir de ${esc(r.inicio)}</span>`:""}${r.fim?` <span class="dlim">até ${esc(r.fim.split("-").reverse().join("/"))}</span>`:""}</div>
+        return `<li><div><strong>${esc(marcas)}</strong> · ${this.valor(r)}${r.diasSemana||r.diaMes?` <span class="dst">só ${esc(r.quando||"em certos dias")}</span>`:""}${r.estado&&r.estado!=="confirmado"?` <span class="dst warn">a confirmar</span>`:""}${r.inicio&&r.inicio>t?` <span class="dst">a partir de ${esc(r.inicio)}</span>`:""}${r.fim?` <span class="dlim">até ${esc(r.fim.split("-").reverse().join("/"))}</span>`:r.fimProvavel?` <span class="dlim" title="${esc(r.fimProvavelNota||"")}">provavelmente até ${esc(r.fimProvavel.split("-").reverse().join("/"))}</span>`:""}</div>
           <div class="dlim">${esc(r.condicoes||"")}</div>
           ${outros.length?`<div class="dlim"><b>Também precisa de:</b> ${outros.map(esc).join(" + ")}</div>`:""}
           ${r.cumulativo?`<div class="dlim">Soma-se aos outros descontos desta marca.</div>`:""}

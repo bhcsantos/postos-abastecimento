@@ -55,12 +55,29 @@ def main():
     fmt = lambda s: datetime.strptime(s, "%Y-%m-%d").strftime("%d/%m/%Y")
 
     # 1) datas de fim
-    termina, terminou = [], []
+    # "fimProvavel": regras sem data própria que, em princípio, acabam com outras (ex.: parceiros Repsol);
+    # contam como fim para o aviso, mas o site continua a mostrá-las até se confirmar
+    termina, terminou, provaveis = [], [], {}
     for r in d["descontos"]:
-        if not r.get("fim"):
+        f = r.get("fim") or r.get("fimProvavel")
+        if not f:
             continue
-        fim = datetime.strptime(r["fim"], "%Y-%m-%d").date()
-        item = {"id": r["id"], "titulo": r["titulo"], "fim": r["fim"], "fonte": r.get("fonte", "")}
+        fim = datetime.strptime(f, "%Y-%m-%d").date()
+        item = {"id": r["id"], "titulo": r["titulo"] + ("" if r.get("fim") else " (data provável)"), "fim": f, "fonte": r.get("fonte", "")}
+        if not r.get("fim"):
+            # agrupa as regras de data provável (uma linha por data), para o aviso não ficar enorme
+            g = provaveis.setdefault(f, {"id": "provavel-" + f, "n": 0, "fim": f, "fonte": r.get("fimProvavelFonte") or r.get("fonte", ""),
+                                         "nota": r.get("fimProvavelNota", "")})
+            g["n"] += 1
+            continue
+        if t <= fim <= t + timedelta(days=1):
+            termina.append(item)
+        elif t - timedelta(days=7) <= fim < t:
+            terminou.append(item)
+    for f, g in provaveis.items():
+        fim = datetime.strptime(f, "%Y-%m-%d").date()
+        item = {"id": g["id"], "titulo": f"{g['n']} regras sem data própria (data provável; {g['nota']})",
+                "fim": f, "fonte": g["fonte"]}
         if t <= fim <= t + timedelta(days=1):
             termina.append(item)
         elif t - timedelta(days=7) <= fim < t:
