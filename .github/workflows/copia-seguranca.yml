@@ -1,0 +1,45 @@
+name: Cópia de segurança
+on:
+  schedule:
+    - cron: "23 3 * * 0"   # domingo às 03:23 UTC
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  copia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install firebase-admin
+      - name: Confirmar a palavra-passe da cifra
+        env:
+          BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+        run: |
+          # o repositório é público: sem palavra-passe, a cópia não é feita (nunca fica guardada sem cifra)
+          if [ "${#BACKUP_PASSWORD}" -lt 16 ]; then
+            echo "::error::Falta o segredo BACKUP_PASSWORD (pelo menos 16 caracteres). Ver PENDENTES.md, ponto 30."
+            exit 1
+          fi
+      - name: Exportar a base de dados
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: python scripts/copia_seguranca.py "$RUNNER_TEMP/copia.json.gz"
+      - name: Cifrar
+        env:
+          BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/saida"
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:BACKUP_PASSWORD \
+            -in "$RUNNER_TEMP/copia.json.gz" -out "$RUNNER_TEMP/saida/copia-$(date -u +%F).json.gz.enc"
+          rm -f "$RUNNER_TEMP/copia.json.gz"
+      - name: Guardar (90 dias)
+        uses: actions/upload-artifact@v4
+        with:
+          name: copia-seguranca
+          path: ${{ runner.temp }}/saida/
+          retention-days: 90
+          if-no-files-found: error

@@ -4,7 +4,7 @@ Lista do que ficou combinado para mais tarde.
 
 - Cada ponto tem um número fixo, para se poder dizer "ponto 7 resolvido".
 - Quando um ponto fica feito, sai da lista e o número não volta a ser usado. O histórico fica nos commits.
-- Pontos novos recebem o número seguinte ao maior já usado (último usado: 34).
+- Pontos novos recebem o número seguinte ao maior já usado (último usado: 35).
 
 ## Funcionalidades
 
@@ -38,6 +38,14 @@ Lista do que ficou combinado para mais tarde.
     Se algum não for bem lido, enviar o ficheiro (pela própria app ou aqui, com os dados pessoais tapados).
 22. **Alerta de preço de ponta a ponta.** Criar um alerta num posto com um valor acima do preço atual e confirmar que chegam o email e a notificação (até cerca de 1 hora).
 
+35. **Ativar a cópia de segurança semanal** (feita a 03/12/2026; falta o segredo):
+    - criar uma palavra-passe longa e aleatória (pelo menos 16 caracteres; ex.: gerada no gestor de palavras-passe) e guardá-la lá, porque sem ela as cópias não se conseguem abrir;
+    - no GitHub (Settings → Secrets and variables → **Actions**) criar o segredo `BACKUP_PASSWORD` com essa palavra-passe;
+    - em Actions → "Cópia de segurança" → **Run workflow**, para confirmar que corre (depois corre sozinha aos domingos);
+    - publicar as regras novas do Firestore (campo `avisoCampanhas` dos avisos de campanhas).
+
+    Para restaurar: instruções em `scripts/restaura_copia.py`.
+
 ## Sugestões (por decidir)
 
 24. **Ler talões com IA (Claude).** Mais fiável do que a leitura no telemóvel, sobretudo no conta-quilómetros e em talões amarrotados. Custa cerca de 0,3 a 0,5 cênt. por foto e precisa de uma chave da API da Anthropic. Ficou combinado decidir mais tarde.
@@ -46,10 +54,7 @@ Lista do que ficou combinado para mais tarde.
 27. **Exportar os abastecimentos** (Excel/CSV) e um gráfico do consumo e do preço ao longo do tempo.
 28. **Avisos mais rápidos.** O GitHub corre a tarefa dos avisos mais ou menos de hora a hora, apesar de estar marcada para cada 30 minutos. Um agendamento no Cloudflare (gratuito) podia dispará-la a cada 15 minutos; precisa de um token do GitHub guardado no Cloudflare.
 29. **Código pessoal no email das faturas.** Um código curto por utilizador no assunto (por exemplo, "#K7Q2"), para que um email com remetente falsificado não crie abastecimentos na conta de outra pessoa.
-30. **Cópia de segurança da base de dados.** Exportar a Firestore uma vez por semana para um sítio privado (Google Drive do site ou Cloud Storage), para não perder contas, perfis e abastecimentos se algo correr mal.
-31. **Testes automáticos.** Abrir as páginas principais num navegador automático a cada alteração (GitHub Actions) e avisar se alguma der erro, antes de chegar aos utilizadores. Teria apanhado o erro "curProfile" que partiu a lista por instantes.
 32. **Mapas com conta própria.** Os mosaicos do OpenStreetMap só são permitidos para pouco tráfego. Se o site crescer, mudar para um fornecedor com conta gratuita até um limite (ex.: MapTiler ou Stadia Maps).
-33. **Aviso de campanhas dos meus cartões.** Notificação quando começa ou acaba uma campanha de um cartão que o utilizador marcou (ex.: "Litro a Litro BP acaba amanhã"), usando a verificação diária que já existe.
 
 ## Regra
 

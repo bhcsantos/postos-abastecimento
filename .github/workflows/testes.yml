@@ -1,0 +1,39 @@
+name: Testes
+# A cada alteração ao site: valida os dados e abre as páginas principais num navegador.
+# Se falhar, o GitHub envia um email a quem fez a alteração.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["data/historico/**", "data/previsao.json", "data/escondidos.json", "data/verificacao-descontos.json", "data/push.json", "*.md"]
+  pull_request:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dados (JSON válido, descontos coerentes)
+        run: python tests/dados.py
+      - name: Scripts Python compilam
+        run: python -m py_compile scripts/*.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Instalar o navegador
+        run: |
+          npm install --no-save --no-package-lock playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Abrir as páginas
+        run: |
+          python -m http.server 8765 >/dev/null 2>&1 &
+          sleep 2
+          node tests/paginas.js http://localhost:8765/

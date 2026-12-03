@@ -6,6 +6,10 @@ Avisos:
   2. Previsão da semana: às sextas, quando sai a estimativa nova (data/previsao.json), para quem a pediu.
   3. Pedidos de funcionalidades: aos administradores quando chega um pedido novo; a quem fez o pedido
      quando o estado muda ou há mensagem nova na conversa (e o administrador quando o utilizador responde).
+  4. Talões enviados para melhorar a leitura: aos administradores.
+  5. Campanhas dos meus cartões (quem ativou "avisoCampanhas"): uma vez por dia, a partir das 9h em Lisboa,
+     quando começa (ou é acrescentada ao site) uma campanha que vale com os cartões de um dos seus perfis,
+     e na véspera do último dia de uma campanha dessas.
 
 Segredos do GitHub (Settings → Secrets and variables → Actions):
   FIREBASE_SERVICE_ACCOUNT  JSON da conta de serviço do Firebase (acesso à base de dados e às contas)
@@ -107,6 +111,38 @@ class Push:
 def preco(v):
     try: return round(float(str(v).replace("€/litro", "").replace("€", "").replace(",", ".").strip()), 3)
     except ValueError: return None
+
+
+def lisboa():
+    from zoneinfo import ZoneInfo
+    return datetime.now(ZoneInfo("Europe/Lisbon"))
+
+
+def ddmm(s):
+    return datetime.strptime(s, "%Y-%m-%d").strftime("%d/%m")
+
+
+def campanhas_do_dia(regras, avisadas, hoje):
+    """Campanhas que começaram (ou entraram no site) e que acabam amanhã.
+    avisadas: ids cujo início já foi avisado (None na primeira vez: tudo o que já está ativo conta como avisado).
+    Devolve (comecaram, acabam_amanha, avisadas_novas)."""
+    amanha = (datetime.strptime(hoje, "%Y-%m-%d") + timedelta(days=1)).strftime("%Y-%m-%d")
+    ativa = lambda r: (not r.get("inicio") or r["inicio"] <= hoje) and (not r.get("fim") or r["fim"] >= hoje)
+    ativas = [r for r in regras if ativa(r)]
+    if avisadas is None:
+        return [], [], {r["id"] for r in ativas}
+    comecaram = [r for r in ativas if r["id"] not in avisadas]
+    acabam = [r for r in ativas if r.get("fim") == amanha]
+    return comecaram, acabam, set(avisadas) | {r["id"] for r in comecaram}
+
+
+def vale_para(r, u):
+    """A regra vale com os cartões de algum perfil do utilizador (o mesmo critério do site)."""
+    for pf in u.get("perfis") or []:
+        tem = set(((pf or {}).get("descontos") or {}).get("programas") or [])
+        if tem and all(x in tem for x in r.get("requer") or []) and not any(x in tem for x in r.get("exclui") or []):
+            return True
+    return False
 
 
 def eur(v):
@@ -253,6 +289,35 @@ def main():
             mail.enviar(email_de(aid), "Postos: " + t, f"Ficheiro: {x.get('nome')} ({round((x.get('tamanho') or 0)/1024)} KB). Veja-o e apague-o na página de administração.", SITE + "admin.html")
             push.enviar(aid, users.get(aid), t, x.get("nome") or "", SITE + "admin.html")
         if not DRY: d.reference.update({"notificado": True})
+
+    # 5) campanhas dos meus cartões (uma vez por dia)
+    agl = lisboa(); hoje_l = agl.strftime("%Y-%m-%d")
+    if agl.hour >= 9 and sis.get("campanhasDia") != hoje_l:
+        try:
+            regras = json.load(open(os.path.join(ROOT, "data", "descontos.json"), encoding="utf-8"))["descontos"]
+        except Exception as e:
+            regras = None; print("Campanhas: não consegui ler data/descontos.json", e)
+        if regras is not None:
+            av = sis.get("campanhasAvisadas")
+            comecaram, acabam, novas = campanhas_do_dia(regras, set(av) if av is not None else None, hoje_l)
+            n_av = 0
+            for uid, u in users.items():
+                if not u.get("avisoCampanhas"): continue
+                c = [r for r in comecaram if vale_para(r, u)]
+                f = [r for r in acabam if vale_para(r, u)]
+                if not c and not f: continue
+                linhas = [f"Começou: {r['titulo']}" + (f" (até {ddmm(r['fim'])})" if r.get("fim") else "") for r in c]
+                linhas += [f"Acaba amanhã ({ddmm(r['fim'])}): {r['titulo']}" for r in f if r not in c]
+                linhas += [f"Último dia amanhã ({ddmm(r['fim'])}): {r['titulo']}" for r in f if r in c]
+                t = "Campanha dos seus cartões" if len(linhas) == 1 else f"{len(linhas)} campanhas dos seus cartões"
+                corpo = "\n".join(linhas)
+                if u.get("emailAlertas", True) is not False:
+                    mail.enviar(email_de(uid), t, corpo + "\n\nVeja as condições de cada campanha em Cartões, no topo da página do site.\nPode desligar estes avisos na sua conta.", SITE)
+                push.enviar(uid, u, t, " · ".join(linhas)[:200], SITE)
+                n_av += 1
+            print(f"Campanhas: {len(comecaram)} começaram, {len(acabam)} acabam amanhã; {n_av} utilizador(es) avisado(s)")
+            if not DRY:
+                sistema.set({"campanhasDia": hoje_l, "campanhasAvisadas": sorted(novas)}, merge=True)
 
     mail.fechar()
     print(f"Emails enviados: {mail.n} · notificações push: {push.n}")
