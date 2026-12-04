@@ -128,6 +128,7 @@ a{color:var(--accent)}
 .pend{border:1px solid #d97a00;border-radius:10px;padding:10px 14px;background:var(--surface);font-size:.92rem}.pend a{color:var(--accent);font-weight:600}
 .fill.pendente{border-color:#d97a00}.fill .fd .pbadge{font-style:normal;font-size:.7rem;font-weight:700;background:#d97a00;color:#fff;border-radius:999px;padding:1px 8px;justify-self:start;margin:2px 0;max-width:100%;box-sizing:border-box}
 .warnline{color:#b35c00}@media (prefers-color-scheme:dark){.warnline{color:#f0a35a}}
+.partilha{display:grid;gap:4px;border:1px solid var(--accent,#2f6fd6);border-radius:8px;padding:10px;font-size:.86rem;background:var(--surface)}.partilha .muted{font-size:.8rem}
 .amostra{display:grid;gap:6px;justify-self:stretch;border:1px solid #d97a00;border-radius:8px;padding:10px;background:var(--surface);font-size:.86rem}.amostra .aviso{color:#b35c00}.amostra .ok{color:var(--good)}
 @media (prefers-color-scheme:dark){.amostra .aviso{color:#f0a35a}}
 .shot.drag{border-color:var(--accent);background:var(--accent-soft)}
@@ -196,6 +197,7 @@ input[type=date]{font:inherit;padding:10px 12px;border:1px solid var(--line);bor
       <label class="f">Posto<select id="iPosto"><option value="">— Escolha o posto (use a localização) —</option></select></label>
       <div class="row"><button type="button" class="btn ghost sm" id="btnPerto">📍 Postos perto de mim</button><label class="chk" style="font-weight:400"><input type="checkbox" id="iCheio" checked> <span>Atestei (depósito cheio)</span></label></div>
       <div class="checks" id="checks" aria-live="polite"></div>
+      <div class="partilha" id="partilha" hidden></div>
       <div class="row"><button type="button" class="btn" id="btnSave">Gravar</button><button type="button" class="btn ghost" id="btnClear">Limpar</button></div>
       <div class="msg" id="saveMsg" role="status"></div>
     </section>
@@ -237,7 +239,7 @@ function mediana(fid,dist,dia){if(!MED||!MED[fid])return null;const s=MED[fid][d
 const eur=(v,d=2)=>v==null||!isFinite(v)?"—":v.toFixed(d).replace(".",",")+" €";
 const num=(v,d=1)=>v==null||!isFinite(v)?"—":v.toLocaleString("pt-PT",{minimumFractionDigits:d,maximumFractionDigits:d});
 const hoje=()=>new Date().toISOString().slice(0,10);
-let fills=[], editId=null, perto=[], marcaTalao=null;
+let fills=[], editId=null, perto=[], marcaTalao=null, precoLido=null;
 
 /* ---------- Leitura das fotos (Tesseract, no próprio navegador) ---------- */
 let tessP=null;
@@ -372,7 +374,7 @@ function lerKm(t){
 }
 async function porTalao(f){if(!f)return;const st=$("sTalao");
   try{const {texto,conf}=ehPdf(f)?await lerPdf(f,st):await lerTexto(f,false,st);const r=lerTalao(texto);const lidos=[];
-    if(r.litros){$("iLitros").value=r.litros;lidos.push("litros")}if(r.preco){$("iPreco").value=r.preco;lidos.push("preço")}if(r.total){$("iTotal").value=r.total;lidos.push("total")}
+    if(r.litros){$("iLitros").value=r.litros;lidos.push("litros")}if(r.preco){$("iPreco").value=r.preco;precoLido=r.preco;lidos.push("preço")}if(r.total){$("iTotal").value=r.total;lidos.push("total")}
     if(r.data){$("iData").value=r.data;lidos.push("data")}
     else if(f.lastModified&&Date.now()-f.lastModified>36e5){const d=new Date(f.lastModified);$("iData").value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;lidos.push("data da foto")}
     $("iDesc").value=r.desconto||"";if(r.desconto)lidos.push("desconto");$("iSaldo").value=r.saldo||"";if(r.saldo)lidos.push("saldo usado");marcaTalao=r.marca||null;if(marcaTalao)lidos.push("marca "+marcaTalao);if(r.fuel){if(![...$("iFuel").options].some(o=>+o.value===r.fuel)){$("iFuel").insertAdjacentHTML("beforeend",`<option value="${r.fuel}">${FN[r.fuel]} (não está no perfil)</option>`);lidos.push(`combustível ${FN[r.fuel]}, que não está no perfil do carro`)}else lidos.push("combustível");$("iFuel").value=r.fuel}
@@ -396,7 +398,7 @@ function mostrarItens(itens,feito){itensT=itens;const b=$("multi");b.hidden=fals
   b.querySelectorAll("[name=itemT]").forEach(i=>i.onchange=()=>aplicarItem(itens[+i.value]));
 }
 async function aplicarItem(x){
-  $("iLitros").value=x.litros;$("iPreco").value=x.preco;$("iTotal").value=x.total;$("iDesc").value=x.desconto||"";$("iSaldo").value=x.saldo||"";
+  $("iLitros").value=x.litros;$("iPreco").value=x.preco;precoLido=x.preco;$("iTotal").value=x.total;$("iDesc").value=x.desconto||"";$("iSaldo").value=x.saldo||"";
   const pid=+$("iPosto").value;
   if(x.fuel){if(![...$("iFuel").options].some(o=>+o.value===x.fuel))$("iFuel").insertAdjacentHTML("beforeend",`<option value="${x.fuel}">${FN[x.fuel]} (não está no perfil)</option>`);$("iFuel").value=x.fuel}
   /* o mesmo posto, com o preço do combustível deste abastecimento */
@@ -469,9 +471,9 @@ async function listaPostos(fid){
   try{const r=await fetch(`https://mobie-proxy.bhcsantos.workers.dev/dgeg/PesquisarPostos?${q}`);if(r.ok)j=await r.json()}catch(e){}
   if(!j||!j.status){const r=await fetch(`https://precoscombustiveis.dgeg.gov.pt/api/PrecoComb/PesquisarPostos?${q}`);j=await r.json()}
   let esc2=[];try{const r=await fetch("data/escondidos.json");if(r.ok)esc2=(await r.json()).postos||[]}catch(e){}
-  const vivos=(j.resultado||[]).map(x=>({id:x.Id,n:String(x.Nome).trim(),dist:x.Distrito||"",loc:[x.Localidade,x.Municipio].filter(Boolean).join(", "),mor:String(x.Morada||""),cp:String(x.CodPostal||""),b:(/^cepsa$/i.test(String(x.Marca||"").trim())?"MOEVE":String(x.Marca||"").trim()),lat:+x.Latitude,lon:+x.Longitude,price:parseFloat(String(x.Preco).replace("€","").replace(",",".").trim())})).filter(s=>s.lat&&isFinite(s.price));
+  const vivos=(j.resultado||[]).map(x=>({id:x.Id,n:String(x.Nome).trim(),dist:x.Distrito||"",loc:[x.Localidade,x.Municipio].filter(Boolean).join(", "),mor:String(x.Morada||""),cp:String(x.CodPostal||""),b:(/^cepsa$/i.test(String(x.Marca||"").trim())?"MOEVE":String(x.Marca||"").trim()),lat:+x.Latitude,lon:+x.Longitude,price:parseFloat(String(x.Preco).replace("€","").replace(",",".").trim()),dt:String(x.DataAtualizacao||"")})).filter(s=>s.lat&&isFinite(s.price));
   const ids=new Set(vivos.map(s=>s.id));
-  return vivos.concat(esc2.filter(x=>x.p[fid]!=null&&!ids.has(x.id)).map(x=>({id:x.id,n:x.n,b:/^cepsa$/i.test(x.b)?"MOEVE":x.b,dist:DIST[x.dist]||"",loc:[x.locn,x.mun].filter(Boolean).join(", "),mor:x.a||"",cp:x.cp||"",lat:x.lat,lon:x.lon,price:x.p[fid],velho:x.d})));
+  return vivos.concat(esc2.filter(x=>x.p[fid]!=null&&!ids.has(x.id)).map(x=>({id:x.id,n:x.n,b:/^cepsa$/i.test(x.b)?"MOEVE":x.b,dist:DIST[x.dist]||"",loc:[x.locn,x.mun].filter(Boolean).join(", "),mor:x.a||"",cp:x.cp||"",lat:x.lat,lon:x.lon,price:x.p[fid],velho:x.d,dt:x.d})));
 }
 function listarPostos(l,sel){
   $("iPosto").innerHTML=`<option value="">— Escolha o posto —</option>`+l.map(s=>`<option value="${s.id}"${s.id===sel?" selected":""}>${esc(s.b)} · ${esc(s.n)}${s.gravado?" (gravado)":s.d!=null?` (${s.d<1?Math.round(s.d*1000)+" m":num(s.d)+" km"})`:s.loc?` · ${esc(s.loc)}`:""}</option>`).join("")+`<option value="0">Outro posto / não indicar</option>`;
@@ -514,6 +516,27 @@ $("btnPerto").onclick=()=>{
   },()=>{$("btnPerto").disabled=false;$("btnPerto").textContent="📍 Postos perto de mim";$("saveMsg").textContent="Sem autorização para usar a localização."},{enableHighAccuracy:true,timeout:15000});
 };
 
+/* ---------- Partilhar o preço do talão (anónimo) quando a DGEG não tem o preço do posto atualizado ---------- */
+/* Só preços lidos de um talão/fatura (não alterados à mão), com o posto escolhido, de um abastecimento dos últimos 7 dias,
+   e só se o preço da DGEG desse posto e combustível tiver 3 ou mais dias a mais do que o talão. */
+const diaMs=s=>Date.parse(String(s).slice(0,10)+"T12:00:00Z");
+function partilhaInfo(){
+  if(A.data?.partilharPrecos===false||!precoLido)return null;
+  const v=valores();if(!v.preco||Math.abs(v.preco-precoLido)>0.0005)return null;
+  const s=perto.find(x=>x.id===+$("iPosto").value);if(!s||!s.dt)return null;
+  const d=v.data||hoje(),idade=(diaMs(hoje())-diaMs(d))/864e5;if(idade<0||idade>7)return null;
+  const atraso=(diaMs(d)-diaMs(s.dt))/864e5;if(!(atraso>=3))return null;
+  return{posto:s.id,nome:s.n,marca:s.b,combustivel:v.fuel,preco:+v.preco.toFixed(3),data:d,dgeg:String(s.dt).slice(0,10)};
+}
+let partilhaOff=false;
+function mostrarPartilha(){
+  const b=$("partilha"),x=partilhaInfo();if(!x){b.hidden=true;b.innerHTML="";return}
+  b.hidden=false;
+  b.innerHTML=`<label class="chk"><input type="checkbox" id="partOk"${partilhaOff?"":" checked"}> <span><b>Partilhar este preço</b> (${eur(x.preco,3)}/L de ${esc(FN[x.combustivel]||"combustível")}, ${esc(x.marca)} · ${esc(x.nome)}): a DGEG não tem preço atualizado deste posto desde ${esc(x.dgeg.split("-").reverse().join("/"))}. Com o seu talão, os outros utilizadores veem o preço atual.</span></label>
+    <span class="muted">É partilhado sem o seu nome nem conta: só o posto, o combustível, o preço e o dia. Pode desligar sempre em <a href="conta.html#avisos">A minha conta</a>.</span>`;
+  $("partOk").onchange=()=>{partilhaOff=!$("partOk").checked};
+}
+
 /* ---------- Validação: legibilidade, coerência e preço esperado ---------- */
 function valores(){return{data:$("iData").value||hoje(),km:+$("iKm").value||null,litros:+$("iLitros").value||null,preco:+$("iPreco").value||null,total:+$("iTotal").value||null,desc:+$("iDesc").value||0,saldo:+$("iSaldo").value||0,fuel:+$("iFuel").value}}
 /* Preço de um posto num dia passado (histórico diário da DGEG), para quem regista mais tarde */
@@ -533,6 +556,7 @@ function esperado(v){
   return{id:s.id,nome:s.n,marca:s.b,distrito:s.dist||"",doDia:s.doDia||null,precoBomba:s.price,precoComDesc:+a.final.toFixed(3),custoReal:+a.efetivo.toFixed(3),descontos:a.regras.map(r=>r.titulo)};
 }
 function validar(){
+  mostrarPartilha();
   const v=valores(),out=[];
   if(v.litros&&v.preco&&v.total){const bruto=v.litros*v.preco,d=Math.abs(bruto-v.desc-v.saldo-v.total);
     out.push(d<=0.06?`<span class="ok">✓ ${num(v.litros,2)} L × ${eur(v.preco,3)} = ${eur(bruto)}${v.desc?` − desconto ${eur(v.desc)}`:""}${v.saldo?` − saldo usado ${eur(v.saldo)}`:""} = total ${eur(v.total)}.</span>`
@@ -560,7 +584,7 @@ function validar(){
 $("iFuel").addEventListener("change",()=>{perto=[];$("iPosto").innerHTML=`<option value="">— Escolha o posto (use a localização) —</option>`;validar()});
 
 /* ---------- Gravar, editar, apagar ---------- */
-function limparForm(){fecharAmostra();fecharItens();filaTalao=null;if(A.profile())$("iCarro").value=A.profile().id;carroMudou(true);editId=null;$("formTitle").textContent="Registar abastecimento";$("editLine").hidden=true;$("iPostoQ").value="";["iKm","iLitros","iPreco","iTotal","iDesc","iSaldo"].forEach(id=>$(id).value="");marcaTalao=null;$("iData").value=hoje();$("iCheio").checked=true;$("sTalao").className=$("sKm").className="st";$("sTalao").textContent="Litros, preço, total, data, descontos e posto.";$("sKm").textContent="Os km totais do painel.";validar()}
+function limparForm(){fecharAmostra();fecharItens();filaTalao=null;precoLido=null;if(A.profile())$("iCarro").value=A.profile().id;carroMudou(true);editId=null;$("formTitle").textContent="Registar abastecimento";$("editLine").hidden=true;$("iPostoQ").value="";["iKm","iLitros","iPreco","iTotal","iDesc","iSaldo"].forEach(id=>$(id).value="");marcaTalao=null;$("iData").value=hoje();$("iCheio").checked=true;$("sTalao").className=$("sKm").className="st";$("sTalao").textContent="Litros, preço, total, data, descontos e posto.";$("sKm").textContent="Os km totais do painel.";validar()}
 $("btnClear").onclick=limparForm;
 $("btnAdd").onclick=()=>{limparForm();$("novo").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("iLitros").focus({preventScroll:true}),400)};
 $("btnSave").onclick=async()=>{
@@ -575,7 +599,9 @@ $("btnSave").onclick=async()=>{
     posto:e?{id:e.id,nome:e.nome,marca:e.marca,distrito:e.distrito||(editId&&fills.find(x=>x.id===editId)?.posto?.distrito)||""}:null,esperado:!e?null:e.semPreco?e.antigo:{precoBomba:e.precoBomba,precoComDesc:e.precoComDesc,custoReal:e.custoReal}};
   $("btnSave").disabled=true;
   if(!editId)prepararFila();
-  try{if(editId)await A.updateFill(editId,x);else await A.addFill(x);m.className="msg ok";m.textContent=editId?"Alterado.":"Abastecimento gravado.";
+  const part=partilhaInfo(),partir=part&&!partilhaOff;
+  try{if(editId)await A.updateFill(editId,x);else await A.addFill(x);m.className="msg ok";
+    if(partir)A.sharePrice({posto:part.posto,combustivel:part.combustivel,preco:part.preco,data:part.data}).catch(()=>{});partilhaOff=false;m.textContent=editId?"Alterado.":"Abastecimento gravado.";
     const fila=filaTalao;limparForm();filaTalao=fila;await carregar();
     if(filaTalao){m.textContent="Abastecimento gravado. Preenchi o seguinte do mesmo talão.";await seguinteDaFila()}}
   catch(err){m.className="msg err";m.textContent=A.msg(err)}finally{$("btnSave").disabled=false}
@@ -665,7 +691,11 @@ function renderFills(){
     /* mantém o posto gravado (mesmo sem procurar outra vez) */
     if(f.posto){perto=perto.filter(x=>x.id!==f.posto.id);perto.unshift({id:f.posto.id,n:f.posto.nome,b:f.posto.marca,price:null,d:0,gravado:true});listarPostos(perto,f.posto.id)}
     if(f.perfil&&[...$("iCarro").options].some(o=>o.value===f.perfil)){$("iCarro").value=f.perfil;carroMudou(true)}
-    $("iData").value=f.data;$("iKm").value=f.km||"";$("iLitros").value=f.litros;$("iPreco").value=f.precoLitro;$("iTotal").value=f.total;$("iDesc").value=f.desconto||"";$("iSaldo").value=f.saldoUsado||"";$("iFuel").value=f.combustivel;$("iCheio").checked=f.cheio!==false;validar();$("novo").scrollIntoView({behavior:"smooth"})});
+    $("iData").value=f.data;$("iKm").value=f.km||"";$("iLitros").value=f.litros;$("iPreco").value=f.precoLitro;$("iTotal").value=f.total;$("iDesc").value=f.desconto||"";$("iSaldo").value=f.saldoUsado||"";$("iFuel").value=f.combustivel;$("iCheio").checked=f.cheio!==false;
+    /* fatura por email ainda por confirmar: o preço veio da fatura, pode ser partilhado (precisa da data da DGEG do posto) */
+    precoLido=f.pendente&&f.origem==="email"&&f.precoLitro?f.precoLitro:null;
+    if(precoLido&&f.posto)postosDo(f.combustivel).then(l=>{const s=l.find(y=>y.id===f.posto.id),g=perto.find(y=>y.id===f.posto.id);if(s&&g){g.dt=s.dt;validar()}}).catch(()=>{});
+    validar();$("novo").scrollIntoView({behavior:"smooth"})});
 }
 async function carregar(){
   try{fills=await A.listFills();if(await reparar())fills=await A.listFills()}catch(e){fills=[];$("saveMsg").className="msg err";$("saveMsg").textContent="Não foi possível ler os abastecimentos: "+A.msg(e)}

@@ -10,6 +10,9 @@ Avisos:
   5. Campanhas dos meus cartões (quem ativou "avisoCampanhas"): uma vez por dia, a partir das 9h em Lisboa,
      quando começa (ou é acrescentada ao site) uma campanha que vale com os cartões de um dos seus perfis,
      e na véspera do último dia de uma campanha dessas.
+  6. Preços vistos nos talões (coleção precosVistos, partilhados sem nome quando a DGEG não tem o preço do posto
+     atualizado): junta-os em data/precos-vistos.json (só posto, combustível, preço, dia e quantos) e apaga os
+     registos com mais de 8 dias.
 
 Segredos do GitHub (Settings → Secrets and variables → Actions):
   FIREBASE_SERVICE_ACCOUNT  JSON da conta de serviço do Firebase (acesso à base de dados e às contas)
@@ -143,6 +146,32 @@ def vale_para(r, u):
         if tem and all(x in tem for x in r.get("requer") or []) and not any(x in tem for x in r.get("exclui") or []):
             return True
     return False
+
+
+def agregar_vistos(docs, refs, hoje):
+    """docs: [{posto, combustivel, preco, data}]; refs: {(posto, combustivel): último preço conhecido na DGEG}.
+    Fica, por posto e combustível, o dia mais recente (até 7 dias) e a mediana dos preços desse dia.
+    Descarta preços a mais de 20% do último preço da DGEG desse posto (erro de leitura ou abuso)."""
+    lim = (datetime.strptime(hoje, "%Y-%m-%d") - timedelta(days=7)).strftime("%Y-%m-%d")
+    grupos = {}
+    for d in docs:
+        try:
+            posto, comb, preco, dia = int(d["posto"]), int(d["combustivel"]), float(d["preco"]), str(d["data"])[:10]
+        except (KeyError, TypeError, ValueError):
+            continue
+        if not (lim <= dia <= hoje) or not (0.5 < preco < 4):
+            continue
+        ref = refs.get((posto, comb))
+        if ref and abs(preco / ref - 1) > 0.2:
+            continue
+        grupos.setdefault((posto, comb), []).append((dia, preco))
+    out = {}
+    for (posto, comb), l in grupos.items():
+        dia = max(x[0] for x in l)
+        v = sorted(x[1] for x in l if x[0] == dia)
+        med = v[len(v) // 2] if len(v) % 2 else (v[len(v) // 2 - 1] + v[len(v) // 2]) / 2
+        out.setdefault(str(posto), {})[str(comb)] = {"preco": round(med, 3), "data": dia, "n": len(v)}
+    return out
 
 
 def eur(v):
@@ -318,6 +347,47 @@ def main():
             print(f"Campanhas: {len(comecaram)} começaram, {len(acabam)} acabam amanhã; {n_av} utilizador(es) avisado(s)")
             if not DRY:
                 sistema.set({"campanhasDia": hoje_l, "campanhasAvisadas": sorted(novas)}, merge=True)
+
+    # 6) preços vistos nos talões → data/precos-vistos.json
+    try:
+        col = db.collection("precosVistos")
+        docs, velhos = [], []
+        limite = agora() - timedelta(days=8)
+        for d in col.stream():
+            x = d.to_dict()
+            c = x.get("criado")
+            if c and c < limite:
+                velhos.append(d.reference)
+            else:
+                docs.append(x)
+        refs = {}
+        DG = "https://precoscombustiveis.dgeg.gov.pt/api/PrecoComb/PesquisarPostos?idsTiposComb={}&qtdPorPagina=5000&pagina=1"
+        for fid in sorted({int(x.get("combustivel") or 0) for x in docs} - {0}):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(DG.format(fid), headers={"User-Agent": "postos-abastecimento (precos vistos)"}), timeout=60) as r:
+                    for y in json.load(r).get("resultado") or []:
+                        v = preco(y.get("Preco"))
+                        if v: refs[(int(y["Id"]), fid)] = v
+            except Exception as e:
+                print("Preços vistos: DGEG indisponível", fid, e)
+        try:
+            for y in json.load(open(os.path.join(ROOT, "data", "escondidos.json"), encoding="utf-8")).get("postos") or []:
+                for k, v in (y.get("p") or {}).items():
+                    refs.setdefault((int(y["id"]), int(k)), float(v))
+        except Exception:
+            pass
+        novo = {"postos": agregar_vistos(docs, refs, lisboa().strftime("%Y-%m-%d"))}
+        pv = os.path.join(ROOT, "data", "precos-vistos.json")
+        try: antes = json.load(open(pv, encoding="utf-8"))
+        except Exception: antes = None
+        if antes != novo:
+            json.dump(novo, open(pv, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            print(f"Preços vistos: {sum(len(v) for v in novo['postos'].values())} preço(s) em data/precos-vistos.json")
+        if velhos and not DRY:
+            for ref in velhos: ref.delete()
+            print(f"Preços vistos: apagados {len(velhos)} registo(s) com mais de 8 dias")
+    except Exception as e:
+        print("Preços vistos: erro", e)
 
     mail.fechar()
     print(f"Emails enviados: {mail.n} · notificações push: {push.n}")

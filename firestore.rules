@@ -10,7 +10,7 @@ service cloud.firestore {
     match /users/{uid} {
       allow read, delete: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['nome', 'perfis', 'perfilAtivo', 'favoritos', 'locais', 'alertas', 'percurso', 'criado', 'atualizado', 'emailAlertas', 'previsao', 'push', 'avisoCampanhas']);
+        && request.resource.data.keys().hasOnly(['nome', 'perfis', 'perfilAtivo', 'favoritos', 'locais', 'alertas', 'percurso', 'criado', 'atualizado', 'emailAlertas', 'previsao', 'push', 'avisoCampanhas', 'partilharPrecos']);
     }
 
     // Abastecimentos registados pelo próprio (lidos das fotos do talão e do conta-quilómetros; as fotos não são guardadas)
@@ -76,6 +76,19 @@ service cloud.firestore {
     }
 
     // Lista de administradores: criada à mão na consola (documento com o UID do administrador).
+    // Preços lidos dos talões, partilhados sem nome quando a DGEG não tem o preço do posto atualizado.
+    // Cada utilizador só cria (com o próprio uid); só o servidor (e os administradores) leem. O servidor apaga-os ao fim de 8 dias.
+    match /precosVistos/{id} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['posto', 'combustivel', 'preco', 'data', 'uid', 'criado'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.posto is int && request.resource.data.combustivel is int
+        && request.resource.data.preco is number && request.resource.data.preco > 0.5 && request.resource.data.preco < 4
+        && request.resource.data.data is string && request.resource.data.data.size() == 10
+        && request.resource.data.criado == request.time;
+      allow read, delete: if isAdmin();
+    }
+
     match /admins/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
     }

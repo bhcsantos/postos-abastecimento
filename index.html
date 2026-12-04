@@ -60,6 +60,7 @@ h1 span{color:var(--accent)}
 .tbest{color:var(--good);font-weight:600}
 .stale{display:block;font-size:.78rem;color:#b35c00;margin-top:3px}
 @media (prefers-color-scheme:dark){.stale{color:#f0a35a}}
+.visto{display:block;font-size:.78rem;color:var(--muted);margin-top:3px}
 .disc{display:block;font-size:.8rem;color:var(--good);margin-top:3px}
 .price .pump{display:block;font-size:.72rem;color:var(--muted);font-family:var(--body);text-decoration:line-through}
 dialog.dlg{border:1px solid var(--line);border-radius:12px;padding:0;max-width:min(560px,calc(100vw - 32px));width:100%;background:var(--surface);color:var(--fg);box-shadow:0 20px 60px rgba(0,0,0,.3)}
@@ -335,7 +336,7 @@ function pick(s){
 /* Junta as listas de vários combustíveis: um posto por linha, com o preço de cada combustível que vende */
 async function fetchMulti(sc){
   const rs=await Promise.all(fuelIds.map(f=>fetchScope(sc,f))), by=new Map();
-  rs.forEach((r,i)=>{const f=fuelIds[i];r.rows.forEach(x=>{let m=by.get(x.id);if(!m){m={...x,o:{},ov:{}};delete m.velho;by.set(x.id,m)}m.o[f]=x.price;m.ov[f]=!!x.velho;if(x.price<m.price)m.price=x.price})});
+  rs.forEach((r,i)=>{const f=fuelIds[i];r.rows.forEach(x=>{let m=by.get(x.id);if(!m){m={...x,o:{},ov:{}};delete m.velho;by.set(x.id,m)}m.o[f]=x.price;m.ov[f]=!!x.velho;if(x.visto&&!m.visto){m.visto=x.visto;m.dgegD=x.dgegD}if(x.price<m.price)m.price=x.price})});
   const rows=[...by.values()];rows.forEach(m=>m.velho=Object.values(m.ov).every(Boolean));
   return{rows,t:Math.min(...rs.map(r=>r.t)),antiga:rs.some(r=>r.antiga)};
 }
@@ -380,6 +381,12 @@ const fmtD=d=>String(d||"").slice(0,10).split("-").reverse().join("/");
 const hhmm=t=>new Date(t).toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"});
 let escP=null;
 const escondidos=()=>escP||(escP=fetchT("data/escondidos.json",{},8000,1).then(r=>r.ok?r.json():{postos:[]}).then(j=>j.postos||[]).catch(()=>{escP=null;return[]}));
+/* Preços vistos nos talões dos utilizadores (data/precos-vistos.json): usados quando a DGEG não tem o preço do posto atualizado
+   (o talão é de 3 ou mais dias depois do preço da DGEG) e o talão tem até 7 dias */
+let vistP=null;
+const vistos=()=>vistP||(vistP=fetchT("data/precos-vistos.json",{},8000,1).then(r=>r.ok?r.json():{postos:{}}).then(j=>j.postos||{}).catch(()=>{vistP=null;return{}}));
+const diaMs=x=>Date.parse(String(x).slice(0,10)+"T12:00:00Z");
+const vistoServe=(v,d)=>v&&(Date.now()-diaMs(v.data))<=7.5*864e5&&(!d||diaMs(v.data)-diaMs(d)>=3*864e5);
 async function fetchScope(sc,fid){
   const key=sc+"|"+fid, mem=cache.get(key); if(mem&&Date.now()-mem.t<15*60e3)return mem;
   let q=`idsTiposComb=${fid}&qtdPorPagina=5000&pagina=1`;
@@ -392,6 +399,7 @@ async function fetchScope(sc,fid){
     const e=await escondidos(), ids=new Set(rows.map(r=>r.id)), dist=sc[0]==="d"?+sc.slice(1):null;
     e.filter(x=>x.p[fid]!=null&&!ids.has(x.id)&&(dist==null||x.dist===dist)).forEach(x=>rows.push({id:x.id,n:x.n,b:brandOf(x.b),a:x.a,cp:x.cp,loc:[x.locn,x.mun].filter(Boolean).join(", "),mun:x.mun,locn:x.locn,lat:x.lat,lon:x.lon,price:x.p[fid],d:x.d,velho:true}));
   }catch(e){}
+  try{const V=await vistos();rows.forEach((r,i)=>{const v=V[r.id]&&V[r.id][fid];if(vistoServe(v,r.d))rows[i]={...r,price:v.preco,visto:v.data,dgegD:r.d,velho:false}})}catch(e){}
   const out={rows,t:Date.now(),antiga};
   cache.set(key,out); return out;
 }
@@ -510,7 +518,7 @@ function renderList(){
     return `<div class="item${on?" on":""}"><button type="button" class="st" data-id="${s.id}" aria-pressed="${on}">
       <span class="brand" style="background:${colorOf(s.b)}" title="${esc(s.b)}">${esc(s.b)}</span>
       <span><h3>${esc(s.n)}</h3><span class="addr">${me?`<span class="dist">${km(distKm(me,s))}</span> · `:""}${esc(s.a)} · ${esc(s.cp)}${s.loc?" · "+esc(s.loc):""}</span>${(()=>{const lb=litrosBase();if(!lb)return"";const ct=CT.get(s.id),c=consumoBase(),e2=v=>v.toFixed(2).replace(".",",")+" €";
-        return `<span class="fill">${lb.t==="atestar"?`Atestar ${lb.l} L`:`Abastecimento ${lb.t} (${String(Math.round(lb.l*10)/10).replace(".",",")} L)`}: <strong>${e2(dc.final*lb.l)}</strong>${ct?` · com a viagem (${String((Math.round(ct.via*10)/10)).replace(".",",")} km ida e volta, ${e2(ct.cv)}): <strong>${e2(ct.total)}</strong>${!velho&&Math.abs(ct.total-bestT)<0.005&&vis.length>1?' <span class="tbest">✓ o mais barato contando a viagem</span>':""}`:c?` · ${e2(dc.final*c/100)} por 100 km`:""}</span>`})()}${has?`<span class="disc">${Discounts.describe(dc)}</span>`:""}${velho?`<span class="stale">⚠ Preço de ${esc(fmtD(s.d))}: o posto não atualiza o preço na DGEG há mais de 10 dias, por isso a DGEG deixou de o mostrar. Confirme no local.</span>`:""}</span>
+        return `<span class="fill">${lb.t==="atestar"?`Atestar ${lb.l} L`:`Abastecimento ${lb.t} (${String(Math.round(lb.l*10)/10).replace(".",",")} L)`}: <strong>${e2(dc.final*lb.l)}</strong>${ct?` · com a viagem (${String((Math.round(ct.via*10)/10)).replace(".",",")} km ida e volta, ${e2(ct.cv)}): <strong>${e2(ct.total)}</strong>${!velho&&Math.abs(ct.total-bestT)<0.005&&vis.length>1?' <span class="tbest">✓ o mais barato contando a viagem</span>':""}`:c?` · ${e2(dc.final*c/100)} por 100 km`:""}</span>`})()}${has?`<span class="disc">${Discounts.describe(dc)}</span>`:""}${s.visto&&!velho?`<span class="visto">🧾 Preço de um talão de ${esc(fmtD(s.visto))}: a DGEG não tem preço atualizado deste posto${s.dgegD?` desde ${esc(fmtD(s.dgegD))}`:""}. Confirme no local.</span>`:""}${velho?`<span class="stale">⚠ Preço de ${esc(fmtD(s.d))}: o posto não atualiza o preço na DGEG há mais de 10 dias, por isso a DGEG deixou de o mostrar. Confirme no local.</span>`:""}</span>
       ${has?`<span class="price ps${!velho&&diff<0.0005?" best":""}">
         <span class="ps-row ps-pump" title="Preço afixado no posto"><span class="ps-l">Na bomba</span><span class="ps-v">${eur(dc.price)}</span></span>
         <span class="ps-row ps-pay" title="O que paga no momento, já com o desconto imediato"><span class="ps-l">Paga</span><span class="pv">${fuelBadge(FUEL_NAME[dc.f],20)}${eur(dc.final)}</span></span>

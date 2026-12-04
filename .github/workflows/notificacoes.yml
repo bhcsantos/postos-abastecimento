@@ -39,12 +39,12 @@ jobs:
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
         run: python scripts/faturas_email.py
         continue-on-error: true
-      - name: Gravar a chave pública das notificações (se mudou)
+      - name: Gravar a chave pública e os preços vistos nos talões (se mudaram)
         run: |
           git config user.name "avisos-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/push.json 2>/dev/null || exit 0
+          git add data/push.json data/precos-vistos.json 2>/dev/null || exit 0
           git diff --cached --quiet && exit 0
-          git commit -m "Notificações push: chave pública"
+          git commit -m "Avisos: chave pública / preços vistos nos talões"
           git pull --rebase --autostash
           git push

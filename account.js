@@ -186,6 +186,8 @@ const A = {
   async sendSample(x) { if (!this.user) throw { code: "auth/required" }; return addDoc(collection(db, "amostras"), { ...x, uid: this.user.uid, criado: serverTimestamp() }) },
   async listSamples() { const s = await getDocs(query(collection(db, "amostras"), orderBy("criado", "desc"))); return s.docs.map(d => ({ id: d.id, ...d.data() })) },
   async deleteSample(id) { return deleteDoc(doc(db, "amostras", id)) },
+  /* preço lido de um talão, partilhado sem nome (só o posto, o combustível, o preço e o dia); o servidor junta-os em data/precos-vistos.json */
+  async sharePrice(x) { if (!this.user) return; return addDoc(collection(db, "precosVistos"), { posto: +x.posto, combustivel: +x.combustivel, preco: +x.preco, data: String(x.data), uid: this.user.uid, criado: serverTimestamp() }) },
   /* Administrador: muda o estado e, se houver texto, acrescenta uma mensagem à conversa do pedido */
   async setRequestState(id, estado, texto) {
     const x = { estado };

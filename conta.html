@@ -196,6 +196,7 @@ a{color:var(--accent)}
       <label class="chk"><input type="checkbox" id="emailAlerts"> <span>Por email <span class="muted" id="avEmail"></span></span></label>
       <label class="chk"><input type="checkbox" id="prevAviso"> <span>Receber a previsão de preços da semana seguinte (às sextas-feiras)</span></label>
       <label class="chk"><input type="checkbox" id="campAviso"> <span>Avisar quando começa ou está a acabar uma campanha dos meus cartões (de manhã, no máximo uma vez por dia)</span></label>
+      <label class="chk"><input type="checkbox" id="partPrecos"> <span>Partilhar anonimamente o preço dos meus talões quando a DGEG não tem o preço do posto atualizado (só o posto, o combustível, o preço e o dia; avisa sempre antes de gravar)</span></label>
       <div class="row"><button type="button" class="btn ghost" id="pushBtn">Ativar notificações neste dispositivo</button></div>
       <p class="muted" id="pushMsg" style="margin:0"></p>
     </section>
@@ -454,12 +455,14 @@ function renderAlerts(){
   $("emailAlerts").checked=A.data?.emailAlertas!==false;
   $("prevAviso").checked=!!A.data?.previsao;
   $("campAviso").checked=!!A.data?.avisoCampanhas;
+  $("partPrecos").checked=A.data?.partilharPrecos!==false;
   $("avEmail").textContent=A.user?.email?` (${A.user.email})`:"";
   renderPush();
 }
 $("emailAlerts").onchange=()=>A.save({emailAlertas:$("emailAlerts").checked},true);
 $("prevAviso").onchange=()=>A.save({previsao:$("prevAviso").checked},true);
 $("campAviso").onchange=()=>A.save({avisoCampanhas:$("campAviso").checked},true);
+$("partPrecos").onchange=()=>A.save({partilharPrecos:$("partPrecos").checked},true);
 /* ---------- Notificações push neste dispositivo ---------- */
 const b64u=s=>{const p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(b,c=>c.charCodeAt(0))};
 const pushOk=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
