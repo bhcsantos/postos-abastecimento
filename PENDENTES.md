@@ -4,7 +4,7 @@ Lista do que ficou combinado para mais tarde.
 
 - Cada ponto tem um número fixo, para se poder dizer "ponto 7 resolvido".
 - Quando um ponto fica feito, sai da lista e o número não volta a ser usado. O histórico fica nos commits.
-- Pontos novos recebem o número seguinte ao maior já usado (último usado: 36).
+- Pontos novos recebem o número seguinte ao maior já usado (último usado: 37).
 
 ## Funcionalidades
 
@@ -39,7 +39,7 @@ Lista do que ficou combinado para mais tarde.
 22. **Alerta de preço de ponta a ponta.** Criar um alerta num posto com um valor acima do preço atual e confirmar que chegam o email e a notificação (até cerca de 1 hora).
 
 36. **Agendador no Cloudflare: renovar o token do GitHub** antes de expirar (data por anotar). Montado a 04/12/2026 e a funcionar. Quando expirar, os avisos voltam a depender dos agendamentos do GitHub (atrasos de até 1 hora); criar um token igual e substituir o segredo `GITHUB_TOKEN` no Worker (ver `cloudflare/LEIA-ME.md`).
-37. **Novo nome por decidir (logótipo escolhido a 04/12/2026, ainda não aplicar).** "PoupaGota" posto de parte: já existe uma equipa da Shell Eco-Marathon com esse nome, com Instagram, TikTok e Facebook. Alternativas com .pt e .com livres a 04/12/2026: CadaGota, GotaCerta, GotaConta, PoupaVolt. Logótipo: gota índigo (#6366f1 → #4338ca) com raio amarelo (#facc15), que junta combustível e elétrico. Evitar laranja, verde e vermelho, que lembram as marcas. Falta escolher o nome e confirmar o Gmail. Depois:
+37. **Novo nome por decidir (logótipo escolhido a 04/12/2026, ainda não aplicar).** "PoupaGota" posto de parte: já existe uma equipa da Shell Eco-Marathon com esse nome, com Instagram, TikTok e Facebook. Alternativas com .pt e .com livres a 04/12/2026: CadaGota, GotaCerta, GotaConta, PoupaVolt. Também pensado: **ContaGota** (contagota.pt e contagotas.pt livres; o contagota.com é de uma empresa brasileira de jogos educativos) e PostoCerto (posto de parte: postocerto.pt e postocerto.com ocupados, o .com por uma empresa de sistemas para postos). Logótipo: gota índigo (#6366f1 → #4338ca) com raio amarelo (#facc15), que junta combustível e elétrico. Evitar laranja, verde e vermelho, que lembram as marcas. Falta escolher o nome e confirmar o Gmail. Depois:
     - comprar o domínio e apontar o DNS (Cloudflare) para o GitHub Pages;
     - Email Routing para o Gmail;
     - mudar o nome, o logótipo e os ícones no site;
