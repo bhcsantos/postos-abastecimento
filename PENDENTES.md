@@ -4,7 +4,7 @@ Lista do que ficou combinado para mais tarde.
 
 - Cada ponto tem um número fixo, para se poder dizer "ponto 7 resolvido".
 - Quando um ponto fica feito, sai da lista e o número não volta a ser usado. O histórico fica nos commits.
-- Pontos novos recebem o número seguinte ao maior já usado (último usado: 35).
+- Pontos novos recebem o número seguinte ao maior já usado (último usado: 36).
 
 ## Funcionalidades
 
@@ -38,13 +38,14 @@ Lista do que ficou combinado para mais tarde.
     Se algum não for bem lido, enviar o ficheiro (pela própria app ou aqui, com os dados pessoais tapados).
 22. **Alerta de preço de ponta a ponta.** Criar um alerta num posto com um valor acima do preço atual e confirmar que chegam o email e a notificação (até cerca de 1 hora).
 
+36. **Agendador no Cloudflare** (preparado a 04/12/2026): seguir `cloudflare/LEIA-ME.md` (token do GitHub só com "Actions: Read and write" neste repositório, conta Cloudflare gratuita, Worker `postos-agendador` com o segredo `GITHUB_TOKEN` e o agendamento `*/15 * * * *`). Depois avisar para confirmar as execuções e atualizar a ajuda ("avisos em cerca de 15 minutos"). Anotar aqui a data em que o token expira.
+
 ## Sugestões (por decidir)
 
 24. **Ler talões com IA (Claude).** Mais fiável do que a leitura no telemóvel, sobretudo no conta-quilómetros e em talões amarrotados. Custa cerca de 0,3 a 0,5 cênt. por foto e precisa de uma chave da API da Anthropic. Ficou combinado decidir mais tarde.
 25. **Registo de carregamentos elétricos** para híbridos e elétricos (kWh, €/kWh, posto, km), com consumo em kWh/100 km e custo por 100 km, como os abastecimentos.
 26. **Saldo acumulado por cartão.** Somar o saldo que os abastecimentos registados deram em cada programa (My Repsol, Gow, Cartão Continente, Pingo Doce…) e lembrar de o usar.
 27. **Exportar os abastecimentos** (Excel/CSV) e um gráfico do consumo e do preço ao longo do tempo.
-28. **Avisos mais rápidos.** O GitHub corre a tarefa dos avisos mais ou menos de hora a hora, apesar de estar marcada para cada 30 minutos. Um agendamento no Cloudflare (gratuito) podia dispará-la a cada 15 minutos; precisa de um token do GitHub guardado no Cloudflare.
 29. **Código pessoal no email das faturas.** Um código curto por utilizador no assunto (por exemplo, "#K7Q2"), para que um email com remetente falsificado não crie abastecimentos na conta de outra pessoa.
 32. **Mapas com conta própria.** Os mosaicos do OpenStreetMap só são permitidos para pouco tráfego. Se o site crescer, mudar para um fornecedor com conta gratuita até um limite (ex.: MapTiler ou Stadia Maps).
 
