@@ -39,7 +39,7 @@ Lista do que ficou combinado para mais tarde.
 22. **Alerta de preço de ponta a ponta.** Criar um alerta num posto com um valor acima do preço atual e confirmar que chegam o email e a notificação (até cerca de 1 hora).
 
 36. **Agendador no Cloudflare: renovar o token do GitHub** antes de expirar (data por anotar). Montado a 04/12/2026 e a funcionar. Quando expirar, os avisos voltam a depender dos agendamentos do GitHub (atrasos de até 1 hora); criar um token igual e substituir o segredo `GITHUB_TOKEN` no Worker (ver `cloudflare/LEIA-ME.md`).
-37. **Novo nome: PoupaGota (escolhido a 04/12/2026, ainda não aplicar).** Logótipo: gota índigo (#6366f1 → #4338ca) com raio amarelo (#facc15), que junta combustível e elétrico. Evitar laranja, verde e vermelho, que lembram as marcas. Domínios poupagota.pt e poupagota.com livres a 04/12/2026. Falta o dono confirmar o Gmail. Depois:
+37. **Novo nome por decidir (logótipo escolhido a 04/12/2026, ainda não aplicar).** "PoupaGota" posto de parte: já existe uma equipa da Shell Eco-Marathon com esse nome, com Instagram, TikTok e Facebook. Alternativas com .pt e .com livres a 04/12/2026: CadaGota, GotaCerta, GotaConta, PoupaVolt. Logótipo: gota índigo (#6366f1 → #4338ca) com raio amarelo (#facc15), que junta combustível e elétrico. Evitar laranja, verde e vermelho, que lembram as marcas. Falta escolher o nome e confirmar o Gmail. Depois:
     - comprar o domínio e apontar o DNS (Cloudflare) para o GitHub Pages;
     - Email Routing para o Gmail;
     - mudar o nome, o logótipo e os ícones no site;
