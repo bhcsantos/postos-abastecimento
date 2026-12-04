@@ -38,7 +38,7 @@ Lista do que ficou combinado para mais tarde.
     Se algum não for bem lido, enviar o ficheiro (pela própria app ou aqui, com os dados pessoais tapados).
 22. **Alerta de preço de ponta a ponta.** Criar um alerta num posto com um valor acima do preço atual e confirmar que chegam o email e a notificação (até cerca de 1 hora).
 
-36. **Agendador no Cloudflare** (preparado a 04/12/2026): seguir `cloudflare/LEIA-ME.md` (token do GitHub só com "Actions: Read and write" neste repositório, conta Cloudflare gratuita, Worker `postos-agendador` com o segredo `GITHUB_TOKEN` e o agendamento `*/15 * * * *`). Depois avisar para confirmar as execuções e atualizar a ajuda ("avisos em cerca de 15 minutos"). Anotar aqui a data em que o token expira.
+36. **Agendador no Cloudflare: renovar o token do GitHub** antes de expirar (data por anotar). Montado a 04/12/2026 e a funcionar. Quando expirar, os avisos voltam a depender dos agendamentos do GitHub (atrasos de até 1 hora); criar um token igual e substituir o segredo `GITHUB_TOKEN` no Worker (ver `cloudflare/LEIA-ME.md`).
 
 ## Sugestões (por decidir)
 
