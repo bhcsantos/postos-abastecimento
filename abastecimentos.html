@@ -329,6 +329,7 @@ function lerTalao(t){
   const ld=LN.map((l,i)=>[l,i]).filter(([l])=>/DESC(?!RI)[A-Z.]*|PROMO[A-Z.]*|CAMPANHA|SALDO/.test(l)).map(([l,i])=>({tot:/TOTAL/.test(l),sal:SALDO.test(l),v:valDe(l,i)})).filter(x=>x.v>0);
   const ls=ld.filter(x=>x.sal),lc=ld.filter(x=>!x.sal);
   if(ls.length)r.saldo=+ls.reduce((s,x)=>s+x.v,0).toFixed(2);
+  else{const iv=LN.findIndex(l=>/IVA/.test(l));if(iv>=0)for(let i=iv+1;i<LN.length-1;i++)if(/^\W*(MY\s*)?REP\$?SOL\W*$/.test(LN[i])&&!/TOTAL/.test(LN[i+1])){const v=(LN[i+1].match(/\d{1,3},\d{2}(?!\d)/g)||[]).map(nr).pop();if(v>0&&v<100){r.saldo=v;break}}}
   if(lc.length){const t=lc.find(x=>x.tot);r.desconto=t?t.v:+lc.reduce((s,x)=>s+x.v,0).toFixed(2)}
   m=T.match(/TOTAL\s*(DOCUMENTO|A\s*PAGAR|PAGO|FATURA)[\s\S]{0,80}?(\d{1,4},\d{2})\s*(€|EUR)/)||T.match(/TOTAL\s*(DOCUMENTO|A\s*PAGAR|PAGO|FATURA)?\s*:?\s*(?:€|EUR)\s*(\d{1,4},\d{2})\b/)||T.match(/(TOTAL|A\s*PAGAR|VALOR|MONTANTE|PAGO)[^\d\n]{0,40}(\d{1,4},\d{2})\b/);
   if(m&&nr(m[2])>0)r.total=nr(m[2]);
@@ -336,7 +337,8 @@ function lerTalao(t){
   if(!r.litros)for(const l of T.split("\n")){const ns=(l.match(/(?<![\d,])\d{1,4},\d{1,3}(?![\d,])/g)||[]).map(nr);let hit=null;
     for(let i=0;i<ns.length&&!hit;i++)for(let j=i+1;j<ns.length&&!hit;j++)for(let k=j+1;k<ns.length;k++)if(ns[j]>0.7&&ns[j]<3.5&&ns[i]>1&&Math.abs(ns[i]*ns[j]-ns[k])<=0.02){hit=[ns[i],ns[j]];break}
     if(hit){r.litros=hit[0];if(!r.preco||Math.abs(r.preco-hit[1])>0.0005)r.preco=hit[1];r.coerente=true;r.fuelLinha=fuelLinha(l);break}}
-  if(!r.total){const c=[...T.matchAll(/\b(\d{1,4},\d{2})\b/g)].map(x=>nr(x[1])).filter(v=>v>2&&v<500);if(c.length)r.total=Math.max(...c)}
+  if(!r.total){const c=[...T.matchAll(/(?<![\d,.])(\d{1,4},\d{2})(?![\d,])/g)].map(x=>nr(x[1])).filter(v=>v>2&&v<500);
+    if(c.length){const n=new Map();c.forEach(v=>n.set(v,(n.get(v)||0)+1));const rep=[...n].filter(([,k])=>k>=2).sort((a,b)=>b[1]-a[1]||b[0]-a[0]);r.total=rep.length?rep[0][0]:Math.max(...c)}}
   m=T.match(/\b(\d{2})[-\/.](\d{2})[-\/.](\d{4}|\d{2})\b/)||T.match(/\b(\d{4})[-\/.](\d{2})[-\/.](\d{2})\b/);
   if(m){let y,mo,d;if(m[1].length===4){y=m[1];mo=m[2];d=m[3]}else{d=m[1];mo=m[2];y=m[3].length===2?"20"+m[3]:m[3]}
     if(+mo>=1&&+mo<=12&&+d>=1&&+d<=31&&+y>=2020)r.data=`${y}-${mo}-${d}`}
@@ -361,6 +363,14 @@ function lerTalao(t){
   if(r.preco&&r.total&&!r.litros)r.litros=+(r.total/r.preco).toFixed(2);
   r.itens=itensTalao(T,r);
   if(r.itens){const x=r.itens[0];Object.assign(r,{litros:x.litros,preco:x.preco,total:x.total,desconto:x.desconto||undefined,saldo:x.saldo||undefined,fuel:x.fuel||r.fuel,coerente:x.coerente})}
+  else if(r.unico&&r.total){const x=r.unico,sal=r.saldo||0,geral=x.valor-(r.desconto||0)-sal,proprio=x.valor-x.desconto-sal;
+    if(Math.abs(geral-r.total)>0.05&&Math.abs(proprio-r.total)>0.05){
+      const liq=x.valor-x.desconto,outro=+(r.total+sal-liq).toFixed(2);
+      if(outro>1){const tot=r.total,parte=sal?+(sal*liq/(liq+outro)).toFixed(2):0;
+        Object.assign(r,{litros:x.litros,preco:x.preco,fuel:x.fuel||r.fuel,desconto:x.desconto||undefined,saldo:parte||undefined,total:+(liq-parte).toFixed(2),coerente:x.coerente});
+        r.aviso=`O total do talão (${eur(tot)}) é maior do que este abastecimento: deve haver outro no mesmo talão que não consegui ler (cerca de ${eur(outro)} antes do saldo). Este fica com os valores dele; registe o outro à mão ou tire outra foto sem reflexos.`}
+      else r.aviso="O total do talão não bate com litros × preço − desconto: confirme os valores.";}}
+  delete r.unico;
   return r;
 }
 /* ---------- Talão com vários abastecimentos (ex.: gasolina 98 e 95 no mesmo talão) ---------- */
@@ -379,14 +389,16 @@ function itensTalao(T,r){
     else if(!fim&&(fuelLinha(l)||/DESC(?!RI)/.test(LN[i+1]||""))){
       const ms=(l.match(/(?<![\d,])(\d{1,3},\d{2,3}|\d{4})(?![\d,])/g)||[]).map(x=>/,/.test(x)?nr(x):+(x.slice(0,2)+"."+x.slice(2)));
       const v=ms.length>=2?ms[ms.length-1]:0;
-      for(const q of ms.slice(0,-1)){const p=+(v/q).toFixed(3);if(q>=1&&q<=150&&p>0.7&&p<3.5&&Math.abs(q*p-v)<=0.02){hit={litros:q,preco:p,valor:v,coerente:false};break}}}
+      for(const q of ms.slice(0,-1)){const p=+(v/q).toFixed(3);if(q>=1&&q<=150&&p>0.7&&p<3.5&&Math.abs(q*p-v)<=0.02){hit={litros:q,preco:p,valor:v,coerente:false};break}}
+      if(!hit){const ps=(l.match(/(?<![\d,])\d,\d{3}(?![\d,])/g)||[]).map(nr).filter(p=>p>0.7&&p<3.5);
+        for(const p of ps){const q=+(v/p).toFixed(2);if(v!==p&&q>=1&&q<=150&&Math.abs(q*p-v)<=0.01){hit={litros:q,preco:p,valor:v,coerente:false};break}}}}
     if(/T\.?\s?IVA|TOTAL|SUBTOTAL/.test(l))fim=true;
     if(hit){if(it.some(x=>x.litros===hit.litros&&x.valor===hit.valor)){cur=null;continue}cur={...hit,fuel:fuelLinha(l)||r.fuel||null,desconto:0};it.push(cur);continue}
     if(!cur)continue;
     if(/T\.?\s?IVA|TOTAL|SUBTOTAL|[-=_*]{5,}/.test(l)){cur=null;continue}
     if(/DESC(?!RI)/.test(l)&&!/MY\s*REPSOL|SALDO|WAYLET/.test(l)){let v=l.match(/\d{1,3},\d{2}(?!\d)/g);if(!v&&LN[i+1]&&!/[A-Z]{3,}/.test(LN[i+1]))v=LN[i+1].match(/\d{1,3},\d{2}(?!\d)/g);if(v)cur.desconto=+(cur.desconto+nr(v.pop())).toFixed(2)}
   }
-  if(it.length<2)return null;
+  if(it.length<2){r.unico=it[0]||null;return null}
   const liq=it.map(x=>x.valor-x.desconto),soma=liq.reduce((a,x)=>a+x,0);let saldo=r.saldo||0;
   /* o saldo lido tem de bater com o total: Σ(valor − desconto) − saldo = total (ex.: "0,41" lido "9.41") */
   if(saldo&&r.total){const dif=+(soma-r.total).toFixed(2);if(Math.abs(dif-saldo)>0.02&&dif>0&&dif<saldo)saldo=dif}
@@ -413,8 +425,8 @@ async function porTalao(f){if(!f)return;const st=$("sTalao");
     if(r.itens){mostrarItens(r.itens);lidos.push(`${r.itens.length} abastecimentos no mesmo talão`)}else fecharItens();
     const principais=[r.litros,r.preco,r.total].filter(Boolean).length;
     if(principais<2)oferecerAmostra(f,texto,r.marca);else fecharAmostra();
-    st.className="st "+(lidos.length>=3&&conf>=50?"ok":"err");
-    st.textContent=lidos.length?`Lido: ${lidos.join(", ")}${conf<50?" (foto pouco legível: confirme os valores)":""}.${lidos.length<3?" Complete o que falta à mão ou tire outra foto, com o talão direito e bem iluminado.":""}`:"Não consegui ler o talão. Tire outra foto, mais perto, direita e com boa luz, ou escreva os valores à mão.";
+    st.className="st "+(lidos.length>=3&&conf>=50&&!r.aviso?"ok":"err");
+    st.textContent=lidos.length?`Lido: ${lidos.join(", ")}${conf<50?" (foto pouco legível: confirme os valores)":""}.${lidos.length<3?" Complete o que falta à mão ou tire outra foto, com o talão direito e bem iluminado.":""}${r.aviso?" ⚠️ "+r.aviso:""}`:"Não consegui ler o talão. Tire outra foto, mais perto, direita e com boa luz, ou escreva os valores à mão.";
     validar();
   }catch(err){st.className="st err";st.textContent=err.message||"Não foi possível ler a foto.";oferecerAmostra(f,"",null)}};
 /* ---------- Escolher o abastecimento de um talão com vários ---------- */
