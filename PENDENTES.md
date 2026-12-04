@@ -4,7 +4,7 @@ Lista do que ficou combinado para mais tarde.
 
 - Cada ponto tem um número fixo, para se poder dizer "ponto 7 resolvido".
 - Quando um ponto fica feito, sai da lista e o número não volta a ser usado. O histórico fica nos commits.
-- Pontos novos recebem o número seguinte ao maior já usado (último usado: 37).
+- Pontos novos recebem o número seguinte ao maior já usado (último usado: 38).
 
 ## Funcionalidades
 
@@ -53,6 +53,7 @@ Lista do que ficou combinado para mais tarde.
 25. **Registo de carregamentos elétricos** para híbridos e elétricos (kWh, €/kWh, posto, km), com consumo em kWh/100 km e custo por 100 km, como os abastecimentos.
 26. **Saldo acumulado por cartão.** Somar o saldo que os abastecimentos registados deram em cada programa (My Repsol, Gow, Cartão Continente, Pingo Doce…) e lembrar de o usar.
 32. **Mapas com conta própria.** Os mosaicos do OpenStreetMap só são permitidos para pouco tráfego. Se o site crescer, mudar para um fornecedor com conta gratuita até um limite (ex.: MapTiler ou Stadia Maps).
+38. **Carregadores elétricos (em construção desde 04/12/2026).** A página `carregadores.html` passou a explicar o novo regime da mobilidade elétrica (DL 93/2025; transição prolongada até 31/12/2027 pelo DL 155/2026): sem CEME nem contrato, pagamento na hora com cartão bancário nos postos de 50 kW ou mais, possibilidade de sair da MOBI.E. Retomar quando o novo modelo estiver em funcionamento (fontes de dados, preço por kWh do operador). A versão anterior (mapa MOBI.E, estado das tomadas, preços CEME) está no commit 4dcda6d.
 
 ## Regra
 
