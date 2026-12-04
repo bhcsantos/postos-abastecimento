@@ -32,6 +32,8 @@ ruas, nomes e edifícios. O site lê só os bocados de que precisa.
    - *Edit code*: apagar tudo, colar o conteúdo de `cloudflare/mapas.js` e *Deploy*;
    - *Settings* → *Bindings* → *Add* → **R2 bucket**: nome da variável `MAPAS`, bucket `postos-mapas` → *Deploy*.
 
+7. **Ligar no site:** pedir para mudar `ATIVO` para `true` em `mapa.js`, ou mudá-lo diretamente no GitHub.
+
 Para confirmar: abrir o site (de preferência numa janela privada). O mapa passa a ter o estilo novo e, em
 baixo à direita, aparece "· Protomaps". No modo escuro, o mapa fica escuro a sério, sem as cores invertidas.
 
