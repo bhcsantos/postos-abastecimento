@@ -79,6 +79,9 @@
         let com=base;for(const c of rs.filter(x=>x.cumulativo&&x!==r)){const p=this.juntar(com,c.requer||[]);if(base.every(x=>p.includes(x)))com=p}
         for(const p of [base,com]){const a=calc(p);if(a.regras.length&&(!best||a.efetivo<best.efetivo-1e-9||(Math.abs(a.efetivo-best.efetivo)<1e-9&&p.length<best.progs.length)))best={...a,progs:[...new Set(a.regras.flatMap(x=>x.requer||[]))]}}
       }
+      /* Tirar os cartões que não fazem falta (ex.: premierplus e Poupa Mais dão o mesmo vale; basta um) */
+      if(best)for(const x of [...best.progs]){const menos=best.progs.filter(y=>y!==x),a=calc(menos);
+        if(a.regras.length&&a.efetivo<=best.efetivo+1e-9)best={...a,progs:[...new Set(a.regras.flatMap(r=>r.requer||[]))]}}
       return best;
     },
     juntar(lista,ids){let l=[...lista];for(const id of ids){const p=this.prog(id);if(!p||l.includes(id))continue;if(p.exclusivo)l=l.filter(x=>this.prog(x)?.exclusivo!==p.exclusivo);l.push(id)}return l},

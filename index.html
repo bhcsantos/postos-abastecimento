@@ -63,11 +63,23 @@ h1 span{color:var(--accent)}
 .visto{display:block;font-size:.78rem;color:var(--muted);margin-top:3px}
 .disc{display:block;font-size:.8rem;color:var(--good);margin-top:3px}
 .erse{margin:0 0 8px;font-size:.8rem;color:var(--muted)}.erse a{color:inherit}
-.perf{margin:0 0 8px;padding:7px 10px;border:1px dashed var(--good);border-radius:10px;font-size:.85rem}
-.perf>summary{cursor:pointer;list-style:none;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
-.perf>summary::-webkit-details-marker{display:none}
-.perf .pf-v{font-weight:700;color:var(--good)}.perf .pf-c{margin-left:auto;padding-left:8px;font-size:.8rem;text-decoration:underline}
-.perf .pf-b{margin-top:6px;font-size:.82rem}.perf .pf-b button{margin-top:6px}
+.perf{margin:0 0 10px;border:1px solid color-mix(in srgb,var(--good) 45%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--good) 7%,var(--surface));font-size:.85rem;overflow:hidden}
+.perf>details>summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 12px}
+.perf>details>summary::-webkit-details-marker{display:none}
+.perf .pf-i{font-size:1.5rem;line-height:1}
+.perf .pf-t{display:grid;gap:1px;min-width:0}
+.perf .pf-l{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.perf .pf-n{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.perf .pf-f{font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.perf .pf-p{display:grid;justify-items:end;gap:2px}
+.perf .pf-v{font-family:var(--display);font-weight:700;font-size:1.45rem;line-height:1;color:var(--good);white-space:nowrap}
+.perf .pf-c{font-size:.78rem;color:var(--accent);font-weight:600;white-space:nowrap}
+.perf details[open] .pf-c .ar{display:inline-block;transform:rotate(180deg)}
+.perf .pf-b{padding:10px 12px 12px;border-top:1px dashed color-mix(in srgb,var(--good) 40%,var(--line));font-size:.82rem;display:grid;gap:6px}
+.perf .pf-b button{justify-self:start}
+.perf .pf-cards{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.perf .pf-cards li{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:3px 9px;font-size:.78rem}
+.perf .pf-cards li.tem{border-color:var(--good);color:var(--good);font-weight:600}
 .price .pump{display:block;font-size:.72rem;color:var(--muted);font-family:var(--body);text-decoration:line-through}
 dialog.dlg{border:1px solid var(--line);border-radius:12px;padding:0;max-width:min(560px,calc(100vw - 32px));width:100%;background:var(--surface);color:var(--fg);box-shadow:0 20px 60px rgba(0,0,0,.3)}
 dialog.dlg::backdrop{background:rgba(10,16,26,.55)}
@@ -574,9 +586,12 @@ function renderPerfeito(vis,D){
   const {s,p,f}=best,meus=new Set(Discounts.prefs.programas),falta=p.progs.filter(x=>!meus.has(x)),aberto=box.querySelector("details")?.open;
   const nomes=p.progs.map(x=>Discounts.prog(x)?.nome||x);
   box.hidden=false;
-  box.innerHTML=`<details${aberto?" open":""}><summary><span>🏆 Melhor possível aqui, com todos os cartões:</span> <b>${esc(s.n)}</b> <span class="pf-v">${eur(p.efetivo)}</span><span class="pf-c">Como?</span></summary>
-    <div class="pf-b">${esc(s.b)} · ${esc(FUEL_NAME[f])} a ${eur(p.price)} na bomba${p.direto?`, paga ${eur(p.final)}`:""}${p.saldo?`, custo real ${eur(p.efetivo)} (com o saldo que recebe)`:""}.
-    <div><b>Precisa de:</b> ${nomes.map(esc).join(" + ")}${falta.length?"":" — ✓ já tem todos"}.</div>
+  box.innerHTML=`<details${aberto?" open":""}><summary aria-label="Melhor preço possível nesta zona com todos os cartões: ${esc(s.n)}, ${eur(p.efetivo)} por litro. Ver como">
+      <span class="pf-i" aria-hidden="true">🏆</span>
+      <span class="pf-t"><span class="pf-l">Melhor possível · todos os cartões</span><span class="pf-n">${esc(s.n)}</span><span class="pf-f">${esc(s.b)} · ${esc(FUEL_NAME[f])} · ${eur(p.price)} na bomba</span></span>
+      <span class="pf-p"><span class="pf-v">${eur(p.efetivo)}</span><span class="pf-c">Como? <span class="ar" aria-hidden="true">▾</span></span></span></summary>
+    <div class="pf-b"><div>${esc(s.b)} · ${esc(FUEL_NAME[f])} a ${eur(p.price)} na bomba${p.direto?`, paga ${eur(p.final)}`:""}${p.saldo?`, custo real ${eur(p.efetivo)} (com o saldo que recebe)`:""}.</div>
+    <div><b>Precisa de${falta.length?"":" (✓ já tem todos)"}:</b><ul class="pf-cards">${p.progs.map((x,i)=>`<li class="${meus.has(x)?"tem":""}">${meus.has(x)?"✓ ":""}${esc(nomes[i])}</li>`).join("")}</ul></div>
     ${falta.length?`<button type="button" class="more" data-dadd="${esc(falta.join(","))}">Acrescentar ${falta.length===1?"este cartão":"estes cartões"} aos meus</button>`:""}
     <div><a class="enter" href="posto.html?id=${s.id}">Entrar no posto →</a></div>
     <details class="discd"><summary>Como funciona cada desconto</summary>${Discounts.explain(p)}</details></div></details>`;
