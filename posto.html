@@ -131,7 +131,7 @@ const DISTRITOS={"Aveiro":1,"Beja":2,"Braga":3,"Bragança":4,"Castelo Branco":5,
 const BRAND_COLORS={"GALP":"#e2591d","BP":"#0b8a3a","REPSOL":"#c99a00","PRIO":"#2f6db5","CEPSA":"#b8202e","MOEVE":"#00857c","SHELL":"#d8a400","AUCHAN":"#d6001c","REDE ENERGIA":"#6a4fb3","INTERMARCHÉ":"#c4161c","ALVES BANDEIRA":"#1b3f8b","FREITAS":"#7a3e9d","PINGO DOCE":"#4c8c2b","OZ Energia":"#0098c7","Genérico":"#6f7b8a"};
 const PALETTE=["#8a5a2b","#2b7a8a","#8a2b6e","#5a8a2b","#3d4f9e","#9e6a3d","#3d9e7f","#9e3d4f"];
 /* Logótipos das marcas (ícones dos sites oficiais, em icons/marcas): só para identificar o posto */
-const BRAND_LOGO={"GALP":"galp","REPSOL":"repsol","BP":"bp","CEPSA":"moeve","MOEVE":"moeve","SHELL":"shell","PRIO":"prio","PINGO DOCE":"pingodoce","AUCHAN":"auchan","LECLERC":"leclerc","E.LECLERC":"leclerc","PETROPRIX":"petroprix","Q8":"q8","ESSO":"esso","ALVES BANDEIRA":"alvesbandeira","RECHEIO":"recheio"};
+const BRAND_LOGO={"GALP":"galp","REPSOL":"repsol","BP":"bp","CEPSA":"moeve","MOEVE":"moeve","SHELL":"shell","PRIO":"prio","PINGO DOCE":"pingodoce","AUCHAN":"auchan","LECLERC":"leclerc","E.LECLERC":"leclerc","PETROPRIX":"petroprix","Q8":"q8","ESSO":"esso","ALVES BANDEIRA":"alvesbandeira","RECHEIO":"recheio","PLENERGY":"plenergy"};
 const logoOf=b=>BRAND_LOGO[String(b||"").trim().toUpperCase()]||null;
 function brandBadge(b,cls=""){const l=logoOf(b),n=String(b||"Sem marca").trim();
   return l?`<span class="brand blogo ${cls}" title="${esc(n)}"><img src="icons/marcas/${l}.png" alt="${esc(n)}" width="34" height="34" loading="lazy"><span class="bn">${esc(n)}</span></span>`
