@@ -656,7 +656,7 @@
     "portagens",
     "mobilidade"
    ],
-   "fonte": "https://www.bp.com/pt_pt/portugal/home/campanhas/feitas-as-contas--a-bp-compensa.html"
+   "fonte": "https://www.viaverde.pt/particulares/vantagens/bp"
   },
   {
    "id": "bp-edp",
@@ -5907,7 +5907,7 @@
    "direto": 0,
    "saldo": 0.05,
    "cumulativo": true,
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-04",
    "estado": "confirmado",
    "id": "bp-viaverde-simples-bp-premierplus",
    "titulo": "Saldo Via Verde",
@@ -5921,10 +5921,11 @@
    ],
    "saldoOnde": "saldo Via Verde",
    "condicoes": "Por cada 20 litros de combustível simples acumula 1 € em saldo Via Verde, para descontar nas portagens.",
-   "comoUsar": "Associe o contrato Via Verde Mobilidade ou Mobilidade Leve ao cartão BP premierplus (ponto 41 das perguntas frequentes da bp) e mostre o cartão ao pagar.",
-   "limite": "Só para clientes Via Verde Mobilidade ou Mobilidade Leve.",
-   "fonte": "https://www.bp.com/pt_pt/portugal/home/campanhas/feitas-as-contas--a-bp-compensa.html",
+   "comoUsar": "No 1.º abastecimento, vá ao balcão da bp com o QR Code da app Via Verde (\"Ver o meu QR Code\") e o cartão BP premierplus registado, para os associar. Depois basta mostrar o cartão BP premierplus em cada abastecimento.",
+   "limite": "Só para clientes Via Verde Mobilidade ou Mobilidade Leve. Os litros contam por mês (a cada 20 L no mesmo mês); o saldo é creditado até ao 7.º dia útil do mês seguinte e vale 12 meses. Não vale com cartões de frota bp Plus.",
+   "fonte": "https://www.viaverde.pt/particulares/vantagens/bp",
    "fontes": [
+    "https://www.viaverde.pt/particulares/vantagens/bp",
     "https://www.bp.com/pt_pt/portugal/home/campanhas/feitas-as-contas--a-bp-compensa.html"
    ]
   },
@@ -5940,7 +5941,7 @@
    "direto": 0,
    "saldo": 0.1,
    "cumulativo": true,
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-04",
    "estado": "confirmado",
    "id": "bp-viaverde-ultimate-bp-premierplus",
    "titulo": "Saldo Via Verde (bp Ultimate)",
@@ -5955,10 +5956,11 @@
    ],
    "saldoOnde": "saldo Via Verde",
    "condicoes": "Por cada 20 litros de bp Ultimate acumula 2 € em saldo Via Verde, para descontar nas portagens.",
-   "comoUsar": "Associe o contrato Via Verde Mobilidade ou Mobilidade Leve ao cartão BP premierplus (ponto 41 das perguntas frequentes da bp) e mostre o cartão ao pagar.",
-   "limite": "Só para clientes Via Verde Mobilidade ou Mobilidade Leve.",
-   "fonte": "https://www.bp.com/pt_pt/portugal/home/campanhas/feitas-as-contas--a-bp-compensa.html",
+   "comoUsar": "No 1.º abastecimento, vá ao balcão da bp com o QR Code da app Via Verde (\"Ver o meu QR Code\") e o cartão BP premierplus registado, para os associar. Depois basta mostrar o cartão BP premierplus em cada abastecimento.",
+   "limite": "Só para clientes Via Verde Mobilidade ou Mobilidade Leve. Os litros contam por mês (a cada 20 L no mesmo mês); o saldo é creditado até ao 7.º dia útil do mês seguinte e vale 12 meses. Não vale com cartões de frota bp Plus.",
+   "fonte": "https://www.viaverde.pt/particulares/vantagens/bp",
    "fontes": [
+    "https://www.viaverde.pt/particulares/vantagens/bp",
     "https://www.bp.com/pt_pt/portugal/home/campanhas/feitas-as-contas--a-bp-compensa.html"
    ]
   },
@@ -5976,7 +5978,7 @@
    "direto": 0,
    "saldo": 0.05,
    "cumulativo": true,
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-04",
    "estado": "confirmado",
    "id": "bp-viaverde-simples-bp-poupamais",
    "titulo": "Saldo Via Verde",
@@ -5990,10 +5992,11 @@
    ],
    "saldoOnde": "saldo Via Verde",
    "condicoes": "Por cada 20 litros de combustível simples acumula 1 € em saldo Via Verde, para descontar nas portagens.",
-   "comoUsar": "Associe o contrato Via Verde Mobilidade ou Mobilidade Leve ao cartão Poupa Mais (ponto 41 das perguntas frequentes da bp) e mostre o cartão ao pagar.",
-   "limite": "Só para clientes Via Verde Mobilidade ou Mobilidade Leve.",
-   "fonte": "https://www.bp.com/pt_pt/portugal/home/campanhas/feitas-as-contas--a-bp-compensa.html",
+   "comoUsar": "No 1.º abastecimento, vá ao balcão da bp com o QR Code da app Via Verde (\"Ver o meu QR Code\") e o cartão Poupa Mais registado, para os associar. Depois basta mostrar o cartão Poupa Mais em cada abastecimento.",
+   "limite": "Só para clientes Via Verde Mobilidade ou Mobilidade Leve. Os litros contam por mês (a cada 20 L no mesmo mês); o saldo é creditado até ao 7.º dia útil do mês seguinte e vale 12 meses. Não vale com cartões de frota bp Plus.",
+   "fonte": "https://www.viaverde.pt/particulares/vantagens/bp",
    "fontes": [
+    "https://www.viaverde.pt/particulares/vantagens/bp",
     "https://www.bp.com/pt_pt/portugal/home/campanhas/feitas-as-contas--a-bp-compensa.html"
    ]
   },
@@ -6011,7 +6014,7 @@
    "direto": 0,
    "saldo": 0.1,
    "cumulativo": true,
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-04",
    "estado": "confirmado",
    "id": "bp-viaverde-ultimate-bp-poupamais",
    "titulo": "Saldo Via Verde (bp Ultimate)",
@@ -6026,10 +6029,11 @@
    ],
    "saldoOnde": "saldo Via Verde",
    "condicoes": "Por cada 20 litros de bp Ultimate acumula 2 € em saldo Via Verde, para descontar nas portagens.",
-   "comoUsar": "Associe o contrato Via Verde Mobilidade ou Mobilidade Leve ao cartão Poupa Mais (ponto 41 das perguntas frequentes da bp) e mostre o cartão ao pagar.",
-   "limite": "Só para clientes Via Verde Mobilidade ou Mobilidade Leve.",
-   "fonte": "https://www.bp.com/pt_pt/portugal/home/campanhas/feitas-as-contas--a-bp-compensa.html",
+   "comoUsar": "No 1.º abastecimento, vá ao balcão da bp com o QR Code da app Via Verde (\"Ver o meu QR Code\") e o cartão Poupa Mais registado, para os associar. Depois basta mostrar o cartão Poupa Mais em cada abastecimento.",
+   "limite": "Só para clientes Via Verde Mobilidade ou Mobilidade Leve. Os litros contam por mês (a cada 20 L no mesmo mês); o saldo é creditado até ao 7.º dia útil do mês seguinte e vale 12 meses. Não vale com cartões de frota bp Plus.",
+   "fonte": "https://www.viaverde.pt/particulares/vantagens/bp",
    "fontes": [
+    "https://www.viaverde.pt/particulares/vantagens/bp",
     "https://www.bp.com/pt_pt/portugal/home/campanhas/feitas-as-contas--a-bp-compensa.html"
    ]
   },
