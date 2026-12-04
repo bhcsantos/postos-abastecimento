@@ -65,6 +65,22 @@
     },
     /* Faz contas com outros cartões (e outro dia), sem gravar nada */
     simular(progs,dia,fn){const op=this.prefs,od=this._dia;this.prefs={programas:progs,condicoes:[]};this._dia=dia||null;try{return fn()}finally{this.prefs=op;this._dia=od}},
+    /* Preço "perfeito" num posto: o melhor possível hoje como se tivesse todos os cartões (respeitando os que não se juntam) */
+    perfeito(brand,fuel,price,id){
+      if(!this.data)return null;
+      const b=norm(brand), ft=fuelType(fuel||""), t=today();
+      const rs=this.data.descontos.filter(r=>!r.carregamento&&(!r.postos||id==null||r.postos.includes(+id))&&(r.marcas||[]).map(norm).includes(b)&&(!r.tipos||r.tipos.includes(ft))&&(!r.combustiveis||r.combustiveis.map(canon).includes(canon(fuel)))&&(!r.fim||r.fim>=t)&&(!r.inicio||r.inicio<=t)&&this.hoje(r));
+      if(!rs.length)return null;
+      const calc=p=>this.simular(p,null,()=>this.apply(brand,fuel,price,id));
+      let best=null;
+      for(const r of rs){
+        const base=this.juntar([],r.requer||[]);
+        /* com os descontos que se somam (cumulativos), sem tirar os cartões deste */
+        let com=base;for(const c of rs.filter(x=>x.cumulativo&&x!==r)){const p=this.juntar(com,c.requer||[]);if(base.every(x=>p.includes(x)))com=p}
+        for(const p of [base,com]){const a=calc(p);if(a.regras.length&&(!best||a.efetivo<best.efetivo-1e-9||(Math.abs(a.efetivo-best.efetivo)<1e-9&&p.length<best.progs.length)))best={...a,progs:[...new Set(a.regras.flatMap(x=>x.requer||[]))]}}
+      }
+      return best;
+    },
     juntar(lista,ids){let l=[...lista];for(const id of ids){const p=this.prog(id);if(!p||l.includes(id))continue;if(p.exclusivo)l=l.filter(x=>this.prog(x)?.exclusivo!==p.exclusivo);l.push(id)}return l},
     /* Próximo dia (até 31) em que um desconto com dias marcados vale */
     proximoDia(r){const d=new Date();for(let i=0;i<32;i++){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i,12);if(this.hoje(r,x))return x}return null},

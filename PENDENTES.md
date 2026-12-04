@@ -52,8 +52,6 @@ Lista do que ficou combinado para mais tarde.
 24. **Ler talões com IA (Claude).** Mais fiável do que a leitura no telemóvel, sobretudo no conta-quilómetros e em talões amarrotados. Custa cerca de 0,3 a 0,5 cênt. por foto e precisa de uma chave da API da Anthropic. Ficou combinado decidir mais tarde.
 25. **Registo de carregamentos elétricos** para híbridos e elétricos (kWh, €/kWh, posto, km), com consumo em kWh/100 km e custo por 100 km, como os abastecimentos.
 26. **Saldo acumulado por cartão.** Somar o saldo que os abastecimentos registados deram em cada programa (My Repsol, Gow, Cartão Continente, Pingo Doce…) e lembrar de o usar.
-27. **Exportar os abastecimentos** (Excel/CSV) e um gráfico do consumo e do preço ao longo do tempo.
-29. **Código pessoal no email das faturas.** Um código curto por utilizador no assunto (por exemplo, "#K7Q2"), para que um email com remetente falsificado não crie abastecimentos na conta de outra pessoa.
 32. **Mapas com conta própria.** Os mosaicos do OpenStreetMap só são permitidos para pouco tráfego. Se o site crescer, mudar para um fornecedor com conta gratuita até um limite (ex.: MapTiler ou Stadia Maps).
 
 ## Regra

@@ -127,6 +127,8 @@ a{color:var(--accent)}
 .mailtip{margin:0;font-size:.88rem;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg)}.mailtip a{color:var(--accent);font-weight:600}
 .pend{border:1px solid #d97a00;border-radius:10px;padding:10px 14px;background:var(--surface);font-size:.92rem}.pend a{color:var(--accent);font-weight:600}
 .fill.pendente{border-color:#d97a00}.fill .fd .pbadge{font-style:normal;font-size:.7rem;font-weight:700;background:#d97a00;color:#fff;border-radius:999px;padding:1px 8px;justify-self:start;margin:2px 0;max-width:100%;box-sizing:border-box}
+.graf{display:grid;gap:12px;margin:10px 0}.graf figure{margin:0}.graf figcaption{font-size:.85rem;font-weight:600;margin-bottom:2px}
+.graf svg{width:100%;height:auto;display:block;color:var(--accent)}.graf .ax{fill:var(--muted,#6b7280);font-size:10px}.graf .gl{stroke:currentColor;opacity:.15}
 .warnline{color:#b35c00}@media (prefers-color-scheme:dark){.warnline{color:#f0a35a}}
 .partilha{display:grid;gap:4px;border:1px solid var(--accent,#2f6fd6);border-radius:8px;padding:10px;font-size:.86rem;background:var(--surface)}.partilha .muted{font-size:.8rem}
 .amostra{display:grid;gap:6px;justify-self:stretch;border:1px solid #d97a00;border-radius:8px;padding:10px;background:var(--surface);font-size:.86rem}.amostra .aviso{color:#b35c00}.amostra .ok{color:var(--good)}
@@ -175,7 +177,7 @@ input[type=date]{font:inherit;padding:10px 12px;border:1px solid var(--line);bor
     <section class="card" id="novo">
       <h2 id="formTitle">Registar abastecimento</h2>
       <p>Tire uma foto ao talão e outra ao conta-quilómetros, ou escolha fotos ou o PDF da fatura que já tenha no telemóvel ou no computador (para preencher mais tarde): o site lê os valores e preenche o formulário. As fotos e os PDF são lidos só no seu telemóvel ou computador e descartados logo a seguir; nunca são enviados nem guardados. Confirme os valores antes de gravar.</p>
-      <p class="mailtip">📧 <b>Ou por email:</b> reencaminhe a fatura para <a href="mailto:bhcsantos+postos@gmail.com?subject=Fatura&body=km%20">bhcsantos+postos@gmail.com</a> a partir do email da sua conta, e escreva os km no texto (por exemplo, <i>km 123456</i>). Se tiver mais de um carro, escreva também a matrícula ou o nome do carro. Até 30 minutos depois aparece aqui um abastecimento <b>por confirmar</b> e recebe uma resposta com o que foi lido.</p>
+      <p class="mailtip" id="mailtip">📧 <b>Ou por email:</b> reencaminhe a fatura para <a href="mailto:bhcsantos+postos@gmail.com?subject=Fatura&body=km%20">bhcsantos+postos@gmail.com</a> a partir do email da sua conta, e escreva os km no texto (por exemplo, <i>km 123456</i>). Se tiver mais de um carro, escreva também a matrícula ou o nome do carro. Até 30 minutos depois aparece aqui um abastecimento <b>por confirmar</b> e recebe uma resposta com o que foi lido.</p>
       <div class="ocrbox">
         <div class="shot" data-kind="talao"><strong>1. Talão</strong><div class="row"><label class="btn ghost sm" for="fTalao">📷 Fotografar</label><label class="btn ghost sm" for="fTalaoF">📁 Escolher ficheiro</label></div><input type="file" id="fTalao" accept="image/*" capture="environment"><input type="file" id="fTalaoF" accept="image/*,application/pdf,.pdf"><div class="amostra" id="multi" hidden></div><div class="amostra" id="amostra" hidden></div><span class="st" id="sTalao">Litros, preço, total, data, descontos e posto. Aceita fotos e PDF (ex.: fatura recebida por email). No computador, pode arrastar o ficheiro para aqui.</span></div>
         <div class="shot" data-kind="km"><strong>2. Conta-quilómetros</strong><div class="row"><label class="btn ghost sm" for="fKm">📷 Fotografar</label><label class="btn ghost sm" for="fKmF">📁 Escolher ficheiro</label></div><input type="file" id="fKm" accept="image/*" capture="environment"><input type="file" id="fKmF" accept="image/*"><span class="st" id="sKm">Os km totais do painel.</span></div>
@@ -207,6 +209,7 @@ input[type=date]{font:inherit;padding:10px 12px;border:1px solid var(--line);bor
       <div class="row"><label class="f" style="flex-direction:row;align-items:center;gap:8px">Período <select id="iPeriodo" style="width:auto"><option value="all">Desde o início</option><option value="12">Últimos 12 meses</option><option value="ano">Este ano</option><option value="3">Últimos 3 meses</option></select></label></div>
       <div class="stats" id="stats"></div>
       <div class="months" id="months"></div>
+      <div class="graf" id="graf"></div>
       <p class="muted" style="margin:0">Poupança com os cartões: o desconto na hora (preço afixado na DGEG − o que pagou) mais o saldo que os cartões dão, nos abastecimentos com posto indicado. Face ao preço habitual: a diferença entre o preço mediano do combustível no distrito nesse dia e o custo real que pagou (positivo = poupou).</p>
       <p class="muted" style="margin:0">O consumo conta os litros dos abastecimentos com o depósito cheio entre o primeiro e o último registo com quilómetros. Fica mais certo com vários abastecimentos seguidos registados.</p>
     </section>
@@ -218,7 +221,7 @@ input[type=date]{font:inherit;padding:10px 12px;border:1px solid var(--line);bor
     </section>
 
     <section class="card">
-      <div class="row" style="justify-content:space-between"><h2>Histórico</h2><button type="button" class="btn sm" id="btnAdd">+ Adicionar à mão</button></div>
+      <div class="row" style="justify-content:space-between"><h2>Histórico</h2><span class="row"><button type="button" class="btn ghost sm" id="btnExp" title="Ficheiro CSV que abre no Excel, Numbers ou Google Sheets">⬇ Exportar (Excel)</button><button type="button" class="btn sm" id="btnAdd">+ Adicionar à mão</button></span></div>
       <div class="fills" id="fills" style="scroll-margin-top:16px"></div>
     </section>
   </div>
@@ -310,9 +313,36 @@ async function lerPdf(f,st){
   }finally{doc.destroy()}
 }
 
+/* ---------- Código QR da fatura (Autoridade Tributária): data, total e NIF do posto, para confirmar a leitura ---------- */
+let qrP=null;
+const jsqr=()=>qrP||(qrP=new Promise((ok,ko)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js";s.onload=()=>ok(window.jsQR);s.onerror=()=>{qrP=null;ko(new Error("sem leitor de QR"))};document.head.appendChild(s)}));
+/* Ex.: "A:507524403*B:999999990*C:PT*D:FR*E:N*F:20261204*G:FR E1307001FACTE/15751*H:J6KNGUXJ-15751*…*O:70.88*…" */
+function lerCodigoAT(txt){
+  if(!/(^|\*)A:\d{9}\*/.test(txt||""))return null;
+  const c={};for(const p of txt.split("*")){const i=p.indexOf(":");if(i>0)c[p.slice(0,i)]=p.slice(i+1)}
+  const q={nif:c.A,atcud:c.H||null,doc:c.G||null};
+  if(/^\d{8}$/.test(c.F||""))q.data=`${c.F.slice(0,4)}-${c.F.slice(4,6)}-${c.F.slice(6)}`;
+  const o=parseFloat(c.O);if(o>0&&o<10000)q.total=+o.toFixed(2);
+  return q;
+}
+async function lerQR(f){
+  if(!f||ehPdf(f)||!window.createImageBitmap)return null;
+  let bmp=null;
+  try{
+    bmp=await createImageBitmap(f);let txt=null;
+    if("BarcodeDetector" in window){try{const c=await new BarcodeDetector({formats:["qr_code"]}).detect(bmp);txt=c.find(x=>lerCodigoAT(x.rawValue))?.rawValue||null}catch(e){}}
+    if(!txt){const J=await jsqr(),cv=document.createElement("canvas");
+      for(const max of [1400,2200]){const k=Math.min(1,max/Math.max(bmp.width,bmp.height));cv.width=Math.round(bmp.width*k);cv.height=Math.round(bmp.height*k);
+        const c=cv.getContext("2d",{willReadFrequently:true});c.drawImage(bmp,0,0,cv.width,cv.height);
+        const q=J(c.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height,{inversionAttempts:"dontInvert"});if(q&&lerCodigoAT(q.data)){txt=q.data;break}}
+      cv.width=cv.height=1}
+    return txt?lerCodigoAT(txt):null;
+  }catch(e){return null}finally{bmp&&bmp.close&&bmp.close()}
+}
+
 /* ---------- Interpretar o talão ---------- */
 const nr=s=>parseFloat(String(s).replace(/\s/g,"").replace(",","."));
-function lerTalao(t){
+function lerTalao(t,qr){
   const T=t.toUpperCase().replace(/[|]/g," ").replace(/(\d)\s*[,.]\s*(\d)/g,"$1,$2");
   const r={};
   let m=T.match(/(\d{1,3},\d{2,3})\s*(L|LT|LTS|LITROS)\b/)||T.match(/(QTD|QUANT[A-Z.]*|LITROS|VOLUME|LTS)[^\d\n]{0,15}(\d{1,3},\d{2,3})/);
@@ -333,6 +363,7 @@ function lerTalao(t){
   if(lc.length){const t=lc.find(x=>x.tot);r.desconto=t?t.v:+lc.reduce((s,x)=>s+x.v,0).toFixed(2)}
   m=T.match(/TOTAL\s*(DOCUMENTO|A\s*PAGAR|PAGO|FATURA)[\s\S]{0,80}?(\d{1,4},\d{2})\s*(€|EUR)/)||T.match(/TOTAL\s*(DOCUMENTO|A\s*PAGAR|PAGO|FATURA)?\s*:?\s*(?:€|EUR)\s*(\d{1,4},\d{2})\b/)||T.match(/(TOTAL|A\s*PAGAR|VALOR|MONTANTE|PAGO)[^\d\n]{0,40}(\d{1,4},\d{2})\b/);
   if(m&&nr(m[2])>0)r.total=nr(m[2]);
+  if(qr?.total){if(r.total&&Math.abs(r.total-qr.total)>0.005)r.totalCorrigido=r.total;r.total=qr.total}
   /* litros sem unidade (ex.: Moeve "16.13 023574 03 S-CH 95 1.908 30.78"): numa linha, quantidade × preço = valor */
   if(!r.litros)for(const l of T.split("\n")){const ns=(l.match(/(?<![\d,])\d{1,4},\d{1,3}(?![\d,])/g)||[]).map(nr);let hit=null;
     for(let i=0;i<ns.length&&!hit;i++)for(let j=i+1;j<ns.length&&!hit;j++)for(let k=j+1;k<ns.length;k++)if(ns[j]>0.7&&ns[j]<3.5&&ns[i]>1&&Math.abs(ns[i]*ns[j]-ns[k])<=0.02){hit=[ns[i],ns[j]];break}
@@ -342,6 +373,7 @@ function lerTalao(t){
   m=T.match(/\b(\d{2})[-\/.](\d{2})[-\/.](\d{4}|\d{2})\b/)||T.match(/\b(\d{4})[-\/.](\d{2})[-\/.](\d{2})\b/);
   if(m){let y,mo,d;if(m[1].length===4){y=m[1];mo=m[2];d=m[3]}else{d=m[1];mo=m[2];y=m[3].length===2?"20"+m[3]:m[3]}
     if(+mo>=1&&+mo<=12&&+d>=1&&+d<=31&&+y>=2020)r.data=`${y}-${mo}-${d}`}
+  if(qr?.data)r.data=qr.data;
   const TF=T.split("\n").filter(l=>!/CO2|ENERGIA|SCE\/L|RENOV|F[OÓ]SSIL/.test(l)).join("\n");
   const adit=/ADIT|ULTIMATE|V-?POWER|NEOTECH|EVOLOGIC|\bMAX\b|OPTIMA|[ÓO]PTIMA|ACTIVE|ESPECIAL|PREMIUM|\bPRE[MN]\b|[0-9OS]PRE[MN]\b|PLUS/.test(TF);
   if(r.fuelLinha)r.fuel=r.fuelLinha;
@@ -415,7 +447,8 @@ function lerKm(t){
   return Math.max(...c);
 }
 async function porTalao(f){if(!f)return;const st=$("sTalao");
-  try{const {texto,conf}=ehPdf(f)?await lerPdf(f,st):await lerTexto(f,false,st);const r=lerTalao(texto);const lidos=[];
+  try{const pQR=lerQR(f);const {texto,conf}=ehPdf(f)?await lerPdf(f,st):await lerTexto(f,false,st);const qr=await pQR;const r=lerTalao(texto,qr);const lidos=[];
+    if(qr)lidos.push("código QR"+(r.totalCorrigido?` (total corrigido de ${eur(r.totalCorrigido)} para ${eur(qr.total)})`:""));
     if(r.litros){$("iLitros").value=r.litros;lidos.push("litros")}if(r.preco){$("iPreco").value=r.preco;precoLido=r.coerente?r.preco:null;lidos.push("preço")}if(r.total){$("iTotal").value=r.total;lidos.push("total")}
     if(r.data){$("iData").value=r.data;lidos.push("data")}
     else if(f.lastModified&&Date.now()-f.lastModified>36e5){const d=new Date(f.lastModified);$("iData").value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;lidos.push("data da foto")}
@@ -628,6 +661,7 @@ $("iFuel").addEventListener("change",()=>{perto=[];$("iPosto").innerHTML=`<optio
 /* ---------- Gravar, editar, apagar ---------- */
 function limparForm(){fecharAmostra();fecharItens();filaTalao=null;precoLido=null;if(A.profile())$("iCarro").value=A.profile().id;carroMudou(true);editId=null;$("formTitle").textContent="Registar abastecimento";$("editLine").hidden=true;$("iPostoQ").value="";["iKm","iLitros","iPreco","iTotal","iDesc","iSaldo"].forEach(id=>$(id).value="");marcaTalao=null;$("iData").value=hoje();$("iCheio").checked=true;$("sTalao").className=$("sKm").className="st";$("sTalao").textContent="Litros, preço, total, data, descontos e posto.";$("sKm").textContent="Os km totais do painel.";validar()}
 $("btnClear").onclick=limparForm;
+$("btnExp").onclick=exportar;
 $("btnAdd").onclick=()=>{limparForm();$("novo").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("iLitros").focus({preventScroll:true}),400)};
 $("btnSave").onclick=async()=>{
   const v=valores(),m=$("saveMsg");
@@ -699,8 +733,43 @@ function renderStats(){
   ].map(([k,v])=>`<div class="stat"><span class="k">${k}</span><span class="v">${v}</span></div>`).join("");
   const mm={};l.forEach(f=>{const k=f.data.slice(0,7);(mm[k]=mm[k]||{L:0,E:0}).L+=f.litros;mm[k].E+=pagoF(f)});
   const ks=Object.keys(mm).sort().slice(-12),mx=Math.max(1,...ks.map(k=>mm[k].E)),MES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+  renderGraf(l);
   $("months").innerHTML=ks.length>1?ks.map(k=>`<div><span>${MES[+k.slice(5)-1]} ${k.slice(2,4)}</span><span class="bar" style="width:${mm[k].E/mx*100}%"></span><span>${eur(mm[k].E)} · ${num(mm[k].L,0)} L</span></div>`).join(""):"";
   return calc(all);
+}
+/* ---------- Gráficos: preço pago por litro e consumo ao longo do tempo (ponto 27) ---------- */
+function grafico(titulo,pts,fmt,unid){
+  if(pts.length<2)return"";
+  const W=320,H=120,L=38,R=8,T=8,B=20,xs=pts.map(p=>+new Date(p.d)),ys=pts.map(p=>p.v);
+  let y0=Math.min(...ys),y1=Math.max(...ys);if(y1-y0<1e-9){y0-=0.05*Math.abs(y0||1);y1+=0.05*Math.abs(y1||1)}const pad=(y1-y0)*0.12;y0-=pad;y1+=pad;
+  const x0=Math.min(...xs),x1=Math.max(...xs)||x0+1,X=x=>L+(x1>x0?(x-x0)/(x1-x0):0.5)*(W-L-R),Y=y=>T+(1-(y-y0)/(y1-y0))*(H-T-B);
+  const d=pts.map((p,i)=>`${i?"L":"M"}${X(xs[i]).toFixed(1)},${Y(p.v).toFixed(1)}`).join(""),dd=x=>x.split("-").reverse().slice(0,2).join("/")+"/"+x.slice(2,4);
+  const media=ys.reduce((a,v)=>a+v,0)/ys.length;
+  return `<figure><figcaption>${titulo} <span class="muted" style="font-weight:400">· média ${fmt(media)} ${unid}</span></figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(titulo)}">
+    ${[y1-pad,y0+pad].map(v=>`<line class="gl" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${L-4}" y="${Y(v)+3}" text-anchor="end">${fmt(v)}</text>`).join("")}
+    <path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    ${pts.map((p,i)=>`<circle cx="${X(xs[i]).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="2.6" fill="currentColor"><title>${dd(p.d)}: ${fmt(p.v)} ${unid}</title></circle>`).join("")}
+    <text class="ax" x="${L}" y="${H-5}">${dd(pts[0].d)}</text><text class="ax" x="${W-R}" y="${H-5}" text-anchor="end">${dd(pts[pts.length-1].d)}</text></svg></figure>`;
+}
+function renderGraf(l){
+  const o=l.slice().sort((a,b)=>a.data.localeCompare(b.data)||(a.km||0)-(b.km||0));
+  const preco=o.filter(f=>f.litros>0&&f.total>0).map(f=>({d:f.data,v:pagoF(f)/f.litros}));
+  /* consumo entre dois abastecimentos seguidos com km, contando os litros do segundo (depósito cheio) */
+  const ck=o.filter(f=>f.km).sort((a,b)=>a.km-b.km),cons=[];
+  for(let i=1;i<ck.length;i++){const km=ck[i].km-ck[i-1].km;if(km>20&&ck[i].cheio!==false&&ck[i-1].cheio!==false){const v=ck[i].litros/km*100;if(v>1&&v<40)cons.push({d:ck[i].data,v})}}
+  $("graf").innerHTML=grafico("Preço pago por litro",preco,v=>v.toFixed(3).replace(".",","),"€/L")+grafico("Consumo",cons,v=>v.toFixed(1).replace(".",","),"L/100 km");
+}
+/* ---------- Exportar para Excel (CSV com ";" e vírgula decimal, como o Excel em português espera) ---------- */
+function exportar(){
+  const l=fills.filter(f=>!f.pendente).sort((a,b)=>a.data.localeCompare(b.data)||(a.km||0)-(b.km||0));
+  if(!l.length){alert("Ainda não há abastecimentos para exportar.");return}
+  const n=(v,d)=>v==null||v===""||!isFinite(v)?"":(+v).toFixed(d).replace(".",","),q=t=>{t=String(t??"");return /[;"\n]/.test(t)?`"${t.replace(/"/g,'""')}"`:t};
+  const cab=["Data","Carro","Matrícula","Combustível","Marca","Posto","Km","Litros","Preço por litro (€)","Desconto no talão (€)","Saldo usado (€)","Total pago (€)","Depósito cheio","Preço esperado com cartões (€/L)","Nota"];
+  const linhas=l.map(f=>{const p=(A.data?.perfis||[]).find(x=>x.id===f.perfil)||{},e=okEsp(f.esperado)?f.esperado:null;
+    return[f.data.split("-").reverse().join("/"),p.nome||"",p.matricula||"",FN[f.combustivel]||"",f.posto?.marca||"",f.posto?.nome||"",f.km||"",n(f.litros,2),n(f.precoLitro,3),n(f.desconto,2),n(f.saldoUsado,2),n(f.total,2),f.cheio===false?"não":"sim",e?n(e.precoComDesc,3):"",f.nota||""].map(q).join(";")});
+  const blob=new Blob(["\ufeff"+[cab.join(";"),...linhas].join("\r\n")],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`abastecimentos-${new Date().toISOString().slice(0,10)}.csv`;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
 }
 /* Guarda no perfil as médias (para a lista de postos usar sem ler o histórico) */
 async function guardarMedias(s){
@@ -767,7 +836,11 @@ $("iData").value=hoje();
 let started=false;
 A.on(a=>{if(!a.loaded)return;$("loading").hidden=true;const on=!!a.user;$("in").hidden=!on;$("out").hidden=on;if(!on||!a.data)return;
   if(window.Discounts&&!Discounts.data)Discounts.load().then(validar);
-  if(!started){started=true;carregar()}else render()});
+  if(!started){started=true;carregar();mostrarCodigo()}else render()});
+/* Código pessoal das faturas por email (ponto 29): só é preciso quando o email não chega confirmado pelo Gmail */
+async function mostrarCodigo(){const c=await A.invoiceCode?.().catch(()=>null);if(!c)return;const p=$("mailtip"),a=p.querySelector("a");
+  a.href=a.href.replace("subject=Fatura","subject="+encodeURIComponent("Fatura #"+c));
+  p.insertAdjacentHTML("beforeend",` O seu código: <b>#${esc(c)}</b>. Escreva-o no assunto (por exemplo, <i>Fatura #${esc(c)}</i>): assim nenhum email com o seu endereço falsificado entra na sua conta.`)}
 </script>
 <script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>

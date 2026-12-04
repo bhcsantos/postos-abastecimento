@@ -89,6 +89,11 @@ service cloud.firestore {
       allow read, delete: if isAdmin();
     }
 
+    // Código pessoal para as faturas enviadas por email (ex.: "#K7Q2"): criado pelo servidor; só o próprio lê ou apaga.
+    match /codigos/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+    }
+
     match /admins/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
     }

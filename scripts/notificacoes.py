@@ -178,6 +178,25 @@ def eur(v):
     return f"{v:.3f}".replace(".", ",") + " €"
 
 
+# Código pessoal para as faturas por email (ponto 29): 4 caracteres sem os que se confundem (0/O, 1/I/L).
+# Só é pedido quando não é possível confirmar que o email veio mesmo do endereço da conta (ver faturas_email.py).
+LETRAS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
+
+def criar_codigos(db, users):
+    import secrets
+    existentes = {d.id: (d.to_dict() or {}).get("codigo") for d in db.collection("codigos").stream()}
+    usados = set(existentes.values())
+    for uid in users:
+        if existentes.get(uid):
+            continue
+        c = "".join(secrets.choice(LETRAS) for _ in range(4))
+        while c in usados:
+            c = "".join(secrets.choice(LETRAS) for _ in range(4))
+        usados.add(c)
+        db.collection("codigos").document(uid).set({"codigo": c})
+        print(f"Código das faturas criado para {uid}")
+
+
 def main():
     sa_txt = os.environ.get("FIREBASE_SERVICE_ACCOUNT")
     if not sa_txt:
@@ -205,6 +224,7 @@ def main():
         return emails[uid]
 
     users = {d.id: d.to_dict() for d in db.collection("users").stream()}
+    criar_codigos(db, users)
     sistema = db.collection("sistema").document("notificacoes")
     sis = (sistema.get().to_dict() or {})
 

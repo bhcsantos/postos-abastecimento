@@ -334,6 +334,17 @@ def eur(v, d=2):
     return f"{v:.{d}f}".replace(".", ",") + " €"
 
 
+def remetente_confirmado(msg, remetente):
+    """O Gmail confirma o remetente (DMARC) no primeiro cabeçalho Authentication-Results, que é o dele.
+    Um email com o remetente falsificado não passa: aí só é aceite com o código pessoal da conta."""
+    ar = (msg.get_all("Authentication-Results") or [""])[0]
+    if not ar.strip().lower().startswith("mx.google.com"):
+        return False
+    dominio = remetente.rsplit("@", 1)[-1].lower()
+    m = re.search(r"dmarc=(\w+)[^;]*header\.from=([\w.-]+)", ar, re.I)
+    return bool(m and m.group(1).lower() == "pass" and m.group(2).lower() == dominio)
+
+
 def main():
     sa_txt, user, pw = os.environ.get("FIREBASE_SERVICE_ACCOUNT"), os.environ.get("GMAIL_USER"), os.environ.get("GMAIL_APP_PASSWORD")
     if not (sa_txt and user and pw):
@@ -376,6 +387,16 @@ def main():
             if not DRY: im.store(num, "+X-GM-LABELS", "\\Trash")
             continue
         corpo, anexos = corpo_e_anexos(msg)
+        if not remetente_confirmado(msg, remetente):
+            cod = (db.collection("codigos").document(u.uid).get().to_dict() or {}).get("codigo")
+            if not cod or not re.search(r"#?\b" + re.escape(cod) + r"\b", f"{assunto}\n{corpo}", re.I):
+                print(f"Remetente não confirmado e sem código: {remetente}")
+                responder(remetente, "Fatura não registada: falta o seu código",
+                          f"Recebemos o email \"{assunto}\" com o seu endereço, mas não foi possível confirmar que foi enviado por si.\n"
+                          f"Por segurança, reencaminhe-o de novo com o seu código pessoal no assunto (por exemplo, \"Fatura #XXXX\"). "
+                          f"O código está na página Abastecimentos, na caixa \"Ou por email\".\nSe não foi você, pode ignorar esta mensagem.")
+                if not DRY: im.store(num, "+X-GM-LABELS", "\\Trash")
+                continue
         texto = ""
         for tipo, dados in anexos:
             t = texto_pdf(dados) if tipo == "pdf" else ""

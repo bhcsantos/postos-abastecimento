@@ -137,9 +137,16 @@ const A = {
     if (mine) for (const d of mine.docs) await deleteDoc(d.ref).catch(() => {});
     const ab = await getDocs(collection(db, "users", u.uid, "abastecimentos")).catch(() => null);
     if (ab) for (const d of ab.docs) await deleteDoc(d.ref).catch(() => {});
+    await deleteDoc(doc(db, "codigos", u.uid)).catch(() => {});
     await deleteDoc(doc(db, "users", u.uid));
     await deleteUser(u);
     ["pp-descontos", "route-v1"].forEach(k => { try { localStorage.removeItem(k) } catch (e) {} });
+  },
+  /* Código pessoal das faturas por email (criado pelo servidor até 15 minutos depois de criar a conta) */
+  async invoiceCode() {
+    if (!this.user) return null;
+    const s = await getDoc(doc(db, "codigos", this.user.uid)).catch(() => null);
+    return s && s.exists() ? s.data().codigo || null : null;
   },
   async exportData() {
     const u = this.user; if (!u) return null;

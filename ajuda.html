@@ -186,6 +186,7 @@ a{color:var(--accent)}
 <tr><td><b>Na bomba</b> (vermelho)</td><td>O preço afixado no posto, comunicado à DGEG.</td></tr>
 <tr><td><b>Paga</b></td><td>O que paga no momento, já com os descontos imediatos dos seus cartões.</td></tr>
 <tr><td><b>Custo real</b> (verde)</td><td>O que lhe custa de facto, descontando também o saldo que recebe para usar mais tarde (My Repsol, Gow, Cartão Continente, Pingo Doce, Via Verde…).</td></tr></table>
+<p>No topo da lista, <b>🏆 Melhor possível aqui, com todos os cartões</b> mostra o posto e o preço mais baixo que se consegue hoje na zona visível do mapa, como se tivesse todos os cartões e programas (respeitando os que não se juntam). Toque em <span class="ui">Como?</span> para ver de que cartões precisa, acrescentá-los aos seus com um toque e ver como funciona cada desconto.</p>
 <p>Abaixo de cada posto, <span class="ui">Como obter este desconto</span> explica o que precisa (cartões, app, dias), como usar e os limites, com a ligação à campanha.</p>
 <p>Com um carro na conta aparece também o custo de <b>um abastecimento</b> (encher o depósito, a sua média, ou a quantidade habitual) e, com a localização, o custo <b>contando a viagem</b>.</p>
 </section>
@@ -248,7 +249,7 @@ a{color:var(--accent)}
 <section class="card" id="abastecimentos"><h2>🧾 Os meus abastecimentos</h2>
 <p>Em <a href="abastecimentos.html">Os meus abastecimentos</a> (botão 🧾 no topo, com sessão iniciada):</p>
 <h3>Registar</h3>
-<ul><li><span class="ui">📷 Fotografar</span> o talão e o conta-quilómetros, ou <span class="ui">📁 Escolher ficheiro</span> (foto guardada ou <b>PDF</b> da fatura). No computador pode <b>arrastar</b> ou <b>colar</b> a imagem. Fotografe o talão inteiro, direito e com boa luz; não faz mal aparecer o volante ou a mesa à volta, porque o site recorta o papel antes de ler.</li>
+<ul><li><span class="ui">📷 Fotografar</span> o talão e o conta-quilómetros, ou <span class="ui">📁 Escolher ficheiro</span> (foto guardada ou <b>PDF</b> da fatura). No computador pode <b>arrastar</b> ou <b>colar</b> a imagem. Fotografe o talão inteiro, direito e com boa luz; não faz mal aparecer o volante ou a mesa à volta, porque o site recorta o papel antes de ler. Se o <b>código QR</b> da fatura aparecer na foto, o site lê-o também e usa a data e o total que lá estão, para apanhar números mal lidos.</li>
 <li>O site lê litros, preço por litro, total, desconto, saldo usado, data, combustível, marca e os km, e preenche o formulário. O <b>saldo usado</b> é o saldo de um cartão ou app gasto nesse abastecimento (ex.: "Desc. My Repsol" no talão): fica à parte do desconto, porque foi ganho em abastecimentos anteriores e conta como dinheiro pago. As imagens são lidas no seu dispositivo e <b>nunca são enviadas nem guardadas</b>.</li>
 <li>O <b>posto</b> é escolhido sozinho a partir da marca, do nome, da morada e do código postal escritos no talão. Se não for possível, escolha-o com <span class="ui">📍 Postos perto de mim</span> ou procurando pelo nome. Escolha também o <b>carro</b> (se tiver mais de um).</li>
 <li><b>Vários abastecimentos no mesmo talão</b> (ex.: gasolina 98 e 95, ou dois carros): o site mostra-os todos, com o desconto de cada um e o saldo usado repartido. Escolha qual registar; com <span class="ui">Registar também os outros</span>, depois de gravar fica preenchido o seguinte (mesma data e posto): confirme o carro e os km de cada um. Numa fatura enviada por email é criado um abastecimento pendente para cada. Se uma linha não se conseguir ler (ex.: reflexo na foto), o site confere as contas com o total do talão e avisa quanto falta: registe esse à mão ou tire outra foto.</li>
@@ -260,7 +261,7 @@ a{color:var(--accent)}
 <ul><li>Se litros × preço − desconto − saldo usado dá o total; se os km fazem sentido face ao último registo.</li>
 <li>Se <b>pagou o preço certo</b> com os seus cartões (preço desse posto nesse dia), e quanto saldo vai receber.</li></ul>
 <h3>Resumo</h3>
-<p>Por carro e período: <b>poupança</b> com os cartões e face ao preço habitual da zona, abastecimentos, litros, gasto, preço médio, média e quantidade habitual, <b>consumo</b> (L/100 km), custo por 100 km e gasto por mês. Em "Custo de um abastecimento" escolhe que quantidade a lista de postos usa.</p>
+<p>Por carro e período: <b>poupança</b> com os cartões e face ao preço habitual da zona, abastecimentos, litros, gasto, preço médio, média e quantidade habitual, <b>consumo</b> (L/100 km), custo por 100 km e gasto por mês, com gráficos do <b>preço pago por litro</b> e do <b>consumo</b> ao longo do tempo. No Histórico, <span class="ui">⬇ Exportar (Excel)</span> descarrega todos os abastecimentos num ficheiro que abre no Excel, Numbers ou Google Sheets. Em "Custo de um abastecimento" escolhe que quantidade a lista de postos usa.</p>
 <h3>Talão que não foi lido</h3>
 <p>Pode escolher <span class="ui">Enviar ao programador</span> para melhorar a leitura desse tipo de talão. Atenção: tudo o que estiver no ficheiro fica visível para o programador, que o pode analisar com a ajuda de um assistente de IA (Claude, da Anthropic); o ficheiro é apagado depois de usado.</p>
 </section>
@@ -268,6 +269,7 @@ a{color:var(--accent)}
 <section class="card" id="email"><h2>📧 Faturas por email</h2>
 <ol><li>Reencaminhe a fatura para <b>bhcsantos+postos@gmail.com</b> a partir do email da sua conta.</li>
 <li>No texto, escreva os km (ex.: <i>km 123456</i>) e, se tiver mais de um carro, a matrícula ou o nome do carro.</li>
+<li>No assunto, escreva o seu <b>código pessoal</b> (ex.: <i>Fatura #K7Q2</i>), que aparece na página Abastecimentos, na caixa "Ou por email". Só é obrigatório quando o seu email não consegue provar que foi enviado por si (alguns serviços de email): assim ninguém consegue criar abastecimentos na sua conta falsificando o seu endereço.</li>
 <li>Pouco depois recebe uma resposta com o que foi lido e o abastecimento aparece na app <b>por confirmar</b>, com avisos se algo não parecer certo (ex.: km abaixo do último registo).</li>
 <li>Abra a app e toque em <span class="ui">✓ Está certo, confirmar</span> ou <span class="ui">Corrigir</span>. Os abastecimentos por confirmar não contam para as médias.</li></ol>
 </section>
