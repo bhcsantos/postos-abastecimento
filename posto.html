@@ -35,6 +35,8 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
 .brand{font-family:var(--display);font-weight:700;font-size:.95rem;color:#fff;border-radius:6px;padding:6px 10px;letter-spacing:.04em;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}
+.brand.blogo{background:none;color:var(--muted);padding:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.7rem}
+.brand.blogo img{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:12px;padding:4px;box-sizing:border-box;border:1px solid var(--line)}
 h1{font-family:var(--display);font-size:2.1rem;line-height:1.05;margin:0;overflow-wrap:anywhere;text-wrap:balance}
 .addr{color:var(--muted);margin:4px 0 0}
 .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -128,6 +130,12 @@ const FUEL_ID={"Gasóleo simples":2101,"Gasóleo especial":2105,"Gasóleo colori
 const DISTRITOS={"Aveiro":1,"Beja":2,"Braga":3,"Bragança":4,"Castelo Branco":5,"Coimbra":6,"Évora":7,"Faro":8,"Guarda":9,"Leiria":10,"Lisboa":11,"Portalegre":12,"Porto":13,"Santarém":14,"Setúbal":15,"Viana do Castelo":16,"Vila Real":17,"Viseu":18};
 const BRAND_COLORS={"GALP":"#e2591d","BP":"#0b8a3a","REPSOL":"#c99a00","PRIO":"#2f6db5","CEPSA":"#b8202e","MOEVE":"#00857c","SHELL":"#d8a400","AUCHAN":"#d6001c","REDE ENERGIA":"#6a4fb3","INTERMARCHÉ":"#c4161c","ALVES BANDEIRA":"#1b3f8b","FREITAS":"#7a3e9d","PINGO DOCE":"#4c8c2b","OZ Energia":"#0098c7","Genérico":"#6f7b8a"};
 const PALETTE=["#8a5a2b","#2b7a8a","#8a2b6e","#5a8a2b","#3d4f9e","#9e6a3d","#3d9e7f","#9e3d4f"];
+/* Logótipos das marcas (ícones dos sites oficiais, em icons/marcas): só para identificar o posto */
+const BRAND_LOGO={"GALP":"galp","REPSOL":"repsol","BP":"bp","CEPSA":"moeve","MOEVE":"moeve","SHELL":"shell","PRIO":"prio","PINGO DOCE":"pingodoce","AUCHAN":"auchan","LECLERC":"leclerc","E.LECLERC":"leclerc","PETROPRIX":"petroprix","Q8":"q8","ESSO":"esso","ALVES BANDEIRA":"alvesbandeira","RECHEIO":"recheio"};
+const logoOf=b=>BRAND_LOGO[String(b||"").trim().toUpperCase()]||null;
+function brandBadge(b,cls=""){const l=logoOf(b),n=String(b||"Sem marca").trim();
+  return l?`<span class="brand blogo ${cls}" title="${esc(n)}"><img src="icons/marcas/${l}.png" alt="${esc(n)}" width="34" height="34" loading="lazy"><span class="bn">${esc(n)}</span></span>`
+    :`<span class="brand ${cls}" style="background:${colorOf(n)}" title="${esc(n)}">${esc(n)}</span>`}
 function colorOf(b){if(BRAND_COLORS[b])return BRAND_COLORS[b];let h=0;for(const c of b)h=(h*31+c.charCodeAt(0))|0;return PALETTE[Math.abs(h)%PALETTE.length]}
 
 /* Identificação dos combustíveis: forma da norma EN 16942 (círculo = gasolina, quadrado = gasóleo, losango = gás) e a cor habitual em Portugal (verde = gasolina, preto = gasóleo) */
@@ -218,7 +226,7 @@ async function main(){
     <p id="pstat" style="margin:0;font-size:.8rem;color:var(--muted)"${pstat?"":" hidden"}>${esc(pstat)}</p>
     ${(()=>{const last=fuels.map(c=>String(c.date||"")).sort().pop()||"";return last&&Date.now()-new Date(last.replace(" ","T"))>10*864e5?`<p style="margin:0;padding:8px 12px;border-radius:8px;background:#fff4e5;color:#8a4500;font-size:.88rem">⚠ Este posto não atualiza os preços na DGEG desde ${esc(last.slice(0,10).split("-").reverse().join("/"))}. Por isso a DGEG deixou de o mostrar na pesquisa. ${fuels.some(c=>c.visto)?"Os preços marcados com 🧾 vêm de talões recentes de utilizadores; os outros podem já não ser os do posto. Confirme no local.":"Os preços abaixo podem já não ser os do posto: confirme no local."}</p>`:""})()}
     <div class="head">
-      <span class="brand" style="background:${colorOf(p.Marca||"")}" title="${esc(p.Marca)}">${esc(p.Marca||"Sem marca")}</span>
+      ${brandBadge(p.Marca)}
       <div>
         <h1>${esc(p.Nome)}</h1>
         <p class="addr">${esc(m.Morada)} · ${esc(m.CodPostal)} ${esc(m.Localidade)}${m.Municipio?" · concelho de "+esc(m.Municipio):""}${m.Distrito?" · distrito de "+esc(m.Distrito):""}</p>

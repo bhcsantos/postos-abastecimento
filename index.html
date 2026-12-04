@@ -129,6 +129,9 @@ dialog.dlg::backdrop{background:rgba(10,16,26,.55)}
 .item.on{border-color:var(--sel);box-shadow:inset 3px 0 0 var(--sel)}
 .st{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;align-items:center;background:transparent;border:0;padding:11px 12px 6px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
 .brand{font-family:var(--display);font-weight:700;font-size:.78rem;color:#fff;border-radius:4px;padding:3px 6px;min-width:56px;max-width:96px;text-align:center;letter-spacing:.04em;align-self:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brand.blogo{background:none;color:var(--muted);padding:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.62rem;letter-spacing:.02em}
+.brand.blogo img{width:40px;height:40px;object-fit:contain;background:#fff;border-radius:9px;padding:3px;box-sizing:border-box;border:1px solid var(--line)}
+.brand.blogo .bn{max-width:64px;overflow:hidden;text-overflow:ellipsis}
 .st h3{margin:0;font-size:1rem;font-weight:600;overflow-wrap:anywhere}
 .addr{color:var(--muted);font-size:.84rem;display:block;overflow-wrap:anywhere}
 .dist{color:var(--accent);font-weight:600}
@@ -296,6 +299,12 @@ const BRAND_ALIAS={"CEPSA":"MOEVE"};
 const brandOf=b=>{b=String(b||"").trim();return BRAND_ALIAS[b.toUpperCase()]||b||"Sem marca"};
 const BRAND_COLORS={"GALP":"#e2591d","BP":"#0b8a3a","REPSOL":"#c99a00","PRIO":"#2f6db5","CEPSA":"#b8202e","MOEVE":"#00857c","SHELL":"#d8a400","AUCHAN":"#d6001c","REDE ENERGIA":"#6a4fb3","INTERMARCHÉ":"#c4161c","ALVES BANDEIRA":"#1b3f8b","FREITAS":"#7a3e9d","PINGO DOCE":"#4c8c2b","OZ Energia":"#0098c7","Genérico":"#6f7b8a"};
 const PALETTE=["#8a5a2b","#2b7a8a","#8a2b6e","#5a8a2b","#3d4f9e","#9e6a3d","#3d9e7f","#9e3d4f"];
+/* Logótipos das marcas (ícones dos sites oficiais, em icons/marcas): só para identificar o posto */
+const BRAND_LOGO={"GALP":"galp","REPSOL":"repsol","BP":"bp","CEPSA":"moeve","MOEVE":"moeve","SHELL":"shell","PRIO":"prio","PINGO DOCE":"pingodoce","AUCHAN":"auchan","LECLERC":"leclerc","E.LECLERC":"leclerc","PETROPRIX":"petroprix","Q8":"q8","ESSO":"esso","ALVES BANDEIRA":"alvesbandeira","RECHEIO":"recheio"};
+const logoOf=b=>BRAND_LOGO[String(b||"").trim().toUpperCase()]||null;
+function brandBadge(b,cls=""){const l=logoOf(b),n=String(b||"Sem marca").trim();
+  return l?`<span class="brand blogo ${cls}" title="${esc(n)}"><img src="icons/marcas/${l}.png" alt="${esc(n)}" width="34" height="34" loading="lazy"><span class="bn">${esc(n)}</span></span>`
+    :`<span class="brand ${cls}" style="background:${colorOf(n)}" title="${esc(n)}">${esc(n)}</span>`}
 function colorOf(b){if(BRAND_COLORS[b])return BRAND_COLORS[b];let h=0;for(const c of b)h=(h*31+c.charCodeAt(0))|0;return PALETTE[Math.abs(h)%PALETTE.length]}
 const nice=b=>b.length<=4?b:b.charAt(0)+b.slice(1).toLowerCase();
 const eur=v=>v.toFixed(3).replace(".",",")+" €";
@@ -524,7 +533,7 @@ function renderList(){
   $("items").innerHTML=vis.length?vis.slice(0,shown).map(s=>{
     const dc=D.get(s.id), velho=dc.velho, diff=dc.efetivo-best, on=isSel(s.id), has=dc.regras.length>0;
     return `<div class="item${on?" on":""}"><button type="button" class="st" data-id="${s.id}" aria-pressed="${on}">
-      <span class="brand" style="background:${colorOf(s.b)}" title="${esc(s.b)}">${esc(s.b)}</span>
+      ${brandBadge(s.b)}
       <span><h3>${esc(s.n)}</h3><span class="addr">${me?`<span class="dist">${km(distKm(me,s))}</span> · `:""}${esc(s.a)} · ${esc(s.cp)}${s.loc?" · "+esc(s.loc):""}</span>${(()=>{const lb=litrosBase();if(!lb)return"";const ct=CT.get(s.id),c=consumoBase(),e2=v=>v.toFixed(2).replace(".",",")+" €";
         return `<span class="fill">${lb.t==="atestar"?`Atestar ${lb.l} L`:`Abastecimento ${lb.t} (${String(Math.round(lb.l*10)/10).replace(".",",")} L)`}: <strong>${e2(dc.final*lb.l)}</strong>${ct?` · com a viagem (${String((Math.round(ct.via*10)/10)).replace(".",",")} km ida e volta, ${e2(ct.cv)}): <strong>${e2(ct.total)}</strong>${!velho&&Math.abs(ct.total-bestT)<0.005&&vis.length>1?' <span class="tbest">✓ o mais barato contando a viagem</span>':""}`:c?` · ${e2(dc.final*c/100)} por 100 km`:""}</span>`})()}${has?`<span class="disc">${Discounts.describe(dc)}</span>`:""}${s.visto&&!velho?`<span class="visto">🧾 Preço de um talão de ${esc(fmtD(s.visto))}: a DGEG não tem preço atualizado deste posto${s.dgegD?` desde ${esc(fmtD(s.dgegD))}`:""}. Confirme no local.</span>`:""}${velho?`<span class="stale">⚠ Preço de ${esc(fmtD(s.d))}: o posto não atualiza o preço na DGEG há mais de 10 dias, por isso a DGEG deixou de o mostrar. Confirme no local.</span>`:""}</span>
       ${has?`<span class="price ps${!velho&&diff<0.0005?" best":""}">
