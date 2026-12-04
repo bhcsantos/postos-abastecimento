@@ -62,6 +62,7 @@ h1 span{color:var(--accent)}
 @media (prefers-color-scheme:dark){.stale{color:#f0a35a}}
 .visto{display:block;font-size:.78rem;color:var(--muted);margin-top:3px}
 .disc{display:block;font-size:.8rem;color:var(--good);margin-top:3px}
+.erse{margin:0 0 8px;font-size:.8rem;color:var(--muted)}.erse a{color:inherit}
 .perf{margin:0 0 8px;padding:7px 10px;border:1px dashed var(--good);border-radius:10px;font-size:.85rem}
 .perf>summary{cursor:pointer;list-style:none;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
 .perf>summary::-webkit-details-marker{display:none}
@@ -241,6 +242,7 @@ dialog.dlg::backdrop{background:rgba(10,16,26,.55)}
       <div class="sortdd" id="sortrow" hidden></div>
       <div class="count" id="count"></div>
       <div id="perfeito" class="perf" hidden></div>
+      <div id="erse" class="erse" hidden></div>
       <div id="items" class="list"></div>
     </div>
   </div>
@@ -536,11 +538,23 @@ function renderList(){
       <div class="gm"><a class="enter" href="posto.html?id=${s.id}">Entrar no posto →</a><button type="button" class="favbtn${window.Account?.isFav("fuel",s.id)?" on":""}" data-fav="${s.id}">${window.Account?.isFav("fuel",s.id)?"★ Favorito":"☆ Favorito"}</button><a href="${gmView(s)}" target="_blank" rel="noopener" class="gmview">Ver no Google Maps ↗</a><a href="${gmGo(s)}" target="_blank" rel="noopener">Navegar até aqui ↗</a></div></div>`}).join("")
     +(vis.length>shown?`<button type="button" class="more" id="more">Mostrar mais ${Math.min(50,vis.length-shown)} de ${vis.length-shown} postos</button>`:"")
     :`<div class="empty">${data.length?"Não há postos com estes filtros nesta zona do mapa. Afaste o mapa, retire uma marca ou mude a pesquisa.":`A DGEG não respondeu a tempo. <button type="button" class="more" onclick="load(true)">Tentar de novo</button>`}</div>`;
-  renderPerfeito(vis,D);
+  renderPerfeito(vis,D);renderErse(vis,D);
   document.querySelectorAll(".st").forEach(el=>{const s=data.find(x=>x.id===+el.dataset.id);el.onclick=()=>toggle(s)});
   document.querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>{const s=data.find(x=>x.id===+b.dataset.fav);if(!s)return;if(!window.Account){location.href="conta.html";return}Account.toggleFav({k:"fuel",id:s.id,t:s.n,sub:[s.b,s.a,s.loc].filter(Boolean).join(" · "),lat:s.lat,lng:s.lon})});
   if($("more"))$("more").onclick=()=>{shown+=50;renderList()};
   renderTray();
+}
+/* Preço Eficiente da ERSE (referência semanal da gasolina 95 simples e do gasóleo simples) */
+let ERSE;const erseP=fetchT("data/erse.json",{},8000,1).then(r=>r.ok?r.json():null).then(j=>{const h=new Date().toISOString().slice(0,10),l=j?.semanas||[];ERSE=l.find(s=>s.de<=h&&h<=s.ate)||l[0]||null}).catch(()=>{ERSE=null});
+function renderErse(vis,D){
+  const box=$("erse"),ref={3201:ERSE?.gasolina95,2101:ERSE?.gasoleo};
+  const f=fuelIds.find(x=>ref[x]);
+  if(ERSE===undefined){erseP.then(()=>renderErse(vis,D));return}
+  if(!f){box.hidden=true;return}
+  const pr=vis.map(s=>{const o=s.o||{[fuelId]:s.price},v=o[f],velho=!!(s.ov?s.ov[f]:s.velho);return v&&!velho?v:null}).filter(Boolean),r=ref[f],dd=x=>x.split("-").reverse().slice(0,2).join("/");
+  const min=pr.length?Math.min(...pr):null,med=pr.length?pr.slice().sort((a,b)=>a-b)[Math.floor(pr.length/2)]:null,c=v=>{const d=(v-r)*100;return Math.abs(d)<0.05?"igual à referência":`${Math.abs(d).toFixed(1).replace(".",",")} cênt. ${d>0?"acima":"abaixo"}`};
+  box.hidden=false;
+  box.innerHTML=`📊 <a href="${esc(ERSE.fonte)}" target="_blank" rel="noopener" title="Referência semanal calculada pela ERSE (cotações internacionais, custos e impostos). Não é um preço máximo nem recomendado.">Preço Eficiente da ERSE</a> para ${esc(FUEL_NAME[f]).toLowerCase()} (${dd(ERSE.de)} a ${dd(ERSE.ate)}): <b>${eur(r)}</b>${min?` · nesta zona, na bomba, o mais barato está ${c(min)} e o preço do meio ${c(med)}`:""}.`;
 }
 /* Linha "preço perfeito": nos postos visíveis no mapa, o melhor preço possível hoje como se tivesse todos os cartões */
 function renderPerfeito(vis,D){

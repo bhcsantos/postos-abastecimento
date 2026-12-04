@@ -184,7 +184,9 @@ async function refreshPosto(){
 }
 
 /* Preços vistos nos talões dos utilizadores: usados quando a DGEG não tem o preço atualizado (talão 3+ dias mais recente, até 7 dias) */
-let VIST=null;
+let VIST=null,ERSE=null;
+/* Preço Eficiente da ERSE (referência semanal): a semana que inclui hoje, ou a mais recente */
+const erseP=fetch("data/erse.json").then(r=>r.ok?r.json():null).then(j=>{const h=new Date().toISOString().slice(0,10),l=j?.semanas||[];ERSE=l.find(s=>s.de<=h&&h<=s.ate)||l[0]||null}).catch(()=>{});
 const vistosP=fetch("data/precos-vistos.json").then(r=>r.ok?r.json():{postos:{}}).then(j=>{VIST=j.postos||{}}).catch(()=>{VIST={}});
 const diaMs=x=>Date.parse(String(x).slice(0,10)+"T12:00:00Z");
 let P=null; // ficha já obtida: ao mudar os cartões, volta a desenhar sem pedir de novo à DGEG
@@ -197,7 +199,7 @@ async function main(){
     else try{[P]=await Promise.all([getPosto(),dl]);PT=Date.now();savePosto()}
   catch(e){$("content").innerHTML=`<p class="err">A DGEG não respondeu a tempo e não foi possível obter a ficha deste posto. <button type="button" class="btn" onclick="location.reload()">Tentar de novo</button></p>`;return}
   }
-  await Promise.race([vistosP,new Promise(r=>setTimeout(r,3000))]);
+  await Promise.race([Promise.all([vistosP,erseP]),new Promise(r=>setTimeout(r,3000))]);
   const p=P;
   const m=p.Morada||{}, lat=+m.Latitude, lon=+m.Longitude;
   document.title=`${p.Nome} · Postos de Abastecimento`;
@@ -243,6 +245,10 @@ async function main(){
         <tbody>${fuels.map((c,i)=>`<tr><td data-l="Combustível"><span style="display:inline-flex;align-items:center;gap:8px">${fuelBadge(c.name,26)}${esc(c.name)}</span></td><td data-l="Preço por litro" class="num price">${eur(c.price)}</td><td data-l="Com os seus descontos" class="num">${(()=>{const a=Discounts.apply(p.Marca,c.name,c.price,id);return a.regras.length?`${eur(a.final)}<small class="mut cheaper">${Discounts.resumo(a)}${a.saldo?` · custo real ${eur(a.efetivo)}`:""}</small>`:`<span class="skel">—</span>`})()}</td><td data-l="Média no concelho" class="num" id="avg${i}"><span class="skel">…</span></td><td data-l="Posição no concelho" class="num" id="rank${i}"><span class="skel">…</span></td><td data-l="Atualizado">${c.visto?`🧾 Talão de ${esc(c.visto.split("-").reverse().join("/"))}<small class="mut" style="display:block">DGEG: ${eur(c.dgeg)} a ${fmtDate(c.dgegDate)}</small>`:fmtDate(c.date)}</td></tr>`).join("")
           || `<tr><td colspan="6">Este posto não tem preços publicados.</td></tr>`}</tbody>
       </table></div>
+      ${(()=>{if(!ERSE)return"";const dd=x=>x.split("-").reverse().slice(0,2).join("/");
+        const l=[[3201,ERSE.gasolina95,"gasolina 95 simples"],[2101,ERSE.gasoleo,"gasóleo simples"]].map(([n,ref,t])=>{const c=fuels.find(x=>FUEL_ID[x.name]===n);if(!c)return"";const d=(c.price-ref)*100;
+          return `${t}: referência ${eur(ref)}, este posto <b class="${d>0.05?"dearer":"cheaper"}">${Math.abs(d)<0.05?"igual":(d>0?"+":"−")+Math.abs(d).toFixed(1).replace(".",",")+" cênt."}</b>`}).filter(Boolean);
+        return l.length?`<p class="mut" style="margin:10px 0 0">📊 <a href="${esc(ERSE.fonte)}" target="_blank" rel="noopener">Preço Eficiente da ERSE</a> (semana de ${dd(ERSE.de)} a ${dd(ERSE.ate)}), no preço da bomba: ${l.join(" · ")}.<br>É uma referência calculada pela ERSE com as cotações internacionais, os custos e os impostos; não é um preço máximo nem recomendado.</p>`:""})()}
       ${(()=>{
         /* O seu desconto, explicado por combustível (os que têm as mesmas regras ficam juntos) */
         const g=new Map();fuels.forEach(c=>{const a=Discounts.apply(p.Marca,c.name,c.price,id);if(!a.regras.length)return;const k=a.regras.map(r=>r.id).join();if(!g.has(k))g.set(k,{a,names:[]});g.get(k).names.push(c.name)});
