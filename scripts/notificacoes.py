@@ -276,7 +276,7 @@ def main():
         prev = json.load(open(os.path.join(ROOT, "data", "previsao.json"), encoding="utf-8"))
     except Exception:
         prev = None
-    if prev and prev.get("semanaInicio") and sis.get("previsaoEnviada") != prev["semanaInicio"]:
+    if prev and prev.get("semanaInicio") and not prev.get("provisoria") and sis.get("previsaoEnviada") != prev["semanaInicio"]:
         hoje = (agora() + timedelta(hours=1)).strftime("%Y-%m-%d")
         if hoje < prev["semanaInicio"]:
             def txt(x): return "sem alteração" if abs(x) < 0.0005 else (f"desce {abs(x)*100:.1f}".replace(".", ",") if x < 0 else f"sobe {x*100:.1f}".replace(".", ",")) + " cênt./l"

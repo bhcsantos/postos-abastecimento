@@ -39,7 +39,7 @@
       box.innerHTML=`<div class="pv-txt"><strong>${antes?"Próxima semana":"Esta semana"} (${dm(d.semanaInicio)} a ${dm(d.semanaFim)})</strong>
           <span class="pv-vals">${linha("gasoleo","Gasóleo")}${linha("gasolina","Gasolina")}</span>
           ${conselho?`<span class="pv-cons">${esc(conselho)}</span>`:""}
-          <span class="pv-src">Estimativa do setor, não oficial${d.obtido?` · atualizada ${quando(d.obtido)}`:""} · <a href="${esc(d.url)}" target="_blank" rel="noopener">fonte ↗</a>${durante?" · a próxima previsão sai na sexta-feira":""}</span></div>
+          <span class="pv-src">${d.provisoria?`Estimativa provisória calculada pelo site com os preços de referência da ENSE (${d.dias} de 5 dias); a do setor sai na sexta-feira`:"Estimativa do setor, não oficial"}${d.obtido?` · atualizada ${quando(d.obtido)}`:""} · <a href="${esc(d.url)}" target="_blank" rel="noopener">fonte ↗</a>${durante?" · a próxima previsão sai na sexta-feira":""}</span></div>
         <button type="button" class="pv-x" aria-label="Encolher o aviso" title="Encolher (pode voltar a abrir)">✕</button>`;
       box.hidden=false;
       box.querySelector(".pv-x").onclick=()=>{store.set("prev-fechado",chave);this.justClosed=true;this.render();box.querySelector(".pv-open")?.focus()};
