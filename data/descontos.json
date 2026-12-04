@@ -6651,33 +6651,6 @@
    "fim": "2026-11-30"
   },
   {
-   "id": "mbway-bp-5",
-   "titulo": "MB WAY UP! — cashback na bp (5%)",
-   "marcas": [
-    "BP"
-   ],
-   "requer": [
-    "mbway-up"
-   ],
-   "exclui": [],
-   "direto": 0,
-   "saldo": 0,
-   "percSaldo": 0.05,
-   "saldoOnde": "saldo MB WAY UP!",
-   "cumulativo": true,
-   "inicio": "2026-12-01",
-   "condicoes": "5% de cashback ao pagar com MB WAY nos postos bp aderentes (substitui os 2% que terminaram a 30/11/2026).",
-   "comoUsar": "Pague com MB WAY por QR Code, NFC ou MB WAY pulse. Recebe um voucher na app MB WAY UP!; raspe-o para o valor passar para o saldo UP!.",
-   "limite": "Por confirmar: valor mínimo por compra, limite de cashback e data de fim.",
-   "fonte": "https://www.mbway.pt/mb-way-up/cashback-e-desafios/",
-   "fontes": [
-    "https://www.mbway.pt/mb-way-up/cashback-e-desafios/"
-   ],
-   "verificado": "2026-12-01",
-   "estado": "a confirmar",
-   "nota": "A página MB WAY UP! mostra \"bp — 5% cashback ao pagares com serviço MB WAY nos postos aderentes\" (visto a 01/12/2026), mas não foi possível abrir os termos e condições da campanha bp (o site passou a bloquear o acesso automático). Falta confirmar a data de fim, o mínimo por compra (a campanha anterior exigia 30 €) e o limite de cashback."
-  },
-  {
    "id": "petroprix-black-2026",
    "titulo": "Petroprix — Black Weekend",
    "marcas": [
