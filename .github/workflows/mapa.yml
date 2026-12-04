@@ -1,0 +1,45 @@
+name: Mapa de Portugal (Protomaps)
+# Recorta Portugal continental do mapa mundial da Protomaps (dados do OpenStreetMap) e envia-o para o
+# Cloudflare R2, de onde o Worker postos-mapas o serve ao site. Corre a 2 de janeiro e a 2 de julho.
+# Ver cloudflare/LEIA-ME-mapas.md.
+on:
+  schedule:
+    - cron: "23 3 2 1,7 *"
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  mapa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Ferramenta pmtiles
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo protomaps/go-pmtiles --pattern '*Linux_x86_64.tar.gz' -O pmtiles.tgz
+          tar xzf pmtiles.tgz pmtiles
+          ./pmtiles version
+      - name: Recortar Portugal continental
+        run: |
+          for i in $(seq 0 14); do
+            D=$(date -u -d "-$i day" +%Y%m%d)
+            if curl -sf -o /dev/null -r 0-126 "https://build.protomaps.com/$D.pmtiles"; then break; fi
+          done
+          echo "Mapa base de $D"
+          ./pmtiles extract "https://build.protomaps.com/$D.pmtiles" portugal.pmtiles --bbox=-10.0,36.8,-6.0,42.3 --maxzoom=15
+          ls -l portugal.pmtiles
+          ./pmtiles show portugal.pmtiles | head -25
+          test "$(stat -c %s portugal.pmtiles)" -gt 100000000
+      - name: Enviar para o Cloudflare R2
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          aws s3 cp portugal.pmtiles s3://postos-mapas/portugal.pmtiles \
+            --endpoint-url "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com" \
+            --content-type application/vnd.pmtiles
+          echo "Enviado. O site passa a usar o mapa novo (a cache do Cloudflare renova-se num dia)."

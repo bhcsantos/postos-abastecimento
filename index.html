@@ -122,7 +122,7 @@ dialog.dlg::backdrop{background:rgba(10,16,26,.55)}
 @media (max-width:860px){.mapbox{position:relative}}
 #map{height:min(72vh,640px);border-radius:4px;background:var(--bg)}
 @media (max-width:860px){#map{height:420px}}
-.leaflet-tile-pane{filter:var(--mapfilter)}
+.leaflet-tile-pane{filter:var(--mapfilter)}.leaflet-container.pm .leaflet-tile-pane{filter:none}
 .leaflet-container{font-family:var(--body)}
 .cl{background:transparent}
 .cl div{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 13px/1 var(--body);font-variant-numeric:tabular-nums;
@@ -268,6 +268,7 @@ dialog.dlg::backdrop{background:rgba(10,16,26,.55)}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
+<script src="mapa.js"></script>
 <script src="dropdown.js"></script>
 <script src="previsao.js"></script>
 <script src="descontos.js"></script>
@@ -374,7 +375,7 @@ buildFuels();
 
 /* Mapa */
 const map=L.map("map",{preferCanvas:true,zoomSnap:.5}).setView([39.6,-8.0],7);
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a>'}).addTo(map);
+fundoMapa(map);
 const pinLayer=L.markerClusterGroup({
   maxClusterRadius:z=>z<9?70:50, disableClusteringAtZoom:15, spiderfyOnMaxZoom:true, showCoverageOnHover:false, chunkedLoading:true,
   iconCreateFunction(c){
