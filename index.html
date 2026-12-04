@@ -77,6 +77,7 @@ h1 span{color:var(--accent)}
 .perf details[open] .pf-c .ar{display:inline-block;transform:rotate(180deg)}
 .perf .pf-b{padding:10px 12px 12px;border-top:1px dashed color-mix(in srgb,var(--good) 40%,var(--line));font-size:.82rem;display:grid;gap:6px}
 .perf .pf-b button{justify-self:start}
+.perf .pf-nota{margin:0;font-size:.78rem;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 9px}
 .perf .pf-cards{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .perf .pf-cards li{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:3px 9px;font-size:.78rem}
 .perf .pf-cards li.tem{border-color:var(--good);color:var(--good);font-weight:600}
@@ -590,7 +591,7 @@ function renderPerfeito(vis,D){
       <span class="pf-i" aria-hidden="true">🏆</span>
       <span class="pf-t"><span class="pf-l">Melhor possível · todos os cartões</span><span class="pf-n">${esc(s.n)}</span><span class="pf-f">${esc(s.b)} · ${esc(FUEL_NAME[f])} · ${eur(p.price)} na bomba</span></span>
       <span class="pf-p"><span class="pf-v">${eur(p.efetivo)}</span><span class="pf-c">Como? <span class="ar" aria-hidden="true">▾</span></span></span></summary>
-    <div class="pf-b"><div>${esc(s.b)} · ${esc(FUEL_NAME[f])} a ${eur(p.price)} na bomba${p.direto?`, paga ${eur(p.final)}`:""}${p.saldo?`, custo real ${eur(p.efetivo)} (com o saldo que recebe)`:""}.</div>
+    <div class="pf-b"><p class="pf-nota">ℹ️ É o <b>máximo teórico</b>: conta todos os descontos no valor máximo. Na prática pode ficar acima, porque alguns saldos dependem de compras noutras lojas (ex.: Pingo Doce), de litros mínimos por abastecimento ou de limites por mês (ex.: EDP).</p><div>${esc(s.b)} · ${esc(FUEL_NAME[f])} a ${eur(p.price)} na bomba${p.direto?`, paga ${eur(p.final)}`:""}${p.saldo?`, custo real ${eur(p.efetivo)} (com o saldo que recebe)`:""}.</div>
     <div><b>Precisa de${falta.length?"":" (✓ já tem todos)"}:</b><ul class="pf-cards">${p.progs.map((x,i)=>`<li class="${meus.has(x)?"tem":""}">${meus.has(x)?"✓ ":""}${esc(nomes[i])}</li>`).join("")}</ul></div>
     ${falta.length?`<button type="button" class="more" data-dadd="${esc(falta.join(","))}">Acrescentar ${falta.length===1?"este cartão":"estes cartões"} aos meus</button>`:""}
     <div><a class="enter" href="posto.html?id=${s.id}">Entrar no posto →</a></div>
