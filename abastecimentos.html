@@ -249,8 +249,10 @@ async function preparar(file,digitos){
   const url=URL.createObjectURL(file);
   try{
     const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=url});
-    const cv=$("cv"),k=Math.min(1,1800/Math.max(img.width,img.height));cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);
-    const c=cv.getContext("2d",{willReadFrequently:true});c.drawImage(img,0,0,cv.width,cv.height);
+    /* talão: recorta o papel (zona clara), para não perder resolução com o que está à volta (volante, mesa…) */
+    const R=digitos?{x:0,y:0,w:img.width,h:img.height}:recortePapel(img);
+    const cv=$("cv"),k=Math.min(1,(digitos?1800:2000)/Math.max(R.w,R.h));cv.width=Math.round(R.w*k);cv.height=Math.round(R.h*k);
+    const c=cv.getContext("2d",{willReadFrequently:true});c.drawImage(img,R.x,R.y,R.w,R.h,0,0,cv.width,cv.height);
     const d=c.getImageData(0,0,cv.width,cv.height),p=d.data;let sum=0;
     for(let i=0;i<p.length;i+=4){const g=.299*p[i]+.587*p[i+1]+.114*p[i+2];p[i]=p[i+1]=p[i+2]=g;sum+=g}
     const m=sum/(p.length/4);
@@ -259,6 +261,20 @@ async function preparar(file,digitos){
     if(digitos&&m<110)for(let i=0;i<p.length;i+=4){p[i]=p[i+1]=p[i+2]=255-p[i]}
     c.putImageData(d,0,0);return cv;
   }finally{URL.revokeObjectURL(url)}
+}
+/* numa versão pequena da foto: colunas e depois linhas com muito branco = o papel */
+function recortePapel(img){
+  const sm=document.createElement("canvas"),q=Math.min(1,400/Math.max(img.width,img.height));sm.width=Math.max(1,Math.round(img.width*q));sm.height=Math.max(1,Math.round(img.height*q));
+  const sc=sm.getContext("2d",{willReadFrequently:true});sc.drawImage(img,0,0,sm.width,sm.height);const d=sc.getImageData(0,0,sm.width,sm.height).data;
+  const W=sm.width,H=sm.height,cl=(x,y)=>{const o=(y*W+x)*4;return .299*d[o]+.587*d[o+1]+.114*d[o+2]>170};
+  let x0=0,x1=W-1,y0=0,y1=H-1;
+  const cs=[];for(let x=0;x<W;x++){let n=0;for(let y=0;y<H;y++)if(cl(x,y))n++;if(n/H>0.35)cs.push(x)}
+  if(cs.length>W*0.12){x0=cs[0];x1=cs[cs.length-1]}
+  const rs=[];for(let y=0;y<H;y++){let n=0;for(let x=x0;x<=x1;x++)if(cl(x,y))n++;if(n/(x1-x0+1)>0.5)rs.push(y)}
+  if(rs.length>H*0.12){y0=rs[0];y1=rs[rs.length-1]}
+  sm.width=sm.height=1;
+  const p=4,x=Math.max(0,(x0-p)/q),y=Math.max(0,(y0-p)/q);
+  return{x,y,w:Math.min(img.width-x,(x1-x0+1+2*p)/q),h:Math.min(img.height-y,(y1-y0+1+2*p)/q)};
 }
 function limpar(){const cv=$("cv");cv.width=cv.height=1}
 async function lerTexto(file,digitos,st){
@@ -319,16 +335,19 @@ function lerTalao(t){
   /* litros sem unidade (ex.: Moeve "16.13 023574 03 S-CH 95 1.908 30.78"): numa linha, quantidade × preço = valor */
   if(!r.litros)for(const l of T.split("\n")){const ns=(l.match(/(?<![\d,])\d{1,4},\d{1,3}(?![\d,])/g)||[]).map(nr);let hit=null;
     for(let i=0;i<ns.length&&!hit;i++)for(let j=i+1;j<ns.length&&!hit;j++)for(let k=j+1;k<ns.length;k++)if(ns[j]>0.7&&ns[j]<3.5&&ns[i]>1&&Math.abs(ns[i]*ns[j]-ns[k])<=0.02){hit=[ns[i],ns[j]];break}
-    if(hit){r.litros=hit[0];if(!r.preco)r.preco=hit[1];break}}
+    if(hit){r.litros=hit[0];if(!r.preco||Math.abs(r.preco-hit[1])>0.0005)r.preco=hit[1];r.coerente=true;r.fuelLinha=fuelLinha(l);break}}
   if(!r.total){const c=[...T.matchAll(/\b(\d{1,4},\d{2})\b/g)].map(x=>nr(x[1])).filter(v=>v>2&&v<500);if(c.length)r.total=Math.max(...c)}
   m=T.match(/\b(\d{2})[-\/.](\d{2})[-\/.](\d{4}|\d{2})\b/)||T.match(/\b(\d{4})[-\/.](\d{2})[-\/.](\d{2})\b/);
   if(m){let y,mo,d;if(m[1].length===4){y=m[1];mo=m[2];d=m[3]}else{d=m[1];mo=m[2];y=m[3].length===2?"20"+m[3]:m[3]}
     if(+mo>=1&&+mo<=12&&+d>=1&&+d<=31&&+y>=2020)r.data=`${y}-${mo}-${d}`}
-  const adit=/ADIT|ULTIMATE|V-?POWER|NEOTECH|EVOLOGIC|\bMAX\b|OPTIMA|[ÓO]PTIMA|ACTIVE|ESPECIAL|PREMIUM|\bPREM\b|PLUS/.test(T);
-  if(/GPL|AUTOG[AÁ]S/.test(T))r.fuel=1120;
-  else if(/GAS[OÓ]LEO|DIESEL|\bGASOIL/.test(T))r.fuel=adit?2105:2101;
-  else if(/\b98\b/.test(T)&&/GASOLINA|SP\s?98|S\/CHUMBO|SEM\s*CHUMBO/.test(T))r.fuel=3405;
-  else if(/GASOLINA|SP\s?95|S\/CHUMBO|SEM\s*CHUMBO|\b95\b/.test(T))r.fuel=adit?3205:3201;
+  const TF=T.split("\n").filter(l=>!/CO2|ENERGIA|SCE\/L|RENOV|F[OÓ]SSIL/.test(l)).join("\n");
+  const adit=/ADIT|ULTIMATE|V-?POWER|NEOTECH|EVOLOGIC|\bMAX\b|OPTIMA|[ÓO]PTIMA|ACTIVE|ESPECIAL|PREMIUM|\bPRE[MN]\b|[0-9OS]PRE[MN]\b|PLUS/.test(TF);
+  if(r.fuelLinha)r.fuel=r.fuelLinha;
+  else if(/GPL|AUTOG[AÁ]S/.test(TF))r.fuel=1120;
+  else if(/GAS[OÓ]LEO|DIESEL|\bGASOIL/.test(TF))r.fuel=adit?2105:2101;
+  else if(/EFITE[CO]\s?9[8B]|\b98\b/.test(TF)&&/GASOLINA|SP\s?98|S\/CHUMBO|SEM\s*CHUMBO|EFITE[CO]/.test(TF))r.fuel=3405;
+  else if(/GASOLINA|SP\s?95|S\/CHUMBO|SEM\s*CHUMBO|\b95\b|EFITE[CO]/.test(TF))r.fuel=adit?3205:3201;
+  delete r.fuelLinha;
   /* completa o que falta: litros × preço = total */
   /* marca escrita no talão (para escolher o posto certo na lista dos mais próximos) */
   const mk=T.match(/\b(REPSOL|GALP|BP|MOEVE|CEPSA|PRIO|SHELL|INTERMARCH[EÉ]|AUCHAN|ALVES BANDEIRA|PETROPRIX|PINGO DOCE|E\.?LECLERC|JUMBO|CONTINENTE)\b/);
@@ -336,31 +355,42 @@ function lerTalao(t){
   if(mk)r.marca=mk[1].replace("CEPSA","MOEVE").replace(/INTERMARCH[EÉ]/,"INTERMARCHÉ");
   /* saldo pago como forma de pagamento (ex.: "PAG. SALDO GOW"): o total do talão inclui-o → total pago = total − saldo */
   if(r.saldo&&r.litros&&r.preco&&r.total&&Math.abs(r.litros*r.preco-(r.desconto||0)-r.total)<=0.06)r.total=+(r.total-r.saldo).toFixed(2);
+  if(!r.coerente&&r.litros&&r.preco&&r.total&&Math.abs(r.litros*r.preco-(r.desconto||0)-(r.saldo||0)-r.total)<=0.03)r.coerente=true;
   if(r.litros&&r.preco&&!r.total)r.total=+(r.litros*r.preco-(r.desconto||0)-(r.saldo||0)).toFixed(2);
   if(r.litros&&r.total&&!r.preco)r.preco=+(r.total/r.litros).toFixed(3);
   if(r.preco&&r.total&&!r.litros)r.litros=+(r.total/r.preco).toFixed(2);
   r.itens=itensTalao(T,r);
-  if(r.itens){const x=r.itens[0];Object.assign(r,{litros:x.litros,preco:x.preco,total:x.total,desconto:x.desconto||undefined,saldo:x.saldo||undefined,fuel:x.fuel||r.fuel})}
+  if(r.itens){const x=r.itens[0];Object.assign(r,{litros:x.litros,preco:x.preco,total:x.total,desconto:x.desconto||undefined,saldo:x.saldo||undefined,fuel:x.fuel||r.fuel,coerente:x.coerente})}
   return r;
 }
 /* ---------- Talão com vários abastecimentos (ex.: gasolina 98 e 95 no mesmo talão) ---------- */
 /* Cada linha de artigo tem quantidade × preço = valor; os descontos das linhas seguintes são desse artigo;
    o saldo usado (ex.: My Repsol) é repartido pelos artigos na proporção do valor. */
-function fuelLinha(l){const adit=/ADIT|ULTIMATE|V-?POWER|NEOTECH|EVOLOGIC|\bMAX\b|[ÓO]PTIMA|ACTIVE|ESPECIAL|PREM|PLUS/.test(l);
+function fuelLinha(l){const adit=/ADIT|ULTIMATE|V-?POWER|NEOTECH|EVOLOGIC|\bMAX\b|[ÓO]PTIMA|ACTIVE|ESPECIAL|PRE[MN]\b|PREM|PLUS/.test(l);
   if(/GPL|AUTOG[AÁ]S/.test(l))return 1120;if(/GAS[OÓ]LEO|DIESEL|GASOIL/.test(l))return adit?2105:2101;
-  if(/(?<![\d,])98(?![\d,])/.test(l))return 3405;if(/(?<![\d,])95(?![\d,])|GASOLINA|CHUMBO/.test(l))return adit?3205:3201;return null}
+  if(/(?<![\d,])98(?![\d,])|EFITE[CO]\s?[9O][8B]/.test(l))return 3405;if(/(?<![\d,])95(?![\d,])|GASOLINA|CHUMBO|EFITE[CO]\s?[9O][5S]/.test(l))return adit?3205:3201;return null}
 function itensTalao(T,r){
-  const LN=T.split("\n"),it=[];let cur=null;
+  const LN=T.split("\n"),it=[];let cur=null,fim=false;
   for(let i=0;i<LN.length;i++){const l=LN[i];
     const ns=(l.match(/(?<![\d,])\d{1,4},\d{1,3}(?![\d,])/g)||[]).map(nr);let hit=null;
     for(let a=0;a<ns.length&&!hit;a++)for(let b=a+1;b<ns.length&&!hit;b++)for(let c=b+1;c<ns.length;c++)if(ns[b]>0.7&&ns[b]<3.5&&ns[a]>1&&Math.abs(ns[a]*ns[b]-ns[c])<=0.02){hit={litros:ns[a],preco:ns[b],valor:ns[c]};break}
+    if(hit)hit.coerente=true;
+    /* foto mal lida: linha de combustível (ou seguida de desconto) com quantidade e valor, preço ilegível → preço = valor ÷ quantidade */
+    else if(!fim&&(fuelLinha(l)||/DESC(?!RI)/.test(LN[i+1]||""))){
+      const ms=(l.match(/(?<![\d,])(\d{1,3},\d{2,3}|\d{4})(?![\d,])/g)||[]).map(x=>/,/.test(x)?nr(x):+(x.slice(0,2)+"."+x.slice(2)));
+      const v=ms.length>=2?ms[ms.length-1]:0;
+      for(const q of ms.slice(0,-1)){const p=+(v/q).toFixed(3);if(q>=1&&q<=150&&p>0.7&&p<3.5&&Math.abs(q*p-v)<=0.02){hit={litros:q,preco:p,valor:v,coerente:false};break}}}
+    if(/T\.?\s?IVA|TOTAL|SUBTOTAL/.test(l))fim=true;
     if(hit){if(it.some(x=>x.litros===hit.litros&&x.valor===hit.valor)){cur=null;continue}cur={...hit,fuel:fuelLinha(l)||r.fuel||null,desconto:0};it.push(cur);continue}
     if(!cur)continue;
     if(/T\.?\s?IVA|TOTAL|SUBTOTAL|[-=_*]{5,}/.test(l)){cur=null;continue}
     if(/DESC(?!RI)/.test(l)&&!/MY\s*REPSOL|SALDO|WAYLET/.test(l)){let v=l.match(/\d{1,3},\d{2}(?!\d)/g);if(!v&&LN[i+1]&&!/[A-Z]{3,}/.test(LN[i+1]))v=LN[i+1].match(/\d{1,3},\d{2}(?!\d)/g);if(v)cur.desconto=+(cur.desconto+nr(v.pop())).toFixed(2)}
   }
   if(it.length<2)return null;
-  const liq=it.map(x=>x.valor-x.desconto),soma=liq.reduce((a,x)=>a+x,0),saldo=r.saldo||0;let resto=saldo;
+  const liq=it.map(x=>x.valor-x.desconto),soma=liq.reduce((a,x)=>a+x,0);let saldo=r.saldo||0;
+  /* o saldo lido tem de bater com o total: Σ(valor − desconto) − saldo = total (ex.: "0,41" lido "9.41") */
+  if(saldo&&r.total){const dif=+(soma-r.total).toFixed(2);if(Math.abs(dif-saldo)>0.02&&dif>0&&dif<saldo)saldo=dif}
+  let resto=saldo;
   it.forEach((x,k)=>{const parte=k===it.length-1?+resto.toFixed(2):+(saldo*liq[k]/soma).toFixed(2);resto-=parte;x.saldo=parte;x.total=+(liq[k]-parte).toFixed(2)});
   return it;
 }
@@ -374,7 +404,7 @@ function lerKm(t){
 }
 async function porTalao(f){if(!f)return;const st=$("sTalao");
   try{const {texto,conf}=ehPdf(f)?await lerPdf(f,st):await lerTexto(f,false,st);const r=lerTalao(texto);const lidos=[];
-    if(r.litros){$("iLitros").value=r.litros;lidos.push("litros")}if(r.preco){$("iPreco").value=r.preco;precoLido=r.preco;lidos.push("preço")}if(r.total){$("iTotal").value=r.total;lidos.push("total")}
+    if(r.litros){$("iLitros").value=r.litros;lidos.push("litros")}if(r.preco){$("iPreco").value=r.preco;precoLido=r.coerente?r.preco:null;lidos.push("preço")}if(r.total){$("iTotal").value=r.total;lidos.push("total")}
     if(r.data){$("iData").value=r.data;lidos.push("data")}
     else if(f.lastModified&&Date.now()-f.lastModified>36e5){const d=new Date(f.lastModified);$("iData").value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;lidos.push("data da foto")}
     $("iDesc").value=r.desconto||"";if(r.desconto)lidos.push("desconto");$("iSaldo").value=r.saldo||"";if(r.saldo)lidos.push("saldo usado");marcaTalao=r.marca||null;if(marcaTalao)lidos.push("marca "+marcaTalao);if(r.fuel){if(![...$("iFuel").options].some(o=>+o.value===r.fuel)){$("iFuel").insertAdjacentHTML("beforeend",`<option value="${r.fuel}">${FN[r.fuel]} (não está no perfil)</option>`);lidos.push(`combustível ${FN[r.fuel]}, que não está no perfil do carro`)}else lidos.push("combustível");$("iFuel").value=r.fuel}
@@ -398,7 +428,7 @@ function mostrarItens(itens,feito){itensT=itens;const b=$("multi");b.hidden=fals
   b.querySelectorAll("[name=itemT]").forEach(i=>i.onchange=()=>aplicarItem(itens[+i.value]));
 }
 async function aplicarItem(x){
-  $("iLitros").value=x.litros;$("iPreco").value=x.preco;precoLido=x.preco;$("iTotal").value=x.total;$("iDesc").value=x.desconto||"";$("iSaldo").value=x.saldo||"";
+  $("iLitros").value=x.litros;$("iPreco").value=x.preco;precoLido=x.coerente?x.preco:null;$("iTotal").value=x.total;$("iDesc").value=x.desconto||"";$("iSaldo").value=x.saldo||"";
   const pid=+$("iPosto").value;
   if(x.fuel){if(![...$("iFuel").options].some(o=>+o.value===x.fuel))$("iFuel").insertAdjacentHTML("beforeend",`<option value="${x.fuel}">${FN[x.fuel]} (não está no perfil)</option>`);$("iFuel").value=x.fuel}
   /* o mesmo posto, com o preço do combustível deste abastecimento */

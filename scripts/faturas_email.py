@@ -82,6 +82,7 @@ def ler_talao(t):
     if m and nr(m.group(2)) > 0:
         r["total"] = nr(m.group(2))
     # litros sem unidade (ex.: Moeve "16.13 023574 03 S-CH 95 1.908 30.78"): numa linha, quantidade × preço = valor
+    fl = None
     if "litros" not in r:
         for l in T.split("\n"):
             ns = [nr(x) for x in re.findall(r"(?<![\d,])\d{1,4},\d{1,3}(?![\d,])", l)]
@@ -90,6 +91,7 @@ def ler_talao(t):
             if hit:
                 r.setdefault("preco", hit[1])
                 r["litros"] = hit[0]
+                fl = fuel_linha(l)
                 break
     if "total" not in r:
         c = [nr(x) for x in re.findall(r"\b(\d{1,4},\d{2})\b", T) if 2 < nr(x) < 500]
@@ -101,14 +103,18 @@ def ler_talao(t):
         y, mo, d = (a, b, c) if len(a) == 4 else ("20" + c if len(c) == 2 else c, b, a)
         if 1 <= int(mo) <= 12 and 1 <= int(d) <= 31 and int(y) >= 2020:
             r["data"] = f"{y}-{mo}-{d}"
-    adit = re.search(r"ADIT|ULTIMATE|V-?POWER|NEOTECH|EVOLOGIC|\bMAX\b|[ÓO]PTIMA|ACTIVE|ESPECIAL|PREMIUM|\bPREM\b|PLUS", T)
-    if re.search(r"GPL|AUTOG[AÁ]S", T):
+    # ignora a legenda do rodapé (ex.: Repsol "%EF | %R | CO2 … Gasoli.95 / Gasoleos / Autogas")
+    TF = "\n".join(l for l in T.split("\n") if not re.search(r"CO2|ENERGIA|SCE/L|RENOV|F[OÓ]SSIL", l))
+    adit = re.search(r"ADIT|ULTIMATE|V-?POWER|NEOTECH|EVOLOGIC|\bMAX\b|[ÓO]PTIMA|ACTIVE|ESPECIAL|PREMIUM|\bPREM\b|[0-9]PREM\b|PLUS", TF)
+    if fl:
+        r["fuel"] = fl
+    elif re.search(r"GPL|AUTOG[AÁ]S", TF):
         r["fuel"] = 1120
-    elif re.search(r"GAS[OÓ]LEO|DIESEL|\bGASOIL", T):
+    elif re.search(r"GAS[OÓ]LEO|DIESEL|\bGASOIL", TF):
         r["fuel"] = 2105 if adit else 2101
-    elif re.search(r"\b98\b", T) and re.search(r"GASOLINA|SP\s?98|SEM\s*CHUMBO", T):
+    elif re.search(r"EFITEC\s?98|\b98\b", TF) and re.search(r"GASOLINA|SP\s?98|SEM\s*CHUMBO|EFITEC", TF):
         r["fuel"] = 3405
-    elif re.search(r"GASOLINA|SP\s?95|SEM\s*CHUMBO|\b95\b", T):
+    elif re.search(r"GASOLINA|SP\s?95|SEM\s*CHUMBO|\b95\b|EFITEC", TF):
         r["fuel"] = 3205 if adit else 3201
     mk = next((x for x in MARCAS if re.search(r"\b" + re.escape(x) + r"\b", T)), None)
     if mk:
@@ -134,8 +140,8 @@ def fuel_linha(l):
     adit = re.search(r"ADIT|ULTIMATE|V-?POWER|NEOTECH|EVOLOGIC|\bMAX\b|[ÓO]PTIMA|ACTIVE|ESPECIAL|PREM|PLUS", l)
     if re.search(r"GPL|AUTOG[AÁ]S", l): return 1120
     if re.search(r"GAS[OÓ]LEO|DIESEL|GASOIL", l): return 2105 if adit else 2101
-    if re.search(r"(?<![\d,])98(?![\d,])", l): return 3405
-    if re.search(r"(?<![\d,])95(?![\d,])|GASOLINA|CHUMBO", l): return 3205 if adit else 3201
+    if re.search(r"(?<![\d,])98(?![\d,])|EFITEC\s?98", l): return 3405
+    if re.search(r"(?<![\d,])95(?![\d,])|GASOLINA|CHUMBO|EFITEC\s?95", l): return 3205 if adit else 3201
     return None
 
 
