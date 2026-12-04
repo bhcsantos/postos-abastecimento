@@ -140,7 +140,23 @@ async function renderAmostras(){
   $("amostras").innerHTML=l.length?l.map(x=>`<div class="card" data-am="${esc(x.id)}" style="gap:6px">
     <div class="row" style="justify-content:space-between"><strong>${esc(x.marca||"Marca desconhecida")} · ${esc(x.nome||"")}</strong><span class="muted">${x.criado?new Date(x.criado.seconds*1000).toLocaleString("pt-PT"):""} · ${Math.round((x.tamanho||0)/1024)} KB</span></div>
     ${x.texto?`<details><summary>Texto que o site conseguiu tirar</summary><pre style="white-space:pre-wrap;font-size:.8rem;margin:6px 0 0">${esc(x.texto)}</pre></details>`:""}
-    <div class="row"><a class="btn ghost" download="${esc(x.nome||"talao")}" href="data:${esc(x.tipo)};base64,${x.dados}">Descarregar</a><button type="button" class="btn ghost" data-amdel="${esc(x.id)}">Apagar</button></div></div>`).join(""):`<p class="muted">Não há ficheiros enviados.</p>`;
+    <div class="row"><button type="button" class="btn" data-amclaude="${esc(x.id)}">Enviar para o Claude</button><a class="btn ghost" download="${esc(x.nome||"talao")}" href="data:${esc(x.tipo)};base64,${x.dados}">Descarregar</a><button type="button" class="btn ghost" data-amdel="${esc(x.id)}">Apagar</button><span class="msg" data-ammsg></span></div></div>`).join(""):`<p class="muted">Não há ficheiros enviados.</p>`;
+  /* Enviar para o Claude: no telemóvel abre a partilha (escolher a app do Claude) com o ficheiro e o pedido já escrito;
+     no computador descarrega o ficheiro e copia o pedido para colar na conversa */
+  $("amostras").querySelectorAll("[data-amclaude]").forEach(b=>b.onclick=async()=>{
+    const x=l.find(y=>y.id===b.dataset.amclaude),m=b.parentElement.querySelector("[data-ammsg]");
+    const quando=x.criado?new Date(x.criado.seconds*1000).toLocaleDateString("pt-PT"):"";
+    const pedido=`Talão/fatura que o site Postos de Abastecimento (repositório bhcsantos/postos-abastecimento) não conseguiu ler bem — marca: ${x.marca||"desconhecida"}, enviado a ${quando}. O ficheiro vai em anexo.\n\nTexto que a leitura do site tirou:\n\n${x.texto||"(nenhum)"}\n\nMelhora a leitura deste formato em abastecimentos.html (lerTalao) e em scripts/faturas_email.py (ler_talao). Não guardes o ficheiro nem dados pessoais (NIF, nome, morada, cartão, matrícula) no repositório.`;
+    const bin=Uint8Array.from(atob(x.dados),c=>c.charCodeAt(0)),f=new File([bin],x.nome||"talao",{type:x.tipo||"image/jpeg"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){
+      try{await navigator.clipboard.writeText(pedido)}catch(e){}
+      try{await navigator.share({files:[f],text:pedido,title:"Talão por ler"});m.textContent="Partilhado. Se o texto não aparecer na conversa, cole-o (já está copiado)."}
+      catch(e){if(e.name!=="AbortError")m.textContent="Não foi possível partilhar: "+e.message}
+      return}
+    const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    try{await navigator.clipboard.writeText(pedido);m.textContent="Ficheiro descarregado e pedido copiado: abra o Claude, anexe o ficheiro e cole o pedido."}
+    catch(e){window.prompt("Copie este pedido e cole-o no Claude, com o ficheiro descarregado:",pedido)}
+  });
   $("amostras").querySelectorAll("[data-amdel]").forEach(b=>b.onclick=async()=>{if(!confirm("Apagar este ficheiro de vez?"))return;try{await A.deleteSample(b.dataset.amdel);renderAmostras()}catch(e){alert(A.msg(e))}});
 }
 A.ready.then(async()=>{

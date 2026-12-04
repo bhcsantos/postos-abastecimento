@@ -176,7 +176,7 @@ input[type=date]{font:inherit;padding:10px 12px;border:1px solid var(--line);bor
       <p>Tire uma foto ao talão e outra ao conta-quilómetros, ou escolha fotos ou o PDF da fatura que já tenha no telemóvel ou no computador (para preencher mais tarde): o site lê os valores e preenche o formulário. As fotos e os PDF são lidos só no seu telemóvel ou computador e descartados logo a seguir; nunca são enviados nem guardados. Confirme os valores antes de gravar.</p>
       <p class="mailtip">📧 <b>Ou por email:</b> reencaminhe a fatura para <a href="mailto:bhcsantos+postos@gmail.com?subject=Fatura&body=km%20">bhcsantos+postos@gmail.com</a> a partir do email da sua conta, e escreva os km no texto (por exemplo, <i>km 123456</i>). Se tiver mais de um carro, escreva também a matrícula ou o nome do carro. Até 30 minutos depois aparece aqui um abastecimento <b>por confirmar</b> e recebe uma resposta com o que foi lido.</p>
       <div class="ocrbox">
-        <div class="shot" data-kind="talao"><strong>1. Talão</strong><div class="row"><label class="btn ghost sm" for="fTalao">📷 Fotografar</label><label class="btn ghost sm" for="fTalaoF">📁 Escolher ficheiro</label></div><input type="file" id="fTalao" accept="image/*" capture="environment"><input type="file" id="fTalaoF" accept="image/*,application/pdf,.pdf"><div class="amostra" id="amostra" hidden></div><span class="st" id="sTalao">Litros, preço, total, data, descontos e posto. Aceita fotos e PDF (ex.: fatura recebida por email). No computador, pode arrastar o ficheiro para aqui.</span></div>
+        <div class="shot" data-kind="talao"><strong>1. Talão</strong><div class="row"><label class="btn ghost sm" for="fTalao">📷 Fotografar</label><label class="btn ghost sm" for="fTalaoF">📁 Escolher ficheiro</label></div><input type="file" id="fTalao" accept="image/*" capture="environment"><input type="file" id="fTalaoF" accept="image/*,application/pdf,.pdf"><div class="amostra" id="multi" hidden></div><div class="amostra" id="amostra" hidden></div><span class="st" id="sTalao">Litros, preço, total, data, descontos e posto. Aceita fotos e PDF (ex.: fatura recebida por email). No computador, pode arrastar o ficheiro para aqui.</span></div>
         <div class="shot" data-kind="km"><strong>2. Conta-quilómetros</strong><div class="row"><label class="btn ghost sm" for="fKm">📷 Fotografar</label><label class="btn ghost sm" for="fKmF">📁 Escolher ficheiro</label></div><input type="file" id="fKm" accept="image/*" capture="environment"><input type="file" id="fKmF" accept="image/*"><span class="st" id="sKm">Os km totais do painel.</span></div>
       </div>
       <div class="grid3">
@@ -337,7 +337,30 @@ function lerTalao(t){
   if(r.litros&&r.preco&&!r.total)r.total=+(r.litros*r.preco-(r.desconto||0)-(r.saldo||0)).toFixed(2);
   if(r.litros&&r.total&&!r.preco)r.preco=+(r.total/r.litros).toFixed(3);
   if(r.preco&&r.total&&!r.litros)r.litros=+(r.total/r.preco).toFixed(2);
+  r.itens=itensTalao(T,r);
+  if(r.itens){const x=r.itens[0];Object.assign(r,{litros:x.litros,preco:x.preco,total:x.total,desconto:x.desconto||undefined,saldo:x.saldo||undefined,fuel:x.fuel||r.fuel})}
   return r;
+}
+/* ---------- Talão com vários abastecimentos (ex.: gasolina 98 e 95 no mesmo talão) ---------- */
+/* Cada linha de artigo tem quantidade × preço = valor; os descontos das linhas seguintes são desse artigo;
+   o saldo usado (ex.: My Repsol) é repartido pelos artigos na proporção do valor. */
+function fuelLinha(l){const adit=/ADIT|ULTIMATE|V-?POWER|NEOTECH|EVOLOGIC|\bMAX\b|[ÓO]PTIMA|ACTIVE|ESPECIAL|PREM|PLUS/.test(l);
+  if(/GPL|AUTOG[AÁ]S/.test(l))return 1120;if(/GAS[OÓ]LEO|DIESEL|GASOIL/.test(l))return adit?2105:2101;
+  if(/(?<![\d,])98(?![\d,])/.test(l))return 3405;if(/(?<![\d,])95(?![\d,])|GASOLINA|CHUMBO/.test(l))return adit?3205:3201;return null}
+function itensTalao(T,r){
+  const LN=T.split("\n"),it=[];let cur=null;
+  for(let i=0;i<LN.length;i++){const l=LN[i];
+    const ns=(l.match(/(?<![\d,])\d{1,4},\d{1,3}(?![\d,])/g)||[]).map(nr);let hit=null;
+    for(let a=0;a<ns.length&&!hit;a++)for(let b=a+1;b<ns.length&&!hit;b++)for(let c=b+1;c<ns.length;c++)if(ns[b]>0.7&&ns[b]<3.5&&ns[a]>1&&Math.abs(ns[a]*ns[b]-ns[c])<=0.02){hit={litros:ns[a],preco:ns[b],valor:ns[c]};break}
+    if(hit){if(it.some(x=>x.litros===hit.litros&&x.valor===hit.valor)){cur=null;continue}cur={...hit,fuel:fuelLinha(l)||r.fuel||null,desconto:0};it.push(cur);continue}
+    if(!cur)continue;
+    if(/T\.?\s?IVA|TOTAL|SUBTOTAL|[-=_*]{5,}/.test(l)){cur=null;continue}
+    if(/DESC(?!RI)/.test(l)&&!/MY\s*REPSOL|SALDO|WAYLET/.test(l)){let v=l.match(/\d{1,3},\d{2}(?!\d)/g);if(!v&&LN[i+1]&&!/[A-Z]{3,}/.test(LN[i+1]))v=LN[i+1].match(/\d{1,3},\d{2}(?!\d)/g);if(v)cur.desconto=+(cur.desconto+nr(v.pop())).toFixed(2)}
+  }
+  if(it.length<2)return null;
+  const liq=it.map(x=>x.valor-x.desconto),soma=liq.reduce((a,x)=>a+x,0),saldo=r.saldo||0;let resto=saldo;
+  it.forEach((x,k)=>{const parte=k===it.length-1?+resto.toFixed(2):+(saldo*liq[k]/soma).toFixed(2);resto-=parte;x.saldo=parte;x.total=+(liq[k]-parte).toFixed(2)});
+  return it;
 }
 const carroSel=()=>(A.data?.perfis||[]).find(p=>p.id===$("iCarro").value)||A.profile();
 function ultimoKm(){const c=carroSel();const l=fills.filter(f=>f.km&&f.id!==editId&&!f.pendente&&(!c||f.perfil===c.id)).sort((a,b)=>b.km-a.km);return l.length?l[0].km:null}
@@ -355,12 +378,49 @@ async function porTalao(f){if(!f)return;const st=$("sTalao");
     $("iDesc").value=r.desconto||"";if(r.desconto)lidos.push("desconto");$("iSaldo").value=r.saldo||"";if(r.saldo)lidos.push("saldo usado");marcaTalao=r.marca||null;if(marcaTalao)lidos.push("marca "+marcaTalao);if(r.fuel){if(![...$("iFuel").options].some(o=>+o.value===r.fuel)){$("iFuel").insertAdjacentHTML("beforeend",`<option value="${r.fuel}">${FN[r.fuel]} (não está no perfil)</option>`);lidos.push(`combustível ${FN[r.fuel]}, que não está no perfil do carro`)}else lidos.push("combustível");$("iFuel").value=r.fuel}
     if(!$("iPosto").value||$("iPosto").value==="0"){try{const s=await postoDoTalao(r,texto);
       if(s){perto=[s,...perto.filter(x=>x.id!==s.id)];listarPostos(perto,s.id);lidos.push(`posto ${s.n}`)}}catch(e){}}
+    if(r.itens){mostrarItens(r.itens);lidos.push(`${r.itens.length} abastecimentos no mesmo talão`)}else fecharItens();
     const principais=[r.litros,r.preco,r.total].filter(Boolean).length;
     if(principais<2)oferecerAmostra(f,texto,r.marca);else fecharAmostra();
     st.className="st "+(lidos.length>=3&&conf>=50?"ok":"err");
     st.textContent=lidos.length?`Lido: ${lidos.join(", ")}${conf<50?" (foto pouco legível: confirme os valores)":""}.${lidos.length<3?" Complete o que falta à mão ou tire outra foto, com o talão direito e bem iluminado.":""}`:"Não consegui ler o talão. Tire outra foto, mais perto, direita e com boa luz, ou escreva os valores à mão.";
     validar();
   }catch(err){st.className="st err";st.textContent=err.message||"Não foi possível ler a foto.";oferecerAmostra(f,"",null)}};
+/* ---------- Escolher o abastecimento de um talão com vários ---------- */
+let itensT=null,filaTalao=null;
+function fecharItens(){itensT=null;const b=$("multi");b.hidden=true;b.innerHTML=""}
+const lnItem=x=>`${esc(FN[x.fuel]||"Combustível")}: ${num(x.litros,2)} l × ${x.preco.toFixed(3).replace(".",",")} € = ${eur(x.valor)}${x.desconto?`, desconto ${eur(x.desconto)}`:""}${x.saldo?`, saldo ${eur(x.saldo)}`:""} → pago ${eur(x.total)}`;
+function mostrarItens(itens,feito){itensT=itens;const b=$("multi");b.hidden=false;
+  b.innerHTML=`<strong>Este talão tem ${itens.length} abastecimentos.</strong><span>Escolha qual registar agora. Podem ser de carros diferentes: confirme o carro e os km de cada um.</span>`+
+    itens.map((x,k)=>`<label class="chk"><input type="radio" name="itemT" value="${k}"${k===0?" checked":""}${feito&&feito.includes(k)?" disabled":""}> <span>${feito&&feito.includes(k)?"✓ ":""}${lnItem(x)}</span></label>`).join("")+
+    `<label class="chk"><input type="checkbox" id="itemTodos"${feito?" checked":""}> <span>Registar também os outros: depois de gravar, o seguinte fica preenchido</span></label>`;
+  b.querySelectorAll("[name=itemT]").forEach(i=>i.onchange=()=>aplicarItem(itens[+i.value]));
+}
+async function aplicarItem(x){
+  $("iLitros").value=x.litros;$("iPreco").value=x.preco;$("iTotal").value=x.total;$("iDesc").value=x.desconto||"";$("iSaldo").value=x.saldo||"";
+  const pid=+$("iPosto").value;
+  if(x.fuel){if(![...$("iFuel").options].some(o=>+o.value===x.fuel))$("iFuel").insertAdjacentHTML("beforeend",`<option value="${x.fuel}">${FN[x.fuel]} (não está no perfil)</option>`);$("iFuel").value=x.fuel}
+  /* o mesmo posto, com o preço do combustível deste abastecimento */
+  if(pid){try{const s=(await postosDo(+$("iFuel").value)).find(y=>y.id===pid);if(s){perto=[s,...perto.filter(y=>y.id!==pid)];listarPostos(perto,pid)}}catch(e){}}
+  validar();
+}
+/* depois de gravar um: guarda o que falta registar do mesmo talão */
+function prepararFila(){
+  if(!itensT||!$("itemTodos")?.checked){filaTalao=null;return}
+  const atual=+(document.querySelector("[name=itemT]:checked")?.value||0),feito=[...(filaTalao?.feito||[]),atual];
+  const falta=itensT.map((_,k)=>k).filter(k=>!feito.includes(k));
+  filaTalao=falta.length?{itens:itensT,feito,data:$("iData").value,posto:+$("iPosto").value||null,marca:marcaTalao}:null;
+}
+async function seguinteDaFila(){
+  const f=filaTalao;if(!f)return;filaTalao=f;
+  const k=f.itens.map((_,i)=>i).find(i=>!f.feito.includes(i));
+  $("iData").value=f.data;marcaTalao=f.marca;
+  if(f.posto){try{const s=(await postosDo(f.itens[k].fuel||+$("iFuel").value)).find(y=>y.id===f.posto);if(s){perto=[s];listarPostos(perto,s.id)}}catch(e){}}
+  mostrarItens(f.itens,f.feito);const r=document.querySelector(`[name=itemT][value="${k}"]`);if(r)r.checked=true;
+  await aplicarItem(f.itens[k]);
+  $("sTalao").className="st ok";$("sTalao").textContent=`Abastecimento ${f.feito.length+1} de ${f.itens.length} do mesmo talão: confirme o carro, os km e se atestou.`;
+  $("novo").scrollIntoView({behavior:"smooth"});
+}
+
 /* ---------- Enviar ao programador um talão que não foi possível ler (só com autorização) ---------- */
 let amostra=null;
 function fecharAmostra(){amostra=null;const b=$("amostra");b.hidden=true;b.innerHTML=""}
@@ -368,7 +428,7 @@ function oferecerAmostra(f,texto,marca){
   amostra={f,texto,marca};const b=$("amostra");b.hidden=false;
   b.innerHTML=`<strong>Não consegui ler bem este ${ehPdf(f)?"PDF":"talão"}.</strong>
     <span>Pode enviá-lo ao programador do site para melhorar a leitura dos talões deste posto (e de outros iguais)?</span>
-    <span class="aviso">⚠ Tudo o que estiver no ficheiro fica visível para o programador do site: por exemplo NIF, nome, morada, número de cartão ou matrícula. O ficheiro é usado só para melhorar a leitura de talões e é apagado depois. Se preferir, tape esses dados antes de enviar.</span>
+    <span class="aviso">⚠ Tudo o que estiver no ficheiro fica visível para o programador do site, que o pode analisar com a ajuda de um assistente de IA (Claude, da Anthropic): por exemplo NIF, nome, morada, número de cartão ou matrícula. O ficheiro é usado só para melhorar a leitura de talões e é apagado depois. Se preferir, tape esses dados antes de enviar.</span>
     <div class="row"><button type="button" class="btn sm" id="amSim">Enviar ao programador</button><button type="button" class="btn ghost sm" id="amNao">Não enviar</button></div><span class="msg" id="amMsg"></span>`;
   $("amNao").onclick=fecharAmostra;
   $("amSim").onclick=enviarAmostra;
@@ -419,15 +479,15 @@ function listarPostos(l,sel){
 }
 let listaCache={};
 async function postosDo(fid){return listaCache[fid]||(listaCache[fid]=listaPostos(fid))}
-/* Posto escrito no talão: mesma marca; prefere o mesmo código postal; pontua as palavras do nome e da morada que aparecem no talão.
+/* Posto escrito no talão: mesma marca; pontua as palavras do nome e da morada que aparecem no talão e o código postal
+   (igual +3, mesma zona +1; não exclui outros, porque a DGEG às vezes tem um código postal diferente do talão).
    Só escolhe se houver um vencedor claro (como na leitura das faturas por email). */
 const semAc=t=>String(t||"").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 async function postoDoTalao(r,texto){
   if(!r.marca)return null;
   let cand=(await postosDo(+$("iFuel").value)).filter(s=>s.b.toUpperCase()===r.marca);
-  if(r.cp){const m=cand.filter(s=>s.cp.slice(0,4)===r.cp.slice(0,4));if(m.length)cand=m}
   const T=new Set(semAc(texto).match(/[A-Z]{4,}|\b[IVX]{1,4}\b/g)||[]);
-  const pont=s=>{const p=new Set(semAc(s.n+" "+s.mor+" "+s.loc).match(/[A-Z]{4,}|\b[IVX]{1,4}\b/g)||[]);let n=0;p.forEach(w=>{if(T.has(w))n++});return n+(r.cp&&s.cp===r.cp?3:0)};
+  const pont=s=>{const p=new Set(semAc(s.n+" "+s.mor+" "+s.loc).match(/[A-Z]{4,}|\b[IVX]{1,4}\b/g)||[]);let n=0;p.forEach(w=>{if(T.has(w))n++});return n+(r.cp&&s.cp===r.cp?3:r.cp&&s.cp.slice(0,4)===r.cp.slice(0,4)?1:0)};
   const l=cand.map(s=>({s,p:pont(s)})).sort((a,b)=>b.p-a.p);
   return l.length&&l[0].p>=2&&(l.length===1||l[0].p>l[1].p)?l[0].s:null;
 }
@@ -500,7 +560,7 @@ function validar(){
 $("iFuel").addEventListener("change",()=>{perto=[];$("iPosto").innerHTML=`<option value="">— Escolha o posto (use a localização) —</option>`;validar()});
 
 /* ---------- Gravar, editar, apagar ---------- */
-function limparForm(){fecharAmostra();if(A.profile())$("iCarro").value=A.profile().id;carroMudou(true);editId=null;$("formTitle").textContent="Registar abastecimento";$("editLine").hidden=true;$("iPostoQ").value="";["iKm","iLitros","iPreco","iTotal","iDesc","iSaldo"].forEach(id=>$(id).value="");marcaTalao=null;$("iData").value=hoje();$("iCheio").checked=true;$("sTalao").className=$("sKm").className="st";$("sTalao").textContent="Litros, preço, total, data, descontos e posto.";$("sKm").textContent="Os km totais do painel.";validar()}
+function limparForm(){fecharAmostra();fecharItens();filaTalao=null;if(A.profile())$("iCarro").value=A.profile().id;carroMudou(true);editId=null;$("formTitle").textContent="Registar abastecimento";$("editLine").hidden=true;$("iPostoQ").value="";["iKm","iLitros","iPreco","iTotal","iDesc","iSaldo"].forEach(id=>$(id).value="");marcaTalao=null;$("iData").value=hoje();$("iCheio").checked=true;$("sTalao").className=$("sKm").className="st";$("sTalao").textContent="Litros, preço, total, data, descontos e posto.";$("sKm").textContent="Os km totais do painel.";validar()}
 $("btnClear").onclick=limparForm;
 $("btnAdd").onclick=()=>{limparForm();$("novo").scrollIntoView({behavior:"smooth"});setTimeout(()=>$("iLitros").focus({preventScroll:true}),400)};
 $("btnSave").onclick=async()=>{
@@ -514,7 +574,10 @@ $("btnSave").onclick=async()=>{
     pendente:false,avisos:[],
     posto:e?{id:e.id,nome:e.nome,marca:e.marca,distrito:e.distrito||(editId&&fills.find(x=>x.id===editId)?.posto?.distrito)||""}:null,esperado:!e?null:e.semPreco?e.antigo:{precoBomba:e.precoBomba,precoComDesc:e.precoComDesc,custoReal:e.custoReal}};
   $("btnSave").disabled=true;
-  try{if(editId)await A.updateFill(editId,x);else await A.addFill(x);m.className="msg ok";m.textContent=editId?"Alterado.":"Abastecimento gravado.";limparForm();await carregar()}
+  if(!editId)prepararFila();
+  try{if(editId)await A.updateFill(editId,x);else await A.addFill(x);m.className="msg ok";m.textContent=editId?"Alterado.":"Abastecimento gravado.";
+    const fila=filaTalao;limparForm();filaTalao=fila;await carregar();
+    if(filaTalao){m.textContent="Abastecimento gravado. Preenchi o seguinte do mesmo talão.";await seguinteDaFila()}}
   catch(err){m.className="msg err";m.textContent=A.msg(err)}finally{$("btnSave").disabled=false}
 };
 

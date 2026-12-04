@@ -126,7 +126,53 @@ def ler_talao(t):
         r["preco"] = round((r["total"] + r.get("desconto", 0) + r.get("saldo", 0)) / r["litros"], 3)
     if r.get("preco") and r.get("total") and not r.get("litros"):
         r["litros"] = round((r["total"] + r.get("desconto", 0) + r.get("saldo", 0)) / r["preco"], 2)
+    r["itens"] = itens_talao(T, r)
     return r
+
+
+def fuel_linha(l):
+    adit = re.search(r"ADIT|ULTIMATE|V-?POWER|NEOTECH|EVOLOGIC|\bMAX\b|[ÓO]PTIMA|ACTIVE|ESPECIAL|PREM|PLUS", l)
+    if re.search(r"GPL|AUTOG[AÁ]S", l): return 1120
+    if re.search(r"GAS[OÓ]LEO|DIESEL|GASOIL", l): return 2105 if adit else 2101
+    if re.search(r"(?<![\d,])98(?![\d,])", l): return 3405
+    if re.search(r"(?<![\d,])95(?![\d,])|GASOLINA|CHUMBO", l): return 3205 if adit else 3201
+    return None
+
+
+def itens_talao(T, r):
+    """Talão com vários abastecimentos (ex.: gasolina 98 e 95): uma linha por artigo com quantidade × preço = valor;
+    os descontos das linhas seguintes são desse artigo; o saldo usado é repartido na proporção do valor.
+    Devolve a lista (2 ou mais) ou None."""
+    linhas, it, cur = T.split("\n"), [], None
+    for i, l in enumerate(linhas):
+        ns = [nr(x) for x in re.findall(r"(?<![\d,])\d{1,4},\d{1,3}(?![\d,])", l)]
+        hit = next(({"litros": q, "preco": p, "valor": v} for a, q in enumerate(ns) for b, p in enumerate(ns) for v in ns[b + 1:]
+                    if a < b and 0.7 < p < 3.5 and q > 1 and abs(q * p - v) <= 0.02), None)
+        if hit:
+            if any(x["litros"] == hit["litros"] and x["valor"] == hit["valor"] for x in it):
+                cur = None; continue
+            cur = {**hit, "fuel": fuel_linha(l) or r.get("fuel"), "desconto": 0.0}
+            it.append(cur); continue
+        if not cur:
+            continue
+        if re.search(r"T\.?\s?IVA|TOTAL|SUBTOTAL|[-=_*]{5,}", l):
+            cur = None; continue
+        if re.search(r"DESC(?!RI)", l) and not re.search(r"MY\s*REPSOL|SALDO|WAYLET", l):
+            v = re.findall(r"\d{1,3},\d{2}(?!\d)", l)
+            if not v and i + 1 < len(linhas) and not re.search(r"[A-Z]{3,}", linhas[i + 1]):
+                v = re.findall(r"\d{1,3},\d{2}(?!\d)", linhas[i + 1])
+            if v:
+                cur["desconto"] = round(cur["desconto"] + nr(v[-1]), 2)
+    if len(it) < 2:
+        return None
+    liq = [x["valor"] - x["desconto"] for x in it]
+    soma, saldo = sum(liq), r.get("saldo") or 0
+    resto = saldo
+    for k, x in enumerate(it):
+        parte = round(resto, 2) if k == len(it) - 1 else round(saldo * liq[k] / soma, 2)
+        resto -= parte
+        x["saldo"], x["total"] = parte, round(liq[k] - parte, 2)
+    return it
 
 
 def ler_km(corpo):
@@ -214,6 +260,14 @@ def postos(fid):
                 _postos[fid] = json.load(r).get("resultado") or []
         except Exception:
             _postos[fid] = []
+        # postos que a DGEG escondeu por não atualizarem o preço (data/escondidos.json): também podem estar no talão
+        try:
+            ids = {x.get("Id") for x in _postos[fid]}
+            esc = json.load(open(os.path.join(os.path.dirname(__file__), "..", "data", "escondidos.json"), encoding="utf-8")).get("postos") or []
+            _postos[fid] += [{"Id": x["id"], "Nome": x["n"], "Marca": x["b"], "Morada": x.get("a") or "", "CodPostal": x.get("cp") or "",
+                              "Localidade": x.get("locn") or "", "Distrito": ""} for x in esc if str(fid) in (x.get("p") or {}) and x["id"] not in ids]
+        except Exception:
+            pass
     return _postos[fid]
 
 
@@ -222,13 +276,13 @@ def adivinhar_posto(r, texto, fid):
         return None
     marca = r["marca"]
     cand = [x for x in postos(fid) if {"CEPSA": "MOEVE"}.get(str(x.get("Marca", "")).strip().upper(), str(x.get("Marca", "")).strip().upper()) == marca]
-    if r.get("cp"):
-        mesmo_cp = [x for x in cand if str(x.get("CodPostal", "")).startswith(r["cp"][:4])]
-        cand = mesmo_cp or cand
-    T = set(re.findall(r"[A-Z]{4,}", sem_acentos(texto.upper())))
+    # código postal: igual +3, mesma zona +1 (não exclui outros: a DGEG às vezes tem um código diferente do talão)
+    PAL = r"[A-Z]{4,}|\b[IVX]{1,4}\b"
+    T = set(re.findall(PAL, sem_acentos(texto.upper())))
     def pont(x):
-        palavras = set(re.findall(r"[A-Z]{4,}", sem_acentos((str(x.get("Nome", "")) + " " + str(x.get("Morada", "")) + " " + str(x.get("Localidade", ""))).upper())))
-        return len(palavras & T) + (3 if r.get("cp") and str(x.get("CodPostal", "")) == r["cp"] else 0)
+        palavras = set(re.findall(PAL, sem_acentos((str(x.get("Nome", "")) + " " + str(x.get("Morada", "")) + " " + str(x.get("Localidade", ""))).upper())))
+        cp = str(x.get("CodPostal", ""))
+        return len(palavras & T) + (3 if r.get("cp") and cp == r["cp"] else 1 if r.get("cp") and cp[:4] == r["cp"][:4] else 0)
     cand = sorted(cand, key=pont, reverse=True)
     if cand and pont(cand[0]) >= 2 and (len(cand) == 1 or pont(cand[0]) > pont(cand[1])):
         x = cand[0]
@@ -327,51 +381,58 @@ def main():
                 texto = t; break
         if not texto:
             texto = corpo  # a fatura pode vir no próprio corpo do email
-        r = ler_talao(texto)
+        r_todo = ler_talao(texto)
         km = ler_km(corpo)
         ud = db.collection("users").document(u.uid).get().to_dict() or {}
         perfis = ud.get("perfis") or []
         fills = [d.to_dict() for d in db.collection("users").document(u.uid).collection("abastecimentos").stream()]
-        perfil, motivo, certo = escolher_perfil(perfis, ud.get("perfilAtivo"), corpo, texto, r.get("fuel"), km, fills)
-        fid = r.get("fuel") or int(perfil.get("combustivel") or 2101)
-        posto = adivinhar_posto(r, texto, fid) if r.get("marca") else None
-        avisos = []
-        if not r.get("litros") or not r.get("total"):
-            avisos.append("Não consegui ler os litros ou o total: complete-os.")
-        if r.get("litros") and r.get("preco") and r.get("total") and abs(r["litros"] * r["preco"] - r.get("desconto", 0) - r.get("saldo", 0) - r["total"]) > 0.06:
-            avisos.append(f"{r['litros']:.2f} L × {eur(r['preco'], 3)} não dá o total {eur(r['total'])}: algum valor foi mal lido.")
-        if not r.get("data"):
-            avisos.append("Não encontrei a data: usei a data de hoje.")
-        if not certo:
-            avisos.append(f"Tem mais de um carro e não consegui saber qual: ficou no \"{perfil.get('nome') or 'perfil ativo'}\". Confirme o carro (da próxima vez, escreva a matrícula ou o nome do carro no email).")
-        ult = max([f.get("km") or 0 for f in fills if f.get("perfil") == perfil.get("id") and not f.get("pendente")] or [0])
-        if km is None:
-            avisos.append("Sem quilómetros: escreva \"km 123456\" no email da próxima vez, ou acrescente-os na app.")
-        elif ult and km <= ult:
-            avisos.append(f"Os km ({km:,}) são menos do que no último registo ({ult:,}): confirme se escreveu bem.".replace(",", " "))
-        elif ult and km - ult > 3000:
-            avisos.append(f"{km - ult:,} km desde o último registo: confirme o valor.".replace(",", " "))
-        if r.get("fuel") and perfil.get("tipo") != "eletrico":
-            fl = [int(x) for x in (perfil.get("combustiveis") or [perfil.get("combustivel")]) if x]
-            if fl and r["fuel"] not in fl:
-                avisos.append(f"A fatura diz {FUELS[r['fuel']]}, que não está no perfil do carro.")
-        if r.get("marca") and not posto:
-            avisos.append(f"Não consegui saber qual o posto {r['marca']}: escolha-o na app.")
-        hoje = (datetime.now(timezone.utc) + timedelta(hours=1)).strftime("%Y-%m-%d")
-        x = {"perfil": perfil.get("id", ""), "data": r.get("data") or hoje, "km": km, "litros": r.get("litros"), "precoLitro": r.get("preco"),
-             "total": r.get("total"), "desconto": r.get("desconto"), "saldoUsado": r.get("saldo"), "combustivel": fid, "cheio": True, "posto": posto, "esperado": None,
-             "pendente": True, "origem": "email", "avisos": avisos, "criado": firestore.SERVER_TIMESTAMP}
-        if DRY:
-            print("[abastecimento]", u.uid, {k: v for k, v in x.items() if k != "criado"})
-        else:
-            db.collection("users").document(u.uid).collection("abastecimentos").add(x)
-        linhas = [f"Carro: {perfil.get('nome') or '—'}{(' · ' + perfil['matricula']) if perfil.get('matricula') else ''} ({motivo})", f"Data: {x['data']}", f"Posto: {posto['marca'] + ' · ' + posto['nome'] if posto else (r.get('marca') or 'por indicar')}",
-                  f"Combustível: {FUELS.get(fid, '')}", f"Litros: {r['litros']:.2f}" if r.get("litros") else "Litros: por ler",
-                  f"Preço por litro: {eur(r['preco'], 3)}" if r.get("preco") else "Preço por litro: por ler",
-                  f"Total: {eur(r['total'])}" if r.get("total") else "Total: por ler", f"Quilómetros: {km:,}".replace(",", " ") if km else "Quilómetros: por indicar"]
-        responder(remetente, f"Abastecimento recebido ({'confirme' if avisos else 'por confirmar'})",
-                  "Lemos a fatura que reencaminhou e criámos um abastecimento pendente:\n\n" + "\n".join(linhas)
-                  + ("\n\nA verificar:\n- " + "\n- ".join(avisos) if avisos else "\n\nTudo parece certo.") + "\n\nAbra a app para confirmar ou corrigir.")
+        # talão com vários abastecimentos: um pendente por cada (podem ser de carros diferentes)
+        partes = [dict(r_todo, litros=x["litros"], preco=x["preco"], total=x["total"], desconto=x["desconto"],
+                       saldo=x["saldo"], fuel=x["fuel"] or r_todo.get("fuel")) for x in r_todo["itens"]] if r_todo.get("itens") else [r_todo]
+        blocos = []
+        for n_parte, r in enumerate(partes, 1):
+            perfil, motivo, certo = escolher_perfil(perfis, ud.get("perfilAtivo"), corpo, texto, r.get("fuel"), km, fills)
+            fid = r.get("fuel") or int(perfil.get("combustivel") or 2101)
+            posto = adivinhar_posto(r, texto, fid) if r.get("marca") else None
+            avisos = [f"Talão com {len(partes)} abastecimentos: este é o {n_parte}.º ({FUELS.get(r.get('fuel'), 'combustível')}). Confirme o carro e os km de cada um."] if len(partes) > 1 else []
+            if not r.get("litros") or not r.get("total"):
+                avisos.append("Não consegui ler os litros ou o total: complete-os.")
+            if r.get("litros") and r.get("preco") and r.get("total") and abs(r["litros"] * r["preco"] - r.get("desconto", 0) - r.get("saldo", 0) - r["total"]) > 0.06:
+                avisos.append(f"{r['litros']:.2f} L × {eur(r['preco'], 3)} não dá o total {eur(r['total'])}: algum valor foi mal lido.")
+            if not r.get("data"):
+                avisos.append("Não encontrei a data: usei a data de hoje.")
+            if not certo:
+                avisos.append(f"Tem mais de um carro e não consegui saber qual: ficou no \"{perfil.get('nome') or 'perfil ativo'}\". Confirme o carro (da próxima vez, escreva a matrícula ou o nome do carro no email).")
+            ult = max([f.get("km") or 0 for f in fills if f.get("perfil") == perfil.get("id") and not f.get("pendente")] or [0])
+            if km is None:
+                avisos.append("Sem quilómetros: escreva \"km 123456\" no email da próxima vez, ou acrescente-os na app.")
+            elif ult and km <= ult:
+                avisos.append(f"Os km ({km:,}) são menos do que no último registo ({ult:,}): confirme se escreveu bem.".replace(",", " "))
+            elif ult and km - ult > 3000:
+                avisos.append(f"{km - ult:,} km desde o último registo: confirme o valor.".replace(",", " "))
+            if r.get("fuel") and perfil.get("tipo") != "eletrico":
+                fl = [int(x) for x in (perfil.get("combustiveis") or [perfil.get("combustivel")]) if x]
+                if fl and r["fuel"] not in fl:
+                    avisos.append(f"A fatura diz {FUELS[r['fuel']]}, que não está no perfil do carro.")
+            if r.get("marca") and not posto:
+                avisos.append(f"Não consegui saber qual o posto {r['marca']}: escolha-o na app.")
+            hoje = (datetime.now(timezone.utc) + timedelta(hours=1)).strftime("%Y-%m-%d")
+            x = {"perfil": perfil.get("id", ""), "data": r.get("data") or hoje, "km": km, "litros": r.get("litros"), "precoLitro": r.get("preco"),
+                 "total": r.get("total"), "desconto": r.get("desconto") or None, "saldoUsado": r.get("saldo") or None, "combustivel": fid, "cheio": True, "posto": posto, "esperado": None,
+                 "pendente": True, "origem": "email", "avisos": avisos, "criado": firestore.SERVER_TIMESTAMP}
+            if DRY:
+                print("[abastecimento]", u.uid, {k: v for k, v in x.items() if k != "criado"})
+            else:
+                db.collection("users").document(u.uid).collection("abastecimentos").add(x)
+            linhas = ([f"— Abastecimento {n_parte} de {len(partes)} —"] if len(partes) > 1 else []) + [f"Carro: {perfil.get('nome') or '—'}{(' · ' + perfil['matricula']) if perfil.get('matricula') else ''} ({motivo})", f"Data: {x['data']}", f"Posto: {posto['marca'] + ' · ' + posto['nome'] if posto else (r.get('marca') or 'por indicar')}",
+                      f"Combustível: {FUELS.get(fid, '')}", f"Litros: {r['litros']:.2f}" if r.get("litros") else "Litros: por ler",
+                      f"Preço por litro: {eur(r['preco'], 3)}" if r.get("preco") else "Preço por litro: por ler",
+                      f"Total: {eur(r['total'])}" if r.get("total") else "Total: por ler", f"Quilómetros: {km:,}".replace(",", " ") if km else "Quilómetros: por indicar"]
+            blocos.append("\n".join(linhas) + ("\n\nA verificar:\n- " + "\n- ".join(avisos) if avisos else "\n\nTudo parece certo."))
+        varios = len(partes) > 1
+        responder(remetente, f"Abastecimentos recebidos (confirme)" if varios else f"Abastecimento recebido ({'confirme' if avisos else 'por confirmar'})",
+                  ("Lemos a fatura que reencaminhou. Tinha " + str(len(partes)) + " abastecimentos e criámos um pendente para cada:\n\n" if varios
+                   else "Lemos a fatura que reencaminhou e criámos um abastecimento pendente:\n\n") + "\n\n".join(blocos) + "\n\nAbra a app para confirmar ou corrigir.")
         if not DRY:
             im.store(num, "+X-GM-LABELS", "\\Trash")
     smtp.quit()
