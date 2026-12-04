@@ -26,7 +26,7 @@ Lista do que ficou combinado para mais tarde.
 
 ## Descontos por confirmar ou acrescentar
 
-13. **Outras marcas,** quando houver ligações: Prio, Intermarché, Shell, Auchan (carregamentos), Pingo Doce (postos próprios), etc. Já feitas: Moeve, Petroprix e Shell (V-Power Weekend). Prio: sem descontos por litro para particulares (só cartão de frota para empresas e o "Amigo Chama Amigo" de 3 € na app).
+13. **Outras marcas,** quando houver ligações: Prio, Intermarché, Shell, Auchan (carregamentos), Pingo Doce (postos próprios), etc. Já feitas: Moeve, Petroprix e Shell (V-Power Weekend). Prio: sem descontos por litro para particulares (só cartão de frota para empresas e o "Amigo Chama Amigo" de 3 € na app). Intermarché: o site bloqueia a leitura automática; as campanhas conhecidas são pontuais (10 € no Cartão Poupança por 50 € abastecidos, com poucos dias de aviso). Para acrescentar, o dono do site envia capturas da página.
 
 ## Para o dono do site testar ou confirmar
 
@@ -39,7 +39,11 @@ Lista do que ficou combinado para mais tarde.
 22. **Alerta de preço de ponta a ponta.** Criar um alerta num posto com um valor acima do preço atual e confirmar que chegam o email e a notificação (até cerca de 1 hora).
 
 36. **Agendador no Cloudflare: renovar o token do GitHub até 15/11/2027** (expira a **04/12/2027**). Montado a 04/12/2026 e a funcionar. Quando expirar, os avisos voltam a depender dos agendamentos do GitHub (atrasos de até 1 hora); criar um token igual e substituir o segredo `GITHUB_TOKEN` no Worker (ver `cloudflare/LEIA-ME.md`).
-37. **Novo nome por decidir (logótipo escolhido a 04/12/2026, ainda não aplicar).** "PoupaGota" posto de parte: já existe uma equipa da Shell Eco-Marathon com esse nome, com Instagram, TikTok e Facebook. Alternativas com .pt e .com livres a 04/12/2026: CadaGota, GotaCerta, GotaConta, PoupaVolt. Também pensado: **ContaGota** (contagota.pt e contagotas.pt livres; o contagota.com é de uma empresa brasileira de jogos educativos) e PostoCerto (posto de parte: postocerto.pt e postocerto.com ocupados, o .com por uma empresa de sistemas para postos). Logótipo: gota índigo (#6366f1 → #4338ca) com raio amarelo (#facc15), que junta combustível e elétrico. Evitar laranja, verde e vermelho, que lembram as marcas. Falta escolher o nome e confirmar o Gmail. Depois: **PostoCerto** posto de parte: postocerto.pt já é um comparador de combustíveis (em desenvolvimento) de outra pessoa. Lista curta a 04/12/2026 (.pt e .com livres): **PoupaKm**, **CadaKm**, **BomDesvio**, **RodaBarata**; outras: KmLeve, KmFácil, MaisKm, CadaCêntimo, PoupaVia, ParagemCerta.
+37. **Novo nome por decidir (logótipo escolhido a 04/12/2026, ainda não aplicar).** Logótipo: gota índigo (#6366f1 → #4338ca) com raio amarelo (#facc15), que junta combustível e elétrico; evitar laranja, verde e vermelho, que lembram as marcas.
+    - **Lista curta** (.pt e .com livres a 04/12/2026): **PoupaKm**, **CadaKm**, **BomDesvio**, **RodaBarata**. Também **DescontoCerto** (.pt livre; o .com está estacionado na GoDaddy).
+    - Outras com .pt livre: KmLeve, KmFácil, MaisKm, CadaCêntimo, PoupaVia, ParagemCerta, CadaGota, GotaCerta, GotaConta, PoupaVolt, ContaGota.
+    - Postos de parte: **PoupaGota** (já existe uma equipa da Shell Eco-Marathon com esse nome) e **PostoCerto** (postocerto.pt é um comparador de combustíveis de outra pessoa, em desenvolvimento).
+    - Falta escolher o nome e confirmar o Gmail. Depois:
     - comprar o domínio e apontar o DNS (Cloudflare) para o GitHub Pages;
     - Email Routing para o Gmail;
     - mudar o nome, o logótipo e os ícones no site;
