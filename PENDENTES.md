@@ -35,12 +35,15 @@ Lista do que ficou combinado para mais tarde.
 22. **Alerta de preço de ponta a ponta.** Criar um alerta num posto com um valor acima do preço atual e confirmar que chegam o email e a notificação (até cerca de 1 hora).
 
 36. **Agendador no Cloudflare: renovar o token do GitHub até 15/11/2027** (expira a **04/12/2027**). Montado a 04/12/2026 e a funcionar. Quando expirar, os avisos voltam a depender dos agendamentos do GitHub (atrasos de até 1 hora); criar um token igual e substituir o segredo `GITHUB_TOKEN` no Worker (ver `cloudflare/LEIA-ME.md`).
-37. **Nome escolhido: TanqueCerto (05/12/2026; ainda não aplicar no site).** `tanquecerto.pt` e `tanquecerto.com` livres a 05/12/2026; sem marca ou app com este nome encontrada. Logótipo: gota índigo (#6366f1 → #4338ca) com raio amarelo (#facc15); evitar laranja, verde e vermelho, que lembram as marcas.
+37. **Nome do site por decidir (ainda não aplicar).** O Gmail `tanquecerto@gmail.com` foi criado só para tirar os emails do site da conta pessoal do dono (05/12/2026); **o nome não está escolhido**. TanqueCerto é um dos candidatos (`tanquecerto.pt` e `.com` livres a 05/12/2026; sem marca ou app com este nome). Logótipo: gota índigo (#6366f1 → #4338ca) com raio amarelo (#facc15); evitar laranja, verde e vermelho, que lembram as marcas.
+    - Lista curta (.pt e .com livres a 04/12/2026): PoupaKm, CadaKm, BomDesvio, RodaBarata; DescontoCerto (.pt livre, .com estacionado).
+    - Outras com .pt e .com livres a 05/12/2026: PoupasAqui, AquiSePoupa, AquiPoupas (existe a loja "Aqui Poupa", aquipoupa.pt), EuPoupoKm, EuPoupoMais, PoupoEu, EuAbasteço, EuPoupoLitros, TanqueCheio, TanqueBarato.
+    - Outras com .pt livre a 04/12/2026: KmLeve, KmFácil, MaisKm, CadaCêntimo, PoupaVia, ParagemCerta, CadaGota, GotaCerta, GotaConta, PoupaVolt, ContaGota.
     - Nota: "tanque" fala só de combustível; ter em conta quando os carregadores elétricos voltarem (ponto 38).
-    - Postos de parte (ocupados ou em uso): PoupaGota, PostoCerto, EuPoupo, PoupaMais (cartão do Pingo Doce), Poupaqui; AquiPoupas tem a loja "Aqui Poupa" (aquipoupa.pt).
-    - Passos, quando o dono do site disser:
-      - comprar o domínio (de preferência já, para não o perderem) e apontar o DNS (Cloudflare) para o GitHub Pages;
-      - Email Routing para o Gmail `tanquecerto@gmail.com`;
+    - Postos de parte (ocupados ou em uso): PoupaGota (equipa da Shell Eco-Marathon), PostoCerto (comparador de outra pessoa), EuPoupo (supermercado online), PoupaMais (cartão do Pingo Doce), Poupaqui (lojas e comparador de tarifas), EuPoupei (.pt ocupado).
+    - Passos, quando o nome estiver escolhido:
+      - comprar o domínio (.com no Cloudflare ou Namecheap; .pt no OVHcloud ou PTServidor) e apontar o DNS (Cloudflare) para o GitHub Pages;
+      - Email Routing para o Gmail do site (ou criar um Gmail com o nome escolhido);
       - mudar o nome, o logótipo e os ícones no site;
       - acrescentar o domínio aos *Authorized domains* do Firebase.
 
