@@ -759,7 +759,7 @@ A.on(a=>{if(!a.loaded)return;$("loading").hidden=true;const on=!!a.user;$("in").
 /* Código pessoal das faturas por email (ponto 29): só é preciso quando o email não chega confirmado pelo Gmail */
 async function mostrarCodigo(){const c=await A.invoiceCode?.().catch(()=>null);if(!c)return;const p=$("mailtip"),a=p.querySelector("a");
   a.href=a.href.replace("subject=Fatura","subject="+encodeURIComponent("Fatura #"+c));
-  p.insertAdjacentHTML("beforeend",` O seu código: <b>#${esc(c)}</b>. Escreva-o no assunto (por exemplo, <i>Fatura #${esc(c)}</i>): assim nenhum email com o seu endereço falsificado entra na sua conta.`)}
+  p.insertAdjacentHTML("beforeend",` O seu código: <b>#${esc(c)}</b>. Normalmente não é preciso: se o seu email provar que foi enviado por si (Gmail, Outlook e a maioria provam), entra sem código. Se não provar, recebe uma resposta a pedir que reenvie com o código no assunto (por exemplo, <i>Fatura #${esc(c)}</i>). Assim nenhum email com o seu endereço falsificado entra na sua conta.`)}
 </script>
 <script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>
