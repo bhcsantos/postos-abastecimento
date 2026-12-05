@@ -595,7 +595,7 @@ def main():
                     antigo = mover_matricula(db, r)
                     print(f"Reclamação {d.id}: matrícula {mat} passou para a conta que reclamou")
                     mail.enviar(r.get("email") or email_de(r.get("uid")), f"Matrícula {mat}: reclamação aceite",
-                        f"A matrícula {mat} já está na sua conta. Grave-a no seu carro em A minha conta → Perfis → Editar."
+                        f"A matrícula {mat} já está na sua conta. Grave-a no seu carro em A minha conta → Perfis → Editar. O histórico de abastecimentos do antigo dono não passa para a sua conta."
                         + (f"\n\nMensagem do administrador: {r['resposta']}" if r.get("resposta") else ""), SITE + "conta.html")
                     if antigo and antigo != r.get("uid"):
                         mail.enviar(email_de(antigo), f"Matrícula {mat} passou para o novo dono",

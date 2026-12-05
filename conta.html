@@ -336,7 +336,7 @@ async function lerFoto(f){
 function abrirReclamacao(box,pl){
   box.hidden=false;
   box.innerHTML=`<section class="psec"><h4>📄 Reclamar a propriedade de ${esc(pl)}</h4>
-    <p class="muted" style="margin:0">O administrador do site verifica o pedido e, se for aceite, a matrícula passa para a sua conta (o antigo dono é avisado e fica com o carro sem matrícula). Para provar que o carro é seu, junte uma fotografia do <b>Documento Único Automóvel</b> (DUA) ou do registo de propriedade em seu nome.</p>
+    <p class="muted" style="margin:0">O administrador do site verifica o pedido e, se for aceite, a matrícula passa para a sua conta (o antigo dono é avisado e fica com o carro sem matrícula). Só passa a matrícula: o histórico de abastecimentos é do antigo dono e fica na conta dele. Para provar que o carro é seu, junte uma fotografia do <b>Documento Único Automóvel</b> (DUA) ou do registo de propriedade em seu nome.</p>
     <label class="f">Fotografia do documento <span class="muted" style="font-weight:400">(imagem ou PDF)</span><input type="file" accept="image/*,application/pdf" data-cf></label>
     <label class="f">Mensagem <span class="muted" style="font-weight:400">(opcional — ex.: quando comprou o carro)</span><textarea rows="2" maxlength="1000" data-ct style="min-height:60px"></textarea></label>
     <label class="chk"><input type="checkbox" data-cc> <span>Autorizo enviar a fotografia ao administrador do site só para verificar a propriedade. É apagada assim que o pedido for decidido.</span></label>
