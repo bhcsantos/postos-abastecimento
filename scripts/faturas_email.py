@@ -1,10 +1,10 @@
 """Faturas enviadas por email: lê a caixa do Gmail do site, cria abastecimentos "pendentes" e responde ao utilizador.
 
-O utilizador reencaminha a fatura (PDF, foto, ou o próprio email da fatura) para <GMAIL_USER com +postos>,
-por exemplo tanquecerto+postos@gmail.com, a partir do email da sua conta no site. Pode escrever os km no
+O utilizador reencaminha a fatura (PDF, foto, ou o próprio email da fatura) para <GMAIL_USER com +faturas>,
+por exemplo tanquecerto+faturas@gmail.com, a partir do email da sua conta no site. Pode escrever os km no
 corpo do email ("km 123456"). Este script (GitHub Actions, junto com os avisos):
 
-  1. procura no Gmail os emails enviados para o endereço +postos;
+  1. procura no Gmail os emails enviados para o endereço +faturas;
   2. identifica a conta pelo remetente;
   3. lê o anexo (PDF com texto, ou imagem/PDF digitalizado com o Tesseract) ou o texto do email;
   4. tenta reconhecer o posto (marca + código postal + nome) na lista da DGEG;
@@ -349,7 +349,7 @@ def main():
     sa_txt, user, pw = os.environ.get("FIREBASE_SERVICE_ACCOUNT"), os.environ.get("GMAIL_USER"), os.environ.get("GMAIL_APP_PASSWORD")
     if not (sa_txt and user and pw):
         print("Faltam segredos; nada a fazer."); return
-    alias = user.replace("@", "+postos@", 1)
+    alias = user.replace("@", "+faturas@", 1)
     im = imaplib.IMAP4_SSL("imap.gmail.com")
     im.login(user, pw)
     im.select("INBOX")

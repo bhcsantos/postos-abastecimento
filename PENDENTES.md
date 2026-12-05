@@ -8,7 +8,7 @@ Lista do que ficou combinado para mais tarde.
 
 ## Funcionalidades
 
-19. **Conta Gmail do site `tanquecerto@gmail.com`: confirmar o envio.** A 05/12/2026 os segredos foram atualizados, a leitura da caixa funciona e o endereço para reencaminhar faturas passou a `tanquecerto+postos@gmail.com`. Falta só ver o primeiro email de aviso a sair pela conta nova (alerta de preço ou previsão da semana); se falhar, a tarefa "Avisos" mostra o erro no passo "Enviar avisos".
+19. **Conta Gmail do site `tanquecerto@gmail.com`: confirmar o envio.** A 05/12/2026 os segredos foram atualizados, a leitura da caixa funciona e o endereço para reencaminhar faturas passou a `tanquecerto+faturas@gmail.com`. Falta só ver o primeiro email de aviso a sair pela conta nova (alerta de preço ou previsão da semana); se falhar, a tarefa "Avisos" mostra o erro no passo "Enviar avisos".
 
 34. **Conta paga para mais de um veículo (ideia para o futuro).** Gratuito: 1 carro; pago: vários carros. Por decidir:
    - preço e forma (mensal/anual);
@@ -29,7 +29,7 @@ Lista do que ficou combinado para mais tarde.
 21. **Abastecimentos com faturas reais.** Testar:
     - a foto de um talão verdadeiro e do conta-quilómetros;
     - o PDF de uma fatura recebida por email;
-    - reencaminhar uma fatura para o endereço +postos com a matrícula e os km no texto.
+    - reencaminhar uma fatura para o endereço +faturas com a matrícula e os km no texto.
 
     Se algum não for bem lido, enviar o ficheiro (pela própria app ou aqui, com os dados pessoais tapados).
 22. **Alerta de preço de ponta a ponta.** Criar um alerta num posto com um valor acima do preço atual e confirmar que chegam o email e a notificação (até cerca de 1 hora).
