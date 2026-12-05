@@ -4,7 +4,7 @@ Lista do que ficou combinado para mais tarde.
 
 - Cada ponto tem um número fixo, para se poder dizer "ponto 7 resolvido".
 - Quando um ponto fica feito, sai da lista e o número não volta a ser usado. O histórico fica nos commits.
-- Pontos novos recebem o número seguinte ao maior já usado (último usado: 38).
+- Pontos novos recebem o número seguinte ao maior já usado (último usado: 39).
 
 ## Funcionalidades
 
@@ -50,6 +50,7 @@ Lista do que ficou combinado para mais tarde.
     - acrescentar o domínio aos *Authorized domains* do Firebase.
 
     Ao mudar de endereço, os utilizadores têm de voltar a entrar e voltar a ligar as notificações.
+39. **Mapa ao mexer (Protomaps).** A abertura da página já está rápida (05/12/2026). Ao aproximar e arrastar, o mapa novo pesa mais do que o do OpenStreetMap, porque desenha as ruas no telemóvel. Experimentar no telemóvel e decidir: ficar como está, passar para o MapLibre (desenha pela placa gráfica) ou voltar ao OpenStreetMap (mais leve, sem modo escuro próprio).
 
 ## Sugestões (por decidir)
 
