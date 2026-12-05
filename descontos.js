@@ -45,7 +45,26 @@
     },
     /* Melhor cenário: final = na bomba − desconto imediato; efetivo = final − saldo */
     /* id: número do posto na DGEG (para campanhas só em alguns postos, campo "postos"); sem id, conta como possível */
+    /* Memória das contas: com milhares de postos, muitos têm a mesma marca, combustível e preço; e o "melhor possível"
+       repete as mesmas contas com vários cartões. Limpa-se sozinha quando mudam as regras ou o dia. */
+    _memo(nome,chave,fn){
+      const dia=new Date().toDateString();
+      if(this._m?.data!==this.data||this._m.dia!==dia){
+        const ps=new Set();for(const r of this.data?.descontos||[])for(const x of r.postos||[])ps.add(+x);
+        this._m={data:this.data,dia,postos:ps,c:new Map()};
+      }
+      const k=nome+"|"+(this._dia?this._dia.toDateString():"")+"|"+chave;let v=this._m.c.get(k);
+      if(v===undefined){v=fn();this._m.c.set(k,v)}
+      return v;
+    },
+    /* id só conta na chave se houver campanhas só nalguns postos e este for um deles */
+    _idk(id){return id!=null&&this._m?.postos.has(+id)?id:id==null?"-":""},
     apply(brand,fuel,price,id){
+      if(!this.data)return this._apply(brand,fuel,price,id);
+      this._memo("","",()=>0); // prepara a memória (postos com campanhas próprias)
+      return this._memo("a",[this.prefs.programas.join(","),brand,fuel,price,this._idk(id)].join("|"),()=>this._apply(brand,fuel,price,id));
+    },
+    _apply(brand,fuel,price,id){
       const b=norm(brand), ft=fuelType(fuel||"");
       let rs=this.rules().filter(r=>!r.carregamento&&(!r.postos||id==null||r.postos.includes(+id))&&(r.marcas||[]).map(norm).includes(b)&&(!r.tipos||r.tipos.includes(ft))&&(!r.combustiveis||r.combustiveis.map(canon).includes(canon(fuel))));
       if(!rs.length)return{price,final:price,efetivo:price,direto:0,saldo:0,regras:[]};
@@ -68,6 +87,10 @@
     /* Preço "perfeito" num posto: o melhor possível hoje como se tivesse todos os cartões (respeitando os que não se juntam) */
     perfeito(brand,fuel,price,id){
       if(!this.data)return null;
+      this._memo("","",()=>0);
+      return this._memo("p",[brand,fuel,price,this._idk(id)].join("|"),()=>this._perfeito(brand,fuel,price,id));
+    },
+    _perfeito(brand,fuel,price,id){
       const b=norm(brand), ft=fuelType(fuel||""), t=today();
       const rs=this.data.descontos.filter(r=>!r.carregamento&&(!r.postos||id==null||r.postos.includes(+id))&&(r.marcas||[]).map(norm).includes(b)&&(!r.tipos||r.tipos.includes(ft))&&(!r.combustiveis||r.combustiveis.map(canon).includes(canon(fuel)))&&(!r.fim||r.fim>=t)&&(!r.inicio||r.inicio<=t)&&this.hoje(r));
       if(!rs.length)return null;
