@@ -746,7 +746,7 @@ function render(){
   const p=A.profile();
   $("profLine").textContent=p?`Perfil: ${p.nome||""}${p.matricula?" · "+p.matricula:""}. Mude o perfil no topo da página.`:"";
   const carros=(A.data?.perfis||[]).filter(x=>x.tipo!=="eletrico"),selC=$("iCarro").value||(p&&p.id)||"";
-  $("iCarro").innerHTML=carros.map(x=>`<option value="${esc(x.id)}"${x.id===selC?" selected":""}>${esc(x.nome||"Carro")}${x.matricula?" · "+esc(x.matricula):""}</option>`).join("");
+  $("iCarro").innerHTML=carros.map(x=>`<option value="${esc(x.id)}"${x.id===selC?" selected":""}>${esc(x.nome||"Carro")}${x.matricula?" · "+esc(x.matricula):""}</option>`).join("")||`<option value="">Sem carro — junte um em A minha conta</option>`;
   $("carroBox").hidden=carros.length<2;
   carroMudou(true);
   const s=renderStats();renderBase(s);renderFills();guardarMedias(s);validar();

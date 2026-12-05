@@ -270,7 +270,7 @@ def transferir(db, t, tid):
         lote.commit()
         resto = [p for p in perfis if p.get("id") != pid]
         upd = {"perfis": resto, "transferidos": ArrayUnion([pid])}
-        if d_de.get("perfilAtivo") == pid and resto: upd["perfilAtivo"] = resto[0]["id"]
+        if d_de.get("perfilAtivo") == pid: upd["perfilAtivo"] = resto[0]["id"] if resto else ""  # pode ficar sem carros (ex.: vendeu o único)
         u_de.update(upd)
         u_para.update({"recebidos": ArrayUnion([novo])})
         fam = db.collection("familias").document(de); fd = fam.get()

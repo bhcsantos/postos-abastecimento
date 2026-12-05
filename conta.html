@@ -432,14 +432,14 @@ function renderProfiles(){
   const d=A.data; if(!d)return;
   const saved=d.perfis||[], drafts=[...editing.values()].filter(x=>!saved.some(s=>s.id===x.id));
   const list=[...saved,...drafts];
-  $("profiles").innerHTML=list.map(p=>editing.has(p.id)?editCard(editing.get(p.id),p.id===d.perfilAtivo,!saved.some(s=>s.id===p.id)):compactCard(p,p.id===d.perfilAtivo,!p.partilhado&&saved.filter(x=>!x.partilhado).indexOf(p)>0)).join("")||`<p class="muted">Ainda não tem perfis.</p>`;
+  $("profiles").innerHTML=list.map(p=>editing.has(p.id)?editCard(editing.get(p.id),p.id===d.perfilAtivo,!saved.some(s=>s.id===p.id)):compactCard(p,p.id===d.perfilAtivo,!p.partilhado&&saved.filter(x=>!x.partilhado).indexOf(p)>0)).join("")||`<div class="li"><span class="t"><strong>Sem carros nesta conta</strong><br><span class="muted">Junte um carro com os botões abaixo. O histórico e as definições da conta ficam guardados. Nos planos pagos, a subscrição fica em pausa enquanto não tiver nenhum carro e retoma quando juntar um.</span></span></div>`;
   $("profPlano").hidden=!saved.some(x=>!x.partilhado);
   $("profiles").querySelectorAll(".prof").forEach(el=>{
     const id=el.dataset.id;
     el.querySelector('[data-act="use"]')?.addEventListener("click",()=>A.switchProfile(id));
     el.querySelector('[data-act="edit"]')?.addEventListener("click",()=>{editing.set(id,clone(saved.find(x=>x.id===id)));renderProfiles()});
     el.querySelector('[data-act="transf"]')?.addEventListener("click",async()=>{const p=saved.find(x=>x.id===id);
-      const e=prompt(`Transferir "${p.nome}" com todo o histórico de abastecimentos para outra conta (ex.: vendeu o carro a um familiar, ou vai levá-lo para a sua própria conta).\n\nEmail da conta que vai receber o carro:`);if(!e)return;
+      const e=prompt(`Transferir "${p.nome}" com todo o histórico de abastecimentos para outra conta (ex.: vendeu o carro a um familiar, ou vai levá-lo para a sua própria conta).${saved.filter(x=>!x.partilhado).length<=1?"\n\nÉ o único carro desta conta: depois da transferência fica sem carros até juntar outro (nos planos pagos, a subscrição fica em pausa).":""}\n\nEmail da conta que vai receber o carro:`);if(!e)return;
       try{tMsg("");await A.transferirCarro(id,e);tMsg("Proposta enviada. Quando a pessoa aceitar na conta dela, o carro e o histórico passam para lá (até 30 minutos depois).",true)}catch(er){tMsg(A.msg(er))}});
     if(!editing.has(id))return;
     const dr=editing.get(id);

@@ -318,7 +318,6 @@ const A = {
     if (!/^[^@\s/]+@[^@\s/]+\.[^@\s/]+$/.test(email)) throw { message: "O email não parece válido." };
     if (email === (this.user.email || "").toLowerCase()) throw { message: "Esse é o email desta conta." };
     const p = (this.data.perfis || []).find(x => x.id === perfilId && !x.partilhado); if (!p) throw { message: "Carro não encontrado." };
-    if ((this.data.perfis || []).filter(x => !x.partilhado).length <= 1) throw { message: "É o único carro desta conta. Crie outro perfil antes de transferir este." };
     if (this.transfs.some(t => t.perfil === perfilId && t.de === this.user.uid)) throw { message: "Já há uma transferência deste carro à espera." };
     await addDoc(collection(db, "transferencias"), { de: this.user.uid, nomeDe: this.user.displayName || this.data.nome || "", email, perfil: perfilId,
       nomeCarro: p.nome + (p.matricula ? " (" + p.matricula + ")" : ""), estado: "proposto", criadoPor: this.user.uid, criado: serverTimestamp() });
