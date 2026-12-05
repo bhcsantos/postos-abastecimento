@@ -211,7 +211,7 @@ input[type=date]{font:inherit;padding:10px 12px;border:1px solid var(--line);bor
       <div class="months" id="months"></div>
       <div class="graf" id="graf"></div>
       <p class="muted" style="margin:0">Poupança com os cartões: o desconto na hora (preço afixado na DGEG − o que pagou) mais o saldo que os cartões dão, nos abastecimentos com posto indicado. Face ao preço habitual: a diferença entre o preço mediano do combustível no distrito nesse dia e o custo real que pagou (positivo = poupou).</p>
-      <p class="muted" style="margin:0">O consumo conta os litros dos abastecimentos com o depósito cheio entre o primeiro e o último registo com quilómetros. Fica mais certo com vários abastecimentos seguidos registados.</p>
+      <p class="muted" style="margin:0">O consumo só se calcula de depósito cheio a depósito cheio: precisa de dois abastecimentos com "Atestei" marcado e os km. Os abastecimentos sem atestar pelo meio também contam. Se não atestou, desmarque "Atestei" nesse registo.</p>
     </section>
 
     <section class="card">
@@ -706,10 +706,28 @@ function periodo(l){const v=$("iPeriodo").value,d=new Date();if(v==="all")return
 /* valor pago num abastecimento: total do talão + saldo de cartão/app usado (o saldo foi ganho antes, não é poupança nova) */
 const r2=x=>Math.round(x*100)/100; // arredonda ao cêntimo (o total mostrado é a soma das partes já arredondadas)
 const pagoF=f=>f.total+(f.saldoUsado||0);
+/* Troços de depósito cheio a depósito cheio (com km nos dois): os litros são os de todos os abastecimentos depois do
+   primeiro atesto até ao segundo, incluído (os abastecimentos sem atestar pelo meio também contam). Um abastecimento
+   sem atestar no início não serve de ponto de partida: não se sabe quanto faltava no depósito. */
+function trocos(l){
+  const o=l.slice().sort((a,b)=>a.data.localeCompare(b.data)||(a.km||0)-(b.km||0)),out=[];
+  let ini=null,lit=0;
+  for(const f of o){
+    if(ini)lit+=f.litros||0;
+    if(f.cheio!==false&&f.km){
+      if(ini&&f.km>ini.km)out.push({d:f.data,km:f.km-ini.km,litros:lit});
+      if(!ini||f.km>ini.km){ini=f;lit=0}
+    }
+  }
+  return out;
+}
 function calc(l){
   const n=l.length,L=l.reduce((a,f)=>a+f.litros,0),E=l.reduce((a,f)=>a+pagoF(f),0);
   const comKm=l.filter(f=>f.km).sort((a,b)=>a.km-b.km);let consumo=null,km=null;
-  if(comKm.length>=2){km=comKm[comKm.length-1].km-comKm[0].km;const lit=comKm.slice(1).reduce((a,f)=>a+f.litros,0);if(km>0)consumo=lit/km*100}
+  if(comKm.length>=2)km=comKm[comKm.length-1].km-comKm[0].km;
+  /* consumo só de depósito cheio a depósito cheio: soma os troços entre atestos */
+  const tr=trocos(l),kmC=tr.reduce((a,t)=>a+t.km,0),litC=tr.reduce((a,t)=>a+t.litros,0);
+  if(kmC>0)consumo=litC/kmC*100;
   /* mais habitual: os litros arredondados aos 5 L que se repetem mais (empate: o maior) */
   const c={};l.forEach(f=>{const k=Math.round(f.litros/5)*5;c[k]=(c[k]||0)+1});
   const hab=Object.entries(c).sort((a,b)=>b[1]-a[1]||b[0]-a[0])[0];
@@ -754,9 +772,8 @@ function grafico(titulo,pts,fmt,unid){
 function renderGraf(l){
   const o=l.slice().sort((a,b)=>a.data.localeCompare(b.data)||(a.km||0)-(b.km||0));
   const preco=o.filter(f=>f.litros>0&&f.total>0).map(f=>({d:f.data,v:pagoF(f)/f.litros}));
-  /* consumo entre dois abastecimentos seguidos com km, contando os litros do segundo (depósito cheio) */
-  const ck=o.filter(f=>f.km).sort((a,b)=>a.km-b.km),cons=[];
-  for(let i=1;i<ck.length;i++){const km=ck[i].km-ck[i-1].km;if(km>20&&ck[i].cheio!==false&&ck[i-1].cheio!==false){const v=ck[i].litros/km*100;if(v>1&&v<40)cons.push({d:ck[i].data,v})}}
+  /* consumo de cada troço de depósito cheio a depósito cheio */
+  const cons=trocos(l).filter(t=>t.km>20).map(t=>({d:t.d,v:t.litros/t.km*100})).filter(p=>p.v>1&&p.v<40);
   $("graf").innerHTML=grafico("Preço pago por litro",preco,v=>v.toFixed(3).replace(".",","),"€/L")+grafico("Consumo",cons,v=>v.toFixed(1).replace(".",","),"L/100 km");
 }
 /* ---------- Exportar para Excel (CSV com ";" e vírgula decimal, como o Excel em português espera) ---------- */
