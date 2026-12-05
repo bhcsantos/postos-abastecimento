@@ -6,7 +6,7 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, creat
   signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, signOut, deleteUser, updateProfile,
   setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, deleteDoc, addDoc, collection, serverTimestamp, query, where,
-  getDocs, orderBy, updateDoc, runTransaction, arrayUnion } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  getDocs, orderBy, updateDoc, runTransaction, arrayUnion, arrayRemove, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // Configuração pública da aplicação web (não é um segredo: a proteção está nas regras do Firestore)
 const firebaseConfig = {
@@ -77,13 +77,17 @@ const A = {
       }
       this.error = null;
     } catch (e) { this.error = msg(e); console.error(e) }
+    if (this.data) await this.loadFamilia();
     this.emit();
+    if (this.data) this.reservarMatriculas();
   },
   /* Guarda alterações na conta (com um pequeno atraso para juntar várias) */
   save(patch, now = false) {
     if (!this.user || !this.data) return Promise.resolve();
     Object.assign(this.data, patch);
-    const go = () => setDoc(doc(db, "users", this.user.uid), { ...patch, atualizado: serverTimestamp() }, { merge: true }).catch(e => { this.error = msg(e); console.error(e) });
+    const grava = { ...patch }; if (grava.perfis) grava.perfis = grava.perfis.filter(p => !p.partilhado); // os carros partilhados são do Master
+    if (patch.perfis && this.famPapel === "master") this.syncFamilia();
+    const go = () => setDoc(doc(db, "users", this.user.uid), { ...grava, atualizado: serverTimestamp() }, { merge: true }).catch(e => { this.error = msg(e); console.error(e) });
     clearTimeout(this._t);
     if (now) return go();
     this._t = setTimeout(go, 600); return Promise.resolve();
@@ -138,6 +142,9 @@ const A = {
     const ab = await getDocs(collection(db, "users", u.uid, "abastecimentos")).catch(() => null);
     if (ab) for (const d of ab.docs) await deleteDoc(d.ref).catch(() => {});
     await deleteDoc(doc(db, "codigos", u.uid)).catch(() => {});
+    if (this.famPapel === "master") await this.apagarFamilia().catch(() => {});
+    if (this.famPapel === "membro") await this.sairFamilia().catch(() => {});
+    for (const p of (this.data?.perfis || []).filter(x => !x.partilhado)) await this.libertarMatricula(p.matricula);
     await deleteDoc(doc(db, "users", u.uid));
     await deleteUser(u);
     ["pp-descontos", "route-v1"].forEach(k => { try { localStorage.removeItem(k) } catch (e) {} });
@@ -155,14 +162,154 @@ const A = {
     return { conta: { uid: u.uid, email: u.email, nome: u.displayName, criada: u.metadata.creationTime }, preferencias: this.data, pedidos, abastecimentos };
   },
   /* Abastecimentos registados (users/{uid}/abastecimentos): km, litros, preço por litro, total, posto, perfil */
+  /* Os abastecimentos de um carro partilhado em família ficam na conta do Master (users/{master}/abastecimentos, com "por" = quem registou) */
+  _donos: new Map(),
+  donoDe(perfilId) { const p = (this.data?.perfis || []).find(x => x.id === perfilId); return p && p.partilhado ? p.dono : this.user.uid },
   async listFills() {
     if (!this.user) return [];
     const s = await getDocs(query(collection(db, "users", this.user.uid, "abastecimentos"), orderBy("data", "desc")));
+    const l = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    this._donos = new Map(l.map(f => [f.id, this.user.uid]));
+    for (const p of (this.data?.perfis || []).filter(x => x.partilhado)) {
+      const r = await getDocs(query(collection(db, "users", p.dono, "abastecimentos"), where("perfil", "==", p.id))).catch(e => { console.error(e); return null });
+      if (r) r.docs.forEach(d => { this._donos.set(d.id, p.dono); l.push({ id: d.id, ...d.data() }) });
+    }
+    return l.sort((a, b) => String(b.data || "").localeCompare(String(a.data || "")));
+  },
+  async addFill(x) {
+    const dono = this.donoDe(x.perfil);
+    return addDoc(collection(db, "users", dono, "abastecimentos"), { ...x, ...(dono !== this.user.uid ? { por: this.user.uid } : {}), criado: serverTimestamp() });
+  },
+  async updateFill(id, x) {
+    const de = this._donos.get(id) || this.user.uid, para = "perfil" in x ? this.donoDe(x.perfil) : de;
+    if (de === para) return updateDoc(doc(db, "users", de, "abastecimentos", id), x);
+    /* mudou para um carro de outra conta (ex.: fatura por email de um carro partilhado): passa o registo para lá */
+    const ref = doc(db, "users", de, "abastecimentos", id), s = await getDoc(ref);
+    const novo = { ...s.data(), ...x }; delete novo.por; if (para !== this.user.uid) novo.por = this.user.uid;
+    const r = await addDoc(collection(db, "users", para, "abastecimentos"), novo);
+    await deleteDoc(ref); this._donos.delete(id); this._donos.set(r.id, para); return r;
+  },
+  async deleteFill(id) { return deleteDoc(doc(db, "users", this._donos.get(id) || this.user.uid, "abastecimentos", id)) },
+
+  /* ---------- Família: o Master partilha carros com os membros (familias/{master}, convites/{master}_{email}) ---------- */
+  fam: null, famPapel: null, convites: [],
+  async loadFamilia() {
+    const u = this.user; this.fam = null; this.famPapel = null; this.convites = [];
+    try {
+      const own = await getDoc(doc(db, "familias", u.uid));
+      if (own.exists()) { this.fam = { id: u.uid, ...own.data() }; this.famPapel = "master" }
+      else if (this.data.familia) {
+        const s = await getDoc(doc(db, "familias", this.data.familia)).catch(() => null);
+        if (s && s.exists() && (s.data().membros || []).includes(u.uid)) { this.fam = { id: s.id, ...s.data() }; this.famPapel = "membro" }
+        else this.save({ familia: null }); // saiu ou foi retirado da família
+      }
+    } catch (e) { console.error(e) }
+    if (u.email) try {
+      const c = await getDocs(query(collection(db, "convites"), where("email", "==", u.email.toLowerCase())));
+      this.convites = c.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.master !== u.uid);
+    } catch (e) { console.error(e) }
+    this.juntarPartilhados();
+  },
+  /* Carros que o Master atribuiu a este membro: entram na lista de perfis (só nesta sessão; não se gravam na conta do membro) */
+  juntarPartilhados() {
+    const d = this.data, u = this.user, f = this.fam;
+    const meus = (d.perfis || []).filter(p => !p.partilhado);
+    const prog = [...new Set(meus.flatMap(p => (p.descontos && p.descontos.programas) || []))];
+    const part = this.famPapel === "membro" ? Object.entries(f.carros || {}).filter(([id, l]) => l.includes(u.uid) && f.perfis && f.perfis[id])
+      .map(([id]) => ({ ...f.perfis[id], id, partilhado: true, dono: f.id, donoNome: f.nomeMaster || "", descontos: { programas: [...prog], condicoes: [] } })) : [];
+    d.perfis = [...meus, ...part];
+    if (!d.perfis.some(p => p.id === d.perfilAtivo) && d.perfis[0]) d.perfilAtivo = d.perfis[0].id;
+    /* cartões comuns da família: os novos juntam-se aos do membro (que os pode tirar depois) */
+    if (this.famPapel === "membro") {
+      const ja = d.familiaCartoes || [], novos = (f.cartoes || []).filter(x => !ja.includes(x));
+      if (novos.length) { this.saveDiscounts([...new Set([...prog, ...novos])]); if (window.Discounts) Discounts.setPrefs({ programas: [...new Set([...prog, ...novos])] }) }
+      if (JSON.stringify(ja) !== JSON.stringify(f.cartoes || [])) this.save({ familiaCartoes: [...(f.cartoes || [])] });
+    }
+  },
+  _famRef() { return doc(db, "familias", this.user.uid) },
+  async criarFamilia() {
+    if (this.famPapel === "membro") throw { message: "Já faz parte de outra família. Saia dela primeiro." };
+    if (this.fam) return this.fam;
+    const f = { master: this.user.uid, nomeMaster: this.user.displayName || this.data.nome || this.user.email || "", membros: [], nomes: {}, carros: {}, perfis: {}, cartoes: [], atualizado: serverTimestamp() };
+    await setDoc(this._famRef(), f); this.fam = { id: this.user.uid, ...f }; this.famPapel = "master"; return this.fam;
+  },
+  /* Fotografia dos carros partilhados (sem os cartões do Master), para os membros */
+  _famPerfis(carros) {
+    const o = {};
+    for (const p of this.data.perfis || []) if (!p.partilhado && (carros[p.id] || []).length) { const c = { ...p }; delete c.descontos; o[p.id] = c }
+    return o;
+  },
+  async _famGrava(mud) {
+    const f = this.fam; Object.assign(f, mud);
+    const ids = new Set((this.data.perfis || []).map(p => p.id));
+    f.carros = Object.fromEntries(Object.entries(f.carros || {}).filter(([id]) => ids.has(id)).map(([id, l]) => [id, l.filter(x => (f.membros || []).includes(x))]).filter(([, l]) => l.length));
+    f.perfis = this._famPerfis(f.carros);
+    await updateDoc(this._famRef(), { carros: f.carros, perfis: f.perfis, cartoes: f.cartoes || [], nomeMaster: f.nomeMaster || "", ...("membros" in mud ? { membros: f.membros, nomes: f.nomes } : {}), atualizado: serverTimestamp() });
+    this.emit();
+  },
+  syncFamilia() { clearTimeout(this._famT); this._famT = setTimeout(() => this.fam && this._famGrava({}).catch(e => console.error(e)), 800) },
+  async convidar(email) {
+    email = String(email || "").trim().toLowerCase();
+    if (!/^[^@\s/]+@[^@\s/]+\.[^@\s/]+$/.test(email)) throw { message: "O email não parece válido." };
+    if (email === (this.user.email || "").toLowerCase()) throw { message: "Não se pode convidar a si próprio." };
+    await this.criarFamilia();
+    await setDoc(doc(db, "convites", this.user.uid + "_" + email), { master: this.user.uid, nomeMaster: this.fam.nomeMaster, email, criado: serverTimestamp() });
+  },
+  async convitesEnviados() {
+    const s = await getDocs(query(collection(db, "convites"), where("master", "==", this.user.uid)));
     return s.docs.map(d => ({ id: d.id, ...d.data() }));
   },
-  async addFill(x) { return addDoc(collection(db, "users", this.user.uid, "abastecimentos"), { ...x, criado: serverTimestamp() }) },
-  async updateFill(id, x) { return updateDoc(doc(db, "users", this.user.uid, "abastecimentos", id), x) },
-  async deleteFill(id) { return deleteDoc(doc(db, "users", this.user.uid, "abastecimentos", id)) },
+  async cancelarConvite(id) { return deleteDoc(doc(db, "convites", id)) },
+  async aceitarConvite(c) {
+    if (!this.user.emailVerified) throw { message: "Confirme primeiro o seu email (veja a caixa de correio) e volte a entrar." };
+    if (this.famPapel === "master" && (this.fam.membros || []).length) throw { message: "Tem a sua própria família com membros. Para entrar noutra, retire primeiro os membros da sua." };
+    if (this.famPapel === "membro") throw { message: "Já faz parte de outra família. Saia dela primeiro." };
+    if (this.famPapel === "master") { await deleteDoc(this._famRef()); this.fam = null; this.famPapel = null }
+    await updateDoc(doc(db, "familias", c.master), { membros: arrayUnion(this.user.uid), ["nomes." + this.user.uid]: this.user.displayName || this.data.nome || this.user.email || "" });
+    await deleteDoc(doc(db, "convites", c.id)).catch(() => {});
+    await this.save({ familia: c.master, familiaCartoes: [] }, true);
+    await this.loadFamilia(); this.emit();
+  },
+  async recusarConvite(c) { await deleteDoc(doc(db, "convites", c.id)); this.convites = this.convites.filter(x => x.id !== c.id); this.emit() },
+  async sairFamilia() {
+    if (this.famPapel !== "membro") return;
+    await updateDoc(doc(db, "familias", this.fam.id), { membros: arrayRemove(this.user.uid), ["nomes." + this.user.uid]: deleteField() });
+    await this.save({ familia: null }, true);
+    this.fam = null; this.famPapel = null; this.juntarPartilhados(); this.save({ perfilAtivo: this.data.perfilAtivo }, true); this.emit();
+  },
+  async removerMembro(uid) {
+    const f = this.fam, nomes = { ...(f.nomes || {}) }; delete nomes[uid];
+    await this._famGrava({ membros: (f.membros || []).filter(x => x !== uid), nomes });
+  },
+  async atribuirCarro(perfilId, uid, sim) {
+    const c = { ...(this.fam.carros || {}) }, l = new Set(c[perfilId] || []);
+    sim ? l.add(uid) : l.delete(uid); c[perfilId] = [...l];
+    await this._famGrava({ carros: c });
+  },
+  async cartoesComuns(lista) { await this._famGrava({ cartoes: [...lista] }) },
+  async apagarFamilia() {
+    for (const c of await this.convitesEnviados().catch(() => [])) await deleteDoc(doc(db, "convites", c.id)).catch(() => {});
+    await deleteDoc(this._famRef()); this.fam = null; this.famPapel = null; this.emit();
+  },
+
+  /* ---------- Matrículas: cada uma só pode estar numa conta (matriculas/{AA00BB} = {uid}) ---------- */
+  _mk: m => String(m || "").toUpperCase().replace(/[^A-Z0-9]/g, ""),
+  /* devolve false se a matrícula já está noutra conta */
+  async reservarMatricula(m) {
+    const k = this._mk(m); if (!k) return true;
+    try {
+      const r = doc(db, "matriculas", k), s = await getDoc(r);
+      if (s.exists()) return s.data().uid === this.user.uid;
+      await setDoc(r, { uid: this.user.uid }); return true;
+    } catch (e) { console.error(e); return true } // regras antigas ainda publicadas: não bloqueia
+  },
+  async libertarMatricula(m) { const k = this._mk(m); if (k) await deleteDoc(doc(db, "matriculas", k)).catch(() => {}) },
+  async reservarMatriculas() {
+    this.matriculasOcupadas = [];
+    for (const p of (this.data.perfis || []).filter(x => !x.partilhado && x.matricula))
+      if (!(await this.reservarMatricula(p.matricula))) this.matriculasOcupadas.push(p.matricula);
+    if (this.matriculasOcupadas.length) this.emit();
+  },
   async sendRequest(texto, pagina) {
     if (!this.user) throw { code: "auth/required" };
     /* Número sequencial (#1, #2…) para se poder falar de cada pedido: contador em contadores/pedidos, na mesma transação */
@@ -222,6 +369,8 @@ const A = {
   },
   async isAdmin() { if (!this.user) return false; try { return (await getDoc(doc(db, "admins", this.user.uid))).exists() } catch (e) { return false } },
   msg,
+  /* Etiqueta das funcionalidades pagas (por agora só informativa: tudo grátis durante os testes) */
+  plano(t) { return t === "familia" ? `<span class="premtag fam" title="Funcionalidade do plano Família — grátis durante os testes">👪 Família</span>` : `<span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span>` },
 
   /* "!" no botão da conta quando há um lembrete do carro a chamar a atenção (revisão, inspeção, IUC, seguro; lembretes.js) */
   marcaLembretes() {
@@ -280,6 +429,9 @@ css.textContent = `.topbar{display:flex;flex-wrap:wrap;align-items:center;justif
 .acctbtn.fills{padding:6px 10px;font-size:1.1rem}
 .acctbtn.novos{position:relative;padding:6px 12px;gap:6px;border-color:#c0392b}
 .acctbtn.novos .nb{background:#c0392b;color:#fff;border-radius:999px;font-size:.78rem;font-weight:700;min-width:20px;height:20px;display:grid;place-items:center;padding:0 6px}
+.premtag{display:inline-flex;align-items:center;gap:3px;font-size:.72rem;font-weight:700;line-height:1.5;border-radius:999px;padding:0 8px;background:#fff4d6;color:#7a5a00;border:1px solid #e8c45a;vertical-align:middle;white-space:nowrap;cursor:help;font-style:normal}
+.premtag.fam{background:#e7f3ec;color:#1d6b40;border-color:#8cc7a4}
+@media (prefers-color-scheme:dark){.premtag{background:#3a3014;color:#f3d277;border-color:#7a6422}.premtag.fam{background:#163325;color:#8fdcae;border-color:#2f6b4a}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (max-width:520px){.acctbtn .nm{display:none}}`;
 document.head.appendChild(css);

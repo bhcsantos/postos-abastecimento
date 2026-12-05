@@ -59,7 +59,7 @@ class Correio:
     def __init__(self):
         self.user, self.pw, self.smtp, self.n = os.environ.get("GMAIL_USER"), os.environ.get("GMAIL_APP_PASSWORD"), None, 0
 
-    def enviar(self, para, assunto, texto, url=SITE):
+    def enviar(self, para, assunto, texto, url=SITE, rodape=None):
         if not para or not self.user or not self.pw:
             return False
         if DRY:
@@ -70,7 +70,7 @@ class Correio:
         m = EmailMessage()
         m["From"] = f"Postos de Abastecimento <{self.user}>"
         m["To"], m["Subject"] = para, assunto
-        rodape = f"\n\n{url}\n\n—\nRecebe este email porque o pediu em Postos de Abastecimento. Para deixar de receber, desligue a opção em A minha conta: {SITE}conta.html"
+        rodape = f"\n\n{url}\n\n—\n" + (rodape or f"Recebe este email porque o pediu em Postos de Abastecimento. Para deixar de receber, desligue a opção em A minha conta: {SITE}conta.html")
         m.set_content(texto + rodape)
         try:
             self.smtp.send_message(m); self.n += 1; return True
@@ -457,6 +457,25 @@ def main():
                 sistema.set({"lembretesDia": hoje_l}, merge=True)
         except Exception as e:
             print("Lembretes: erro", e)
+
+    # 8) convites para a família: um email para a pessoa convidada (uma vez por convite; no máximo 5 por Master e por corrida)
+    try:
+        por_master = {}
+        for d in db.collection("convites").stream():
+            x = d.to_dict()
+            if x.get("enviado") or not x.get("email"): continue
+            m = x.get("master"); por_master[m] = por_master.get(m, 0) + 1
+            if por_master[m] > 5: continue
+            quem = x.get("nomeMaster") or "Um utilizador"
+            ok = mail.enviar(x["email"], f"{quem} convidou-o para a família no site Postos de Abastecimento",
+                f"{quem} quer partilhar consigo um ou mais carros no site Postos de Abastecimento: vê os carros que lhe forem "
+                f"atribuídos e regista os abastecimentos deles (consumos, gastos, lembretes).\n\n"
+                f"Para aceitar, entre no site com este email ({x['email']}) e vá a A minha conta → Família. "
+                f"Se não conhece quem o convidou, ignore este email.", SITE + "conta.html#familia",
+                rodape="Recebe este email porque alguém indicou este endereço para o convidar. Não volta a receber outro deste convite.")
+            if ok and not DRY: d.reference.update({"enviado": True})
+    except Exception as e:
+        print("Convites: erro", e)
 
     # 6) preços vistos nos talões → data/precos-vistos.json
     try:

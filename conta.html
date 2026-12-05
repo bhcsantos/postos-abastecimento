@@ -165,6 +165,15 @@ a{color:var(--accent)}
       <div id="profiles" class="list"></div>
       <div class="row"><button type="button" class="btn ghost" id="addFuel">+ Carro a combustível</button><button type="button" class="btn ghost" id="addHyb">+ Híbrido plug-in</button><button type="button" class="btn ghost" id="addEv">+ Carro elétrico</button></div>
       <p class="muted" style="margin:0">Híbrido sem ficha (que não se liga à corrente)? Escolha "Carro a combustível".</p>
+      <p class="muted" style="margin:0" id="profPlano" hidden><span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span> até 3 carros · <span class="premtag fam" title="Funcionalidade do plano Família — grátis durante os testes">👪 Família</span> até 5 carros, partilhados com a família. Durante os testes pode juntar os que quiser.</p>
+    </section>
+
+    <section class="card" id="familia">
+      <h2>Família <span class="premtag fam" title="Funcionalidade do plano Família — grátis durante os testes">👪 Família</span></h2>
+      <p>Partilhe carros com a família: cada pessoa entra com a sua conta, vê os carros que lhe atribuir e regista os abastecimentos deles, que ficam juntos no histórico do carro. Quem cria a família é o <b>Master</b>; os convidados são <b>membros</b>.</p>
+      <div id="famConvites" class="list"></div>
+      <div id="famBox" class="list"></div>
+      <div class="msg" id="famMsg" role="status"></div>
     </section>
 
     <section class="card" id="lembretes">
@@ -198,6 +207,7 @@ a{color:var(--accent)}
 
     <section class="card">
       <h2>Alertas de preço</h2>
+      <p class="muted" style="margin:0">Grátis: até 2 alertas · <span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span> alertas ilimitados.</p>
       <p>Crie alertas na ficha de cada posto ("Avisar-me quando baixar de…").</p>
       <div id="alerts" class="list"></div>
       <p class="muted" style="margin:0">Quando o preço baixar até ao valor do alerta, recebe um aviso (veja como em "Avisos", abaixo). Volta a avisar se descer mais, ou depois de o preço subir outra vez acima do alerta.</p>
@@ -299,6 +309,39 @@ function manutCampos(p){
     ${inp("seguroPreco","Prémio anual do seguro (€)","number",'min="0" step="0.01" placeholder="ex.: 320"')}
   </div></fieldset>`;
 }
+/* ---------- Família (account.js: familias/{master}, convites) ---------- */
+function famMsg(t,ok){$("famMsg").className="msg"+(ok?" ok":" err");$("famMsg").textContent=t||""}
+const famTry=f=>async(...a)=>{try{famMsg("");await f(...a)}catch(e){famMsg(A.msg(e))}};
+async function renderFamilia(){
+  const f=A.fam,papel=A.famPapel,me=A.user.uid;
+  if(papel==="master"&&window.Discounts&&!Discounts.data&&!Discounts._famLoad){Discounts._famLoad=1;Discounts.load().then(()=>Discounts.data&&renderFamilia())}
+  $("famConvites").innerHTML=(A.convites||[]).map(c=>`<div class="li"><span class="t"><strong>${esc(c.nomeMaster||"Alguém")}</strong> convidou-o para a família.<br><span class="muted">Vê os carros que lhe forem atribuídos e regista abastecimentos neles; os seus perfis, favoritos e alertas continuam só seus.</span></span><button type="button" class="btn sm" data-ac="${esc(c.id)}">Aceitar</button><button type="button" class="btn ghost sm" data-rc="${esc(c.id)}">Recusar</button></div>`).join("");
+  $("famConvites").querySelectorAll("[data-ac]").forEach(b=>b.onclick=famTry(async()=>{await A.aceitarConvite(A.convites.find(c=>c.id===b.dataset.ac));famMsg("Entrou na família. Os carros partilhados aparecem nos seus perfis.",true)}));
+  $("famConvites").querySelectorAll("[data-rc]").forEach(b=>b.onclick=famTry(()=>A.recusarConvite(A.convites.find(c=>c.id===b.dataset.rc))));
+  if(papel==="membro"){
+    const meus=Object.entries(f.carros||{}).filter(([,l])=>l.includes(me)).map(([id])=>f.perfis?.[id]?.nome).filter(Boolean);
+    $("famBox").innerHTML=`<div class="li"><span class="t">Faz parte da família de <strong>${esc(f.nomeMaster||"")}</strong> (Master).<br><span class="muted">${meus.length?`Carros partilhados consigo: ${esc(meus.join(", "))}.`:"Ainda não lhe foi atribuído nenhum carro."}${(f.cartoes||[]).length?` Cartões comuns da família: ${(f.cartoes||[]).length} (pode retirá-los ou juntar outros nos seus cartões).`:""}</span></span><button type="button" class="btn ghost sm" id="famSair">Sair da família</button></div>`;
+    $("famSair").onclick=famTry(async()=>{if(!confirm("Sair da família? Deixa de ver os carros partilhados; os abastecimentos que registou neles ficam no carro."))return;await A.sairFamilia();famMsg("Saiu da família.",true)});
+    return;
+  }
+  const enviados=papel==="master"?await A.convitesEnviados().catch(()=>[]):[];
+  const membros=papel==="master"?(f.membros||[]):[];
+  const carros=(A.data.perfis||[]).filter(p=>!p.partilhado);
+  $("famBox").innerHTML=`
+    ${membros.length?`<div><strong>Membros</strong></div>${membros.map(u=>`<div class="li"><span class="t"><strong>${esc(f.nomes?.[u]||"Membro")}</strong><br><span class="muted">Carros: ${carros.map(p=>`<label style="margin-right:10px;white-space:nowrap"><input type="checkbox" data-car="${esc(p.id)}" data-uid="${esc(u)}" ${(f.carros?.[p.id]||[]).includes(u)?"checked":""}> ${esc(p.nome)}</label>`).join("")}</span></span><button type="button" class="btn ghost sm" data-rm="${esc(u)}">Retirar</button></div>`).join("")}`:""}
+    ${enviados.length?`<div><strong>Convites à espera</strong></div>${enviados.map(c=>`<div class="li"><span class="t">${esc(c.email)}</span><button type="button" class="btn ghost sm" data-cc="${esc(c.id)}">Cancelar</button></div>`).join("")}`:""}
+    <form class="row" id="famForm" style="margin:0"><input type="email" id="famEmail" placeholder="email da pessoa a convidar" style="flex:1;min-width:200px" required><button class="btn">Convidar</button></form>
+    <p class="muted" style="margin:0">A pessoa recebe um email e aceita em "A minha conta", com sessão iniciada com esse email. Plano Família: o Master e 2 membros (durante os testes, até 10).</p>
+    ${papel==="master"?`<div><strong>Cartões comuns</strong> <span class="muted">— entram nos cartões dos membros (cada um pode retirá-los ou juntar outros)</span></div>
+    <div class="chk" style="flex-wrap:wrap;gap:6px 14px">${((window.Discounts&&Discounts.prefs.programas)||[]).map(id=>`<label><input type="checkbox" data-cart="${esc(id)}" ${(f.cartoes||[]).includes(id)?"checked":""}> ${esc(Discounts.prog(id)?.nome||id)}</label>`).join("")||`<span class="muted">Ainda não tem cartões de desconto.</span>`}</div>
+    <div class="row"><button type="button" class="btn danger sm" id="famDel">Apagar a família</button></div>`:""}`;
+  $("famForm").onsubmit=famTry(async e=>{e.preventDefault();await A.convidar($("famEmail").value);famMsg("Convite enviado. A pessoa recebe um email nos próximos 30 minutos.",true);renderFamilia()});
+  $("famBox").querySelectorAll("[data-cc]").forEach(b=>b.onclick=famTry(async()=>{await A.cancelarConvite(b.dataset.cc);renderFamilia()}));
+  $("famBox").querySelectorAll("[data-rm]").forEach(b=>b.onclick=famTry(async()=>{if(!confirm("Retirar este membro da família? Deixa de ver os carros partilhados."))return;await A.removerMembro(b.dataset.rm)}));
+  $("famBox").querySelectorAll("[data-car]").forEach(c=>c.onchange=famTry(()=>A.atribuirCarro(c.dataset.car,c.dataset.uid,c.checked)));
+  $("famBox").querySelectorAll("[data-cart]").forEach(c=>c.onchange=famTry(()=>A.cartoesComuns([...$("famBox").querySelectorAll("[data-cart]:checked")].map(x=>x.dataset.cart))));
+  $("famDel")?.addEventListener("click",famTry(async()=>{if(!confirm("Apagar a família? Os membros deixam de ver os seus carros (os abastecimentos ficam nos carros)."))return;await A.apagarFamilia()}));
+}
 function renderLembretes(){
   const d=A.data;if(!d)return;
   const t=lembTipos();$("lembTipos").querySelectorAll("[data-lt]").forEach(c=>c.checked=t[c.dataset.lt]!==false);
@@ -310,13 +353,13 @@ function renderLembretes(){
 }
 $("lembTipos").querySelectorAll("[data-lt]").forEach(c=>c.onchange=()=>{const t=lembTipos();t[c.dataset.lt]=c.checked;A.save({lembretes:t},true);A.emit()});
 $("lembIcs").onclick=()=>{const l=lembDe(A.data?.perfis||[]);const b=new Blob([Lembretes.ics(l)],{type:"text/calendar"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="lembretes-carros.ics";document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
-function compactCard(p,active){
+function compactCard(p,active,extra){
   return `<div class="prof pc${active?" active":""}" data-id="${esc(p.id)}">
     <span class="pcico" aria-hidden="true">${ICON[p.tipo]||""}</span>
     <div class="pctxt"><div class="pctitle"><strong>${esc(p.nome)}</strong>${p.matricula?`<span class="plate">${esc(p.matricula)}</span>`:""}</div>
       <div class="muted">${TIPO[p.tipo]||""}${p.carro?` · ${esc(p.carro.rotulo.replace(p.nome,"").replace(/^ /,""))}`:""}</div>
       <div class="muted">${esc(summary(p))}</div>${proxDatas(p)}</div>
-    <div class="pcact">${active?`<span class="pill on">Perfil ativo</span>`:`<button type="button" class="btn ghost sm" data-act="use">Usar</button>`}<button type="button" class="btn ghost sm" data-act="edit">Editar</button></div>
+    <div class="pcact">${p.partilhado?`<span class="pill" title="Carro do Master da família; só ele muda os dados do carro">👪 de ${esc(p.donoNome||"família")}</span>`:""}${extra?A.plano("premium"):""}${active?`<span class="pill on">Perfil ativo</span>`:`<button type="button" class="btn ghost sm" data-act="use">Usar</button>`}${p.partilhado?"":`<button type="button" class="btn ghost sm" data-act="edit">Editar</button>`}</div>
   </div>`;
 }
 function editCard(p,active,isNew){
@@ -344,7 +387,8 @@ function renderProfiles(){
   const d=A.data; if(!d)return;
   const saved=d.perfis||[], drafts=[...editing.values()].filter(x=>!saved.some(s=>s.id===x.id));
   const list=[...saved,...drafts];
-  $("profiles").innerHTML=list.map(p=>editing.has(p.id)?editCard(editing.get(p.id),p.id===d.perfilAtivo,!saved.some(s=>s.id===p.id)):compactCard(p,p.id===d.perfilAtivo)).join("")||`<p class="muted">Ainda não tem perfis.</p>`;
+  $("profiles").innerHTML=list.map(p=>editing.has(p.id)?editCard(editing.get(p.id),p.id===d.perfilAtivo,!saved.some(s=>s.id===p.id)):compactCard(p,p.id===d.perfilAtivo,!p.partilhado&&saved.filter(x=>!x.partilhado).indexOf(p)>0)).join("")||`<p class="muted">Ainda não tem perfis.</p>`;
+  $("profPlano").hidden=!saved.some(x=>!x.partilhado);
   $("profiles").querySelectorAll(".prof").forEach(el=>{
     const id=el.dataset.id;
     el.querySelector('[data-act="use"]')?.addEventListener("click",()=>A.switchProfile(id));
@@ -359,14 +403,17 @@ function renderProfiles(){
     el.querySelectorAll("[data-conn]").forEach(c=>c.onchange=()=>{dr.fichas=[...el.querySelectorAll("[data-conn]:checked")].map(x=>x.dataset.conn)});
     el.querySelector('[data-act="pick"]').onclick=()=>openPicker(el.querySelector("[data-picker]"),dr);
     el.querySelector('[data-act="cancel"]').onclick=()=>{editing.delete(id);renderProfiles()};
-    el.querySelector('[data-act="save"]').onclick=()=>{
+    el.querySelector('[data-act="save"]').onclick=async()=>{
       const pl=normPlate(dr.matricula); if(pl===null){el.querySelector("[data-err]").textContent="A matrícula deve ter 6 letras ou números, por exemplo AA-00-BB.";return}
+      const antes=saved.find(x=>x.id===id)?.matricula||"";
+      if(pl&&pl!==antes&&!(await A.reservarMatricula(pl))){el.querySelector("[data-err]").textContent="Esta matrícula já está noutra conta. Cada carro só pode estar numa conta (a do Master da família). Se o carro mudou de dono, peça a quem o tem que o transfira.";return}
+      if(antes&&antes!==pl)A.libertarMatricula(antes);
       dr.matricula=pl; dr.nome=(dr.nome||"").trim()||TIPO[dr.tipo];
       dr.descontos={programas:[...((window.Discounts&&Discounts.prefs.programas)||[])],condicoes:[]};
       const i=saved.findIndex(x=>x.id===id); const next=i>=0?saved.map(x=>x.id===id?dr:x):[...saved,dr];
       editing.delete(id); A.setProfiles(next,saved.length?d.perfilAtivo:dr.id);
     };
-    el.querySelector('[data-act="del"]')?.addEventListener("click",()=>{if(saved.length<=1){el.querySelector("[data-err]").textContent="Precisa de ter pelo menos um perfil.";return}const left=saved.filter(x=>x.id!==id);editing.delete(id);A.setProfiles(left,d.perfilAtivo===id?left[0].id:d.perfilAtivo)});
+    el.querySelector('[data-act="del"]')?.addEventListener("click",()=>{if(saved.filter(x=>!x.partilhado).length<=1){el.querySelector("[data-err]").textContent="Precisa de ter pelo menos um perfil seu.";return}const left=saved.filter(x=>x.id!==id);editing.delete(id);A.libertarMatricula(saved.find(x=>x.id===id)?.matricula);A.setProfiles(left,d.perfilAtivo===id?left[0].id:d.perfilAtivo)});
   });
 }
 const newId=()=>Math.random().toString(36).slice(2,9);
@@ -585,10 +632,10 @@ A.on(async a=>{
   $("who").textContent=`${a.user.displayName?a.user.displayName+" · ":""}${a.user.email||""}${a.user.emailVerified||a.user.providerData.some(p=>p.providerId==="google.com")?"":" · email por confirmar"}`;
   $("dataErr").textContent=a.error||"";
   if(!a.data)return;
-  renderProfiles();renderFavs();renderPlaces();renderAlerts();renderLembretes();
+  renderProfiles();renderFavs();renderPlaces();renderAlerts();renderLembretes();renderFamilia();
 });
 A.ready.then(async()=>{if(A.user){renderReqs();$("adminLink").hidden=!(await A.isAdmin())}});
-if(location.hash==="#ideas"||location.hash==="#lembretes")A.ready.then(()=>setTimeout(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView(),300));
+if(location.hash==="#ideas"||location.hash==="#lembretes"||location.hash==="#familia")A.ready.then(()=>setTimeout(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView(),300));
 </script>
 <script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>

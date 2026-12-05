@@ -10,14 +10,62 @@ service cloud.firestore {
     match /users/{uid} {
       allow read, delete: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['nome', 'perfis', 'perfilAtivo', 'favoritos', 'locais', 'alertas', 'percurso', 'criado', 'atualizado', 'emailAlertas', 'previsao', 'push', 'avisoCampanhas', 'partilharPrecos', 'lembretes']);
+        && request.resource.data.keys().hasOnly(['nome', 'perfis', 'perfilAtivo', 'favoritos', 'locais', 'alertas', 'percurso', 'criado', 'atualizado', 'emailAlertas', 'previsao', 'push', 'avisoCampanhas', 'partilharPrecos', 'lembretes', 'familia', 'familiaCartoes']);
     }
 
     // Abastecimentos registados pelo próprio (lidos das fotos do talão e do conta-quilómetros; as fotos não são guardadas)
+    // e, nos carros partilhados em família, pelos membros a quem o Master atribuiu esse carro ("por" = quem registou).
     match /users/{uid}/abastecimentos/{id} {
-      allow read, delete: if signedIn() && request.auth.uid == uid;
-      allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['perfil', 'data', 'km', 'litros', 'precoLitro', 'total', 'desconto', 'combustivel', 'posto', 'esperado', 'cheio', 'nota', 'criado', 'pendente', 'origem', 'avisos', 'saldoUsado']);
+      function doCarro(perfil) {
+        let f = get(/databases/$(database)/documents/familias/$(uid)).data;
+        return request.auth.uid in f.membros && request.auth.uid in f.carros.get(perfil, []);
+      }
+      allow read, delete: if signedIn() && (request.auth.uid == uid || doCarro(resource.data.perfil));
+      allow create: if signedIn() && (request.auth.uid == uid || (doCarro(request.resource.data.perfil) && request.resource.data.por == request.auth.uid))
+        && request.resource.data.keys().hasOnly(['perfil', 'data', 'km', 'litros', 'precoLitro', 'total', 'desconto', 'combustivel', 'posto', 'esperado', 'cheio', 'nota', 'criado', 'pendente', 'origem', 'avisos', 'saldoUsado', 'por']);
+      allow update: if signedIn() && (request.auth.uid == uid || (doCarro(resource.data.perfil) && doCarro(request.resource.data.perfil)))
+        && request.resource.data.keys().hasOnly(['perfil', 'data', 'km', 'litros', 'precoLitro', 'total', 'desconto', 'combustivel', 'posto', 'esperado', 'cheio', 'nota', 'criado', 'pendente', 'origem', 'avisos', 'saldoUsado', 'por']);
+    }
+
+    // Família: o Master (dono do documento, id = uid dele) partilha carros com os membros (Slaves).
+    // membros: [uid]; nomes: {uid: nome}; carros: {idDoPerfil: [uid]}; perfis: {idDoPerfil: dados do carro};
+    // cartoes: cartões de desconto comuns. Só o Master muda tudo; um convidado só se junta a si próprio
+    // (com convite para o seu email confirmado) e um membro só se retira a si próprio.
+    match /familias/{m} {
+      allow read: if signedIn() && (request.auth.uid == m || request.auth.uid in resource.data.membros);
+      allow create, update: if signedIn() && request.auth.uid == m && request.resource.data.master == m
+        && request.resource.data.keys().hasOnly(['master', 'nomeMaster', 'membros', 'nomes', 'carros', 'perfis', 'cartoes', 'atualizado'])
+        && request.resource.data.membros.size() <= 10;
+      allow update: if signedIn() && request.auth.uid != m
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['membros', 'nomes'])
+        && request.resource.data.nomes.diff(resource.data.nomes).affectedKeys().hasOnly([request.auth.uid])
+        && ((!(request.auth.uid in resource.data.membros)
+              && request.resource.data.membros == resource.data.membros.concat([request.auth.uid])
+              && request.resource.data.membros.size() <= 10
+              && request.auth.token.email_verified == true
+              && exists(/databases/$(database)/documents/convites/$(m + '_' + request.auth.token.email.lower())))
+          || (request.auth.uid in resource.data.membros
+              && request.resource.data.membros == resource.data.membros.removeAll([request.auth.uid])));
+      allow delete: if signedIn() && request.auth.uid == m;
+    }
+
+    // Convites para a família (id = uidDoMaster_email). O Master cria e apaga; o convidado (pelo email da sua conta) lê e apaga.
+    match /convites/{id} {
+      allow create: if signedIn() && request.resource.data.master == request.auth.uid
+        && request.resource.data.keys().hasOnly(['master', 'nomeMaster', 'email', 'criado'])
+        && request.resource.data.email is string && request.resource.data.email == request.resource.data.email.lower()
+        && id == request.auth.uid + '_' + request.resource.data.email;
+      allow read, delete: if signedIn() && (resource.data.master == request.auth.uid
+        || (request.auth.token.email != null && resource.data.email == request.auth.token.email.lower()));
+    }
+
+    // Matrículas: cada uma só pode estar numa conta (a do Master do carro). Qualquer conta vê se uma matrícula
+    // já está ocupada (só o uid de quem a tem); só o dono a muda ou liberta.
+    match /matriculas/{m} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid;
+      allow update: if signedIn() && resource.data.uid == request.auth.uid && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
     // Pedidos de funcionalidades: qualquer utilizador com sessão cria; só o autor e os administradores leem.
