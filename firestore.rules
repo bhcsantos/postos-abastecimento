@@ -10,7 +10,7 @@ service cloud.firestore {
     match /users/{uid} {
       allow read, delete: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['nome', 'perfis', 'perfilAtivo', 'favoritos', 'locais', 'alertas', 'percurso', 'criado', 'atualizado', 'emailAlertas', 'previsao', 'push', 'avisoCampanhas', 'partilharPrecos', 'lembretes', 'familia', 'familiaCartoes']);
+        && request.resource.data.keys().hasOnly(['nome', 'perfis', 'perfilAtivo', 'favoritos', 'locais', 'alertas', 'percurso', 'criado', 'atualizado', 'emailAlertas', 'previsao', 'push', 'avisoCampanhas', 'partilharPrecos', 'lembretes', 'familia', 'familiaCartoes', 'recebidos', 'transferidos']);
     }
 
     // Abastecimentos registados pelo próprio (lidos das fotos do talão e do conta-quilómetros; as fotos não são guardadas)
@@ -57,6 +57,28 @@ service cloud.firestore {
         && id == request.auth.uid + '_' + request.resource.data.email;
       allow read, delete: if signedIn() && (resource.data.master == request.auth.uid
         || (request.auth.token.email != null && resource.data.email == request.auth.token.email.lower()));
+    }
+
+    // Transferências de carros (com o histórico) entre contas. Quem faz a mudança é o servidor (GitHub Actions),
+    // depois de aceite. estado: "proposto" (o dono propõe a um email; quem recebe aceita) ou "pedido" (um membro
+    // da família pede para sair com um carro que lhe foi atribuído; o Master aprova). de = conta que tem o carro.
+    match /transferencias/{id} {
+      function meuEmail() { return request.auth.token.email != null ? request.auth.token.email.lower() : ''; }
+      function base() { return request.resource.data.keys().hasOnly(['de', 'nomeDe', 'email', 'perfil', 'nomeCarro', 'estado', 'saida', 'criadoPor', 'nomePor', 'criado'])
+        && request.resource.data.perfil is string && request.resource.data.email is string && request.resource.data.email == request.resource.data.email.lower(); }
+      allow create: if signedIn() && base() && (
+          (request.resource.data.de == request.auth.uid && request.resource.data.estado == 'proposto' && request.resource.data.criadoPor == request.auth.uid
+            && request.resource.data.email != meuEmail())
+          || (request.resource.data.estado == 'pedido' && request.resource.data.saida == true && request.resource.data.criadoPor == request.auth.uid
+            && request.resource.data.email == meuEmail()
+            && request.auth.uid in get(/databases/$(database)/documents/familias/$(request.resource.data.de)).data.membros
+            && request.auth.uid in get(/databases/$(database)/documents/familias/$(request.resource.data.de)).data.carros.get(request.resource.data.perfil, [])));
+      allow read, delete: if signedIn() && (resource.data.de == request.auth.uid || resource.data.email == meuEmail() || resource.data.criadoPor == request.auth.uid);
+      allow update: if signedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'para'])
+        && request.resource.data.estado == 'aceite' && (
+          (resource.data.estado == 'proposto' && resource.data.email == meuEmail() && request.auth.token.email_verified == true
+            && request.resource.data.para == request.auth.uid)
+          || (resource.data.estado == 'pedido' && resource.data.de == request.auth.uid && request.resource.data.para == resource.data.criadoPor));
     }
 
     // Matrículas: cada uma só pode estar numa conta (a do Master do carro). Qualquer conta vê se uma matrícula

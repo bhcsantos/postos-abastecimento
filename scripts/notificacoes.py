@@ -23,6 +23,8 @@ Segredos do GitHub (Settings → Secrets and variables → Actions):
 
 As chaves VAPID das notificações push são derivadas da chave privada da conta de serviço (não é preciso
 outro segredo); a chave pública fica em data/push.json para o site a usar ao pedir autorização.
+Também envia os convites para a família e faz as transferências de carros aceites (carro, histórico e
+matrícula passam de conta; ver transferir()).
 As notificações push não tocam de noite: das 22h às 8h (ao sábado, domingo e feriados nacionais até às 10h)
 ficam guardadas em pushPendentes/{uid} e saem juntas na primeira corrida depois dessa hora. Os emails seguem na hora.
 """
@@ -237,6 +239,51 @@ def eur(v):
 # Código pessoal para as faturas por email (ponto 29): 4 caracteres sem os que se confundem (0/O, 1/I/L).
 # Só é pedido quando não é possível confirmar que o email veio mesmo do endereço da conta (ver faturas_email.py).
 LETRAS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
+
+def transferir(db, t, tid):
+    """Passa um carro (perfil) e o histórico de abastecimentos de uma conta para outra. Devolve (ok, motivo).
+    Os carros recebidos vão para users/{para}.recebidos (a página junta-os aos perfis) e o id antigo fica em
+    users/{de}.transferidos (para uma página aberta não o repor)."""
+    import secrets
+    from google.cloud.firestore_v1 import ArrayUnion, ArrayRemove, DELETE_FIELD
+    de, para, pid = t.get("de"), t.get("para"), t.get("perfil")
+    if not (de and para and pid) or de == para:
+        return False, "dados incompletos"
+    u_de, u_para = db.collection("users").document(de), db.collection("users").document(para)
+    d_de, d_para = (u_de.get().to_dict() or {}), u_para.get()
+    if not d_para.exists:
+        return False, "a conta que recebe não existe"
+    perfis = d_de.get("perfis") or []
+    carro = next((p for p in perfis if p.get("id") == pid), None)
+    if not carro:
+        return False, "o carro já não está na conta"
+    novo_id = secrets.token_hex(4)[:7]
+    novo = {k: v for k, v in carro.items() if k not in ("descontos",)}
+    novo["id"] = novo_id
+    n = 0
+    if not DRY:
+        lote, k = db.batch(), 0
+        for f in db.collection("users").document(de).collection("abastecimentos").where("perfil", "==", pid).stream():
+            x = f.to_dict(); x["perfil"] = novo_id; x.pop("por", None)
+            lote.set(u_para.collection("abastecimentos").document(f.id), x); lote.delete(f.reference); k += 2; n += 1
+            if k >= 400: lote.commit(); lote, k = db.batch(), 0
+        lote.commit()
+        resto = [p for p in perfis if p.get("id") != pid]
+        upd = {"perfis": resto, "transferidos": ArrayUnion([pid])}
+        if d_de.get("perfilAtivo") == pid and resto: upd["perfilAtivo"] = resto[0]["id"]
+        u_de.update(upd)
+        u_para.update({"recebidos": ArrayUnion([novo])})
+        fam = db.collection("familias").document(de); fd = fam.get()
+        if fd.exists:
+            fu = {f"carros.{pid}": DELETE_FIELD, f"perfis.{pid}": DELETE_FIELD}
+            if t.get("saida") and t.get("criadoPor"):
+                fu["membros"] = ArrayRemove([t["criadoPor"]]); fu[f"nomes.{t['criadoPor']}"] = DELETE_FIELD
+            fam.update(fu)
+        mat = re.sub(r"[^A-Z0-9]", "", str(carro.get("matricula") or "").upper())
+        if mat: db.collection("matriculas").document(mat).set({"uid": para})
+        db.collection("transferencias").document(tid).delete()
+    return True, f"{n} abastecimento(s)"
+
 
 def criar_codigos(db, users):
     import secrets
@@ -476,6 +523,37 @@ def main():
             if ok and not DRY: d.reference.update({"enviado": True})
     except Exception as e:
         print("Convites: erro", e)
+
+    # 9) transferências de carros: avisa quem tem de aceitar/autorizar e faz a mudança das aceites
+    try:
+        for d in db.collection("transferencias").stream():
+            t = d.to_dict(); carro = t.get("nomeCarro") or "um carro"
+            if t.get("estado") == "aceite":
+                ok, motivo = transferir(db, t, d.id)
+                print(f"Transferência {d.id}: {'feita' if ok else 'falhou'} ({motivo})")
+                if ok:
+                    corpo = f"O carro {carro} e o histórico de abastecimentos passaram para a conta {t.get('email')}."
+                    mail.enviar(email_de(t["de"]), f"Transferência concluída: {carro}", corpo, SITE + "conta.html")
+                    mail.enviar(t.get("email"), f"Recebeu o carro {carro}", f"O carro {carro} já está nos seus perfis, com o histórico de abastecimentos." +
+                        (" Saiu da família." if t.get("saida") else ""), SITE + "conta.html")
+                elif not DRY:  # não dá para fazer (ex.: o carro já foi apagado): cancela e avisa quem a criou
+                    d.reference.delete()
+                    mail.enviar(email_de(t.get("criadoPor")), f"Transferência cancelada: {carro}", f"Não foi possível transferir o carro {carro}: {motivo}.", SITE + "conta.html")
+                continue
+            if t.get("avisado"): continue
+            if t.get("estado") == "proposto":
+                ok = mail.enviar(t.get("email"), f"{t.get('nomeDe') or 'Alguém'} quer passar-lhe o carro {carro}",
+                    f"{t.get('nomeDe') or 'Um utilizador'} quer passar o carro {carro}, com o histórico de abastecimentos, para a sua conta no site Postos de Abastecimento.\n\n"
+                    f"Para aceitar, entre no site com este email ({t.get('email')}) e vá a A minha conta → Perfis. Se não conhece quem enviou, ignore este email.",
+                    SITE + "conta.html", rodape="Recebe este email porque alguém indicou este endereço para lhe passar um carro.")
+            else:
+                ok = mail.enviar(email_de(t.get("de")), f"{t.get('nomePor') or 'Um membro'} pede para sair da família com o carro {carro}",
+                    f"{t.get('nomePor') or 'Um membro da família'} pediu para sair da família e levar o carro {carro}, com o histórico, para a conta própria.\n\n"
+                    f"Para autorizar ou recusar, vá a A minha conta → Perfis.", SITE + "conta.html")
+                push.enviar(t.get("de"), users.get(t.get("de")), "Pedido de saída da família", f"{t.get('nomePor') or 'Um membro'} quer levar o carro {carro}", SITE + "conta.html")
+            if ok and not DRY: d.reference.update({"avisado": True})
+    except Exception as e:
+        print("Transferências: erro", e)
 
     # 6) preços vistos nos talões → data/precos-vistos.json
     try:

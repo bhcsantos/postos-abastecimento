@@ -77,7 +77,7 @@ const A = {
       }
       this.error = null;
     } catch (e) { this.error = msg(e); console.error(e) }
-    if (this.data) await this.loadFamilia();
+    if (this.data) { this.aplicarTransferencias(); await this.loadFamilia(); await this.loadTransferencias() }
     this.emit();
     if (this.data) this.reservarMatriculas();
   },
@@ -291,6 +291,57 @@ const A = {
     for (const c of await this.convitesEnviados().catch(() => [])) await deleteDoc(doc(db, "convites", c.id)).catch(() => {});
     await deleteDoc(this._famRef()); this.fam = null; this.famPapel = null; this.emit();
   },
+
+  /* ---------- Transferências de carros entre contas (transferencias/{id}; o servidor faz a mudança depois de aceite) ---------- */
+  transfs: [],
+  /* o servidor junta os carros recebidos em "recebidos" e marca os que saíram em "transferidos" (para uma página aberta não os repor) */
+  aplicarTransferencias() {
+    const d = this.data, fora = new Set(d.transferidos || []);
+    let perfis = (d.perfis || []).filter(p => !fora.has(p.id));
+    const novos = (d.recebidos || []).filter(r => !perfis.some(p => p.id === r.id));
+    if (perfis.length === (d.perfis || []).length && !novos.length && !(d.recebidos || []).length) return;
+    const prog = [...new Set(perfis.flatMap(p => (p.descontos && p.descontos.programas) || []))];
+    perfis = [...perfis, ...novos.map(r => ({ ...r, descontos: { programas: [...prog], condicoes: [] } }))];
+    if (!perfis.some(p => p.id === d.perfilAtivo) && perfis[0]) d.perfilAtivo = perfis[0].id;
+    this.save({ perfis, perfilAtivo: d.perfilAtivo, recebidos: [] }, true);
+  },
+  async loadTransferencias() {
+    const u = this.user, l = new Map();
+    const junta = async q => { try { (await getDocs(q)).docs.forEach(d => l.set(d.id, { id: d.id, ...d.data() })) } catch (e) { console.error(e) } };
+    await junta(query(collection(db, "transferencias"), where("de", "==", u.uid)));
+    if (u.email) await junta(query(collection(db, "transferencias"), where("email", "==", u.email.toLowerCase())));
+    this.transfs = [...l.values()];
+  },
+  /* o dono propõe passar um carro (com o histórico) para a conta com este email */
+  async transferirCarro(perfilId, email) {
+    email = String(email || "").trim().toLowerCase();
+    if (!/^[^@\s/]+@[^@\s/]+\.[^@\s/]+$/.test(email)) throw { message: "O email não parece válido." };
+    if (email === (this.user.email || "").toLowerCase()) throw { message: "Esse é o email desta conta." };
+    const p = (this.data.perfis || []).find(x => x.id === perfilId && !x.partilhado); if (!p) throw { message: "Carro não encontrado." };
+    if ((this.data.perfis || []).filter(x => !x.partilhado).length <= 1) throw { message: "É o único carro desta conta. Crie outro perfil antes de transferir este." };
+    if (this.transfs.some(t => t.perfil === perfilId && t.de === this.user.uid)) throw { message: "Já há uma transferência deste carro à espera." };
+    await addDoc(collection(db, "transferencias"), { de: this.user.uid, nomeDe: this.user.displayName || this.data.nome || "", email, perfil: perfilId,
+      nomeCarro: p.nome + (p.matricula ? " (" + p.matricula + ")" : ""), estado: "proposto", criadoPor: this.user.uid, criado: serverTimestamp() });
+    await this.loadTransferencias(); this.emit();
+  },
+  /* um membro pede para sair da família levando carros que lhe foram atribuídos (o Master tem de aprovar) */
+  async pedirSaidaComCarros(ids) {
+    if (this.famPapel !== "membro") return;
+    if (!this.user.emailVerified) throw { message: "Confirme primeiro o seu email (veja a caixa de correio) e volte a entrar." };
+    for (const id of ids) {
+      const p = this.fam.perfis?.[id] || {};
+      await addDoc(collection(db, "transferencias"), { de: this.fam.id, nomeDe: this.fam.nomeMaster || "", email: this.user.email.toLowerCase(), perfil: id,
+        nomeCarro: (p.nome || "Carro") + (p.matricula ? " (" + p.matricula + ")" : ""), estado: "pedido", saida: true, criadoPor: this.user.uid,
+        nomePor: this.user.displayName || this.data.nome || "", criado: serverTimestamp() });
+    }
+    await this.loadTransferencias(); this.emit();
+  },
+  async aceitarTransferencia(t) {
+    if (t.estado === "proposto" && !this.user.emailVerified) throw { message: "Confirme primeiro o seu email (veja a caixa de correio) e volte a entrar." };
+    await updateDoc(doc(db, "transferencias", t.id), { estado: "aceite", para: t.estado === "pedido" ? t.criadoPor : this.user.uid });
+    await this.loadTransferencias(); this.emit();
+  },
+  async recusarTransferencia(t) { await deleteDoc(doc(db, "transferencias", t.id)); await this.loadTransferencias(); this.emit() },
 
   /* ---------- Matrículas: cada uma só pode estar numa conta (matriculas/{AA00BB} = {uid}) ---------- */
   _mk: m => String(m || "").toUpperCase().replace(/[^A-Z0-9]/g, ""),
