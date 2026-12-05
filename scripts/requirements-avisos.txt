@@ -3,3 +3,5 @@ pywebpush
 pypdf
 pytesseract
 Pillow
+pyzbar
+numpy

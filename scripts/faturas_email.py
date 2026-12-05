@@ -38,147 +38,21 @@ def nr(s):
     return float(re.sub(r"\s", "", s).replace(",", "."))
 
 
-# ---------- leitura do talão (igual à da página abastecimentos.html) ----------
-def ler_talao(t):
-    T = t.upper().replace("|", " ")
-    T = re.sub(r"(\d)\s*[,.]\s*(\d)", r"\1,\2", T)
-    r = {}
-    m = re.search(r"(\d{1,3},\d{2,3})\s*(L|LT|LTS|LITROS)\b", T) or re.search(r"(QTD|QUANT[A-Z.]*|LITROS|VOLUME|LTS)[^\d\n]{0,15}(\d{1,3},\d{2,3})", T)
-    if m:
-        r["litros"] = nr(m.group(2) if re.search(r"\d", m.group(2) or "") else m.group(1))
-    m = re.search(r"(\d,\d{3})\s*(€|EUR)?\s*/\s*L", T) or re.search(r"(P\.?\s?UNIT[A-Z.]*|PRE[CÇ]O(\s*/\s*L)?|PVP|UNIT[A-Z.]*)[^\d\n]{0,15}(\d,\d{3})", T)
-    if m:
-        r["preco"] = nr(m.group(3) if m.lastindex and m.lastindex >= 3 and m.group(3) else m.group(1))
-    if "preco" not in r:
-        c = [nr(x) for x in re.findall(r"\b(\d,\d{3})\b", T) if 0.7 < nr(x) < 3.5]
-        if c:
-            r["preco"] = c[0]
-    # descontos: soma as várias linhas; se houver uma linha com o total dos descontos, usa só essa
-    # saldo de cartão/app usado para pagar (ex.: "Desc. My Repsol Comb") fica à parte: não é desconto
-    # (se o valor não estiver na mesma linha, procura nas linhas seguintes até um separador; ex.: Petroprix "Desc. Comercial")
-    ld, ls = [], []
-    linhas = T.split("\n")
-    for i, l in enumerate(linhas):
-        if re.search(r"DESC(?!RI)[A-Z.]*|PROMO[A-Z.]*|CAMPANHA|SALDO", l):
-            v = re.findall(r"\d{1,3},\d{2}(?!\d)", l)
-            if not v:
-                seg = []
-                for x in linhas[i + 1:i + 9]:
-                    if re.search(r"[-=]{5,}", x) or re.search(r"[A-Z]{3,}", x):
-                        break
-                    seg.append(x)
-                v = re.findall(r"\d{1,3},\d{2}(?!\d)", " ".join(seg))
-            if v and nr(v[-1]) > 0:
-                (ls if re.search(r"MY\s*REPSOL|SALDO|WAYLET", l) else ld).append(("TOTAL" in l, nr(v[-1])))
-    if ls:
-        r["saldo"] = round(sum(v for _, v in ls), 2)
-    if ld:
-        tot = [v for t, v in ld if t]
-        r["desconto"] = tot[0] if tot else round(sum(v for _, v in ld), 2)
-    # total: primeiro "TOTAL DOCUMENTO/A PAGAR…" com o valor em € (pode estar nas linhas seguintes), senão o 1.º "TOTAL"
-    m = re.search(r"TOTAL\s*(DOCUMENTO|A\s*PAGAR|PAGO|FATURA)[\s\S]{0,80}?(\d{1,4},\d{2})\s*(€|EUR)", T) \
-        or re.search(r"TOTAL\s*(DOCUMENTO|A\s*PAGAR|PAGO|FATURA)?\s*:?\s*(?:€|EUR)\s*(\d{1,4},\d{2})\b", T) \
-        or re.search(r"(TOTAL|A\s*PAGAR|VALOR|MONTANTE|PAGO)[^\d\n]{0,40}(\d{1,4},\d{2})\b", T)
-    if m and nr(m.group(2)) > 0:
-        r["total"] = nr(m.group(2))
-    # litros sem unidade (ex.: Moeve "16.13 023574 03 S-CH 95 1.908 30.78"): numa linha, quantidade × preço = valor
-    fl = None
-    if "litros" not in r:
-        for l in T.split("\n"):
-            ns = [nr(x) for x in re.findall(r"(?<![\d,])\d{1,4},\d{1,3}(?![\d,])", l)]
-            hit = next(((q, p, v) for i, q in enumerate(ns) for j, p in enumerate(ns) for v in ns[j + 1:]
-                        if i < j and 0.7 < p < 3.5 and q > 1 and abs(q * p - v) <= 0.02), None)
-            if hit:
-                r.setdefault("preco", hit[1])
-                r["litros"] = hit[0]
-                fl = fuel_linha(l)
-                break
-    if "total" not in r:
-        c = [nr(x) for x in re.findall(r"\b(\d{1,4},\d{2})\b", T) if 2 < nr(x) < 500]
-        if c:
-            r["total"] = max(c)
-    m = re.search(r"\b(\d{2})[-/.](\d{2})[-/.](\d{4}|\d{2})\b", T) or re.search(r"\b(\d{4})[-/.](\d{2})[-/.](\d{2})\b", T)
-    if m:
-        a, b, c = m.groups()
-        y, mo, d = (a, b, c) if len(a) == 4 else ("20" + c if len(c) == 2 else c, b, a)
-        if 1 <= int(mo) <= 12 and 1 <= int(d) <= 31 and int(y) >= 2020:
-            r["data"] = f"{y}-{mo}-{d}"
-    # ignora a legenda do rodapé (ex.: Repsol "%EF | %R | CO2 … Gasoli.95 / Gasoleos / Autogas")
-    TF = "\n".join(l for l in T.split("\n") if not re.search(r"CO2|ENERGIA|SCE/L|RENOV|F[OÓ]SSIL", l))
-    adit = re.search(r"ADIT|ULTIMATE|V-?POWER|NEOTECH|EVOLOGIC|\bMAX\b|[ÓO]PTIMA|ACTIVE|ESPECIAL|PREMIUM|\bPREM\b|[0-9]PREM\b|PLUS", TF)
-    if fl:
-        r["fuel"] = fl
-    elif re.search(r"GPL|AUTOG[AÁ]S", TF):
-        r["fuel"] = 1120
-    elif re.search(r"GAS[OÓ]LEO|DIESEL|\bGASOIL", TF):
-        r["fuel"] = 2105 if adit else 2101
-    elif re.search(r"EFITEC\s?98|\b98\b", TF) and re.search(r"GASOLINA|SP\s?98|SEM\s*CHUMBO|EFITEC", TF):
-        r["fuel"] = 3405
-    elif re.search(r"GASOLINA|SP\s?95|SEM\s*CHUMBO|\b95\b|EFITEC", TF):
-        r["fuel"] = 3205 if adit else 3201
-    mk = next((x for x in MARCAS if re.search(r"\b" + re.escape(x) + r"\b", T)), None)
-    if mk:
-        r["marca"] = {"CEPSA": "MOEVE", "INTERMARCHE": "INTERMARCHÉ"}.get(mk, mk)
-    cp = re.search(r"\b(\d{4})-(\d{3})\b", T)
-    if cp:
-        r["cp"] = cp.group(0)
-    # saldo pago como forma de pagamento (ex.: "PAG. SALDO GOW"): o total do talão inclui-o → total pago = total − saldo
-    if r.get("saldo") and r.get("litros") and r.get("preco") and r.get("total") \
-            and abs(r["litros"] * r["preco"] - r.get("desconto", 0) - r["total"]) <= 0.06:
-        r["total"] = round(r["total"] - r["saldo"], 2)
-    if r.get("litros") and r.get("preco") and not r.get("total"):
-        r["total"] = round(r["litros"] * r["preco"] - r.get("desconto", 0) - r.get("saldo", 0), 2)
-    if r.get("litros") and r.get("total") and not r.get("preco"):
-        r["preco"] = round((r["total"] + r.get("desconto", 0) + r.get("saldo", 0)) / r["litros"], 3)
-    if r.get("preco") and r.get("total") and not r.get("litros"):
-        r["litros"] = round((r["total"] + r.get("desconto", 0) + r.get("saldo", 0)) / r["preco"], 2)
-    r["itens"] = itens_talao(T, r)
+# ---------- leitura do talão: o mesmo algoritmo da página (talao.js), corrido no Node ----------
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def ler_talao(textos, qr=None):
+    """textos: um ou mais textos lidos do mesmo talão (variantes da foto); fica o mais coerente."""
+    if isinstance(textos, str):
+        textos = [textos]
+    p = subprocess.run(["node", os.path.join(RAIZ, "scripts", "ler-talao.js")], input=json.dumps({"textos": textos, "qr": qr}),
+                       capture_output=True, text=True, timeout=60)
+    if p.returncode:
+        raise RuntimeError("ler-talao.js: " + p.stderr[-500:])
+    r = json.loads(p.stdout or "{}")
+    r.setdefault("itens", None)
     return r
-
-
-def fuel_linha(l):
-    adit = re.search(r"ADIT|ULTIMATE|V-?POWER|NEOTECH|EVOLOGIC|\bMAX\b|[ÓO]PTIMA|ACTIVE|ESPECIAL|PREM|PLUS", l)
-    if re.search(r"GPL|AUTOG[AÁ]S", l): return 1120
-    if re.search(r"GAS[OÓ]LEO|DIESEL|GASOIL", l): return 2105 if adit else 2101
-    if re.search(r"(?<![\d,])98(?![\d,])|EFITEC\s?98", l): return 3405
-    if re.search(r"(?<![\d,])95(?![\d,])|GASOLINA|CHUMBO|EFITEC\s?95", l): return 3205 if adit else 3201
-    return None
-
-
-def itens_talao(T, r):
-    """Talão com vários abastecimentos (ex.: gasolina 98 e 95): uma linha por artigo com quantidade × preço = valor;
-    os descontos das linhas seguintes são desse artigo; o saldo usado é repartido na proporção do valor.
-    Devolve a lista (2 ou mais) ou None."""
-    linhas, it, cur = T.split("\n"), [], None
-    for i, l in enumerate(linhas):
-        ns = [nr(x) for x in re.findall(r"(?<![\d,])\d{1,4},\d{1,3}(?![\d,])", l)]
-        hit = next(({"litros": q, "preco": p, "valor": v} for a, q in enumerate(ns) for b, p in enumerate(ns) for v in ns[b + 1:]
-                    if a < b and 0.7 < p < 3.5 and q > 1 and abs(q * p - v) <= 0.02), None)
-        if hit:
-            if any(x["litros"] == hit["litros"] and x["valor"] == hit["valor"] for x in it):
-                cur = None; continue
-            cur = {**hit, "fuel": fuel_linha(l) or r.get("fuel"), "desconto": 0.0}
-            it.append(cur); continue
-        if not cur:
-            continue
-        if re.search(r"T\.?\s?IVA|TOTAL|SUBTOTAL|[-=_*]{5,}", l):
-            cur = None; continue
-        if re.search(r"DESC(?!RI)", l) and not re.search(r"MY\s*REPSOL|SALDO|WAYLET", l):
-            v = re.findall(r"\d{1,3},\d{2}(?!\d)", l)
-            if not v and i + 1 < len(linhas) and not re.search(r"[A-Z]{3,}", linhas[i + 1]):
-                v = re.findall(r"\d{1,3},\d{2}(?!\d)", linhas[i + 1])
-            if v:
-                cur["desconto"] = round(cur["desconto"] + nr(v[-1]), 2)
-    if len(it) < 2:
-        return None
-    liq = [x["valor"] - x["desconto"] for x in it]
-    soma, saldo = sum(liq), r.get("saldo") or 0
-    resto = saldo
-    for k, x in enumerate(it):
-        parte = round(resto, 2) if k == len(it) - 1 else round(saldo * liq[k] / soma, 2)
-        resto -= parte
-        x["saldo"], x["total"] = parte, round(liq[k] - parte, 2)
-    return it
 
 
 def ler_km(corpo):
@@ -206,19 +80,85 @@ def tesseract_ok():
         return True
     if DRY:
         return False
-    subprocess.run(["sudo", "apt-get", "install", "-y", "-qq", "tesseract-ocr", "tesseract-ocr-por"], capture_output=True)
+    subprocess.run(["sudo", "apt-get", "install", "-y", "-qq", "tesseract-ocr", "tesseract-ocr-por", "libzbar0"], capture_output=True)
     return bool(shutil.which("tesseract"))
 
 
-def texto_imagem(dados):
+def ler_qr(img):
+    """Código QR da AT (total, data, NIF), como na página. Precisa do libzbar0; sem ele, segue sem QR."""
+    try:
+        from pyzbar.pyzbar import decode
+        for k in (1, 0.5):
+            im = img if k == 1 else img.resize((round(img.width * k), round(img.height * k)))
+            for c in decode(im):
+                t = c.data.decode("utf-8", "replace")
+                if re.search(r"(^|\*)A:\d{9}\*", t):
+                    return t
+    except Exception:
+        pass
+    return None
+
+
+def _recorte(img):
+    """Como na página: numa versão pequena, colunas e depois linhas com muito branco = o papel."""
+    import numpy as np
+    q = min(1, 400 / max(img.size))
+    sm = np.asarray(img.resize((max(1, round(img.width * q)), max(1, round(img.height * q)))), dtype=np.float32) > 170
+    H, W = sm.shape
+    x0, x1, y0, y1 = 0, W - 1, 0, H - 1
+    cs = np.where(sm.mean(0) > 0.35)[0]
+    if len(cs) > W * 0.12:
+        x0, x1 = int(cs[0]), int(cs[-1])
+    rs = np.where(sm[:, x0:x1 + 1].mean(1) > 0.5)[0]
+    if len(rs) > H * 0.12:
+        y0, y1 = int(rs[0]), int(rs[-1])
+    p = 4
+    x, y = max(0, (x0 - p) / q), max(0, (y0 - p) / q)
+    return img.crop((int(x), int(y), int(min(img.width, x + (x1 - x0 + 1 + 2 * p) / q)), int(min(img.height, y + (y1 - y0 + 1 + 2 * p) / q))))
+
+
+def _contraste(img):
+    """Como na página: cinzento com o contraste aumentado à volta da média."""
+    import numpy as np
+    from PIL import Image
+    a = np.asarray(img, dtype=np.float32)
+    return Image.fromarray(np.clip((a - a.mean()) * 1.6 + 128, 0, 255).astype(np.uint8))
+
+
+def _sem_sombra(img, r=25):
+    """Divide pela imagem desfocada: tira sombras e reflexos de fotos tiradas à mesa."""
+    import numpy as np
+    from PIL import Image, ImageFilter
+    a = np.asarray(img, dtype=np.float32)
+    f = np.asarray(img.filter(ImageFilter.GaussianBlur(r)), dtype=np.float32) + 1
+    return Image.fromarray(np.clip(a / f * 235, 0, 255).astype(np.uint8))
+
+
+def textos_imagem(dados):
+    """Lê a foto de várias maneiras (o Tesseract do servidor não é igual ao do navegador) e devolve (textos, qr);
+    o ler-talao.js fica com a leitura mais coerente."""
     if not tesseract_ok():
-        return ""
+        return [], None
     import pytesseract
     from PIL import Image, ImageOps
     img = ImageOps.exif_transpose(Image.open(io.BytesIO(dados))).convert("L")
-    if max(img.size) > 2000:
-        img.thumbnail((2000, 2000))
-    return pytesseract.image_to_string(img, lang="por")
+    if max(img.size) > 3000:
+        img.thumbnail((3000, 3000))
+    qr = ler_qr(img)
+    pag = _recorte(img)
+    pag2 = pag.copy()
+    if max(pag2.size) > 2000:
+        pag2.thumbnail((2000, 2000))
+    ss = _sem_sombra(img)
+    variantes = [(_contraste(pag2), "--psm 4"), (_sem_sombra(pag), "--psm 4"),
+                 (ss.resize((ss.width * 2, ss.height * 2), Image.LANCZOS) if max(ss.size) <= 2500 else ss, "--psm 4")]
+    textos = []
+    for im, cfg in variantes:
+        try:
+            textos.append(pytesseract.image_to_string(im, lang="por", config=cfg))
+        except Exception:
+            pass
+    return textos, qr
 
 
 def texto_pdf_digitalizado(dados):
@@ -227,9 +167,9 @@ def texto_pdf_digitalizado(dados):
         subprocess.run(["sudo", "apt-get", "install", "-y", "-qq", "poppler-utils"], capture_output=True)
     try:
         p = subprocess.run(["pdftoppm", "-r", "200", "-f", "1", "-l", "1", "-png", "-", "-"], input=dados, capture_output=True, timeout=60)
-        return texto_imagem(p.stdout) if p.stdout else ""
+        return textos_imagem(p.stdout) if p.stdout else ([], None)
     except Exception:
-        return ""
+        return [], None
 
 
 def corpo_e_anexos(msg):
@@ -397,18 +337,21 @@ def main():
                           f"O código está na página Abastecimentos, na caixa \"Ou por email\".\nSe não foi você, pode ignorar esta mensagem.")
                 if not DRY: im.store(num, "+X-GM-LABELS", "\\Trash")
                 continue
-        texto = ""
+        textos, qr = [], None
         for tipo, dados in anexos:
-            t = texto_pdf(dados) if tipo == "pdf" else ""
-            if tipo == "pdf" and len(re.sub(r"\s", "", t)) < 40:
-                t = texto_pdf_digitalizado(dados)
+            ts, q = ([texto_pdf(dados)], None) if tipo == "pdf" else ([], None)
+            if tipo == "pdf" and len(re.sub(r"\s", "", ts[0])) < 40:
+                ts, q = texto_pdf_digitalizado(dados)
             elif tipo == "img":
-                t = texto_imagem(dados)
-            if len(re.sub(r"\s", "", t)) > 40:
-                texto = t; break
-        if not texto:
-            texto = corpo  # a fatura pode vir no próprio corpo do email
-        r_todo = ler_talao(texto)
+                ts, q = textos_imagem(dados)
+            ts = [t for t in ts if len(re.sub(r"\s", "", t)) > 40]
+            if ts:
+                textos, qr = ts, q; break
+        if not textos:
+            textos = [corpo]  # a fatura pode vir no próprio corpo do email
+        r_todo = ler_talao(textos, qr)
+        texto = textos[r_todo.pop("_variante", 0) if len(textos) > 1 else 0]
+        r_todo.pop("_nota", None)
         km = ler_km(corpo)
         ud = db.collection("users").document(u.uid).get().to_dict() or {}
         perfis = ud.get("perfis") or []
