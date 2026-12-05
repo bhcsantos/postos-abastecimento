@@ -8,11 +8,7 @@ Lista do que ficou combinado para mais tarde.
 
 ## Funcionalidades
 
-19. **Conta Gmail própria do site: `tanquecerto@gmail.com`** (criada a 05/12/2026). Falta:
-   - o dono do site: ativar a verificação em 2 passos e criar uma palavra-passe de aplicação;
-   - o dono do site: atualizar no GitHub (Settings → Secrets and variables → **Actions**) os segredos `GMAIL_USER` (`tanquecerto@gmail.com`) e `GMAIL_APP_PASSWORD`;
-   - depois disso (não antes, senão as faturas vão para uma caixa que ninguém lê): trocar `bhcsantos+postos@gmail.com` → `tanquecerto+postos@gmail.com` em `abastecimentos.html`, `ajuda.html`, `README.md` e `scripts/faturas_email.py`;
-   - correr a tarefa de avisos à mão para confirmar o envio dos emails e a leitura da caixa.
+19. **Conta Gmail do site `tanquecerto@gmail.com`: confirmar o envio.** A 05/12/2026 os segredos foram atualizados, a leitura da caixa funciona e o endereço para reencaminhar faturas passou a `tanquecerto+postos@gmail.com`. Falta só ver o primeiro email de aviso a sair pela conta nova (alerta de preço ou previsão da semana); se falhar, a tarefa "Avisos" mostra o erro no passo "Enviar avisos".
 
 34. **Conta paga para mais de um veículo (ideia para o futuro).** Gratuito: 1 carro; pago: vários carros. Por decidir:
    - preço e forma (mensal/anual);

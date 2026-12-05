@@ -1,7 +1,7 @@
 """Faturas enviadas por email: lê a caixa do Gmail do site, cria abastecimentos "pendentes" e responde ao utilizador.
 
 O utilizador reencaminha a fatura (PDF, foto, ou o próprio email da fatura) para <GMAIL_USER com +postos>,
-por exemplo bhcsantos+postos@gmail.com, a partir do email da sua conta no site. Pode escrever os km no
+por exemplo tanquecerto+postos@gmail.com, a partir do email da sua conta no site. Pode escrever os km no
 corpo do email ("km 123456"). Este script (GitHub Actions, junto com os avisos):
 
   1. procura no Gmail os emails enviados para o endereço +postos;
