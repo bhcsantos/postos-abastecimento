@@ -8,10 +8,10 @@ Lista do que ficou combinado para mais tarde.
 
 ## Funcionalidades
 
-19. **Conta Gmail própria do site** (o dono do site cria-a esta semana). Quando estiver criada:
-   - ativar a verificação em 2 passos e criar uma palavra-passe de aplicação;
-   - atualizar no GitHub (Settings → Secrets and variables → **Actions**) os segredos `GMAIL_USER` e `GMAIL_APP_PASSWORD`;
-   - trocar o endereço para reencaminhar faturas (`bhcsantos+postos@gmail.com` → `<nova conta>+postos@gmail.com`) em `abastecimentos.html` e na política de privacidade;
+19. **Conta Gmail própria do site: `tanquecerto@gmail.com`** (criada a 05/12/2026). Falta:
+   - o dono do site: ativar a verificação em 2 passos e criar uma palavra-passe de aplicação;
+   - o dono do site: atualizar no GitHub (Settings → Secrets and variables → **Actions**) os segredos `GMAIL_USER` (`tanquecerto@gmail.com`) e `GMAIL_APP_PASSWORD`;
+   - depois disso (não antes, senão as faturas vão para uma caixa que ninguém lê): trocar `bhcsantos+postos@gmail.com` → `tanquecerto+postos@gmail.com` em `abastecimentos.html`, `ajuda.html`, `README.md` e `scripts/faturas_email.py`;
    - correr a tarefa de avisos à mão para confirmar o envio dos emails e a leitura da caixa.
 
 34. **Conta paga para mais de um veículo (ideia para o futuro).** Gratuito: 1 carro; pago: vários carros. Por decidir:
@@ -39,18 +39,16 @@ Lista do que ficou combinado para mais tarde.
 22. **Alerta de preço de ponta a ponta.** Criar um alerta num posto com um valor acima do preço atual e confirmar que chegam o email e a notificação (até cerca de 1 hora).
 
 36. **Agendador no Cloudflare: renovar o token do GitHub até 15/11/2027** (expira a **04/12/2027**). Montado a 04/12/2026 e a funcionar. Quando expirar, os avisos voltam a depender dos agendamentos do GitHub (atrasos de até 1 hora); criar um token igual e substituir o segredo `GITHUB_TOKEN` no Worker (ver `cloudflare/LEIA-ME.md`).
-37. **Novo nome por decidir (logótipo escolhido a 04/12/2026, ainda não aplicar).** Logótipo: gota índigo (#6366f1 → #4338ca) com raio amarelo (#facc15), que junta combustível e elétrico; evitar laranja, verde e vermelho, que lembram as marcas.
-    - **Lista curta** (.pt e .com livres a 04/12/2026): **PoupaKm**, **CadaKm**, **BomDesvio**, **RodaBarata**. Também **DescontoCerto** (.pt livre; o .com está estacionado na GoDaddy).
-    - Outras com .pt livre: KmLeve, KmFácil, MaisKm, CadaCêntimo, PoupaVia, ParagemCerta, CadaGota, GotaCerta, GotaConta, PoupaVolt, ContaGota.
-    - Postos de parte: **PoupaGota** (já existe uma equipa da Shell Eco-Marathon com esse nome) e **PostoCerto** (postocerto.pt é um comparador de combustíveis de outra pessoa, em desenvolvimento).
-    - Falta escolher o nome e confirmar o Gmail. Depois:
-    - comprar o domínio e apontar o DNS (Cloudflare) para o GitHub Pages;
-    - Email Routing para o Gmail;
-    - mudar o nome, o logótipo e os ícones no site;
-    - acrescentar o domínio aos *Authorized domains* do Firebase.
+37. **Nome escolhido: TanqueCerto (05/12/2026; ainda não aplicar no site).** `tanquecerto.pt` e `tanquecerto.com` livres a 05/12/2026; sem marca ou app com este nome encontrada. Logótipo: gota índigo (#6366f1 → #4338ca) com raio amarelo (#facc15); evitar laranja, verde e vermelho, que lembram as marcas.
+    - Nota: "tanque" fala só de combustível; ter em conta quando os carregadores elétricos voltarem (ponto 38).
+    - Postos de parte (ocupados ou em uso): PoupaGota, PostoCerto, EuPoupo, PoupaMais (cartão do Pingo Doce), Poupaqui; AquiPoupas tem a loja "Aqui Poupa" (aquipoupa.pt).
+    - Passos, quando o dono do site disser:
+      - comprar o domínio (de preferência já, para não o perderem) e apontar o DNS (Cloudflare) para o GitHub Pages;
+      - Email Routing para o Gmail `tanquecerto@gmail.com`;
+      - mudar o nome, o logótipo e os ícones no site;
+      - acrescentar o domínio aos *Authorized domains* do Firebase.
 
     Ao mudar de endereço, os utilizadores têm de voltar a entrar e voltar a ligar as notificações.
-39. **Mapa ao mexer (Protomaps).** A abertura da página já está rápida (05/12/2026). Ao aproximar e arrastar, o mapa novo pesa mais do que o do OpenStreetMap, porque desenha as ruas no telemóvel. Experimentar no telemóvel e decidir: ficar como está, passar para o MapLibre (desenha pela placa gráfica) ou voltar ao OpenStreetMap (mais leve, sem modo escuro próprio).
 
 ## Sugestões (por decidir)
 
