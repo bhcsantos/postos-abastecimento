@@ -58,7 +58,17 @@ textarea{min-height:110px;resize:vertical}
 .prof header strong{font-size:1.05rem}
 .pill{font-size:.72rem;border-radius:999px;padding:2px 9px;border:1px solid var(--line);color:var(--muted)}
 .lb{border-left:4px solid var(--line)}.lb.urgente{border-left-color:var(--bad)}.lb.breve{border-left-color:var(--sel)}.lb.janela{border-left-color:var(--accent)}
-.manut{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0}.manut legend{padding:0 4px;font-weight:600}
+.psec{border:1px solid var(--line);border-radius:10px;padding:10px 12px 12px;display:grid;gap:10px;background:var(--surface)}
+.psec h4{margin:0;font-size:.98rem}
+.psec .psub{font-weight:700;font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-top:4px;border-top:1px dashed var(--line);padding-top:8px}
+.psec .psub:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.psec .grid2,.psec .grid3{align-items:end}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media (max-width:640px){.grid3{grid-template-columns:1fr 1fr}}@media (max-width:420px){.grid3{grid-template-columns:1fr}}
+.lbl{font-weight:600;font-size:.9rem;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:500;font-size:.9rem;cursor:pointer;background:var(--bg)}
+.chips label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.chips input{width:16px;height:16px;margin:0}
 .pill.on{background:var(--accent);border-color:var(--accent);color:var(--surface)}
 .chk{display:flex;flex-wrap:wrap;gap:6px 14px}
 .chk label{display:inline-flex;align-items:center;gap:6px;font-weight:400}
@@ -297,19 +307,22 @@ function proxDatas(p){
 function manutCampos(p){
   const m=p.manut||{},v=k=>m[k]??"";
   const inp=(k,l,t,extra="")=>`<label class="f">${l}<input type="${t}" data-m="${k}" value="${esc(String(v(k)))}" ${extra}></label>`;
-  return `<fieldset class="manut"><legend>Manutenção e documentos <span class="muted" style="font-weight:400">(opcional — para os lembretes)</span></legend><div class="grid2">
-    ${inp("dataMatricula","Data da 1.ª matrícula","date")}
-    <label class="f">Tipo de veículo<select data-m="categoria"><option value="passageiros" ${m.categoria!=="outro"?"selected":""}>Ligeiro de passageiros</option><option value="outro" ${m.categoria==="outro"?"selected":""}>Outro (mercadorias, táxi, TVDE…)</option></select></label>
-    ${inp("revKm","Revisão a cada (km)","number",'min="1000" max="100000" step="1000" placeholder="ex.: 30000"')}
-    ${inp("revMeses","ou a cada (meses)","number",'min="1" max="60" step="1" placeholder="ex.: 24"')}
-    ${inp("revUltData","Última revisão (data)","date")}
-    ${inp("revUltKm","Última revisão (km)","number",'min="0" step="1" placeholder="ex.: 60000"')}
-    <div class="row" style="grid-column:1/-1;margin:0"><button type="button" class="btn ghost sm" data-act="revhoje">Fiz a revisão hoje</button><span class="muted">usa a data de hoje e os km estimados pelos abastecimentos</span></div>
-    ${p.tipo!=="eletrico"?inp("iucValor","IUC por ano (€)","number",'min="0" step="0.01" placeholder="ex.: 150"'):""}
-    ${inp("seguradora","Seguradora","text",'maxlength="40" placeholder="ex.: Fidelidade"')}
-    ${inp("seguroRenov","Renovação do seguro","date")}
-    ${inp("seguroPreco","Prémio anual do seguro (€)","number",'min="0" step="0.01" placeholder="ex.: 320"')}
-  </div></fieldset>`;
+  return `<section class="psec"><h4>🛠️ Manutenção e documentos <span class="muted" style="font-weight:400">— opcional, para os lembretes</span></h4>
+    <div class="psub">Inspeção</div>
+    <div class="grid2">${inp("dataMatricula","Data da 1.ª matrícula","date")}
+      <label class="f">Tipo de veículo<select data-m="categoria"><option value="passageiros" ${m.categoria!=="outro"?"selected":""}>Ligeiro de passageiros</option><option value="outro" ${m.categoria==="outro"?"selected":""}>Outro (mercadorias, táxi, TVDE…)</option></select></label></div>
+    <div class="psub">Revisão <span class="muted">— o que chegar primeiro</span></div>
+    <div class="grid2">${inp("revKm","A cada (km)","number",'min="1000" max="100000" step="1000" placeholder="ex.: 30000"')}
+      ${inp("revMeses","Ou a cada (meses)","number",'min="1" max="60" step="1" placeholder="ex.: 24"')}
+      ${inp("revUltData","Última revisão — data","date")}
+      ${inp("revUltKm","Última revisão — km","number",'min="0" step="1" placeholder="ex.: 60000"')}</div>
+    <div class="row" style="margin:0"><button type="button" class="btn ghost sm" data-act="revhoje">✓ Fiz a revisão hoje</button><span class="muted" style="font-size:.85rem">usa a data de hoje e os km estimados pelos abastecimentos</span></div>
+    <div class="psub">Seguro${p.tipo!=="eletrico"?" e IUC":""}</div>
+    <div class="grid2">${inp("seguradora","Seguradora","text",'maxlength="40" placeholder="ex.: Fidelidade"')}
+      ${inp("seguroRenov","Renovação do seguro","date")}
+      ${inp("seguroPreco","Prémio anual (€)","number",'min="0" step="0.01" placeholder="ex.: 320"')}
+      ${p.tipo!=="eletrico"?inp("iucValor","IUC por ano (€)","number",'min="0" step="0.01" placeholder="ex.: 150"'):""}</div>
+  </section>`;
 }
 /* ---------- Transferências de carros (account.js; o servidor faz a mudança) ---------- */
 function tMsg(t,ok){$("transfMsg").className="msg"+(ok?" ok":" err");$("transfMsg").textContent=t||""}
@@ -395,15 +408,21 @@ function editCard(p,active,isNew){
     <header><strong>${ICON[p.tipo]||""} ${isNew?"Novo perfil":"Editar perfil"}</strong><span class="pill">${TIPO[p.tipo]||""}</span></header>
     <div class="carinfo">${p.carro?`Carro: <strong>${esc(p.carro.rotulo)}</strong> · dados do catálogo${p.carro.fonte?` (<a href="${esc(p.carro.fonte)}" target="_blank" rel="noopener">fonte</a>)`:""}. Pode corrigir os valores abaixo.`:"Escolha o seu carro para preencher os dados automaticamente."} <button type="button" class="btn ghost sm" data-act="pick">${p.carro?"Mudar de carro":"Escolher o meu carro"}</button></div>
     <div class="picker" data-picker hidden></div>
-    <div class="grid2">
+    <section class="psec"><h4>🚗 Carro</h4><div class="grid2">
       <label class="f">Nome<input type="text" data-k="nome" value="${esc(p.nome)}" maxlength="40" placeholder="ex.: BMW 530e"></label>
-      <label class="f">Matrícula (opcional)<input type="text" data-k="matricula" value="${esc(p.matricula||"")}" maxlength="10" placeholder="ex.: AA-00-BB" autocapitalize="characters" style="text-transform:uppercase"></label>
-      ${fuel?`<fieldset class="f fuels"><legend>Combustíveis que pode usar <span class="muted">(escolha um ou mais; em cada posto conta o mais barato)</span></legend>${FUELS.filter(([v])=>p.tipo!=="hibrido"||v!==1120).map(([v,l])=>`<label class="chk"><input type="checkbox" data-fuel value="${v}" ${profFuels(p).includes(v)?"checked":""}> ${l}</label>`).join("")}</fieldset>`:""}
-      ${fuel?num("deposito","Depósito (litros)",10,150,1,"ex.: 45")+num("consumo","Consumo a combustível (L/100 km)",1,30,0.1,p.tipo==="hibrido"?"ex.: 5,5":"ex.: 6,5"):""}
-      ${ev?`<label class="f">Potência mínima do carregador<select data-k="potenciaMin">${[[0,"Qualquer"],[11,"≥ 11 kW"],[22,"≥ 22 kW"],[50,"≥ 50 kW"],[150,"≥ 150 kW"]].map(([v,l])=>`<option value="${v}" ${(p.potenciaMin||0)==v?"selected":""}>${l}</option>`).join("")}</select></label>`:""}
-      ${ev?num("bateria","Bateria (kWh)",3,200,0.1,p.tipo==="hibrido"?"ex.: 13":"ex.: 60")+num(p.tipo==="hibrido"?"consumoEletrico":"consumo","Consumo elétrico (kWh/100 km)",5,40,0.1,"ex.: 17"):""}
-    </div>
-    ${ev?`<div><div class="muted" style="margin-bottom:4px">Fichas do carro${p.tipo==="hibrido"?" (a maioria dos híbridos plug-in só tem Tipo 2)":""}</div><div class="chk">${CONNS.map(([v,l])=>`<label><input type="checkbox" data-conn="${v}" ${(p.fichas||[]).includes(v)?"checked":""}>${l}</label>`).join("")}</div></div>`:""}
+      <label class="f"><span>Matrícula <span class="muted" style="font-weight:400">(opcional)</span></span><input type="text" data-k="matricula" value="${esc(p.matricula||"")}" maxlength="10" placeholder="ex.: AA-00-BB" autocapitalize="characters" style="text-transform:uppercase"></label>
+    </div></section>
+    ${fuel?`<section class="psec"><h4>⛽ Combustível</h4>
+      <div><div class="lbl">Combustíveis que pode usar <span class="muted">— escolha um ou mais; em cada posto conta o mais barato</span></div>
+      <div class="chips">${FUELS.filter(([v])=>p.tipo!=="hibrido"||v!==1120).map(([v,l])=>`<label><input type="checkbox" data-fuel value="${v}" ${profFuels(p).includes(v)?"checked":""}> ${l}</label>`).join("")}</div></div>
+      <div class="grid2">${num("deposito","Depósito (litros)",10,150,1,"ex.: 45")+num("consumo","Consumo (L/100 km)",1,30,0.1,p.tipo==="hibrido"?"ex.: 5,5":"ex.: 6,5")}</div>
+    </section>`:""}
+    ${ev?`<section class="psec"><h4>⚡ Elétrico</h4>
+      <div class="grid3">${num("bateria","Bateria (kWh)",3,200,0.1,p.tipo==="hibrido"?"ex.: 13":"ex.: 60")+num(p.tipo==="hibrido"?"consumoEletrico":"consumo","Consumo (kWh/100 km)",5,40,0.1,"ex.: 17")}
+      <label class="f">Carregador mínimo<select data-k="potenciaMin">${[[0,"Qualquer"],[11,"≥ 11 kW"],[22,"≥ 22 kW"],[50,"≥ 50 kW"],[150,"≥ 150 kW"]].map(([v,l])=>`<option value="${v}" ${(p.potenciaMin||0)==v?"selected":""}>${l}</option>`).join("")}</select></label></div>
+      <div><div class="lbl">Fichas do carro${p.tipo==="hibrido"?` <span class="muted">— a maioria dos híbridos plug-in só tem Tipo 2</span>`:""}</div>
+      <div class="chips">${CONNS.map(([v,l])=>`<label><input type="checkbox" data-conn="${v}" ${(p.fichas||[]).includes(v)?"checked":""}> ${l}</label>`).join("")}</div></div>
+    </section>`:""}
     ${manutCampos(p)}
     <div class="msg err" data-err></div>
     <div class="row"><button type="button" class="btn" data-act="save">Gravar</button><button type="button" class="btn ghost" data-act="cancel">Cancelar</button>${isNew?"":`<button type="button" class="btn danger" data-act="del" style="margin-left:auto">Apagar perfil</button>`}</div>
