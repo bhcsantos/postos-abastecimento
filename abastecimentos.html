@@ -439,7 +439,13 @@ function itensTalao(T,r){
   return it;
 }
 const carroSel=()=>(A.data?.perfis||[]).find(p=>p.id===$("iCarro").value)||A.profile();
-function ultimoKm(){const c=carroSel();const l=fills.filter(f=>f.km&&f.id!==editId&&!f.pendente&&(!c||f.perfil===c.id)).sort((a,b)=>b.km-a.km);return l.length?l[0].km:null}
+/* Abastecimentos com km do mesmo carro antes e depois desta data (para editar registos antigos sem falsos avisos) */
+function vizinhosKm(data){const c=carroSel();data=data||$("iData").value||hoje();
+  const l=fills.filter(f=>f.km&&f.id!==editId&&!f.pendente&&(!c||f.perfil===c.id));
+  const ant=l.filter(f=>f.data<data).sort((a,b)=>b.data.localeCompare(a.data)||b.km-a.km)[0]||null;
+  const seg=l.filter(f=>f.data>data).sort((a,b)=>a.data.localeCompare(b.data)||a.km-b.km)[0]||null;
+  return{ant,seg}}
+function ultimoKm(){const a=vizinhosKm().ant;return a?a.km:null}
 function lerKm(t){
   const c=[...t.replace(/[^\d\s]/g," ").matchAll(/\d{3,7}/g)].map(x=>+x[0]);if(!c.length)return null;
   const u=ultimoKm();
@@ -639,10 +645,12 @@ function validar(){
       :`<span class="bad">✗ ${num(v.litros,2)} L × ${eur(v.preco,3)}${v.desc?` − ${eur(v.desc)}`:""}${v.saldo?` − ${eur(v.saldo)}`:""} = ${eur(bruto-v.desc-v.saldo)}, mas o total diz ${eur(v.total)}. Algum valor foi mal lido: confirme no talão.</span>`)}
   else if([v.litros,v.preco,v.total].filter(Boolean).length===1)out.push(`<span class="warn">Preencha os litros, o preço por litro e o total (bastam dois: o terceiro é calculado ao gravar).</span>`);
   if(v.preco&&(v.preco<0.7||v.preco>3.5))out.push(`<span class="bad">✗ O preço por litro (${eur(v.preco,3)}) não parece certo.</span>`);
-  const u=ultimoKm();
-  if(v.km&&u){if(v.km<=u)out.push(`<span class="bad">✗ Os quilómetros (${v.km.toLocaleString("pt-PT")}) são menos do que no último registo (${u.toLocaleString("pt-PT")}).</span>`);
-    else if(v.km-u>3000)out.push(`<span class="warn">⚠ ${(v.km-u).toLocaleString("pt-PT")} km desde o último registo: confirme se o valor está certo.</span>`);
-    else out.push(`<span class="ok">✓ ${(v.km-u).toLocaleString("pt-PT")} km desde o último abastecimento registado.</span>`)}
+  const {ant,seg}=vizinhosKm(v.data),K=x=>x.toLocaleString("pt-PT"),D=d=>d.split("-").reverse().join("/");
+  if(v.km&&(ant||seg)){
+    if(ant&&v.km<=ant.km)out.push(`<span class="bad">✗ Os quilómetros (${K(v.km)}) não são mais do que no abastecimento anterior, de ${D(ant.data)} (${K(ant.km)}).</span>`);
+    else if(seg&&v.km>=seg.km)out.push(`<span class="bad">✗ Os quilómetros (${K(v.km)}) não são menos do que no abastecimento seguinte, de ${D(seg.data)} (${K(seg.km)}).</span>`);
+    else if(ant&&v.km-ant.km>3000)out.push(`<span class="warn">⚠ ${K(v.km-ant.km)} km desde o abastecimento anterior (${D(ant.data)}): confirme se o valor está certo.</span>`);
+    else out.push(`<span class="ok">✓ ${ant?`${K(v.km-ant.km)} km desde o abastecimento anterior (${D(ant.data)})`:""}${ant&&seg?"; ":""}${seg?`${K(seg.km-v.km)} km até ao seguinte (${D(seg.data)})`:""}.</span>`)}
   const e=esperado(v);
   const pago=v.litros&&v.total?(v.total+v.saldo)/v.litros:v.preco; // o saldo usado também é dinheiro: conta como pago
   if(e&&e.semHistorico&&!e.antigo)out.push(`<span class="muted">Sem o preço deste posto em ${v.data.split("-").reverse().join("/")} no histórico diário de preços: não dá para confirmar se pagou o preço certo.</span>`);
