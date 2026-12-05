@@ -37,7 +37,7 @@ h2{font-family:var(--display);font-size:1.4rem;margin:0}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:12px;min-width:0}
 .card h2+p{margin:-6px 0 0;color:var(--muted);font-size:.9rem}
 label.f{display:grid;gap:4px;font-weight:600;font-size:.9rem}
-input[type=text],input[type=email],input[type=password],input[type=number],select,textarea{font:inherit;font-weight:400;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:100%}
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=date],select,textarea{font:inherit;font-weight:400;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:100%}
 textarea{min-height:110px;resize:vertical}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -57,6 +57,8 @@ textarea{min-height:110px;resize:vertical}
 .prof header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .prof header strong{font-size:1.05rem}
 .pill{font-size:.72rem;border-radius:999px;padding:2px 9px;border:1px solid var(--line);color:var(--muted)}
+.lb{border-left:4px solid var(--line)}.lb.urgente{border-left-color:var(--bad)}.lb.breve{border-left-color:var(--sel)}.lb.janela{border-left-color:var(--accent)}
+.manut{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:0}.manut legend{padding:0 4px;font-weight:600}
 .pill.on{background:var(--accent);border-color:var(--accent);color:var(--surface)}
 .chk{display:flex;flex-wrap:wrap;gap:6px 14px}
 .chk label{display:inline-flex;align-items:center;gap:6px;font-weight:400}
@@ -165,6 +167,17 @@ a{color:var(--accent)}
       <p class="muted" style="margin:0">Híbrido sem ficha (que não se liga à corrente)? Escolha "Carro a combustível".</p>
     </section>
 
+    <section class="card" id="lembretes">
+      <h2>Lembretes dos carros</h2>
+      <p>Revisão, inspeção, IUC e seguro. Preencha em cada perfil (Editar → "Manutenção e documentos"); os quilómetros vêm dos seus abastecimentos. Quando falta pouco aparece um <strong style="color:var(--bad)">!</strong> no botão da conta e recebe um aviso (por email e/ou notificação, como em "Avisos").</p>
+      <div id="lembList" class="list"></div>
+      <div class="chk" id="lembTipos" style="flex-wrap:wrap;gap:6px 16px">
+        <label><input type="checkbox" data-lt="revisao"> Revisão</label><label><input type="checkbox" data-lt="inspecao"> Inspeção</label><label><input type="checkbox" data-lt="iuc"> IUC</label><label><input type="checkbox" data-lt="seguro"> Seguro</label>
+      </div>
+      <div class="row"><button type="button" class="btn ghost" id="lembIcs">📅 Adicionar ao calendário</button></div>
+      <p class="muted" style="margin:0">O ficheiro do calendário traz as próximas datas (com alarme uma semana antes) e abre no Google Calendar, Outlook ou no calendário do telemóvel. Se as datas mudarem, descarregue-o outra vez.</p>
+    </section>
+
     <a class="card" href="ajuda.html" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:12px"><span style="font-size:1.6rem">❓</span><span style="flex:1"><strong style="font-size:1.05rem">Ajuda</strong><br><span class="muted">Manual de todas as funcionalidades do site.</span></span><span style="color:var(--accent);font-weight:700">→</span></a>
 
     <a class="card" href="abastecimentos.html" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:12px"><span style="font-size:1.6rem">🧾</span><span style="flex:1"><strong style="font-size:1.05rem">Os meus abastecimentos</strong><br><span class="muted">Fotografe o talão e os quilómetros: consumos, gastos e se pagou o preço certo.</span></span><span style="color:var(--accent);font-weight:700">→</span></a>
@@ -222,6 +235,7 @@ a{color:var(--accent)}
 </div>
 
 <script src="descontos.js"></script>
+<script src="lembretes.js"></script>
 <script type="module">
 import "./account.js";
 const A=window.Account, $=id=>document.getElementById(id);
@@ -259,12 +273,49 @@ function summary(p){
     p.tipo!=="combustivel"&&(p.fichas||[]).length?`fichas ${(p.fichas||[]).map(f=>f==="Mennekes"?"Tipo 2":f).join(", ")}`:"",
     p.consumo?`${nf(p.consumo)} ${p.tipo==="eletrico"?"kWh":"L"}/100 km`:"",p.consumoEletrico?`${nf(p.consumoEletrico)} kWh/100 km`:""].filter(Boolean).join(" · ")||"Ainda sem dados do carro — carregue em Editar";
 }
+/* ---------- Lembretes (revisão, inspeção, IUC, seguro) — cálculo em lembretes.js ---------- */
+const hojeISO=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const lembTipos=()=>({revisao:true,inspecao:true,iuc:true,seguro:true,...(A.data?.lembretes||{})});
+const lembDe=perfis=>window.Lembretes?Lembretes.calcular(perfis,hojeISO()).filter(x=>lembTipos()[x.tipo]!==false):[];
+function proxDatas(p){
+  const l=lembDe([p]).filter(x=>x.quando&&x.tipo!=="iuc"||x.tipo==="iuc"&&x.perfil===p.id);
+  const ds=l.filter(x=>x.quando).slice(0,3).map(x=>`${x.nivel==="urgente"||x.nivel==="breve"?"⚠️ ":""}${x.titulo} ${x.quando.split("-").reverse().join("/")}`);
+  return ds.length?`<div class="muted">📅 ${esc(ds.join(" · "))}</div>`:"";
+}
+function manutCampos(p){
+  const m=p.manut||{},v=k=>m[k]??"";
+  const inp=(k,l,t,extra="")=>`<label class="f">${l}<input type="${t}" data-m="${k}" value="${esc(String(v(k)))}" ${extra}></label>`;
+  return `<fieldset class="manut"><legend>Manutenção e documentos <span class="muted" style="font-weight:400">(opcional — para os lembretes)</span></legend><div class="grid2">
+    ${inp("dataMatricula","Data da 1.ª matrícula","date")}
+    <label class="f">Tipo de veículo<select data-m="categoria"><option value="passageiros" ${m.categoria!=="outro"?"selected":""}>Ligeiro de passageiros</option><option value="outro" ${m.categoria==="outro"?"selected":""}>Outro (mercadorias, táxi, TVDE…)</option></select></label>
+    ${inp("revKm","Revisão a cada (km)","number",'min="1000" max="100000" step="1000" placeholder="ex.: 30000"')}
+    ${inp("revMeses","ou a cada (meses)","number",'min="1" max="60" step="1" placeholder="ex.: 24"')}
+    ${inp("revUltData","Última revisão (data)","date")}
+    ${inp("revUltKm","Última revisão (km)","number",'min="0" step="1" placeholder="ex.: 60000"')}
+    <div class="row" style="grid-column:1/-1;margin:0"><button type="button" class="btn ghost sm" data-act="revhoje">Fiz a revisão hoje</button><span class="muted">usa a data de hoje e os km estimados pelos abastecimentos</span></div>
+    ${p.tipo!=="eletrico"?inp("iucValor","IUC por ano (€)","number",'min="0" step="0.01" placeholder="ex.: 150"'):""}
+    ${inp("seguradora","Seguradora","text",'maxlength="40" placeholder="ex.: Fidelidade"')}
+    ${inp("seguroRenov","Renovação do seguro","date")}
+    ${inp("seguroPreco","Prémio anual do seguro (€)","number",'min="0" step="0.01" placeholder="ex.: 320"')}
+  </div></fieldset>`;
+}
+function renderLembretes(){
+  const d=A.data;if(!d)return;
+  const t=lembTipos();$("lembTipos").querySelectorAll("[data-lt]").forEach(c=>c.checked=t[c.dataset.lt]!==false);
+  const l=lembDe(d.perfis||[]);
+  const nomes=(d.perfis||[]).length>1;
+  $("lembList").innerHTML=l.length?l.map(x=>`<div class="li lb ${x.nivel}"><span class="t"><strong>${esc(x.titulo)}${nomes&&x.nome?` · ${esc(x.nome)}`:""}</strong>${x.quando?` <span class="muted">${x.quando.split("-").reverse().join("/")}</span>`:""}<br><span class="muted">${esc(x.texto)}</span></span></div>`).join("")
+    :`<p class="muted">Sem lembretes. Edite um perfil e preencha "Manutenção e documentos".</p>`;
+  $("lembIcs").disabled=!l.some(x=>x.quando);
+}
+$("lembTipos").querySelectorAll("[data-lt]").forEach(c=>c.onchange=()=>{const t=lembTipos();t[c.dataset.lt]=c.checked;A.save({lembretes:t},true);A.emit()});
+$("lembIcs").onclick=()=>{const l=lembDe(A.data?.perfis||[]);const b=new Blob([Lembretes.ics(l)],{type:"text/calendar"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="lembretes-carros.ics";document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
 function compactCard(p,active){
   return `<div class="prof pc${active?" active":""}" data-id="${esc(p.id)}">
     <span class="pcico" aria-hidden="true">${ICON[p.tipo]||""}</span>
     <div class="pctxt"><div class="pctitle"><strong>${esc(p.nome)}</strong>${p.matricula?`<span class="plate">${esc(p.matricula)}</span>`:""}</div>
       <div class="muted">${TIPO[p.tipo]||""}${p.carro?` · ${esc(p.carro.rotulo.replace(p.nome,"").replace(/^ /,""))}`:""}</div>
-      <div class="muted">${esc(summary(p))}</div></div>
+      <div class="muted">${esc(summary(p))}</div>${proxDatas(p)}</div>
     <div class="pcact">${active?`<span class="pill on">Perfil ativo</span>`:`<button type="button" class="btn ghost sm" data-act="use">Usar</button>`}<button type="button" class="btn ghost sm" data-act="edit">Editar</button></div>
   </div>`;
 }
@@ -284,6 +335,7 @@ function editCard(p,active,isNew){
       ${ev?num("bateria","Bateria (kWh)",3,200,0.1,p.tipo==="hibrido"?"ex.: 13":"ex.: 60")+num(p.tipo==="hibrido"?"consumoEletrico":"consumo","Consumo elétrico (kWh/100 km)",5,40,0.1,"ex.: 17"):""}
     </div>
     ${ev?`<div><div class="muted" style="margin-bottom:4px">Fichas do carro${p.tipo==="hibrido"?" (a maioria dos híbridos plug-in só tem Tipo 2)":""}</div><div class="chk">${CONNS.map(([v,l])=>`<label><input type="checkbox" data-conn="${v}" ${(p.fichas||[]).includes(v)?"checked":""}>${l}</label>`).join("")}</div></div>`:""}
+    ${manutCampos(p)}
     <div class="msg err" data-err></div>
     <div class="row"><button type="button" class="btn" data-act="save">Gravar</button><button type="button" class="btn ghost" data-act="cancel">Cancelar</button>${isNew?"":`<button type="button" class="btn danger" data-act="del" style="margin-left:auto">Apagar perfil</button>`}</div>
   </div>`;
@@ -301,6 +353,9 @@ function renderProfiles(){
     const dr=editing.get(id);
     el.querySelectorAll("[data-fuel]").forEach(c=>c.onchange=()=>{const l=[...el.querySelectorAll("[data-fuel]:checked")].map(x=>+x.value);if(!l.length){c.checked=true;return}dr.combustiveis=l;dr.combustivel=l[0]});
     el.querySelectorAll("[data-k]").forEach(inp=>inp.oninput=inp.onchange=()=>{const k=inp.dataset.k;let v=inp.value;if(inp.type==="number"||k==="combustivel"||k==="potenciaMin")v=v===""?null:Number(String(v).replace(",","."));dr[k]=v});
+    el.querySelectorAll("[data-m]").forEach(inp=>inp.oninput=inp.onchange=()=>{const k=inp.dataset.m;let v=inp.value.trim();if(inp.type==="number")v=v===""?null:Number(v.replace(",","."));dr.manut={...(dr.manut||{}),[k]:v===""?null:v}});
+    el.querySelector('[data-act="revhoje"]')?.addEventListener("click",()=>{const e=dr.estatisticas||{},h=hojeISO();const kmv=e.kmUlt?Math.round(e.kmUlt+(e.kmDia||0)*Math.max(0,(Date.parse(h)-Date.parse(e.kmUltData||h))/864e5)):null;
+      dr.manut={...(dr.manut||{}),revUltData:h,revUltKm:kmv};el.querySelector('[data-m="revUltData"]').value=h;el.querySelector('[data-m="revUltKm"]').value=kmv??""});
     el.querySelectorAll("[data-conn]").forEach(c=>c.onchange=()=>{dr.fichas=[...el.querySelectorAll("[data-conn]:checked")].map(x=>x.dataset.conn)});
     el.querySelector('[data-act="pick"]').onclick=()=>openPicker(el.querySelector("[data-picker]"),dr);
     el.querySelector('[data-act="cancel"]').onclick=()=>{editing.delete(id);renderProfiles()};
@@ -530,10 +585,10 @@ A.on(async a=>{
   $("who").textContent=`${a.user.displayName?a.user.displayName+" · ":""}${a.user.email||""}${a.user.emailVerified||a.user.providerData.some(p=>p.providerId==="google.com")?"":" · email por confirmar"}`;
   $("dataErr").textContent=a.error||"";
   if(!a.data)return;
-  renderProfiles();renderFavs();renderPlaces();renderAlerts();
+  renderProfiles();renderFavs();renderPlaces();renderAlerts();renderLembretes();
 });
 A.ready.then(async()=>{if(A.user){renderReqs();$("adminLink").hidden=!(await A.isAdmin())}});
-if(location.hash==="#ideas")A.ready.then(()=>document.getElementById("ideas")?.scrollIntoView());
+if(location.hash==="#ideas"||location.hash==="#lembretes")A.ready.then(()=>setTimeout(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView(),300));
 </script>
 <script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>

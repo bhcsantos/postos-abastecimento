@@ -10,15 +10,16 @@ Lista do que ficou combinado para mais tarde.
 
 19. **Conta Gmail do site `tanquecerto@gmail.com`: confirmar o envio.** A 05/12/2026 os segredos foram atualizados, a leitura da caixa funciona e o endereço para reencaminhar faturas passou a `tanquecerto+faturas@gmail.com`. Falta só ver o primeiro email de aviso a sair pela conta nova (alerta de preço ou previsão da semana); se falhar, a tarefa "Avisos" mostra o erro no passo "Enviar avisos".
 
-34. **Conta paga para mais de um veículo (ideia para o futuro).** Gratuito: 1 carro; pago: vários carros. Por decidir:
-   - preço e forma (mensal/anual);
-   - serviço de pagamentos (ex.: Stripe, ou Stripe/MB WAY através de um intermediário português);
-   - o que acontece aos carros a mais quando a subscrição acaba (ficam só de leitura?);
-   - se há outras vantagens pagas (ex.: leitura de talões com IA, ponto 24);
-   - faturação e IVA;
-   - termos de utilização e alteração da política de privacidade.
+34. **Planos (gratuito, Premium, Família) — decidido a 05/12/2026, por implementar depois de testar.** Ordem: 1) lembretes (feito a 05/12/2026, em todos os planos); 2) partilha em família; 3) pagamentos. **Sem paywall por agora**: primeiro testar e dar a testar.
+   - **Proposta de preços (por confirmar):** Gratuito 1 conta/1 carro; Premium 12 €/ano, 1 conta, até 3 carros; Família 24 €/ano no lançamento (30 € depois), 1 Master + 2 Slaves, 5 carros; +2 €/ano por carro extra; +3 €/ano por utilizador extra (inclui 1 carro). Só anual, para pagar menos comissões.
+   - **O que fica grátis e o que é pago (proposta, por decidir):** grátis — mapa, preços, cartões de desconto e "melhor possível", previsão, ERSE, favoritos, percurso, 1 carro, registo de abastecimentos com leitura do talão, resumo básico, lembretes, até 2 alertas de preço. Premium — até 3 carros, alertas ilimitados, faturas por email, histórico completo com gráficos, exportar para Excel, comparar carros, leitura de talões com IA (ponto 24). Família — tudo do Premium mais partilha, Slaves, cartões comuns e transferências.
+   - **Regras da Família:** Master (conta principal) e Slaves (contas associadas). Cada matrícula só pode estar numa conta Master (gratuita, Premium ou Família); os Slaves recebem os carros pela conta do Master e veem todos os carros que o Master lhes atribui. Partilha só no plano Família. O Master pode dar cartões de desconto comuns aos Slaves; cada Slave pode tirá-los ou juntar outros.
+   - **Transferências:** um carro pode passar para outra conta por email. Um Slave pode sair e pedir para levar os carros que lhe foram atribuídos; o Master é avisado e tem de autorizar a saída do Slave e dos carros.
+   - **Fim da subscrição:** todos os carros ficam só de leitura, menos o carro do Master que estiver escolhido nesse momento; os Slaves continuam a entrar, mas só de leitura.
+   - **Sugerir seguros mais baratos:** fica para depois.
+   - **Pagamentos:** serviço por decidir (Stripe, ou um "merchant of record" como Paddle/Lemon Squeezy, que trata do IVA e das faturas); é preciso abrir atividade nas Finanças; termos de utilização e alteração da política de privacidade.
 
-   Técnico: o limite tem de ser garantido nas regras do Firestore (não só na página), com o estado da subscrição gravado por um serviço do lado do servidor (Worker da Cloudflare ou GitHub Actions) a partir dos avisos do serviço de pagamentos.
+   Técnico: os limites têm de ser garantidos nas regras do Firestore (não só na página), com o estado da subscrição gravado por um serviço do lado do servidor (Worker da Cloudflare ou GitHub Actions) a partir dos avisos do serviço de pagamentos.
 
 ## Descontos por confirmar ou acrescentar
 

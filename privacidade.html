@@ -87,7 +87,7 @@ a{color:var(--accent)}
     <h2>Com conta: o que guardamos</h2>
     <ul>
       <li><strong>Conta:</strong> email e nome (e a fotografia, se entrar com Google), geridos pelo Firebase Authentication da Google.</li>
-      <li><strong>Preferências:</strong> perfis dos carros (combustível, fichas, depósito ou bateria, consumo e, se a indicar, a matrícula), cartões de desconto, postos favoritos, percurso, alertas de preço e as escolhas de avisos (email, previsão da semana, campanhas dos seus cartões).</li>
+      <li><strong>Preferências:</strong> perfis dos carros (combustível, fichas, depósito ou bateria, consumo e, se a indicar, a matrícula; e, se os preencher, os dados para os lembretes: data da 1.ª matrícula, revisões, valor do IUC, seguradora, data de renovação e prémio do seguro), cartões de desconto, postos favoritos, percurso, alertas de preço e as escolhas de avisos (email, previsão da semana, campanhas dos seus cartões, lembretes).</li>
       <li><strong>Faturas por email:</strong> se reencaminhar uma fatura para o endereço do site, o email é lido automaticamente (a partir da caixa de correio do administrador do site), os valores são gravados como abastecimento por confirmar na sua conta, recebe uma resposta, e o email e o anexo são apagados logo a seguir. Para evitar emails com o remetente falsificado, cada conta tem um código pessoal de 4 caracteres, guardado na base de dados e visível só para si.</li>
       <li><strong>Talões e faturas:</strong> as fotos e os PDF que usa para registar abastecimentos são lidos no seu dispositivo e não são enviados nem guardados. Só se um ficheiro não for lido e escolher "Enviar ao programador" é que esse ficheiro é guardado, visível apenas para os administradores do site, para melhorar a leitura; pode ser analisado com a ajuda de um assistente de IA (Claude, da Anthropic) e é apagado depois de usado.</li>
       <li><strong>Preços dos talões:</strong> quando o preço por litro de um abastecimento foi lido de um talão ou fatura e a DGEG não tem o preço desse posto atualizado, o site partilha o posto, o combustível, o preço e o dia, para os outros utilizadores verem o preço atual. Avisa sempre antes de gravar (pode não partilhar esse talão) e pode desligar a partilha em "A minha conta". O registo fica guardado com a sua conta até 8 dias, só para ser juntado aos de outros utilizadores, e é depois apagado; o que é publicado no site não tem nome, conta nem nada que o identifique.</li>
@@ -95,7 +95,7 @@ a{color:var(--accent)}
       <li><strong>Casa e trabalho:</strong> só se os definir, como coordenadas aproximadas.</li>
       <li><strong>Pedidos de funcionalidades:</strong> o texto que escreve e o seu nome.</li>
     </ul>
-    <p>Usamos estes dados só para o site funcionar como pediu e para lhe enviar os avisos que pedir (alertas de preço, previsão da semana, campanhas dos seus cartões e respostas aos seus pedidos), por email a partir de uma conta Gmail do site e/ou por notificação push. Não vendemos nem partilhamos dados com terceiros para publicidade.</p>
+    <p>Usamos estes dados só para o site funcionar como pediu e para lhe enviar os avisos que pedir (alertas de preço, previsão da semana, campanhas dos seus cartões, lembretes dos carros e respostas aos seus pedidos), por email a partir de uma conta Gmail do site e/ou por notificação push. Não vendemos nem partilhamos dados com terceiros para publicidade.</p>
 
     <h2>Onde ficam</h2>
     <p>Na plataforma Firebase da Google (Authentication e Firestore), na região da Europa. A Google atua como subcontratante.</p>

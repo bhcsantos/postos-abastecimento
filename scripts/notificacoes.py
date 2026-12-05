@@ -10,6 +10,8 @@ Avisos:
   5. Campanhas dos meus cartões (quem ativou "avisoCampanhas"): uma vez por dia, a partir das 9h em Lisboa,
      quando começa (ou é acrescentada ao site) uma campanha que vale com os cartões de um dos seus perfis,
      e na véspera do último dia de uma campanha dessas.
+  7. Lembretes dos carros (revisão, inspeção, IUC, seguro): uma vez por dia, a partir das 9h em Lisboa; as contas
+     são as de lembretes.js (o mesmo da página), corrido no Node por scripts/lembretes-cli.js. Cada aviso sai uma vez.
   6. Preços vistos nos talões (coleção precosVistos, partilhados sem nome quando a DGEG não tem o preço do posto
      atualizado): junta-os em data/precos-vistos.json (só posto, combustível, preço, dia e quantos) e apaga os
      registos com mais de 8 dias.
@@ -21,9 +23,11 @@ Segredos do GitHub (Settings → Secrets and variables → Actions):
 
 As chaves VAPID das notificações push são derivadas da chave privada da conta de serviço (não é preciso
 outro segredo); a chave pública fica em data/push.json para o site a usar ao pedir autorização.
+As notificações push não tocam de noite: das 22h às 8h (ao sábado, domingo e feriados nacionais até às 10h)
+ficam guardadas em pushPendentes/{uid} e saem juntas na primeira corrida depois dessa hora. Os emails seguem na hora.
 """
-import base64, hashlib, json, os, smtplib, sys, time, urllib.request
-from datetime import datetime, timedelta, timezone
+import base64, hashlib, json, os, re, smtplib, subprocess, sys, time, urllib.request
+from datetime import date, datetime, timedelta, timezone
 from email.message import EmailMessage
 
 SITE = "https://bhcsantos.github.io/postos-abastecimento/"
@@ -83,10 +87,18 @@ class Push:
     def __init__(self, pem, db):
         self.pem, self.db, self.n = pem, db, 0
 
-    def enviar(self, uid, data, titulo, corpo, url):
+    def enviar(self, uid, data, titulo, corpo, url, forcar=False):
         subs = (data or {}).get("push") or []
         if not subs:
             return False
+        if not forcar and silencio():
+            # de noite não toca (ver silencio()): fica guardada e sai de manhã; os emails seguem na hora
+            if DRY:
+                print(f"[push adiada para as 8h] {uid}: {titulo} — {corpo}"); return True
+            from google.cloud.firestore_v1 import ArrayUnion
+            self.db.collection("pushPendentes").document(uid).set(
+                {"msgs": ArrayUnion([{"titulo": titulo, "corpo": corpo, "url": url, "em": agora().isoformat()}])}, merge=True)
+            return True
         from pywebpush import webpush, WebPushException
         from py_vapid import Vapid01
         chave = Vapid01.from_pem(self.pem.encode())
@@ -109,6 +121,50 @@ class Push:
         if len(vivas) != len(subs) and not DRY:
             self.db.collection("users").document(uid).update({"push": vivas})
         return ok
+
+
+    def enviar_adiadas(self, users):
+        """Às 8h: envia as notificações guardadas durante a noite (várias do mesmo utilizador vão juntas)."""
+        if silencio():
+            return
+        for d in self.db.collection("pushPendentes").stream():
+            msgs = (d.to_dict() or {}).get("msgs") or []
+            if msgs:
+                if len(msgs) == 1:
+                    m = msgs[0]; self.enviar(d.id, users.get(d.id), m["titulo"], m["corpo"], m["url"], forcar=True)
+                else:
+                    corpo = " · ".join(m["titulo"] for m in msgs)[:200]
+                    self.enviar(d.id, users.get(d.id), f"{len(msgs)} avisos desde ontem à noite", corpo, msgs[-1]["url"], forcar=True)
+            if not DRY:
+                d.reference.delete()
+
+
+def pascoa(ano):
+    """Domingo de Páscoa (algoritmo de Meeus/Jones/Butcher)."""
+    a, b, c = ano % 19, ano // 100, ano % 100
+    d, e = b // 4, b % 4
+    g = (8 * b + 13) // 25
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = c // 4, c % 4
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    mes = (h + l - 7 * m + 114) // 31
+    return date(ano, mes, (h + l - 7 * m + 114) % 31 + 1)
+
+
+def feriado(d):
+    """Feriados nacionais obrigatórios em Portugal (o Carnaval e os municipais não contam)."""
+    if (d.month, d.day) in {(1, 1), (4, 25), (5, 1), (6, 10), (8, 15), (10, 5), (11, 1), (12, 1), (12, 8), (12, 25)}:
+        return True
+    p = pascoa(d.year)
+    return d in (p - timedelta(days=2), p, p + timedelta(days=60))
+
+
+def silencio(t=None):
+    """Horas sem notificações push (hora de Lisboa): das 22h às 8h; ao sábado, domingo e feriados até às 10h."""
+    t = t or lisboa()
+    folga = t.weekday() >= 5 or feriado(t.date())
+    return t.hour >= 22 or t.hour < (10 if folga else 8)
 
 
 def preco(v):
@@ -225,6 +281,7 @@ def main():
 
     users = {d.id: d.to_dict() for d in db.collection("users").stream()}
     criar_codigos(db, users)
+    push.enviar_adiadas(users)
     sistema = db.collection("sistema").document("notificacoes")
     sis = (sistema.get().to_dict() or {})
 
@@ -233,7 +290,7 @@ def main():
         for d in db.collection("admins").stream():
             u = users.get(d.id) or {}
             print(f"Teste push para {d.id}: {len(u.get('push') or [])} dispositivo(s)")
-            push.enviar(d.id, u, "Teste de notificação", "Se está a ver isto, as notificações do site funcionam neste dispositivo.", SITE + "conta.html#avisos")
+            push.enviar(d.id, u, "Teste de notificação", "Se está a ver isto, as notificações do site funcionam neste dispositivo.", SITE + "conta.html#avisos", forcar=True)
         mail.fechar(); print(f"Notificações push enviadas: {push.n}"); return
 
     # 1) alertas de preço
@@ -367,6 +424,39 @@ def main():
             print(f"Campanhas: {len(comecaram)} começaram, {len(acabam)} acabam amanhã; {n_av} utilizador(es) avisado(s)")
             if not DRY:
                 sistema.set({"campanhasDia": hoje_l, "campanhasAvisadas": sorted(novas)}, merge=True)
+
+    # 7) lembretes dos carros: revisão, inspeção, IUC e seguro (uma vez por dia, a partir das 9h em Lisboa).
+    #    As contas são as do site (lembretes.js, corrido no Node); cada aviso sai uma só vez (coleção lembretesEnviados).
+    if agl.hour >= 9 and sis.get("lembretesDia") != hoje_l:
+        try:
+            ent = [{"uid": uid, "perfis": u.get("perfis") or [], "tipos": u.get("lembretes") or {}}
+                   for uid, u in users.items() if any((p or {}).get("manut") for p in (u.get("perfis") or []))]
+            p = subprocess.run(["node", os.path.join(ROOT, "scripts", "lembretes-cli.js")], input=json.dumps({"hoje": hoje_l, "users": ent}),
+                               capture_output=True, text=True, timeout=120)
+            if p.returncode: raise RuntimeError(p.stderr[-500:])
+            n_l = 0
+            for x in json.loads(p.stdout or "[]"):
+                uid, u = x["uid"], users.get(x["uid"]) or {}
+                ref = db.collection("lembretesEnviados").document(uid)
+                ja = set((ref.get().to_dict() or {}).get("chaves") or [])
+                novos = [a for a in x["avisos"] if a["chave"] not in ja]
+                if not novos: continue
+                t = novos[0]["titulo"] + (f" e mais {len(novos) - 1}" if len(novos) > 1 else "") + " — lembrete do seu carro"
+                corpo = "\n\n".join(a["texto"] for a in novos)
+                if u.get("emailAlertas", True) is not False:
+                    mail.enviar(email_de(uid), t, corpo + "\n\nVeja as próximas datas e mude os dados do carro em A minha conta.\nPode desligar cada tipo de lembrete na sua conta.", SITE + "conta.html#lembretes")
+                push.enviar(uid, u, t, " · ".join(a["texto"] for a in novos)[:200], SITE + "conta.html#lembretes")
+                n_l += 1
+                if not DRY:
+                    # guarda as chaves (as de datas que já passaram deixam de ser precisas: fica só o último ano)
+                    lim = (agora() - timedelta(days=400)).strftime("%Y-%m-%d")
+                    manter = [c for c in ja if c.startswith("rev|") or not (m := re.search(r"\d{4}-\d{2}(-\d{2})?", c)) or m.group(0) >= lim[:len(m.group(0))]]
+                    ref.set({"chaves": sorted(set(manter) | {a["chave"] for a in novos})})
+            print(f"Lembretes: {len(ent)} conta(s) com dados de manutenção; {n_l} avisada(s)")
+            if not DRY:
+                sistema.set({"lembretesDia": hoje_l}, merge=True)
+        except Exception as e:
+            print("Lembretes: erro", e)
 
     # 6) preços vistos nos talões → data/precos-vistos.json
     try:

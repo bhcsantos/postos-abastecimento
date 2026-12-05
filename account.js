@@ -223,6 +223,23 @@ const A = {
   async isAdmin() { if (!this.user) return false; try { return (await getDoc(doc(db, "admins", this.user.uid))).exists() } catch (e) { return false } },
   msg,
 
+  /* "!" no botão da conta quando há um lembrete do carro a chamar a atenção (revisão, inspeção, IUC, seguro; lembretes.js) */
+  marcaLembretes() {
+    const perfis = this.data?.perfis || [];
+    if (!perfis.some(p => p && p.manut)) return;
+    if (!window.Lembretes) {
+      if (!this._lembP) this._lembP = new Promise(ok => { const s = document.createElement("script"); s.src = "lembretes.js"; s.onload = ok; s.onerror = ok; document.head.appendChild(s) });
+      this._lembP.then(() => window.Lembretes && this.marcaLembretes()); return;
+    }
+    const t = this.data?.lembretes || {}, l = Lembretes.atencao(Lembretes.calcular(perfis)).filter(x => t[x.tipo] !== false);
+    const me = document.querySelector("#acctBox .acctbtn.me"); if (!me) return;
+    me.querySelector(".lb")?.remove();
+    if (!l.length) { me.title = "A minha conta"; return }
+    const resumo = l.map(x => x.titulo + (x.nome ? " (" + x.nome + ")" : "")).join(", ");
+    me.title = "A minha conta — lembretes: " + resumo; me.href = "conta.html#lembretes";
+    me.insertAdjacentHTML("beforeend", `<span class="lb" aria-label="${l.length} ${l.length === 1 ? "lembrete" : "lembretes"}: ${esc(resumo)}">!</span>`);
+  },
+
   /* Botão da conta no topo de cada página */
   renderBadge() {
     let box = document.getElementById("acctBox");
@@ -243,7 +260,7 @@ const A = {
       ${this._novos ? `<a class="acctbtn novos" href="admin.html" title="${this._novos} ${this._novos === 1 ? "pedido novo" : "pedidos novos"} de funcionalidades" aria-label="${this._novos} ${this._novos === 1 ? "pedido novo" : "pedidos novos"}">📥<span class="nb">${this._novos}</span></a>` : ""}
       <a class="acctbtn fills" href="abastecimentos.html" title="Registar um abastecimento (foto do talão)" aria-label="Os meus abastecimentos">🧾</a>
       <a class="acctbtn me" href="conta.html" title="A minha conta"><span class="av">${esc(ini)}</span><span class="nm">${esc((u.displayName || u.email || "").split(" ")[0])}</span></a>`;
-    this.checkNovos();
+    this.checkNovos(); this.marcaLembretes();
     const sel = document.getElementById("acctProf"); if (sel) sel.onchange = () => this.switchProfile(sel.value);
   }
 };
@@ -256,7 +273,8 @@ css.textContent = `.topbar{display:flex;flex-wrap:wrap;align-items:center;justif
 .acct{display:flex;align-items:center;gap:8px}
 .acctbtn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font-weight:600;text-decoration:none}
 .acctbtn:hover{border-color:var(--accent)}
-.acctbtn.me{padding:5px 12px 5px 5px}
+.acctbtn.me{padding:5px 12px 5px 5px;position:relative}
+.acctbtn .lb{position:absolute;top:-6px;right:-6px;background:#c0392b;color:#fff;border-radius:999px;min-width:20px;height:20px;display:grid;place-items:center;font-size:.8rem;font-weight:800;box-shadow:0 0 0 2px var(--surface)}
 .acctbtn .av{width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--surface);display:grid;place-items:center;font-weight:700}
 .acctprof select{font:inherit;font-weight:600;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);max-width:46vw}
 .acctbtn.fills{padding:6px 10px;font-size:1.1rem}

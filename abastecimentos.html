@@ -690,10 +690,19 @@ function exportar(){
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`abastecimentos-${new Date().toISOString().slice(0,10)}.csv`;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
 }
+/* Últimos km e km por dia deste carro (para os lembretes da revisão): média dos últimos 6 meses, ou de todo o histórico
+   se houver poucos registos nesse período */
+function kmInfo(pid){
+  const l=fills.filter(f=>f.perfil===pid&&f.km&&!f.pendente).sort((a,b)=>a.data.localeCompare(b.data)||a.km-b.km);if(!l.length)return{};
+  const u=l[l.length-1],dd=(a,b)=>(Date.parse(b)-Date.parse(a))/864e5;
+  const desde=new Date(Date.parse(u.data)-182*864e5).toISOString().slice(0,10),rec=l.filter(f=>f.data>=desde);
+  const base=rec.length>=2&&dd(rec[0].data,u.data)>=14?rec:l,ini=base[0],d=dd(ini.data,u.data);
+  return{kmUlt:u.km,kmUltData:u.data,kmDia:d>=14&&u.km>ini.km?+((u.km-ini.km)/d).toFixed(1):null};
+}
 /* Guarda no perfil as médias (para a lista de postos usar sem ler o histórico) */
 async function guardarMedias(s){
   const p=A.profile();if(!p)return;
-  const est={n:s.n,litrosMedios:s.litrosMedios?+s.litrosMedios.toFixed(1):null,litrosHabituais:s.litrosHabituais,consumoReal:s.consumo?+s.consumo.toFixed(2):null,precoMedio:s.precoMedio?+s.precoMedio.toFixed(3):null};
+  const est={n:s.n,litrosMedios:s.litrosMedios?+s.litrosMedios.toFixed(1):null,litrosHabituais:s.litrosHabituais,consumoReal:s.consumo?+s.consumo.toFixed(2):null,precoMedio:s.precoMedio?+s.precoMedio.toFixed(3):null,...kmInfo(p.id)};
   if(JSON.stringify(est)===JSON.stringify(p.estatisticas||{}))return;
   const perfis=(A.data.perfis||[]).map(x=>x.id===p.id?{...x,estatisticas:est}:x);await A.save({perfis},true);
 }
