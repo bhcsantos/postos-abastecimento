@@ -285,6 +285,30 @@ def transferir(db, t, tid):
     return True, f"{n} abastecimento(s)"
 
 
+def mover_matricula(db, r):
+    """Reclamação aceite: a matrícula passa para quem reclamou e sai do(s) carro(s) do antigo dono.
+    Devolve o uid do antigo dono (ou None)."""
+    k = r.get("matricula") or ""
+    ref = db.collection("matriculas").document(k); s = ref.get()
+    antigo = (s.to_dict() or {}).get("uid") if s.exists else None
+    if DRY:
+        return antigo
+    ref.set({"uid": r["uid"]})
+    if antigo and antigo != r["uid"]:
+        u = db.collection("users").document(antigo); d = u.get().to_dict() or {}
+        perfis = d.get("perfis") or []
+        novos = [{**p, "matricula": ""} if re.sub(r"[^A-Z0-9]", "", str(p.get("matricula") or "").upper()) == k else p for p in perfis]
+        if novos != perfis:
+            u.update({"perfis": novos})
+        fam = db.collection("familias").document(antigo); fd = fam.get()
+        if fd.exists:
+            fp = (fd.to_dict() or {}).get("perfis") or {}
+            for pid, c in fp.items():
+                if re.sub(r"[^A-Z0-9]", "", str(c.get("matricula") or "").upper()) == k:
+                    fam.update({f"perfis.{pid}.matricula": ""})
+    return antigo
+
+
 def criar_codigos(db, users):
     import secrets
     existentes = {d.id: (d.to_dict() or {}).get("codigo") for d in db.collection("codigos").stream()}
@@ -554,6 +578,36 @@ def main():
             if ok and not DRY: d.reference.update({"avisado": True})
     except Exception as e:
         print("Transferências: erro", e)
+
+    # 10) reclamações de propriedade de matrículas: avisa os administradores; depois de decididas, muda a matrícula e avisa
+    try:
+        for d in db.collection("reclamacoes").stream():
+            r = d.to_dict(); k = r.get("matricula") or ""; mat = f"{k[:2]}-{k[2:4]}-{k[4:]}"
+            if r.get("estado") == "novo" and not r.get("avisado"):
+                for aid in admins:
+                    t = f"Reclamação da matrícula {mat}"
+                    mail.enviar(email_de(aid), "Postos: " + t, f"{r.get('nome') or 'Um utilizador'} ({r.get('email') or ''}) diz que comprou o carro {mat}, que está noutra conta."
+                        + (" Juntou o documento." if r.get("foto") else " Não juntou o documento.") + " Decida na página de administração.", SITE + "admin.html")
+                    push.enviar(aid, users.get(aid), t, r.get("nome") or "", SITE + "admin.html")
+                if not DRY: d.reference.update({"avisado": True})
+            elif r.get("estado") in ("aceite", "recusado") and not r.get("processado"):
+                if r["estado"] == "aceite":
+                    antigo = mover_matricula(db, r)
+                    print(f"Reclamação {d.id}: matrícula {mat} passou para a conta que reclamou")
+                    mail.enviar(r.get("email") or email_de(r.get("uid")), f"Matrícula {mat}: reclamação aceite",
+                        f"A matrícula {mat} já está na sua conta. Grave-a no seu carro em A minha conta → Perfis → Editar."
+                        + (f"\n\nMensagem do administrador: {r['resposta']}" if r.get("resposta") else ""), SITE + "conta.html")
+                    if antigo and antigo != r.get("uid"):
+                        mail.enviar(email_de(antigo), f"Matrícula {mat} passou para o novo dono",
+                            f"O novo dono do carro {mat} provou a propriedade e a matrícula passou para a conta dele. O carro continua na sua conta, sem matrícula, "
+                            f"com o histórico de abastecimentos. Se já não tem o carro, pode apagá-lo em A minha conta → Perfis.", SITE + "conta.html")
+                else:
+                    mail.enviar(r.get("email") or email_de(r.get("uid")), f"Matrícula {mat}: reclamação recusada",
+                        "A reclamação da matrícula não foi aceite." + (f"\n\nMotivo: {r['resposta']}" if r.get("resposta") else "")
+                        + "\n\nPode fazer um pedido novo, com o documento do carro, em A minha conta (ao gravar a matrícula).", SITE + "conta.html")
+                if not DRY: d.reference.update({"processado": True})
+    except Exception as e:
+        print("Reclamações: erro", e)
 
     # 6) preços vistos nos talões → data/precos-vistos.json
     try:

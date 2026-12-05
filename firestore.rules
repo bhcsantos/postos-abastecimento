@@ -81,6 +81,22 @@ service cloud.firestore {
           || (resource.data.estado == 'pedido' && resource.data.de == request.auth.uid && request.resource.data.para == resource.data.criadoPor));
     }
 
+    // Reclamações de propriedade: quem comprou um carro cuja matrícula ainda está noutra conta (o antigo dono não o
+    // transferiu) pede a matrícula, com uma foto do Documento Único (opcional). Só o próprio e os administradores leem.
+    // O administrador aceita ou recusa (e apaga a foto); o servidor muda a matrícula de conta e avisa os dois.
+    match /reclamacoes/{id} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'nome', 'email', 'matricula', 'texto', 'foto', 'tipoFoto', 'criado', 'estado'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.estado == 'novo'
+        && request.resource.data.matricula is string && request.resource.data.matricula.matches('^[A-Z0-9]{6}$')
+        && request.resource.data.get('texto', '') is string && request.resource.data.get('texto', '').size() <= 1000
+        && request.resource.data.get('foto', '') is string && request.resource.data.get('foto', '').size() < 950000;
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'resposta', 'foto', 'tipoFoto', 'decidido'])
+        && request.resource.data.estado in ['aceite', 'recusado'];
+      allow delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
     // Matrículas: cada uma só pode estar numa conta (a do Master do carro). Qualquer conta vê se uma matrícula
     // já está ocupada (só o uid de quem a tem); só o dono a muda ou liberta.
     match /matriculas/{m} {

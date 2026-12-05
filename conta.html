@@ -324,13 +324,43 @@ function manutCampos(p){
       ${p.tipo!=="eletrico"?inp("iucValor","IUC por ano (€)","number",'min="0" step="0.01" placeholder="ex.: 150"'):""}</div>
   </section>`;
 }
+/* ---------- Reclamação de propriedade de uma matrícula registada noutra conta ---------- */
+async function lerFoto(f){
+  if(f.type==="application/pdf"){if(f.size>650000)throw{message:"O PDF é grande demais (máx. 650 KB). Envie uma fotografia."};
+    return{dados:await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=ko;r.readAsDataURL(f)}),tipo:f.type}}
+  const img=await createImageBitmap(f),k=Math.min(1,1800/Math.max(img.width,img.height)),c=document.createElement("canvas");
+  c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  for(const q of [0.8,0.65,0.5,0.4]){const d=c.toDataURL("image/jpeg",q).split(",")[1];if(d.length<900000)return{dados:d,tipo:"image/jpeg"}}
+  throw{message:"A fotografia é grande demais. Tente com menos resolução."};
+}
+function abrirReclamacao(box,pl){
+  box.hidden=false;
+  box.innerHTML=`<section class="psec"><h4>📄 Reclamar a propriedade de ${esc(pl)}</h4>
+    <p class="muted" style="margin:0">O administrador do site verifica o pedido e, se for aceite, a matrícula passa para a sua conta (o antigo dono é avisado e fica com o carro sem matrícula). Para provar que o carro é seu, junte uma fotografia do <b>Documento Único Automóvel</b> (DUA) ou do registo de propriedade em seu nome.</p>
+    <label class="f">Fotografia do documento <span class="muted" style="font-weight:400">(imagem ou PDF)</span><input type="file" accept="image/*,application/pdf" data-cf></label>
+    <label class="f">Mensagem <span class="muted" style="font-weight:400">(opcional — ex.: quando comprou o carro)</span><textarea rows="2" maxlength="1000" data-ct style="min-height:60px"></textarea></label>
+    <label class="chk"><input type="checkbox" data-cc> <span>Autorizo enviar a fotografia ao administrador do site só para verificar a propriedade. É apagada assim que o pedido for decidido.</span></label>
+    <div class="row" style="margin:0"><button type="button" class="btn sm" data-cs>Enviar reclamação</button><button type="button" class="btn ghost sm" data-cx>Cancelar</button><span class="msg" data-cm></span></div></section>`;
+  const m=box.querySelector("[data-cm]");
+  box.querySelector("[data-cx]").onclick=()=>{box.hidden=true;box.innerHTML=""};
+  box.querySelector("[data-cs]").onclick=async()=>{
+    const f=box.querySelector("[data-cf]").files[0];
+    if(f&&!box.querySelector("[data-cc]").checked){m.className="msg err";m.textContent="Marque a autorização para enviar a fotografia.";return}
+    if(!f&&!confirm("Enviar sem a fotografia do documento? Sem prova, o pedido pode ser recusado."))return;
+    try{m.className="msg";m.textContent="A enviar…";const ft=f?await lerFoto(f):null;
+      await A.reclamarMatricula({matricula:pl,texto:box.querySelector("[data-ct]").value,foto:ft?.dados,tipoFoto:ft?.tipo});
+      box.hidden=true;tMsg("Reclamação enviada. Recebe um email quando for decidida; o estado aparece aqui.",true);$("transfBox").scrollIntoView({behavior:"smooth",block:"center"})}
+    catch(e){m.className="msg err";m.textContent=A.msg(e)}};
+}
 /* ---------- Transferências de carros (account.js; o servidor faz a mudança) ---------- */
 function tMsg(t,ok){$("transfMsg").className="msg"+(ok?" ok":" err");$("transfMsg").textContent=t||""}
 function renderTransf(){
   const me=A.user.uid,em=(A.user.email||"").toLowerCase(),l=A.transfs||[];
   const linha=(t,txt,btns)=>`<div class="li"><span class="t">${txt}</span>${btns}</div>`;
   const b=(k,id,t,cl="ghost")=>`<button type="button" class="btn ${cl} sm" data-t${k}="${esc(id)}">${t}</button>`;
-  $("transfBox").innerHTML=l.map(t=>{const c=`<strong>${esc(t.nomeCarro||"carro")}</strong>`;
+  const EST={novo:"em análise pelo administrador",aceite:"aceite — a matrícula passa para a sua conta (até 30 minutos); depois grave-a no seu carro",recusado:"recusada"};
+  const recl=(A.reclamacoes||[]).map(r=>`<div class="li"><span class="t">📄 Reclamação da matrícula <strong>${esc(r.matricula.replace(/^(..)(..)(..)$/,"$1-$2-$3"))}</strong>: ${EST[r.estado]||r.estado}${r.resposta?`<br><span class="muted">${esc(r.resposta)}</span>`:""}</span><button type="button" class="btn ghost sm" data-rdel="${esc(r.id)}">${r.estado==="novo"?"Cancelar":"Fechar"}</button></div>`).join("");
+  $("transfBox").innerHTML=recl+l.map(t=>{const c=`<strong>${esc(t.nomeCarro||"carro")}</strong>`;
     if(t.estado==="aceite")return linha(t,`🔄 Transferência de ${c} aceite. Fica concluída nos próximos 30 minutos (o carro e o histórico mudam de conta).`,"");
     if(t.estado==="proposto"&&t.de===me)return linha(t,`🔄 ${c} → ${esc(t.email)}<br><span class="muted">À espera que a pessoa aceite na conta dela.</span>`,b("n",t.id,"Cancelar"));
     if(t.estado==="proposto"&&t.email===em)return linha(t,`🔄 <strong>${esc(t.nomeDe||"Alguém")}</strong> quer passar-lhe o carro ${c}, com todo o histórico de abastecimentos.`,b("a",t.id,"Aceitar","")+b("n",t.id,"Recusar"));
@@ -338,6 +368,7 @@ function renderTransf(){
     if(t.estado==="pedido"&&t.criadoPor===me)return linha(t,`👪 Pediu para sair da família com ${c}.<br><span class="muted">À espera da autorização de ${esc(t.nomeDe||"Master")}.</span>`,b("n",t.id,"Cancelar"));
     return""}).join("");
   const by=id=>l.find(t=>t.id===id);
+  $("transfBox").querySelectorAll("[data-rdel]").forEach(x=>x.onclick=async()=>{try{await A.apagarReclamacao(x.dataset.rdel)}catch(e){tMsg(A.msg(e))}});
   $("transfBox").querySelectorAll("[data-ta]").forEach(x=>x.onclick=async()=>{try{tMsg("");const t=by(x.dataset.ta);
     if(t.estado==="pedido"&&!confirm(`Autorizar? O carro ${t.nomeCarro} e o histórico passam para a conta de ${t.nomePor||"esse membro"}, e ele sai da família.`))return;
     await A.aceitarTransferencia(t);tMsg("Aceite. A mudança fica feita nos próximos 30 minutos.",true)}catch(e){tMsg(A.msg(e))}});
@@ -398,6 +429,7 @@ function compactCard(p,active,extra){
     <div class="pctxt"><div class="pctitle"><strong>${esc(p.nome)}</strong>${p.matricula?`<span class="plate">${esc(p.matricula)}</span>`:""}</div>
       <div class="muted">${TIPO[p.tipo]||""}${p.carro?` · ${esc(p.carro.rotulo.replace(p.nome,"").replace(/^ /,""))}`:""}</div>
       <div class="muted">${esc(summary(p))}</div>${proxDatas(p)}</div>
+    ${!p.partilhado&&p.matricula&&(A.matriculasOcupadas||[]).includes(p.matricula)?`<div class="msg err" style="grid-column:1/-1;margin:0">⚠️ A matrícula ${esc(p.matricula)} está registada noutra conta (por exemplo, o carro foi reclamado por um novo dono). Se o carro já não é seu, apague-o ou transfira-o.</div>`:""}
     <div class="pcact">${p.partilhado?`<span class="pill" title="Carro do Master da família; só ele muda os dados do carro">👪 de ${esc(p.donoNome||"família")}</span>`:""}${extra?A.plano("premium"):""}${active?`<span class="pill on">Perfil ativo</span>`:`<button type="button" class="btn ghost sm" data-act="use">Usar</button>`}${p.partilhado?"":`<button type="button" class="btn ghost sm" data-act="edit">Editar</button><button type="button" class="btn ghost sm" data-act="transf" title="Passar este carro, com o histórico, para outra conta">Transferir</button>`}</div>
   </div>`;
 }
@@ -425,6 +457,7 @@ function editCard(p,active,isNew){
     </section>`:""}
     ${manutCampos(p)}
     <div class="msg err" data-err></div>
+    <div data-claim hidden></div>
     <div class="row"><button type="button" class="btn" data-act="save">Gravar</button><button type="button" class="btn ghost" data-act="cancel">Cancelar</button>${isNew?"":`<button type="button" class="btn danger" data-act="del" style="margin-left:auto">Apagar perfil</button>`}</div>
   </div>`;
 }
@@ -454,7 +487,9 @@ function renderProfiles(){
     el.querySelector('[data-act="save"]').onclick=async()=>{
       const pl=normPlate(dr.matricula); if(pl===null){el.querySelector("[data-err]").textContent="A matrícula deve ter 6 letras ou números, por exemplo AA-00-BB.";return}
       const antes=saved.find(x=>x.id===id)?.matricula||"";
-      if(pl&&pl!==antes&&!(await A.reservarMatricula(pl))){el.querySelector("[data-err]").textContent="Esta matrícula já está noutra conta. Cada carro só pode estar numa conta (a do Master da família). Se o carro mudou de dono, peça a quem o tem que o transfira.";return}
+      if(pl&&pl!==antes&&!(await A.reservarMatricula(pl))){const er=el.querySelector("[data-err]");
+        er.innerHTML=`Esta matrícula já está noutra conta. Cada carro só pode estar numa conta (a do Master da família). Se o carro mudou de dono, peça a quem o tem que o transfira. Se comprou o carro e o antigo dono não o transferiu, pode <button type="button" class="btn ghost sm" data-act="reclamar">reclamar a propriedade</button> — entretanto pode gravar o carro sem matrícula.`;
+        er.querySelector('[data-act="reclamar"]').onclick=()=>abrirReclamacao(el.querySelector("[data-claim]"),pl);return}
       if(antes&&antes!==pl)A.libertarMatricula(antes);
       dr.matricula=pl; dr.nome=(dr.nome||"").trim()||TIPO[dr.tipo];
       dr.descontos={programas:[...((window.Discounts&&Discounts.prefs.programas)||[])],condicoes:[]};

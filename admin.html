@@ -90,6 +90,11 @@ a{color:var(--accent)}
     <p class="muted" style="margin:0">Enviados pelos utilizadores, com autorização, para melhorar a leitura. Descarregue, use para afinar a leitura e apague. Podem conter dados pessoais (NIF, nome, morada).</p>
     <div id="amostras" class="list"></div>
   </section>
+  <section class="card" id="reclBox" hidden>
+    <h2>Reclamações de propriedade de matrículas</h2>
+    <p class="muted" style="margin:0">Alguém comprou um carro cuja matrícula ainda está noutra conta. Confirme pelo documento (DUA ou registo de propriedade em nome de quem reclama) e decida. Ao aceitar, o servidor passa a matrícula para quem reclamou (até 30 minutos), tira-a do carro do antigo dono e avisa os dois. A fotografia é apagada logo que decidir.</p>
+    <div id="recl" class="list"></div>
+  </section>
   <section class="card" id="howto" hidden>
     <h2>Como dar acesso a esta página</h2>
     <p>Esta página só mostra os pedidos a administradores. Para se tornar administrador:</p>
@@ -159,10 +164,30 @@ async function renderAmostras(){
   });
   $("amostras").querySelectorAll("[data-amdel]").forEach(b=>b.onclick=async()=>{if(!confirm("Apagar este ficheiro de vez?"))return;try{await A.deleteSample(b.dataset.amdel);renderAmostras()}catch(e){alert(A.msg(e))}});
 }
+async function renderRecl(){
+  let l=[];try{l=await A.listClaims()}catch(e){return}
+  $("reclBox").hidden=false;
+  const EST={novo:"Por decidir",aceite:"Aceite",recusado:"Recusada"};
+  const fmt=k=>k.replace(/^(..)(..)(..)$/,"$1-$2-$3");
+  const donos={};for(const x of l)if(x.estado==="novo"&&!(x.matricula in donos))donos[x.matricula]=await A.donoMatricula(x.matricula);
+  $("recl").innerHTML=l.length?l.map(x=>`<div class="card" data-rc="${esc(x.id)}" style="gap:6px">
+    <div class="row" style="justify-content:space-between"><strong>${esc(fmt(x.matricula))} · ${esc(x.nome||"Sem nome")} <span class="muted">${esc(x.email||"")}</span></strong><span class="muted">${x.criado?new Date(x.criado.seconds*1000).toLocaleString("pt-PT"):""} · ${EST[x.estado]||x.estado}</span></div>
+    ${x.texto?`<p style="margin:0;white-space:pre-wrap">${esc(x.texto)}</p>`:""}
+    ${x.estado==="novo"?`<p class="muted" style="margin:0">${donos[x.matricula]?(donos[x.matricula]===x.uid?"A matrícula já está na conta de quem reclama.":"A matrícula está noutra conta."):"A matrícula já está livre (o antigo dono tirou-a); quem reclama já a pode gravar."}</p>`:""}
+    ${x.foto?(x.tipoFoto==="application/pdf"?`<a class="btn ghost" download="documento.pdf" href="data:application/pdf;base64,${x.foto}">Abrir o PDF do documento</a>`:`<a href="data:${esc(x.tipoFoto||"image/jpeg")};base64,${x.foto}" target="_blank" rel="noopener"><img alt="Documento enviado" src="data:${esc(x.tipoFoto||"image/jpeg")};base64,${x.foto}" style="max-width:100%;max-height:420px;border-radius:8px;border:1px solid var(--line)"></a>`):(x.estado==="novo"?`<p class="muted" style="margin:0">Sem fotografia do documento.</p>`:"")}
+    ${x.estado==="novo"?`<label class="f">Mensagem para quem reclamou <span class="muted">(opcional; vai no email)</span><textarea data-rr rows="2" maxlength="1000" style="min-height:60px"></textarea></label>
+    <div class="row"><button type="button" class="btn" data-racc>Aceitar e mudar a matrícula</button><button type="button" class="btn ghost" data-rrec>Recusar</button><span class="msg" data-rm></span></div>`:(x.resposta?`<p class="muted" style="margin:0">Resposta: ${esc(x.resposta)}</p>`:"")}
+  </div>`).join(""):`<p class="muted">Não há reclamações.</p>`;
+  const dec=est=>async ev=>{const c=ev.target.closest("[data-rc]"),r=c.querySelector("[data-rr]").value.trim();
+    if(est==="aceite"&&!confirm("Aceitar? A matrícula passa para a conta de quem reclamou e sai do carro do antigo dono."))return;
+    try{await A.decidirReclamacao(c.dataset.rc,est,r);renderRecl()}catch(e){c.querySelector("[data-rm]").textContent=A.msg(e)}};
+  $("recl").querySelectorAll("[data-racc]").forEach(b=>b.onclick=dec("aceite"));
+  $("recl").querySelectorAll("[data-rrec]").forEach(b=>b.onclick=dec("recusado"));
+}
 A.ready.then(async()=>{
   if(!A.user){$("sub").innerHTML='Precisa de <a href="conta.html?voltar=admin.html">entrar</a> primeiro.';return}
   if(!(await A.isAdmin())){$("sub").textContent="A sua conta ainda não é administradora.";$("howto").hidden=false;$("myUid").textContent=A.user.uid;return}
-  try{all=await A.allRequests();$("sub").textContent=`${all.length} ${all.length===1?"pedido":"pedidos"}, do mais recente para o mais antigo.`;$("filters").hidden=false;render();renderAmostras()}catch(e){$("sub").textContent=A.msg(e)}
+  try{all=await A.allRequests();$("sub").textContent=`${all.length} ${all.length===1?"pedido":"pedidos"}, do mais recente para o mais antigo.`;$("filters").hidden=false;render();renderAmostras();renderRecl()}catch(e){$("sub").textContent=A.msg(e)}
 });
 </script>
 </body>

@@ -77,7 +77,7 @@ const A = {
       }
       this.error = null;
     } catch (e) { this.error = msg(e); console.error(e) }
-    if (this.data) { this.aplicarTransferencias(); await this.loadFamilia(); await this.loadTransferencias() }
+    if (this.data) { this.aplicarTransferencias(); await this.loadFamilia(); await this.loadTransferencias(); await this.loadReclamacoes() }
     this.emit();
     if (this.data) this.reservarMatriculas();
   },
@@ -341,6 +341,27 @@ const A = {
     await this.loadTransferencias(); this.emit();
   },
   async recusarTransferencia(t) { await deleteDoc(doc(db, "transferencias", t.id)); await this.loadTransferencias(); this.emit() },
+
+  /* ---------- Reclamações de propriedade de uma matrícula (reclamacoes/{id}) ---------- */
+  reclamacoes: [],
+  async loadReclamacoes() {
+    try { const s = await getDocs(query(collection(db, "reclamacoes"), where("uid", "==", this.user.uid))); this.reclamacoes = s.docs.map(d => ({ id: d.id, ...d.data() })) }
+    catch (e) { console.error(e); this.reclamacoes = [] }
+  },
+  async reclamarMatricula({ matricula, texto, foto, tipoFoto }) {
+    const k = this._mk(matricula);
+    if (this.reclamacoes.some(r => r.matricula === k && r.estado === "novo")) throw { message: "Já tem uma reclamação desta matrícula em análise." };
+    await addDoc(collection(db, "reclamacoes"), { uid: this.user.uid, nome: this.user.displayName || this.data.nome || "", email: this.user.email || "", matricula: k,
+      texto: String(texto || "").slice(0, 1000), ...(foto ? { foto, tipoFoto: tipoFoto || "image/jpeg" } : {}), estado: "novo", criado: serverTimestamp() });
+    await this.loadReclamacoes(); this.emit();
+  },
+  async apagarReclamacao(id) { await deleteDoc(doc(db, "reclamacoes", id)); await this.loadReclamacoes(); this.emit() },
+  /* administração */
+  async listClaims() { const s = await getDocs(query(collection(db, "reclamacoes"), orderBy("criado", "desc"))); return s.docs.map(d => ({ id: d.id, ...d.data() })) },
+  async donoMatricula(k) { const s = await getDoc(doc(db, "matriculas", k)).catch(() => null); return s && s.exists() ? s.data().uid : null },
+  async decidirReclamacao(id, estado, resposta) {
+    return updateDoc(doc(db, "reclamacoes", id), { estado, resposta: String(resposta || ""), foto: deleteField(), tipoFoto: deleteField(), decidido: serverTimestamp() });
+  },
 
   /* ---------- Matrículas: cada uma só pode estar numa conta (matriculas/{AA00BB} = {uid}) ---------- */
   _mk: m => String(m || "").toUpperCase().replace(/[^A-Z0-9]/g, ""),
