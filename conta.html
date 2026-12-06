@@ -318,7 +318,7 @@ function proxDatas(p){
 }
 /* estimativa do IUC pelas tabelas oficiais (lembretes.js), quando o valor não é indicado */
 function iucEstTxt(p){const m=p.manut||{},e=window.Lembretes&&Lembretes.iucEstimado(p),nf=v=>v.toFixed(2).replace(".",",")+" €";
-  if(e)return `Estimativa do IUC: <b>${nf(e.valor)}</b> por ano (categoria ${e.cat}${e.nota?", "+e.nota:""}, tabelas de 2026)${m.iucValor?" — usa-se o valor que indicou":""}. O valor certo está no Portal das Finanças.`;
+  if(e)return `Estimativa do IUC: <b>${nf(e.valor)}</b> por ano (categoria ${e.cat}${e.nota?", "+e.nota:""}, tabelas de ${Lembretes.IUC_TABELAS})${m.iucValor?" — usa-se o valor que indicou":""}. O valor certo está no Portal das Finanças.`;
   if(!m.dataMatricula)return "Para estimar o IUC: data da 1.ª matrícula e cilindrada"+(mota(p)?".":" (e o CO₂, nos carros desde julho de 2007).");
   if(!mota(p)&&(m.categoria||"passageiros")!=="passageiros")return "A estimativa do IUC só existe para ligeiros de passageiros e motas.";
   return "Para estimar o IUC: "+[!m.cilindrada&&"cilindrada",!mota(p)&&m.dataMatricula>="2007-07-01"&&!m.co2&&"CO₂"].filter(Boolean).join(" e ")+" (estão no DUA).";

@@ -1,0 +1,51 @@
+name: Verificar tabelas do IUC
+# As taxas do IUC mudam normalmente com o Orçamento do Estado (fim de dezembro, em vigor a 1 de janeiro),
+# mas podem mudar a meio do ano: verifica todos os meses e, em janeiro, duas vezes por semana.
+on:
+  schedule:
+    - cron: "23 8 4 * *"      # dia 4 de cada mês
+    - cron: "23 8 * 1 1,4"    # janeiro: segundas e quintas
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Comparar com as tabelas usadas no site
+        id: v
+        run: |
+          set +e
+          python scripts/verificar_iuc.py
+          c=$?
+          echo "codigo=$c" >> "$GITHUB_OUTPUT"
+          if [ $c -ne 0 ] && [ $c -ne 2 ]; then exit $c; fi
+      - name: Abrir aviso e enviar email
+        if: steps.v.outputs.codigo == '2'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: |
+          t="Tabelas do IUC mudaram: rever a estimativa"
+          if [ -z "$(gh issue list --state open --search "in:title \"$t\"" --json number -q '.[].number')" ]; then
+            gh issue create --title "$t" --body-file iuc-mudancas.md
+            python - <<'PY'
+          import os, smtplib
+          from email.message import EmailMessage
+          u, p = os.environ.get("GMAIL_USER"), os.environ.get("GMAIL_APP_PASSWORD")
+          if u and p:
+              m = EmailMessage(); m["From"] = f"Postos de Abastecimento <{u}>"; m["To"] = u
+              m["Subject"] = "Tabelas do IUC mudaram: rever a estimativa do site"
+              m.set_content(open("iuc-mudancas.md", encoding="utf-8").read())
+              with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as s: s.login(u, p); s.send_message(m)
+          PY
+          else
+            echo "Já há um aviso aberto."
+          fi

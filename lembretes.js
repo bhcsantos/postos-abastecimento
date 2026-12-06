@@ -92,6 +92,7 @@ function mesesIUC(ano,total){
 /* ---------- Estimativa do IUC pelas tabelas do Código do IUC (art. 9.º, 10.º e 13.º; valores da Lei 82/2023, que se mantêm em 2026)
    e do adicional sobre o gasóleo (Lei 82-B/2014, art. 216.º). Categoria A: ligeiros de passageiros com 1.ª matrícula (em Portugal ou na UE)
    de 1981 a junho de 2007; B: desde julho de 2007; E: motas desde 1992. Elétricos isentos. É uma estimativa: o valor certo está no Portal das Finanças. */
+const IUC_TABELAS="2026"; // ano para que as tabelas foram revistas (verificação automática: scripts/verificar_iuc.py)
 const escalao=(v,lim,tx)=>{const i=lim.findIndex(l=>v<=l);return tx[i<0?tx.length-1:i]};
 function iucEstimado(p){
   const m=p&&p.manut||{},d=m.dataMatricula,cc=+m.cilindrada||0;if(!d||p.tipo==="eletrico")return null;
@@ -169,6 +170,6 @@ function ics(lista){
   return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Postos de Abastecimento//Lembretes//PT","CALSCALE:GREGORIAN",...ev,"END:VCALENDAR"].join("\r\n");
 }
 
-const api={iucEstimado,calcular,atencao,ics,prazosInspecao,mesesIUC,somaMeses};
+const api={IUC_TABELAS,iucEstimado,calcular,atencao,ics,prazosInspecao,mesesIUC,somaMeses};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else raiz.Lembretes=api;
 })(typeof window!=="undefined"?window:globalThis);

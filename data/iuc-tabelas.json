@@ -1,0 +1,36 @@
+{
+ "verificado": "2026-12-06",
+ "paginas": {
+  "categoria A (art. 9.º)": {
+   "redacao": [
+    "Redação da Lei n.º 82/2023, de 29 de dezembro"
+   ],
+   "imagens": {
+    "/pt/informacao_fiscal/codigos_tributarios/iuc/PublishingImages/OE2024_art_09.png": "7965a40b406b8d6a"
+   }
+  },
+  "categoria B (art. 10.º)": {
+   "redacao": [
+    "Redação da Lei n.º 119/2019, de 18 de setembro",
+    "Redação da Lei n.º 42/2016, de 28 de dezembro ; anterior n.º 2",
+    "Redação da Lei n.º 82/2023, de 29 de dezembro",
+    "Redação do artigo n.º 290 - Lei n.º 71/2018, de 31 de dezembro"
+   ],
+   "imagens": {
+    "/pt/informacao_fiscal/codigos_tributarios/iuc/PublishingImages/OE2024_art_10_01.png": "c28fa00750aa8621",
+    "/pt/informacao_fiscal/codigos_tributarios/iuc/PublishingImages/OE2024_art_10_02.png": "5a927fe107f5cd24"
+   }
+  },
+  "categoria E (art. 13.º)": {
+   "redacao": [
+    "Redação da Lei n.º 82/2023, de 29 de dezembro"
+   ],
+   "imagens": {
+    "/pt/informacao_fiscal/codigos_tributarios/iuc/PublishingImages/OE2024_art_13.png": "9a4bf90920ba21e2"
+   }
+  },
+  "adicional do gasóleo": {
+   "lei_mais_recente": "Lei n.º 73-A/2025, de 30 de dezembro"
+  }
+ }
+}
