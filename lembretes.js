@@ -57,6 +57,7 @@ function prazosInspecao(dataMatricula,ate){const r=[];for(const a of [4,6,8])r.p
   for(let a=9;;a++){const s=somaMeses(dataMatricula,12*a);r.push(s);if(s>ate)break}return r}
 function inspecao(p,hoje){
   const m=p.manut||{};if(!m.dataMatricula)return null;const nome=p.nome||"o carro";
+  if(p.veiculo==="mota")return{tipo:"inspecao",nome,nivel:"info",titulo:"Inspeção",texto:"As motas não têm inspeção periódica obrigatória no continente."};
   if((m.categoria||"passageiros")!=="passageiros")return{tipo:"inspecao",nome,nivel:"info",titulo:"Inspeção",texto:"O cálculo automático só existe, para já, para ligeiros de passageiros."};
   const prazo=prazosInspecao(m.dataMatricula,hoje).find(s=>s>=hoje);
   const abre=somaMeses(prazo,-3),d=dias(hoje,prazo);

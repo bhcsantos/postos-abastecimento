@@ -179,7 +179,7 @@ a{color:var(--accent)}
       <div id="profiles" class="list"></div>
       <div class="row"><label class="btn" for="duaFile" title="PDF do Certificado de Matrícula (app gov.pt) ou fotografia do Documento Único">📄 Juntar a partir do DUA</label><input type="file" id="duaFile" accept="image/*,application/pdf,.pdf" multiple hidden><span class="muted" style="font-size:.85rem;align-self:center">PDF da app gov.pt ou fotos do documento (cartão: frente e verso; papel: a página do código QR e a dos dados)</span></div>
       <div class="msg" id="duaMsg" role="status"></div>
-      <div class="row"><button type="button" class="btn ghost" id="addFuel">+ Carro a combustível</button><button type="button" class="btn ghost" id="addHyb">+ Híbrido plug-in</button><button type="button" class="btn ghost" id="addEv">+ Carro elétrico</button></div>
+      <div class="row"><button type="button" class="btn ghost" id="addFuel">+ Carro a combustível</button><button type="button" class="btn ghost" id="addHyb">+ Híbrido plug-in</button><button type="button" class="btn ghost" id="addEv">+ Carro elétrico</button><button type="button" class="btn ghost" id="addMota">+ Mota</button></div>
       <p class="muted" style="margin:0" id="profPlano" hidden><span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span> até 3 carros · <span class="premtag fam" title="Funcionalidade do plano Família — grátis durante os testes">👪 Família</span> até 5 carros, partilhados com a família. Durante os testes pode juntar os que quiser.</p>
     </section>
 
@@ -294,6 +294,7 @@ $("forgotBtn").onclick=async()=>{const em=$("fEmail").value.trim();if(!em){setMs
 /* ---------- Perfis ---------- */
 const ICON={combustivel:"⛽",eletrico:"⚡",hibrido:"⛽⚡"};
 const TIPO={combustivel:"Combustível",eletrico:"Elétrico",hibrido:"Híbrido plug-in"};
+const mota=p=>p&&p.veiculo==="mota", icone=p=>mota(p)?"🏍️"+(p.tipo==="combustivel"?"":"⚡"):ICON[p.tipo]||"", tipoTxt=p=>mota(p)?"Mota"+(p.tipo==="eletrico"?" elétrica":p.tipo==="hibrido"?" híbrida":""):TIPO[p.tipo]||"";
 const editing=new Map(); // id do perfil -> rascunho em edição (só grava ao carregar em "Gravar")
 const clone=o=>JSON.parse(JSON.stringify(o));
 const fuelName=id=>(FUELS.find(f=>f[0]==id)||[,""])[1];
@@ -321,10 +322,10 @@ function manutCampos(p){
   return `<section class="psec"><h4>🛠️ Manutenção e documentos <span class="muted" style="font-weight:400">— opcional, para os lembretes</span></h4>
     <div class="psub">Inspeção</div>
     <div class="grid2">${inp("dataMatricula","Data da 1.ª matrícula","date")}
-      <label class="f">Tipo de veículo<select data-m="categoria"><option value="passageiros" ${m.categoria!=="outro"?"selected":""}>Ligeiro de passageiros</option><option value="outro" ${m.categoria==="outro"?"selected":""}>Outro (mercadorias, táxi, TVDE…)</option></select></label></div>
+      ${mota(p)?`<p class="muted" style="margin:0;align-self:end;font-size:.85rem">As motas não têm inspeção periódica obrigatória no continente.</p>`:`<label class="f">Tipo de veículo<select data-m="categoria"><option value="passageiros" ${m.categoria!=="outro"?"selected":""}>Ligeiro de passageiros</option><option value="outro" ${m.categoria==="outro"?"selected":""}>Outro (mercadorias, táxi, TVDE…)</option></select></label>`}</div>
     <div class="psub">Revisão <span class="muted">— o que chegar primeiro</span></div>
-    <div class="grid2">${inp("revKm","A cada (km)","number",'min="1000" max="100000" step="1000" placeholder="ex.: 30000"')}
-      ${inp("revMeses","Ou a cada (meses)","number",'min="1" max="60" step="1" placeholder="ex.: 24"')}
+    <div class="grid2">${inp("revKm","A cada (km)","number",`min="1000" max="100000" step="1000" placeholder="${mota(p)?"ex.: 10000":"ex.: 30000"}"`)}
+      ${inp("revMeses","Ou a cada (meses)","number",`min="1" max="60" step="1" placeholder="${mota(p)?"ex.: 12":"ex.: 24"}"`)}
       ${inp("revUltData","Última revisão — data","date")}
       ${inp("revUltKm","Última revisão — km","number",'min="0" step="1" placeholder="ex.: 60000"')}</div>
     <div class="row" style="margin:0"><button type="button" class="btn ghost sm" data-act="revhoje">✓ Fiz a revisão hoje</button><span class="muted" style="font-size:.85rem">usa a data de hoje e os km estimados pelos abastecimentos</span></div>
@@ -388,13 +389,13 @@ $("duaFile").onchange=async()=>{
     const e=r.energia||{},tipo=e.tipo||(ex||igual||{}).tipo||"combustivel";
     const manut=m=>({...(m||{}),...(r.dataMatricula?{dataMatricula:r.dataMatricula}:{}),...(r.categoria?{categoria:r.categoria}:{})});
     let p;
-    if(ex){p=ex;if(r.matricula)p.matricula=r.matricula;if(!p.nome&&r.nome)p.nome=r.nome;p.manut=manut(p.manut);if(e.combustivel&&p.tipo!=="eletrico"&&!p.combustivel){p.combustivel=e.combustivel;p.combustiveis=[e.combustivel]}}
+    if(ex){p=ex;if(r.motociclo)p.veiculo="mota";if(r.matricula)p.matricula=r.matricula;if(!p.nome&&r.nome)p.nome=r.nome;p.manut=manut(p.manut);if(e.combustivel&&p.tipo!=="eletrico"&&!p.combustivel){p.combustivel=e.combustivel;p.combustiveis=[e.combustivel]}}
     else if(igual){p=clone(igual);p.manut=manut(p.manut);editing.set(p.id,p)}
-    else{p={id:newId(),nome:r.nome||"",matricula:r.matricula||"",tipo,descontos:{programas:[],condicoes:[]},manut:manut({}),
+    else{p={id:newId(),nome:r.nome||"",matricula:r.matricula||"",tipo,...(r.motociclo?{veiculo:"mota"}:{}),descontos:{programas:[],condicoes:[]},manut:manut({}),
       ...(tipo!=="eletrico"?{combustivel:e.combustivel||3201,combustiveis:[e.combustivel||3201],deposito:null,consumo:null}:{}),
       ...(tipo!=="combustivel"?{fichas:tipo==="eletrico"?["Mennekes","CCS"]:["Mennekes"],potenciaMin:0,bateria:null,[tipo==="hibrido"?"consumoEletrico":"consumo"]:null}:{})}}
     const lido=[r.matricula&&"matrícula "+r.matricula,r.dataMatricula&&"1.ª matrícula "+r.dataMatricula.split("-").reverse().join("/"),r.nome,e.tipo==="eletrico"?"elétrico":e.tipo==="hibrido"?"híbrido":(FUELS.find(x=>x[0]===e.combustivel)||[,""])[1].toLowerCase()].filter(Boolean).join(" · ");
-    msg(`Lido do DUA: ${lido}.${igual?" Este carro já está nos seus perfis: atualizei a data e a categoria.":""}${r.motociclo?" É um motociclo: o site funciona para o combustível, mas o cálculo automático da inspeção é só para ligeiros.":""}${tipo==="hibrido"?" Se for um híbrido sem ficha (não se liga à corrente), escolha antes \"Carro a combustível\".":""} ${falta.length?` Não consegui ler: ${falta.join(", ")}${fs.length===1&&!r.energia&&r.fonte==="foto"?" (no cartão, o combustível está no verso: escolha as duas fotos)":""}${r.fonte==="qr"&&!r.dataMatricula?" (o código QR não traz a data: está no campo B da outra página)":""} — preencha à mão.`:""} Confira e carregue em Gravar.`,"ok");
+    msg(`Lido do DUA: ${lido}.${igual?" Este carro já está nos seus perfis: atualizei a data e a categoria.":""}${r.motociclo?" É uma mota: ficou como 🏍️ Mota.":""}${tipo==="hibrido"?" Se for um híbrido sem ficha (não se liga à corrente), escolha antes \"Carro a combustível\".":""} ${falta.length?` Não consegui ler: ${falta.join(", ")}${fs.length===1&&!r.energia&&r.fonte==="foto"?" (no cartão, o combustível está no verso: escolha as duas fotos)":""}${r.fonte==="qr"&&!r.dataMatricula?" (o código QR não traz a data: está no campo B da outra página)":""} — preencha à mão.`:""} Confira e carregue em Gravar.`,"ok");
     if(ex)renderProfiles();else startNew(p);
   }catch(er){msg(A.msg(er),"err")}
 };
@@ -500,9 +501,9 @@ $("lembTipos").querySelectorAll("[data-lt]").forEach(c=>c.onchange=()=>{const t=
 $("lembIcs").onclick=()=>{const l=lembDe(A.data?.perfis||[]);const b=new Blob([Lembretes.ics(l)],{type:"text/calendar"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="lembretes-carros.ics";document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
 function compactCard(p,active,extra){
   return `<div class="prof pc${active?" active":""}" data-id="${esc(p.id)}">
-    <span class="pcico" aria-hidden="true">${ICON[p.tipo]||""}</span>
+    <span class="pcico" aria-hidden="true">${icone(p)}</span>
     <div class="pctxt"><div class="pctitle"><strong>${esc(p.nome)}</strong>${p.matricula?`<span class="plate">${esc(p.matricula)}</span>`:""}</div>
-      <div class="muted">${TIPO[p.tipo]||""}${p.carro?` · ${esc(p.carro.rotulo.replace(p.nome,"").replace(/^ /,""))}`:""}</div>
+      <div class="muted">${tipoTxt(p)}${p.carro?` · ${esc(p.carro.rotulo.replace(p.nome,"").replace(/^ /,""))}`:""}</div>
       <div class="muted">${esc(summary(p))}</div>${proxDatas(p)}</div>
     ${!p.partilhado&&p.matricula&&(A.matriculasOcupadas||[]).includes(p.matricula)?`<div class="msg err" style="grid-column:1/-1;margin:0">⚠️ A matrícula ${esc(p.matricula)} está registada noutra conta (por exemplo, o carro foi reclamado por um novo dono). Se o carro já não é seu, apague-o ou transfira-o.</div>`:""}
     <div class="pcact">${p.partilhado?`<span class="pill" title="Carro do Master da família; só ele muda os dados do carro">👪 de ${esc(p.donoNome||"família")}</span>`:""}${extra?A.plano("premium"):""}${active?`<span class="pill on">Perfil ativo</span>`:`<button type="button" class="btn ghost sm" data-act="use">Usar</button>`}${p.partilhado?"":`<button type="button" class="btn ghost sm" data-act="edit">Editar</button>`}</div>
@@ -512,22 +513,23 @@ function editCard(p,active,isNew){
   const fuel=p.tipo==="combustivel"||p.tipo==="hibrido", ev=p.tipo==="eletrico"||p.tipo==="hibrido";
   const num=(k,l,min,max,step,ph)=>`<label class="f">${l}<input type="number" min="${min}" max="${max}" step="${step}" data-k="${k}" value="${p[k]??""}" placeholder="${ph}"></label>`;
   return `<div class="prof editing${active?" active":""}" data-id="${esc(p.id)}">
-    <header><strong>${ICON[p.tipo]||""} ${isNew?"Novo perfil":"Editar perfil"}</strong><span class="pill">${TIPO[p.tipo]||""}</span></header>
-    <div class="carinfo">${p.carro?`Carro: <strong>${esc(p.carro.rotulo)}</strong> · dados do catálogo${p.carro.fonte?` (<a href="${esc(p.carro.fonte)}" target="_blank" rel="noopener">fonte</a>)`:""}. Pode corrigir os valores abaixo.`:"Escolha o seu carro para preencher os dados automaticamente."} <button type="button" class="btn ghost sm" data-act="pick">${p.carro?"Mudar de carro":"Escolher o meu carro"}</button> <button type="button" class="btn ghost sm" data-act="dua" title="Preencher a matrícula, a data da 1.ª matrícula e o combustível a partir do DUA">📄 Preencher com o DUA</button></div>
+    <header><strong>${icone(p)} ${isNew?"Novo perfil":"Editar perfil"}</strong><span class="pill">${tipoTxt(p)}</span></header>
+    <div class="carinfo">${p.carro?`Carro: <strong>${esc(p.carro.rotulo)}</strong> · dados do catálogo${p.carro.fonte?` (<a href="${esc(p.carro.fonte)}" target="_blank" rel="noopener">fonte</a>)`:""}. Pode corrigir os valores abaixo.`:mota(p)?"":"Escolha o seu carro para preencher os dados automaticamente."} ${mota(p)?"":`<button type="button" class="btn ghost sm" data-act="pick">${p.carro?"Mudar de carro":"Escolher o meu carro"}</button>`} <button type="button" class="btn ghost sm" data-act="dua" title="Preencher a matrícula, a data da 1.ª matrícula e o combustível a partir do DUA">📄 Preencher com o DUA</button></div>
     <div class="picker" data-picker hidden></div>
-    <section class="psec"><h4>🚗 Carro</h4><div class="grid2">
-      <label class="f">Nome<input type="text" data-k="nome" value="${esc(p.nome)}" maxlength="40" placeholder="ex.: BMW 530e"></label>
+    <section class="psec"><h4>${mota(p)?"🏍️ Mota":"🚗 Carro"}</h4><div class="grid2">
+      <label class="f">Veículo<select data-k="veiculo"><option value="" ${mota(p)?"":"selected"}>🚗 Carro</option><option value="mota" ${mota(p)?"selected":""}>🏍️ Mota</option></select></label>
+      <label class="f">Nome<input type="text" data-k="nome" value="${esc(p.nome)}" maxlength="40" placeholder="${mota(p)?"ex.: Honda PCX":"ex.: BMW 530e"}"></label>
       <label class="f"><span>Matrícula <span class="muted" style="font-weight:400">(opcional)</span></span><input type="text" data-k="matricula" value="${esc(p.matricula||"")}" maxlength="10" placeholder="ex.: AA-00-BB" autocapitalize="characters" style="text-transform:uppercase"></label>
     </div></section>
     ${fuel?`<section class="psec"><h4>⛽ Combustível</h4>
       <div><div class="lbl">Combustíveis que pode usar <span class="muted">— escolha um ou mais; em cada posto conta o mais barato</span></div>
       <div class="chips">${FUELS.filter(([v])=>p.tipo!=="hibrido"||v!==1120).map(([v,l])=>`<label><input type="checkbox" data-fuel value="${v}" ${profFuels(p).includes(v)?"checked":""}> ${l}</label>`).join("")}</div></div>
-      <div class="grid2">${num("deposito","Depósito (litros)",10,150,1,"ex.: 45")+num("consumo","Consumo (L/100 km)",1,30,0.1,p.tipo==="hibrido"?"ex.: 5,5":"ex.: 6,5")}</div>
+      <div class="grid2">${num("deposito","Depósito (litros)",mota(p)?2:10,150,mota(p)?0.5:1,mota(p)?"ex.: 15":"ex.: 45")+num("consumo","Consumo (L/100 km)",1,30,0.1,mota(p)?"ex.: 4,5":p.tipo==="hibrido"?"ex.: 5,5":"ex.: 6,5")}</div>
     </section>`:""}
     ${ev?`<section class="psec"><h4>⚡ Elétrico</h4>
       <div class="grid3">${num("bateria","Bateria (kWh)",3,200,0.1,p.tipo==="hibrido"?"ex.: 13":"ex.: 60")+num(p.tipo==="hibrido"?"consumoEletrico":"consumo","Consumo (kWh/100 km)",5,40,0.1,"ex.: 17")}
       <label class="f">Carregador mínimo<select data-k="potenciaMin">${[[0,"Qualquer"],[11,"≥ 11 kW"],[22,"≥ 22 kW"],[50,"≥ 50 kW"],[150,"≥ 150 kW"]].map(([v,l])=>`<option value="${v}" ${(p.potenciaMin||0)==v?"selected":""}>${l}</option>`).join("")}</select></label></div>
-      <div><div class="lbl">Fichas do carro${p.tipo==="hibrido"?` <span class="muted">— a maioria dos híbridos plug-in só tem Tipo 2</span>`:""}</div>
+      <div><div class="lbl">Fichas ${mota(p)?"da mota":"do carro"}${p.tipo==="hibrido"?` <span class="muted">— a maioria dos híbridos plug-in só tem Tipo 2</span>`:""}</div>
       <div class="chips fichas">${CONNS.map(([v,l])=>`<label title="${l}"><input type="checkbox" data-conn="${v}" ${(p.fichas||[]).includes(v)?"checked":""}> ${FICHA_SVG[v]||""} ${l}</label>`).join("")}</div></div>
     </section>`:""}
     ${manutCampos(p)}
@@ -552,12 +554,13 @@ function renderProfiles(){
     if(!editing.has(id))return;
     const dr=editing.get(id);
     el.querySelectorAll("[data-fuel]").forEach(c=>c.onchange=()=>{const l=[...el.querySelectorAll("[data-fuel]:checked")].map(x=>+x.value);if(!l.length){c.checked=true;return}dr.combustiveis=l;dr.combustivel=l[0]});
-    el.querySelectorAll("[data-k]").forEach(inp=>inp.oninput=inp.onchange=()=>{const k=inp.dataset.k;let v=inp.value;if(inp.type==="number"||k==="combustivel"||k==="potenciaMin")v=v===""?null:Number(String(v).replace(",","."));dr[k]=v});
+    el.querySelectorAll("[data-k]").forEach(inp=>inp.oninput=inp.onchange=()=>{const k=inp.dataset.k;let v=inp.value;if(inp.type==="number"||k==="combustivel"||k==="potenciaMin")v=v===""?null:Number(String(v).replace(",","."));
+      if(k==="veiculo"){if(v)dr.veiculo=v;else delete dr.veiculo;dr.manut={...(dr.manut||{}),categoria:v?"outro":"passageiros"};renderProfiles();return}dr[k]=v});
     el.querySelectorAll("[data-m]").forEach(inp=>inp.oninput=inp.onchange=()=>{const k=inp.dataset.m;let v=inp.value.trim();if(inp.type==="number")v=v===""?null:Number(v.replace(",","."));dr.manut={...(dr.manut||{}),[k]:v===""?null:v}});
     el.querySelector('[data-act="revhoje"]')?.addEventListener("click",()=>{const e=dr.estatisticas||{},h=hojeISO();const kmv=e.kmUlt?Math.round(e.kmUlt+(e.kmDia||0)*Math.max(0,(Date.parse(h)-Date.parse(e.kmUltData||h))/864e5)):null;
       dr.manut={...(dr.manut||{}),revUltData:h,revUltKm:kmv};el.querySelector('[data-m="revUltData"]').value=h;el.querySelector('[data-m="revUltKm"]').value=kmv??""});
     el.querySelectorAll("[data-conn]").forEach(c=>c.onchange=()=>{dr.fichas=[...el.querySelectorAll("[data-conn]:checked")].map(x=>x.dataset.conn)});
-    el.querySelector('[data-act="pick"]').onclick=()=>openPicker(el.querySelector("[data-picker]"),dr);
+    const pk=el.querySelector('[data-act="pick"]');if(pk)pk.onclick=()=>openPicker(el.querySelector("[data-picker]"),dr);
     el.querySelector('[data-act="dua"]').onclick=()=>{duaAlvo=id;$("duaFile").click()};
     el.querySelector('[data-act="cancel"]').onclick=()=>{editing.delete(id);renderProfiles()};
     el.querySelector('[data-act="save"]').onclick=async()=>{
@@ -567,7 +570,7 @@ function renderProfiles(){
         er.innerHTML=`Esta matrícula já está noutra conta. Cada carro só pode estar numa conta (a do Master da família). Se o carro mudou de dono, peça a quem o tem que o transfira. Se comprou o carro e o antigo dono não o transferiu, pode <button type="button" class="btn ghost sm" data-act="reclamar">reclamar a propriedade</button> — entretanto pode gravar o carro sem matrícula.`;
         er.querySelector('[data-act="reclamar"]').onclick=()=>abrirReclamacao(el.querySelector("[data-claim]"),pl);return}
       if(antes&&antes!==pl)A.libertarMatricula(antes);
-      dr.matricula=pl; dr.nome=(dr.nome||"").trim()||TIPO[dr.tipo];
+      dr.matricula=pl; dr.nome=(dr.nome||"").trim()||tipoTxt(dr);
       dr.descontos={programas:[...((window.Discounts&&Discounts.prefs.programas)||[])],condicoes:[]};
       const i=saved.findIndex(x=>x.id===id); const next=i>=0?saved.map(x=>x.id===id?dr:x):[...saved,dr];
       editing.delete(id); A.setProfiles(next,saved.length?d.perfilAtivo:dr.id);
@@ -579,6 +582,7 @@ const newId=()=>Math.random().toString(36).slice(2,9);
 const startNew=p=>{editing.set(p.id,p);renderProfiles();document.querySelector(`.prof[data-id="${p.id}"]`)?.scrollIntoView({behavior:"smooth",block:"center"})};
 $("addFuel").onclick=()=>startNew({id:newId(),nome:"",matricula:"",tipo:"combustivel",combustivel:2101,deposito:null,consumo:null,descontos:{programas:[],condicoes:[]}});
 $("addHyb").onclick=()=>startNew({id:newId(),nome:"",matricula:"",tipo:"hibrido",combustivel:3201,deposito:null,consumo:null,descontos:{programas:[],condicoes:[]},fichas:["Mennekes"],potenciaMin:0,bateria:null,consumoEletrico:null});
+$("addMota").onclick=()=>startNew({id:newId(),nome:"",matricula:"",tipo:"combustivel",veiculo:"mota",combustivel:3201,deposito:null,consumo:null,descontos:{programas:[],condicoes:[]},manut:{categoria:"outro"}});
 $("addEv").onclick=()=>startNew({id:newId(),nome:"",matricula:"",tipo:"eletrico",fichas:["Mennekes","CCS"],potenciaMin:0,bateria:null,consumo:null});
 
 /* ---------- Catálogo de carros (OpenEV Data para elétricos + versões acrescentadas à mão) ---------- */
