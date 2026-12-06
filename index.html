@@ -614,6 +614,7 @@ function drawMe(){
 function onPos(p){
   me={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy};
   Route.me={lat:me.lat,lng:me.lon};
+  window.Account&&Account.localizacao&&Account.localizacao(me.lat,me.lon);
   $("zme").classList.add("on");$("sortrow").hidden=false;
   $("locmsg").textContent=`Localização ativa (precisão ±${Math.round(me.acc)} m).`;
   drawMe();

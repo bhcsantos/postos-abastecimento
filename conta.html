@@ -408,9 +408,11 @@ async function textoDUA(f,msg){
 /* ---------- Importar um carro exportado: escolher o destino (carro novo ou juntar a um existente) e o que importar; sem duplicados; análise no fim ---------- */
 const vazio=v=>v==null||v===""||(Array.isArray(v)&&!v.length)||(typeof v==="object"&&!Array.isArray(v)&&!Object.keys(v).length);
 const fillKey=f=>[String(f.data||"").slice(0,10),f.km??"",f.litros!=null?(+f.litros).toFixed(2):"",f.total!=null?(+f.total).toFixed(2):""].join("|");
-function analisarFills(fs,p){
+function analisarFills(fs,p){const r=analiseFills(fs,p);if(!r)return "";
+  return r.av.length?`${esc(r.cab)}<br>⚠️ A verificar em Abastecimentos:<br>• ${r.av.map(esc).join("<br>• ")}`:`${esc(r.cab)}<br>✓ Datas e km sequenciais, sem nada estranho.`}
+function analiseFills(fs,p){
   const l=fs.filter(f=>/^\d{4}-\d{2}-\d{2}/.test(String(f.data||""))).sort((a,b)=>String(a.data).localeCompare(String(b.data))||(+a.km||0)-(+b.km||0));
-  if(!l.length)return "";
+  if(!l.length)return null;
   const dt=s=>String(s).slice(0,10).split("-").reverse().join("/"),av=[];
   const comKm=l.filter(f=>f.km!=null&&f.km!=="");
   let max=null,rec=0;const ex=[];
@@ -423,8 +425,61 @@ function analisarFills(fs,p){
   const dep=+p.deposito||0;if(dep){const g=l.filter(f=>+f.litros>dep*1.15);if(g.length)av.push(`${g.length} com mais litros do que o depósito de ${dep} L (ex.: ${dt(g[0].data)}, ${g[0].litros} L)`)}
   if(p.tipo!=="eletrico"){const pr=l.filter(f=>+f.litros>0&&+f.total>0&&(f.total/f.litros<0.8||f.total/f.litros>3));if(pr.length)av.push(`${pr.length} com preço por litro estranho (ex.: ${dt(pr[0].data)}: ${(pr[0].total/pr[0].litros).toFixed(3).replace(".",",")} €/L)`)}
   const fut=l.filter(f=>String(f.data).slice(0,10)>hojeISO());if(fut.length)av.push(`${fut.length} com data no futuro`);
-  const cab=`Análise do histórico de ${esc(p.nome||"carro")}: ${l.length} abastecimentos de ${dt(l[0].data)} a ${dt(l[l.length-1].data)}${comKm.length?`, ${(+comKm[0].km).toLocaleString("pt-PT")} a ${(+max.km).toLocaleString("pt-PT")} km`:""}.`;
-  return av.length?`${cab}<br>⚠️ A verificar em Abastecimentos:<br>• ${av.map(esc).join("<br>• ")}`:`${cab}<br>✓ Datas e km sequenciais, sem nada estranho.`;
+  const cab=`Análise do histórico de ${p.nome||"carro"}: ${l.length} abastecimentos de ${dt(l[0].data)} a ${dt(l[l.length-1].data)}${comKm.length?`, ${(+comKm[0].km).toLocaleString("pt-PT")} a ${(+max.km).toLocaleString("pt-PT")} km`:""}.`;
+  return {cab,av,l,comKm,kmMax:max?+max.km:null};
+}
+/* ---------- Relatório em PDF do carro (jsPDF + autoTable, só no dispositivo) ---------- */
+let pdfLibP=null;
+const pdfLib=()=>pdfLibP||(pdfLibP=carregar("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js","PDF").then(()=>carregar("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js","PDF")).then(()=>window.jspdf.jsPDF).catch(e=>{pdfLibP=null;throw e}));
+async function relatorioPDF(p,{custos=true,lista=true}={}){
+  const jsPDF=await pdfLib(),fills=(await A.fillsDoPerfil(p.id)).filter(f=>!f.pendente);
+  const m=p.manut||{},mns=[...(p.manutencoes||[])].sort((a,b)=>a.data.localeCompare(b.data)),an=analiseFills(fills,p);
+  const dt=s=>s?String(s).slice(0,10).split("-").reverse().join("/"):"—",nkm=v=>v==null||v===""?"—":Number(v).toLocaleString("pt-PT")+" km";
+  const eur2=v=>v==null||!isFinite(v)?"—":(Math.round(v*100)/100).toLocaleString("pt-PT",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
+  const doc=new jsPDF({unit:"mm",format:"a4"}),W=210,M=14;let y=18;
+  const tit=t=>{if(y>260){doc.addPage();y=18}doc.setFont("helvetica","bold");doc.setFontSize(12);doc.setTextColor(67,56,202);doc.text(t,M,y);y+=2;doc.setDrawColor(200);doc.line(M,y,W-M,y);y+=5;doc.setTextColor(20);doc.setFont("helvetica","normal");doc.setFontSize(10)};
+  const par=(t,cor)=>{const ls=doc.splitTextToSize(t,W-2*M);if(y+ls.length*5>282){doc.addPage();y=18}if(cor)doc.setTextColor(...cor);doc.text(ls,M,y);doc.setTextColor(20);y+=ls.length*5};
+  const tab=(head,body,opts={})=>{doc.autoTable({startY:y,head:[head],body,didParseCell:c=>{if(c.section==="head"){const cs=(opts.columnStyles||{})[c.column.index];if(cs&&cs.halign)c.cell.styles.halign=cs.halign}},margin:{left:M,right:M},styles:{fontSize:8.5,cellPadding:1.6},headStyles:{fillColor:[67,56,202]},alternateRowStyles:{fillColor:[245,245,250]},...opts});y=doc.lastAutoTable.finalY+7};
+  /* cabeçalho */
+  doc.setFont("helvetica","bold");doc.setFontSize(18);doc.text(`Relatório do ${mota(p)?"veículo":"carro"}: ${p.nome||""}`,M,y);y+=7;
+  doc.setFont("helvetica","normal");doc.setFontSize(10);doc.setTextColor(90);
+  doc.text(`${p.matricula?"Matrícula "+p.matricula+" · ":""}Gerado a ${dt(hojeISO())} pelo site Postos de Abastecimento`,M,y);y+=5;
+  par("Dados registados pelo dono no site (abastecimentos e manutenções). Não é um documento oficial: o histórico oficial de inspeções e km pede-se ao IMT (certidão de inspeções técnicas).",[110,110,110]);y+=3;
+  /* dados do carro */
+  tit("Veículo");
+  const fuelTxt=p.tipo==="eletrico"?"Elétrico":profFuels(p).map(fuelName).join(" ou ")+(p.tipo==="hibrido"?" + elétrico (híbrido plug-in)":"");
+  const dados=[["Tipo",tipoTxt(p)],["Energia",fuelTxt],["1.ª matrícula",dt(m.dataMatricula)],["Cilindrada",m.cilindrada?m.cilindrada+" cm3":"—"],["CO2",m.co2?m.co2+" g/km":"—"],
+    ["Depósito",p.deposito?p.deposito+" L":"—"],...(p.bateria?[["Bateria",String(p.bateria).replace(".",",")+" kWh"]]:[]),["Última revisão",m.revUltData?`${dt(m.revUltData)}${m.revUltKm?" · "+nkm(m.revUltKm):""}`:"—"]];
+  tab(["",""],dados,{showHead:false,columnStyles:{0:{fontStyle:"bold",cellWidth:45}}});
+  /* resumo */
+  tit("Resumo");
+  const rs=[];
+  if(an){rs.push(["Abastecimentos registados",`${an.l.length} (de ${dt(an.l[0].data)} a ${dt(an.l[an.l.length-1].data)})`]);
+    if(an.comKm.length>1)rs.push(["Quilómetros registados",`${nkm(an.comKm[0].km)} a ${nkm(an.kmMax)} (${nkm(an.kmMax-an.comKm[0].km)} percorridos)`]);
+    const lt=an.l.reduce((a,f)=>a+(+f.litros||0),0);if(lt)rs.push(["Litros abastecidos",lt.toLocaleString("pt-PT",{maximumFractionDigits:1})+" L"]);
+    /* consumo real: de depósito cheio a depósito cheio */
+    const ck=an.comKm.filter(f=>f.cheio!==false);if(ck.length>1){const a=ck[0],b=ck[ck.length-1],lit=an.l.filter(f=>f.data>a.data&&f.data<=b.data||(f.data===b.data&&f===b)).reduce((s,f)=>s+(+f.litros||0),0),km=b.km-a.km;if(km>100&&lit>0)rs.push(["Consumo médio real",(lit/km*100).toFixed(1).replace(".",",")+" L/100 km"])}
+    if(custos){const tg=an.l.reduce((a,f)=>a+(+f.total||0),0);rs.push(["Gasto em combustível",eur2(tg)]);if(an.comKm.length>1&&an.kmMax-an.comKm[0].km>100)rs.push(["Custo por 100 km (combustível)",eur2(tg/(an.kmMax-an.comKm[0].km)*100)])}
+  }else rs.push(["Abastecimentos registados","nenhum"]);
+  rs.push(["Manutenções registadas",String(mns.length)+(custos&&mns.length?` (${eur2(mns.reduce((a,x)=>a+(+x.custo||0),0))})`:"")]);
+  tab(["",""],rs,{showHead:false,columnStyles:{0:{fontStyle:"bold",cellWidth:60}}});
+  /* verificação dos km */
+  tit("Verificação dos quilómetros");
+  if(!an||an.comKm.length<2)par("Sem km suficientes nos abastecimentos para verificar.");
+  else if(!an.av.length)par("Os km registados sobem sempre com as datas e não há nada estranho no histórico.",[22,120,60]);
+  else{par("A verificar:",[180,90,0]);for(const a of an.av)par("• "+a)}
+  y+=2;
+  /* manutenções */
+  tit("Manutenções");
+  if(mns.length)tab(["Data","Tipo","O que foi feito","Km",...(custos?["Custo"]:[])],mns.map(x=>[dt(x.data),mnTipoNome(x.tipo),x.desc||"",nkm(x.km),...(custos?[x.custo!=null?eur2(+x.custo):"—"]:[])]),{columnStyles:{3:{halign:"right"},4:{halign:"right"}}});
+  else{par("Sem manutenções registadas.");y+=2}
+  /* abastecimentos */
+  if(lista&&an){tit("Abastecimentos");
+    tab(["Data","Km","Litros",...(custos?["€/L","Total (€)"]:[]),"Posto"],an.l.map(f=>[dt(f.data),nkm(f.km),f.litros!=null?(+f.litros).toFixed(2).replace(".",","):"—",...(custos?[f.precoLitro?(+f.precoLitro).toFixed(3).replace(".",","):"—",f.total!=null?(+f.total).toFixed(2).replace(".",","):"—"]:[]),(f.posto?(f.posto.nome&&f.posto.marca&&f.posto.nome.toLowerCase().startsWith(f.posto.marca.toLowerCase())?f.posto.nome:[f.posto.marca,f.posto.nome].filter(Boolean).join(" · ")):"")]),
+      {columnStyles:{1:{halign:"right"},2:{halign:"right"},3:{halign:"right"},4:{halign:"right"}}})}
+  /* rodapé */
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(140);doc.text(`${p.nome||""}${p.matricula?" · "+p.matricula:""} · página ${i} de ${n}`,M,290);doc.text("bhcsantos.github.io/postos-abastecimento",W-M,290,{align:"right"})}
+  doc.save(`relatorio-${(p.nome||"carro").normalize("NFD").replace(/[^\w]+/g,"-").replace(/^-|-$/g,"").toLowerCase()}-${hojeISO()}.pdf`);
 }
 $("carroFile").onchange=async()=>{
   const f=$("carroFile").files[0];$("carroFile").value="";if(!f)return;
@@ -700,7 +755,7 @@ function editCard(p,active,isNew){
     ${manutCampos(p)}
     <div class="msg err" data-err></div>
     <div data-claim hidden></div>
-    <div class="row"><button type="button" class="btn" data-act="save">Gravar</button><button type="button" class="btn ghost" data-act="cancel">Cancelar</button>${isNew?"":`<button type="button" class="btn ghost" data-act="exportar" title="Guardar este carro e todo o histórico num ficheiro, para importar mais tarde" style="margin-left:auto">💾 Exportar</button><button type="button" class="btn ghost" data-act="transf" title="Passar este carro, com o histórico, para outra conta (ex.: vendeu-o)">🔄 Transferir</button><button type="button" class="btn danger" data-act="del">Apagar perfil</button>`}</div>
+    <div class="row"><button type="button" class="btn" data-act="save">Gravar</button><button type="button" class="btn ghost" data-act="cancel">Cancelar</button>${isNew?"":`<button type="button" class="btn ghost" data-act="relatorio" title="Relatório em PDF do carro: dados, km, manutenções e abastecimentos (ex.: para mostrar a um comprador)" style="margin-left:auto">📄 Relatório PDF</button><button type="button" class="btn ghost" data-act="exportar" title="Guardar este carro e todo o histórico num ficheiro, para importar mais tarde">💾 Exportar</button><button type="button" class="btn ghost" data-act="transf" title="Passar este carro, com o histórico, para outra conta (ex.: vendeu-o)">🔄 Transferir</button><button type="button" class="btn danger" data-act="del">Apagar perfil</button>`}</div>
   </div>`;
 }
 function renderProfiles(){
@@ -713,6 +768,14 @@ function renderProfiles(){
     const id=el.dataset.id;
     el.querySelector('[data-act="use"]')?.addEventListener("click",()=>A.switchProfile(id));
     el.querySelector('[data-act="edit"]')?.addEventListener("click",()=>{editing.set(id,clone(saved.find(x=>x.id===id)));renderProfiles()});
+    el.querySelector('[data-act="relatorio"]')?.addEventListener("click",()=>{const er=el.querySelector("[data-err]");
+      if(!(A.data.perfis||[]).some(x=>x.id===id)){er.textContent="Grave primeiro o carro.";return}
+      er.className="msg";er.innerHTML=`<b>📄 Relatório PDF</b><div class="chk" style="flex-wrap:wrap;gap:6px 16px;margin:6px 0"><label><input type="checkbox" data-rp="custos" checked> Incluir valores (€)</label><label><input type="checkbox" data-rp="fills" checked> Incluir a lista de abastecimentos</label></div><div class="row" style="margin:0"><button type="button" class="btn sm" data-rp="ok">Gerar PDF</button><button type="button" class="btn ghost sm" data-rp="cx">Cancelar</button></div>`;
+      er.querySelector('[data-rp="cx"]').onclick=()=>{er.className="msg err";er.textContent=""};
+      er.querySelector('[data-rp="ok"]').onclick=async()=>{const custos=er.querySelector('[data-rp="custos"]').checked,lista=er.querySelector('[data-rp="fills"]').checked;
+        er.textContent="A preparar o relatório…";
+        try{await relatorioPDF(saved.find(x=>x.id===id),{custos,lista});er.className="msg ok";er.textContent="Relatório descarregado."}
+        catch(e){console.error(e);er.className="msg err";er.textContent="Não foi possível gerar o relatório. Tente outra vez."}}});
     el.querySelector('[data-act="exportar"]')?.addEventListener("click",async()=>{const er=el.querySelector("[data-err]");
       try{const p=saved.find(x=>x.id===id);if(!p)return;er.textContent="";
         const fills=(await A.fillsDoPerfil(id)).map(f=>{const x={...f};delete x.perfil;delete x.por;if(x.criado&&x.criado.toDate)x.criado=x.criado.toDate().toISOString();return x});

@@ -64,7 +64,8 @@ function inspecao(p,hoje){
   const abre=somaMeses(prazo,-3),d=dias(hoje,prazo);
   const etapa=d<=7?"7":d<=30?"30":hoje>=abre?"90":null;
   const nivel=d<=7?"urgente":d<=30?"breve":hoje>=abre?"janela":"info";
-  const texto=`Até ${dm(prazo)}`+(hoje>=abre?` (faltam ${d} ${d===1?"dia":"dias"}; já pode fazer a inspeção).`:`. Pode fazê-la a partir de ${dm(abre)}.`);
+  /* desde 1/3/2026 um carro com uma recolha (recall) por fazer reprova na inspeção: plataforma RECALL da ACAP com o IMT */
+  const texto=`Até ${dm(prazo)}`+(hoje>=abre?` (faltam ${d} ${d===1?"dia":"dias"}; já pode fazer a inspeção). Antes, confirme se o carro tem alguma recolha (recall) por fazer, que é gratuita no concessionário: com uma pendente, o carro reprova (recall.motordata.pt).`:`. Pode fazê-la a partir de ${dm(abre)}.`);
   return{tipo:"inspecao",nome,nivel,quando:prazo,titulo:"Inspeção",texto,
     chave:etapa?`insp|${p.id}|${prazo}|${etapa}`:null,aviso:etapa?`Inspeção do ${nome}: ${texto}`:null};
 }

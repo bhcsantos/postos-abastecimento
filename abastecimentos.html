@@ -482,7 +482,7 @@ $("btnPerto").onclick=()=>{
   if(!("geolocation" in navigator)){$("saveMsg").textContent="Este navegador não permite usar a localização.";return}
   $("btnPerto").disabled=true;$("btnPerto").textContent="A procurar…";
   navigator.geolocation.getCurrentPosition(async pos=>{
-    try{const me={lat:pos.coords.latitude,lon:pos.coords.longitude},fid=+$("iFuel").value;
+    try{const me={lat:pos.coords.latitude,lon:pos.coords.longitude},fid=+$("iFuel").value;window.Account&&Account.localizacao&&Account.localizacao(me.lat,me.lon);
       const l=await postosDo(fid);perto=l.map(s=>({...s,d:dist(me,s)})).sort((a,b)=>a.d-b.d).slice(0,10);
       /* sugere o posto: o mais perto da marca escrita no talão (até 1,5 km); sem marca, o mais perto se estiver a menos de 400 m */
       const alvo=(marcaTalao&&perto.find(s=>s.d<1.5&&s.b.toUpperCase()===marcaTalao))||(!marcaTalao&&perto[0]&&perto[0].d<0.4?perto[0]:null);

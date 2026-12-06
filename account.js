@@ -545,6 +545,9 @@ document.addEventListener("click", ev => {
   const b = ev.target.closest(".ajuda[data-ajuda]"); if (!b) return;
   ev.preventDefault(); ev.stopPropagation();
   const t = document.getElementById("ajuda-" + b.dataset.ajuda); if (!t) return;
+  janela(b.dataset.titulo || "Ajuda", t.content.cloneNode(true));
+});
+function janela(titulo, conteudo) {
   let d = document.getElementById("ajudaDlg");
   if (!d) {
     d = document.createElement("dialog"); d.id = "ajudaDlg"; d.className = "ajudadlg";
@@ -553,10 +556,39 @@ document.addEventListener("click", ev => {
     d.addEventListener("click", e => { if (e.target === d) d.close() }); // clicar fora fecha
     document.body.appendChild(d);
   }
-  d.querySelector("strong").textContent = b.dataset.titulo || "Ajuda";
-  d.querySelector(".ad-b").replaceChildren(t.content.cloneNode(true));
-  d.showModal(); d.querySelector(".ad-b").scrollTop = 0;
-});
+  d.querySelector("strong").textContent = titulo;
+  const b = d.querySelector(".ad-b"); if (typeof conteudo === "string") b.innerHTML = conteudo; else b.replaceChildren(conteudo);
+  if (!d.open) d.showModal(); b.scrollTop = 0;
+}
+A.janela = janela;
+
+/* ---------- Fora de Portugal: aviso uma vez por viagem (só com a localização que o utilizador já deu ao site) ---------- */
+const PT_CONT = [[-8.88,41.87],[-8.74,41.96],[-8.64,42.06],[-8.48,42.1],[-8.2,42.16],[-8.1,42.05],[-8.15,41.9],[-8.05,41.82],[-7.9,41.88],[-7.6,41.88],[-7.45,41.86],[-7.2,41.88],[-6.98,41.97],[-6.57,41.97],[-6.2,41.6],[-6.25,41.45],[-6.45,41.25],[-6.7,41.12],[-6.93,41.02],[-6.8,40.33],[-7.03,39.67],[-7.53,39.66],[-7.0,39.1],[-7.2,38.75],[-7.0,38.25],[-6.92,38.15],[-7.05,38.05],[-7.22,38.02],[-7.3,37.85],[-7.45,37.53],[-7.4,37.1],[-7.9,36.9],[-8.99,36.8],[-9.9,38.7],[-9.6,41.95]];
+function dentro(x, y, pol) { let c = false; for (let i = 0, j = pol.length - 1; i < pol.length; j = i++) { const [xi, yi] = pol[i], [xj, yj] = pol[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c } return c }
+const emPortugal = (lat, lon) => dentro(lon, lat, PT_CONT) || (lat > 32.3 && lat < 33.3 && lon > -17.4 && lon < -16.1) || (lat > 36.8 && lat < 39.9 && lon > -31.6 && lon < -24.8);
+const ls = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch (e) {} } };
+A.localizacao = async (lat, lon) => {
+  if (!isFinite(lat) || !isFinite(lon)) return;
+  if (emPortugal(lat, lon)) { ls.set("avisoForaPT", null); return }
+  if (ls.get("avisoForaPT")) return; // já avisado nesta viagem
+  ls.set("avisoForaPT", new Date().toISOString().slice(0, 10));
+  let insp = "";
+  try {
+    await this_ready();
+    const ps = (A.data?.perfis || []).filter(p => p.manut && p.manut.dataMatricula);
+    if (ps.length) {
+      if (!window.Lembretes) await new Promise((ok, ko) => { const sc = document.createElement("script"); sc.src = "lembretes.js"; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc) });
+      const hoje = new Date().toISOString().slice(0, 10), lim = new Date(Date.now() + 75 * 864e5).toISOString().slice(0, 10);
+      const l = Lembretes.calcular(ps, hoje).filter(x => x.tipo === "inspecao" && x.quando && x.quando <= lim);
+      if (l.length) insp = `<p><b>Atenção:</b> ${l.map(x => `a inspeção ${x.nome ? "do " + esc(x.nome) : ""} é até ${x.quando.split("-").reverse().join("/")}`).join("; ")}.</p>`;
+    }
+  } catch (e) {}
+  janela("🌍 Está fora de Portugal?", `<p>Os postos e os preços deste site são só de Portugal.</p>${insp}
+    <p><b>Inspeção do carro:</b> hoje, um carro com matrícula portuguesa só pode fazer a inspeção periódica em Portugal. Se o prazo terminar durante a viagem, trate dela antes de sair ou logo ao voltar.</p>
+    <p class="muted">Está em preparação uma regra europeia que vai permitir fazer a inspeção noutro país da UE, válida por 6 meses; quando entrar em vigor, este aviso é atualizado.</p>
+    <p class="muted">Este aviso aparece uma vez por viagem e usa só a localização que já deu ao site; nada é guardado na sua conta.</p>`);
+};
+const this_ready = () => A.ready || Promise.resolve();
 window.Account = A;
 A.ready = new Promise(res => onAuthStateChanged(auth, async u => { await A.loadUser(u); res(A) }));
 
