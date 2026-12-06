@@ -203,6 +203,26 @@ a{color:var(--accent)}
       <div class="row"><button type="button" class="btn ghost" id="lembIcs">📅 Adicionar ao calendário</button></div>
     </section>
 
+    <section class="card" id="manutencoes">
+      <h2>🛠️ Manutenções <button type="button" class="ajuda" data-ajuda="manutencoes" data-titulo="Registo de manutenções" aria-label="Ajuda: Registo de manutenções">?</button></h2>
+      <template id="ajuda-manutencoes"><p>Registe o que faz a cada carro: data, tipo, o que foi feito, quilómetros e custo. Depois filtre por carro, tipo e ano e veja quanto gastou.</p><ul><li><b>Reinicia o contador da revisão:</b> marque numa revisão completa (vem marcado no tipo "Revisão / óleo"); fica como última revisão e o lembrete conta a partir daí. Trocar pneus ou uma reparação não mexe no contador.</li><li>Os km vêm preenchidos com a estimativa dos seus abastecimentos; corrija se for preciso.</li><li>O registo vai no ficheiro do carro (💾 Exportar) e passa com o carro numa transferência.</li></ul></template>
+      <details id="mnAdd"><summary class="btn ghost sm" style="display:inline-block">+ Registar manutenção</summary>
+        <div class="grid2" style="margin-top:10px">
+          <label class="f">Carro<select id="mnCarro"></select></label>
+          <label class="f">Tipo<select id="mnTipo"></select></label>
+          <label class="f">Data<input type="date" id="mnData"></label>
+          <label class="f">Quilómetros<input type="number" id="mnKm" min="0" step="1" placeholder="ex.: 90000"></label>
+          <label class="f">O que foi feito<input type="text" id="mnDesc" maxlength="120" placeholder="ex.: óleo e filtros"></label>
+          <label class="f">Custo (€)<input type="number" id="mnCusto" min="0" step="0.01" placeholder="ex.: 180"></label>
+        </div>
+        <label class="chk"><input type="checkbox" id="mnReset"> Reinicia o contador da revisão</label>
+        <div class="row"><button type="button" class="btn sm" id="mnGravar">Gravar</button><span class="msg" id="mnMsg"></span></div>
+      </details>
+      <div class="row" style="gap:8px;margin:10px 0 6px"><select id="mnFCarro" aria-label="Carro"></select><select id="mnFTipo" aria-label="Tipo"></select><select id="mnFAno" aria-label="Ano"></select></div>
+      <div id="mnResumo" class="muted" style="font-size:.9rem"></div>
+      <div id="mnList" class="list"></div>
+    </section>
+
     <a class="card" href="ajuda.html" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:12px"><span style="font-size:1.6rem">❓</span><span style="flex:1"><strong style="font-size:1.05rem">Ajuda</strong><br><span class="muted">Manual de todas as funcionalidades do site.</span></span><span style="color:var(--accent);font-weight:700">→</span></a>
 
     <a class="card" href="abastecimentos.html" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:12px"><span style="font-size:1.6rem">🧾</span><span style="flex:1"><strong style="font-size:1.05rem">Os meus abastecimentos</strong><br><span class="muted">Fotografe o talão e os quilómetros: consumos, gastos e se pagou o preço certo.</span></span><span style="color:var(--accent);font-weight:700">→</span></a>
@@ -335,7 +355,7 @@ function manutCampos(p){
       ${inp("revMeses","Ou a cada (meses)","number",`min="1" max="60" step="1" placeholder="${mota(p)?"ex.: 12":"ex.: 24"}"`)}
       ${inp("revUltData","Última revisão — data","date")}
       ${inp("revUltKm","Última revisão — km","number",'min="0" step="1" placeholder="ex.: 60000"')}</div>
-    <div class="row" style="margin:0"><button type="button" class="btn ghost sm" data-act="revhoje">✓ Fiz a revisão hoje</button><span class="muted" style="font-size:.85rem">usa a data de hoje e os km estimados pelos abastecimentos</span></div>
+    <div class="row" style="margin:0"><button type="button" class="btn ghost sm" data-act="revhoje">🛠️ Registar manutenção</button><span class="muted" style="font-size:.85rem">revisão, pneus, reparações…; uma revisão reinicia o contador</span></div>
     <div class="psub">Seguro${p.tipo!=="eletrico"?" e IUC":""}</div>
     <div class="grid2">${inp("seguradora","Seguradora","text",'maxlength="40" placeholder="ex.: Fidelidade"')}
       ${inp("seguroRenov","Renovação do seguro","date")}
@@ -385,24 +405,85 @@ async function textoDUA(f,msg){
     await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;msg("A procurar o código QR…");const qr=await qrDUA(cv);if(qr)return qr;return ocrCanvas(await canvasDe(cv,cv.width,cv.height),msg)}
   const img=await createImageBitmap(f);try{msg("A procurar o código QR…");const qr=await qrDUA(img);if(qr)return qr;return await ocrCanvas(await canvasDe(img,img.width,img.height),msg)}finally{img.close&&img.close()}
 }
-/* ---------- Importar um carro exportado (perfil + abastecimentos) ---------- */
+/* ---------- Importar um carro exportado: escolher o destino (carro novo ou juntar a um existente) e o que importar; sem duplicados; análise no fim ---------- */
+const vazio=v=>v==null||v===""||(Array.isArray(v)&&!v.length)||(typeof v==="object"&&!Array.isArray(v)&&!Object.keys(v).length);
+const fillKey=f=>[String(f.data||"").slice(0,10),f.km??"",f.litros!=null?(+f.litros).toFixed(2):"",f.total!=null?(+f.total).toFixed(2):""].join("|");
+function analisarFills(fs,p){
+  const l=fs.filter(f=>/^\d{4}-\d{2}-\d{2}/.test(String(f.data||""))).sort((a,b)=>String(a.data).localeCompare(String(b.data))||(+a.km||0)-(+b.km||0));
+  if(!l.length)return "";
+  const dt=s=>String(s).slice(0,10).split("-").reverse().join("/"),av=[];
+  const comKm=l.filter(f=>f.km!=null&&f.km!=="");
+  let max=null,rec=0;const ex=[];
+  for(const f of comKm){if(max&&+f.km<+max.km){rec++;if(ex.length<3)ex.push(`${dt(f.data)} com ${(+f.km).toLocaleString("pt-PT")} km, mas a ${dt(max.data)} já tinha ${(+max.km).toLocaleString("pt-PT")} km`)}if(!max||+f.km>=+max.km)max=f}
+  if(rec)av.push(`${rec} ${rec===1?"abastecimento tem":"abastecimentos têm"} menos km do que um anterior (${ex.join("; ")})`);
+  const salto=[];for(let i=1;i<comKm.length;i++){const d=(Date.parse(comKm[i].data)-Date.parse(comKm[i-1].data))/864e5,k=comKm[i].km-comKm[i-1].km;if(d>=0&&k>3000+Math.max(d,1)*400)salto.push(`${dt(comKm[i-1].data)} → ${dt(comKm[i].data)}: +${k.toLocaleString("pt-PT")} km`)}
+  if(salto.length)av.push(`saltos de km grandes para o tempo (${salto.slice(0,3).join("; ")}${salto.length>3?"…":""}) — pode faltar algum abastecimento ou haver um km mal escrito`);
+  const dia=new Map();for(const f of l){const k=String(f.data).slice(0,10);dia.set(k,(dia.get(k)||0)+1)}
+  const rep=[...dia].filter(x=>x[1]>2);if(rep.length)av.push(`dias com mais de 2 abastecimentos (${rep.slice(0,3).map(x=>dt(x[0])).join(", ")})`);
+  const dep=+p.deposito||0;if(dep){const g=l.filter(f=>+f.litros>dep*1.15);if(g.length)av.push(`${g.length} com mais litros do que o depósito de ${dep} L (ex.: ${dt(g[0].data)}, ${g[0].litros} L)`)}
+  if(p.tipo!=="eletrico"){const pr=l.filter(f=>+f.litros>0&&+f.total>0&&(f.total/f.litros<0.8||f.total/f.litros>3));if(pr.length)av.push(`${pr.length} com preço por litro estranho (ex.: ${dt(pr[0].data)}: ${(pr[0].total/pr[0].litros).toFixed(3).replace(".",",")} €/L)`)}
+  const fut=l.filter(f=>String(f.data).slice(0,10)>hojeISO());if(fut.length)av.push(`${fut.length} com data no futuro`);
+  const cab=`Análise do histórico de ${esc(p.nome||"carro")}: ${l.length} abastecimentos de ${dt(l[0].data)} a ${dt(l[l.length-1].data)}${comKm.length?`, ${(+comKm[0].km).toLocaleString("pt-PT")} a ${(+max.km).toLocaleString("pt-PT")} km`:""}.`;
+  return av.length?`${cab}<br>⚠️ A verificar em Abastecimentos:<br>• ${av.map(esc).join("<br>• ")}`:`${cab}<br>✓ Datas e km sequenciais, sem nada estranho.`;
+}
 $("carroFile").onchange=async()=>{
   const f=$("carroFile").files[0];$("carroFile").value="";if(!f)return;
-  const box=$("duaMsg"),msg=(t,cl="")=>{box.className="msg "+cl;box.textContent=t};
-  try{
-    const d=JSON.parse(await f.text());
-    if(d.formato!=="postos-abastecimento/carro"||!d.perfil||typeof d.perfil!=="object")throw new Error("formato");
-    const saved=A.data.perfis||[],p={...d.perfil,id:newId()};for(const k of ["partilhado","dono","donoNome"])delete p[k];
-    if(!["combustivel","hibrido","eletrico"].includes(p.tipo))throw new Error("formato");
-    let nota="";const pl=p.matricula?normPlate(p.matricula):"";p.matricula=pl||"";
-    if(pl&&saved.some(x=>!x.partilhado&&x.matricula===pl)){p.matricula="";nota=` Já tem um carro com a matrícula ${pl}: o importado ficou sem matrícula.`}
-    else if(pl&&!(await A.reservarMatricula(pl))){p.matricula="";nota=` A matrícula ${pl} está registada noutra conta: o carro ficou sem matrícula (pode reclamar a propriedade em Editar).`}
-    const fills=Array.isArray(d.abastecimentos)?d.abastecimentos.filter(x=>x&&typeof x==="object"&&/^\d{4}-\d{2}-\d{2}/.test(String(x.data||""))):[];
-    msg(`A importar ${p.nome||"o carro"}…`);
-    if(fills.length)await A.importarFills(p.id,fills);
-    A.setProfiles([...saved,p],saved.length?A.data.perfilAtivo:p.id);
-    msg(`Importado: ${p.nome||"o carro"} com ${fills.length} ${fills.length===1?"abastecimento":"abastecimentos"}.${nota}`,"ok");
-  }catch(e){console.error(e);msg(e.message==="formato"?"Este ficheiro não é um carro exportado deste site.":"Não foi possível importar o ficheiro. Tente outra vez.","err")}
+  const box=$("duaMsg"),msg=(t,cl="")=>{box.className="msg "+cl;box.innerHTML=t};
+  let d;try{d=JSON.parse(await f.text());if(d.formato!=="postos-abastecimento/carro"||!d.perfil||typeof d.perfil!=="object"||!["combustivel","hibrido","eletrico"].includes(d.perfil.tipo))throw 0}
+  catch(e){msg("Este ficheiro não é um carro exportado deste site.","err");return}
+  const src=d.perfil,saved=A.data.perfis||[],meus=saved.filter(x=>!x.partilhado);
+  const fills=Array.isArray(d.abastecimentos)?d.abastecimentos.filter(x=>x&&typeof x==="object"&&/^\d{4}-\d{2}-\d{2}/.test(String(x.data||""))):[];
+  const mns=Array.isArray(src.manutencoes)?src.manutencoes.filter(m=>m&&/^\d{4}-\d{2}-\d{2}$/.test(String(m.data||""))):[];
+  const pl=src.matricula?normPlate(src.matricula):"",igual=pl?meus.find(x=>x.matricula===pl):null;
+  const opt=(v,l,sel)=>`<option value="${esc(v)}" ${sel?"selected":""}>${esc(l)}</option>`;
+  msg(`<b>📂 ${esc(src.nome||"Carro")}${pl?` (${esc(pl)})`:""}</b> · exportado a ${esc(String(d.exportado||"").slice(0,10).split("-").reverse().join("/"))} · ${fills.length} abastecimentos · ${mns.length} manutenções${igual?`<br>Já tem um carro com esta matrícula: por omissão, os dados juntam-se a ele, sem duplicar o que já lá está.`:""}
+    <div class="grid2" style="margin:8px 0"><label class="f">Importar para<select data-imp="alvo">${opt("","Um carro novo",!igual)}${meus.map(p=>opt(p.id,"Juntar a: "+(p.nome||"Carro")+(p.matricula?" ("+p.matricula+")":""),igual&&igual.id===p.id)).join("")}</select></label></div>
+    <div class="chk" style="flex-wrap:wrap;gap:6px 16px"><label><input type="checkbox" data-imp="carro" checked> Dados do carro</label><label><input type="checkbox" data-imp="manut" checked> Manutenção e lembretes</label><label><input type="checkbox" data-imp="mns" ${mns.length?"checked":"disabled"}> Registo de manutenções (${mns.length})</label><label><input type="checkbox" data-imp="fills" ${fills.length?"checked":"disabled"}> Abastecimentos (${fills.length})</label></div>
+    <p class="muted" data-imp="nota" style="margin:4px 0;font-size:.85rem"></p>
+    <div class="row" style="margin:6px 0 0"><button type="button" class="btn sm" data-imp="ok">Importar</button><button type="button" class="btn ghost sm" data-imp="cx">Cancelar</button></div>`);
+  const q=k=>box.querySelector(`[data-imp="${k}"]`);
+  const nota=()=>{const novo=!q("alvo").value;q("carro").disabled=novo;if(novo)q("carro").checked=true;
+    q("nota").textContent=novo?"Cria um carro novo com o que escolher.":"Junta ao carro escolhido: os dados só preenchem o que estiver vazio; abastecimentos e manutenções iguais aos que já existem são ignorados."};
+  nota();q("alvo").onchange=nota;q("cx").onclick=()=>msg("");
+  q("ok").onclick=async()=>{
+    const alvoId=q("alvo").value,ch=k=>q(k).checked&&!q(k).disabled||(k==="carro"&&!alvoId);
+    if(!["carro","manut","mns","fills"].some(ch)){q("nota").textContent="Escolha pelo menos um tipo de dados.";return}
+    q("ok").disabled=true;
+    try{
+      let alvo,notaPl="";const res=[];
+      const SEM=["id","matricula","manut","manutencoes","partilhado","dono","donoNome"];
+      if(!alvoId){
+        alvo={id:newId(),nome:src.nome||tipoTxt(src),tipo:src.tipo,descontos:{programas:[],condicoes:[]}};
+        if(ch("carro"))for(const [k,v] of Object.entries(src))if(!SEM.includes(k))alvo[k]=v;
+        if(pl&&igual){notaPl=` Já tem um carro com a matrícula ${pl}: o novo ficou sem matrícula.`}
+        else if(pl&&!(await A.reservarMatricula(pl))){notaPl=` A matrícula ${pl} está registada noutra conta: o carro ficou sem matrícula (pode reclamar a propriedade em Editar).`}
+        else if(pl)alvo.matricula=pl;
+        if(ch("manut")&&src.manut)alvo.manut={...src.manut};
+        if(ch("mns")&&mns.length){alvo.manutencoes=mns.map(m=>({...m,id:m.id||newId()}));res.push(`${mns.length} manutenções`)}
+        res.unshift("carro novo");
+      }else{
+        alvo=JSON.parse(JSON.stringify(saved.find(x=>x.id===alvoId)));
+        if(ch("carro")){let n=0;for(const [k,v] of Object.entries(src))if(!SEM.includes(k)&&vazio(alvo[k])&&!vazio(v)){alvo[k]=v;n++}if(n)res.push(`${n} dados do carro em falta`)}
+        if(ch("manut")&&src.manut){const m={...(alvo.manut||{})};let n=0;
+          for(const [k,v] of Object.entries(src.manut))if(vazio(m[k])&&!vazio(v)&&!/^revUlt/.test(k)){m[k]=v;n++}
+          if(src.manut.revUltData&&(!m.revUltData||src.manut.revUltData>m.revUltData)){m.revUltData=src.manut.revUltData;m.revUltKm=src.manut.revUltKm??null;n++}
+          alvo.manut=m;if(n)res.push(`${n} dados de manutenção`)}
+        if(ch("mns")&&mns.length){const ja=new Set((alvo.manutencoes||[]).map(mnKey)),novos=mns.filter(m=>!ja.has(mnKey(m)));
+          alvo.manutencoes=[...(alvo.manutencoes||[]),...novos.map(m=>({...m,id:newId()}))];res.push(`${novos.length} manutenções${mns.length>novos.length?` (${mns.length-novos.length} repetidas ignoradas)`:""}`)}
+      }
+      let todos=[];
+      if(ch("fills")&&fills.length){
+        const existentes=alvoId?await A.fillsDoPerfil(alvoId):[],ja=new Set(existentes.map(fillKey)),novos=[];
+        for(const x of fills){const k=fillKey(x);if(ja.has(k))continue;ja.add(k);novos.push(x)}
+        if(novos.length)await A.importarFills(alvo.id,novos);
+        res.push(`${novos.length} abastecimentos${fills.length>novos.length?` (${fills.length-novos.length} repetidos ignorados)`:""}`);
+        todos=[...existentes,...novos];
+      }else if(alvoId)todos=await A.fillsDoPerfil(alvoId).catch(()=>[]);
+      A.setProfiles(alvoId?saved.map(x=>x.id===alvoId?alvo:x):[...saved,alvo],saved.length?A.data.perfilAtivo:alvo.id);
+      const an=analisarFills(todos,alvo);
+      msg(`✓ Importado para ${esc(alvo.nome||"o carro")}: ${esc(res.join(", "))}.${esc(notaPl)}${an?`<br><br>${an}`:""}`,"ok");
+    }catch(e){console.error(e);msg("Não foi possível importar o ficheiro. Tente outra vez.","err")}
+  };
 };
 $("duaFile").onchange=async()=>{
   const fs=[...$("duaFile").files];$("duaFile").value="";if(!fs.length)return;
@@ -528,6 +609,61 @@ function renderLembretes(){
 }
 $("lembTipos").querySelectorAll("[data-lt]").forEach(c=>c.onchange=()=>{const t=lembTipos();t[c.dataset.lt]=c.checked;A.save({lembretes:t},true);A.emit()});
 $("lembIcs").onclick=()=>{const l=lembDe(A.data?.perfis||[]);const b=new Blob([Lembretes.ics(l)],{type:"text/calendar"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="lembretes-carros.ics";document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
+/* ---------- Registo de manutenções (perfil.manutencoes: [{id,data,tipo,desc,km,custo}]) ---------- */
+const MN_TIPOS=[["revisao","Revisão / óleo"],["pneus","Pneus"],["reparacao","Reparação"],["inspecao","Inspeção"],["outros","Outros"]];
+const mnTipoNome=t=>(MN_TIPOS.find(x=>x[0]===t)||[,"Outros"])[1];
+const eurTxt=v=>(Math.round(v*100)/100).toLocaleString("pt-PT",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
+const kmEstimado=p=>{const e=(p&&p.estatisticas)||{},h=hojeISO();return e.kmUlt?Math.round(e.kmUlt+(e.kmDia||0)*Math.max(0,(Date.parse(h)-Date.parse(e.kmUltData||h))/864e5)):null};
+const mnKey=x=>[x.data,x.tipo,x.km??"",x.custo??"",(x.desc||"").trim().toLowerCase()].join("|");
+let mnPre=null; // carro escolhido a partir do Editar
+function renderManut(){
+  const d=A.data;if(!d)return;const ps=d.perfis||[],meus=ps.filter(p=>!p.partilhado);
+  const opt=(v,l,sel)=>`<option value="${esc(v)}" ${sel?"selected":""}>${esc(l)}</option>`;
+  const fc=$("mnFCarro").value||"",ft=$("mnFTipo").value||"",fa=$("mnFAno").value||"";
+  const todas=ps.flatMap(p=>(p.manutencoes||[]).map(m=>({...m,_p:p})));
+  const anos=[...new Set(todas.map(m=>m.data.slice(0,4)))].sort().reverse();
+  $("mnFCarro").innerHTML=opt("","Todos os carros",!fc)+ps.map(p=>opt(p.id,p.nome||"Carro",fc===p.id)).join("");
+  $("mnFTipo").innerHTML=opt("","Todos os tipos",!ft)+MN_TIPOS.map(([v,l])=>opt(v,l,ft===v)).join("");
+  $("mnFAno").innerHTML=opt("","Todos os anos",!fa)+anos.map(a=>opt(a,a,fa===a)).join("");
+  const cSel=mnPre||$("mnCarro").value||d.perfilAtivo;
+  $("mnCarro").innerHTML=meus.map(p=>opt(p.id,p.nome||"Carro",p.id===cSel)).join("");
+  if(!$("mnTipo").options.length)$("mnTipo").innerHTML=MN_TIPOS.map(([v,l])=>opt(v,l,v==="revisao")).join("");
+  $("mnAdd").hidden=!meus.length;
+  const l=todas.filter(m=>(!fc||m._p.id===fc)&&(!ft||m.tipo===ft)&&(!fa||m.data.startsWith(fa))).sort((a,b)=>b.data.localeCompare(a.data)||(b.km||0)-(a.km||0));
+  const varios=ps.length>1&&!fc;
+  $("mnList").innerHTML=l.length?l.map(m=>`<div class="li"><span class="t"><strong>${m.data.split("-").reverse().join("/")}</strong> · ${esc(mnTipoNome(m.tipo))}${varios?` · ${esc(m._p.nome||"")}`:""}${m.desc?`<br>${esc(m.desc)}`:""}<br><span class="muted">${m.km!=null?Number(m.km).toLocaleString("pt-PT")+" km":"km não indicados"}${m.custo!=null?" · "+eurTxt(+m.custo):""}</span></span>${m._p.partilhado?"":`<button type="button" class="btn ghost sm" data-mndel="${esc(m._p.id)}|${esc(m.id)}" aria-label="Apagar">✕</button>`}</div>`).join("")
+    :`<p class="muted">${todas.length?"Nada com estes filtros.":"Ainda sem manutenções registadas."}</p>`;
+  /* resumo de custos */
+  const tot=l.reduce((a,m)=>a+(+m.custo||0),0);
+  if(!l.length){$("mnResumo").textContent="";}
+  else{
+    const porTipo=MN_TIPOS.map(([v,n])=>[n,l.filter(m=>m.tipo===v).reduce((a,m)=>a+(+m.custo||0),0)]).filter(x=>x[1]>0);
+    const porAno=[...new Set(l.map(m=>m.data.slice(0,4)))].sort().map(a=>[a,l.filter(m=>m.data.startsWith(a)).reduce((s,m)=>s+(+m.custo||0),0)]);
+    let porKm="";
+    const car=fc?ps.find(p=>p.id===fc):ps.length===1?ps[0]:null;
+    if(car){const kms=l.filter(m=>m.km!=null).map(m=>+m.km),agora=kmEstimado(car);if(kms.length&&agora&&agora-Math.min(...kms)>500)porKm=` · ≈ ${eurTxt(tot/(agora-Math.min(...kms))*1000)} por 1000 km`}
+    $("mnResumo").innerHTML=`<b>Total: ${eurTxt(tot)}</b> em ${l.length} ${l.length===1?"registo":"registos"}${porKm}`+(porTipo.length>1?`<br>Por tipo: ${porTipo.map(([n,v])=>`${esc(n)} ${eurTxt(v)}`).join(" · ")}`:"")+(porAno.length>1?`<br>Por ano: ${porAno.map(([a,v])=>`${a} ${eurTxt(v)}`).join(" · ")}`:"");
+  }
+  $("mnList").querySelectorAll("[data-mndel]").forEach(b=>b.onclick=()=>{const [pid,mid]=b.dataset.mndel.split("|");if(!confirm("Apagar este registo de manutenção?"))return;
+    A.setProfiles((A.data.perfis||[]).map(p=>p.id===pid?{...p,manutencoes:(p.manutencoes||[]).filter(m=>m.id!==mid)}:p));const dr=editing.get(pid);if(dr)dr.manutencoes=(dr.manutencoes||[]).filter(m=>m.id!==mid)});
+}
+const mnPreencher=()=>{const p=(A.data.perfis||[]).find(x=>x.id===$("mnCarro").value);$("mnKm").value=kmEstimado(p)??"";if(!$("mnData").value)$("mnData").value=hojeISO();$("mnReset").checked=$("mnTipo").value==="revisao"};
+$("mnAdd").addEventListener("toggle",()=>{if($("mnAdd").open){$("mnData").value=hojeISO();mnPreencher()}});
+$("mnCarro").onchange=()=>{mnPre=null;mnPreencher()};$("mnTipo").onchange=()=>{$("mnReset").checked=$("mnTipo").value==="revisao"};
+["mnFCarro","mnFTipo","mnFAno"].forEach(k=>$(k).onchange=renderManut);
+$("mnGravar").onclick=()=>{
+  const pid=$("mnCarro").value,data=$("mnData").value,km=$("mnKm").value===""?null:Math.round(+$("mnKm").value),custo=$("mnCusto").value===""?null:Math.round(+String($("mnCusto").value).replace(",",".")*100)/100;
+  const msg=(t,c)=>{$("mnMsg").className="msg "+c;$("mnMsg").textContent=t};
+  if(!pid||!/^\d{4}-\d{2}-\d{2}$/.test(data)){msg("Escolha o carro e a data.","err");return}
+  if(data>hojeISO()){msg("A data não pode ser no futuro.","err");return}
+  const m={id:newId(),data,tipo:$("mnTipo").value,desc:$("mnDesc").value.trim().slice(0,120),km,custo};
+  const reset=$("mnReset").checked;
+  const upd=p=>{const n={...p,manutencoes:[...(p.manutencoes||[]),m]};
+    if(reset&&(!p.manut||!p.manut.revUltData||data>=p.manut.revUltData))n.manut={...(p.manut||{}),revUltData:data,revUltKm:km};return n};
+  A.setProfiles((A.data.perfis||[]).map(p=>p.id===pid?upd(p):p));
+  const dr=editing.get(pid);if(dr){const n=upd(dr);dr.manutencoes=n.manutencoes;dr.manut=n.manut}
+  mnPre=null;$("mnDesc").value="";$("mnCusto").value="";msg(`Gravado.${reset?" O contador da revisão recomeça a "+data.split("-").reverse().join("/")+".":""}`,"ok");
+};
 function compactCard(p,active,extra){
   return `<div class="prof pc${active?" active":""}" data-id="${esc(p.id)}">
     <span class="pcico" aria-hidden="true">${icone(p)}</span>
@@ -584,7 +720,7 @@ function renderProfiles(){
         const dados={formato:"postos-abastecimento/carro",versao:1,exportado:new Date().toISOString(),perfil,abastecimentos:fills};
         const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(dados,null,1)],{type:"application/json"}));
         a.download=`carro-${(p.nome||"perfil").normalize("NFD").replace(/[^\w]+/g,"-").replace(/^-|-$/g,"").toLowerCase()}-${hojeISO()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-        er.className="msg ok";er.textContent=`Exportado: o carro e ${fills.length} ${fills.length===1?"abastecimento":"abastecimentos"}. Guarde o ficheiro; para o voltar a juntar, use "📂 Importar carro" em Perfis.`;
+        er.className="msg ok";er.textContent=`Exportado: o carro, ${(p.manutencoes||[]).length} ${(p.manutencoes||[]).length===1?"manutenção":"manutenções"} e ${fills.length} ${fills.length===1?"abastecimento":"abastecimentos"}. Guarde o ficheiro; para o voltar a juntar, use "📂 Importar carro" em Perfis.`;
       }catch(e){console.error(e);er.className="msg err";er.textContent="Não foi possível exportar. Tente outra vez."}});
     el.querySelector('[data-act="transf"]')?.addEventListener("click",async()=>{const p=saved.find(x=>x.id===id);
       const e=prompt(`Transferir "${p.nome}" com todo o histórico de abastecimentos para outra conta (ex.: vendeu o carro a um familiar, ou vai levá-lo para a sua própria conta).${saved.filter(x=>!x.partilhado).length<=1?"\n\nÉ o único carro desta conta: depois da transferência fica sem carros até juntar outro (nos planos pagos, a subscrição fica suspensa e o tempo que falta não corre até juntar outro carro).":""}\n\nEmail da conta que vai receber o carro:`);if(!e)return;
@@ -595,8 +731,7 @@ function renderProfiles(){
     el.querySelectorAll("[data-k]").forEach(inp=>inp.oninput=inp.onchange=()=>{const k=inp.dataset.k;let v=inp.value;if(inp.type==="number"||k==="combustivel"||k==="potenciaMin")v=v===""?null:Number(String(v).replace(",","."));
       if(k==="veiculo"){if(v)dr.veiculo=v;else delete dr.veiculo;dr.manut={...(dr.manut||{}),categoria:v?"outro":"passageiros"};renderProfiles();return}dr[k]=v});
     el.querySelectorAll("[data-m]").forEach(inp=>inp.oninput=inp.onchange=()=>{const k=inp.dataset.m;let v=inp.value.trim();if(inp.type==="number")v=v===""?null:Number(v.replace(",","."));dr.manut={...(dr.manut||{}),[k]:v===""?null:v};const ie=el.querySelector("[data-iucest]");if(ie)ie.innerHTML=iucEstTxt(dr)});
-    el.querySelector('[data-act="revhoje"]')?.addEventListener("click",()=>{const e=dr.estatisticas||{},h=hojeISO();const kmv=e.kmUlt?Math.round(e.kmUlt+(e.kmDia||0)*Math.max(0,(Date.parse(h)-Date.parse(e.kmUltData||h))/864e5)):null;
-      dr.manut={...(dr.manut||{}),revUltData:h,revUltKm:kmv};el.querySelector('[data-m="revUltData"]').value=h;el.querySelector('[data-m="revUltKm"]').value=kmv??""});
+    el.querySelector('[data-act="revhoje"]')?.addEventListener("click",()=>{if(!(A.data.perfis||[]).some(x=>x.id===id&&!x.partilhado)){el.querySelector("[data-err]").textContent="Grave primeiro o carro; depois registe as manutenções.";return}mnPre=id;renderManut();$("mnAdd").open=true;$("mnCarro").value=id;$("mnTipo").value="revisao";mnPreencher();$("manutencoes").scrollIntoView({behavior:"smooth",block:"start"})});
     el.querySelectorAll("[data-conn]").forEach(c=>c.onchange=()=>{dr.fichas=[...el.querySelectorAll("[data-conn]:checked")].map(x=>x.dataset.conn)});
     const pk=el.querySelector('[data-act="pick"]');if(pk)pk.onclick=()=>openPicker(el.querySelector("[data-picker]"),dr);
     el.querySelector('[data-act="dua"]').onclick=()=>{duaAlvo=id;$("duaFile").click()};
@@ -609,6 +744,7 @@ function renderProfiles(){
         er.querySelector('[data-act="reclamar"]').onclick=()=>abrirReclamacao(el.querySelector("[data-claim]"),pl);return}
       if(antes&&antes!==pl)A.libertarMatricula(antes);
       dr.matricula=pl; dr.nome=(dr.nome||"").trim()||tipoTxt(dr);
+      dr.manutencoes=(saved.find(x=>x.id===id)||{}).manutencoes||dr.manutencoes||[];if(!dr.manutencoes.length)delete dr.manutencoes;
       dr.descontos={programas:[...((window.Discounts&&Discounts.prefs.programas)||[])],condicoes:[]};
       const i=saved.findIndex(x=>x.id===id); const next=i>=0?saved.map(x=>x.id===id?dr:x):[...saved,dr];
       editing.delete(id); A.setProfiles(next,saved.length?d.perfilAtivo:dr.id);
@@ -833,10 +969,10 @@ A.on(async a=>{
   $("who").textContent=`${a.user.displayName?a.user.displayName+" · ":""}${a.user.email||""}${a.user.emailVerified||a.user.providerData.some(p=>p.providerId==="google.com")?"":" · email por confirmar"}`;
   $("dataErr").textContent=a.error||"";
   if(!a.data)return;
-  renderProfiles();renderFavs();renderPlaces();renderAlerts();renderLembretes();renderFamilia();renderTransf();
+  renderProfiles();renderFavs();renderPlaces();renderAlerts();renderLembretes();renderManut();renderFamilia();renderTransf();
 });
 A.ready.then(async()=>{if(A.user){renderReqs();$("adminLink").hidden=!(await A.isAdmin())}});
-if(location.hash==="#ideas"||location.hash==="#lembretes"||location.hash==="#familia")A.ready.then(()=>setTimeout(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView(),300));
+if(location.hash==="#ideas"||location.hash==="#lembretes"||location.hash==="#manutencoes"||location.hash==="#familia")A.ready.then(()=>setTimeout(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView(),300));
 </script>
 <script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>
