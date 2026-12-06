@@ -7,7 +7,8 @@
      revUltData, revUltKm   última revisão
      dataMatricula          data da 1.ª matrícula (Documento Único Automóvel)
      categoria              "passageiros" (cálculo automático da inspeção) ou "outro"
-     iucValor               IUC anual deste carro (opcional; serve para saber as prestações a partir de 2027)
+     iucValor               IUC anual deste carro (opcional; sem ele, usa a estimativa de iucEstimado)
+     cilindrada, co2        cm3 e g/km (DUA: P.1 e V.7), para estimar o IUC
      seguradora, seguroRenov, seguroPreco
    Quilómetros (perfil.estatisticas, gravados pela página Abastecimentos): kmUlt, kmUltData, kmDia */
 (function(raiz){
@@ -88,6 +89,37 @@ function mesesIUC(ano,total){
   if(ano===2027)return total==null?[7,10]:total<=500?[10]:[7,10];
   return total==null?[4,7,10]:total<=100?[4]:total<=500?[4,10]:[4,7,10];
 }
+/* ---------- Estimativa do IUC pelas tabelas do Código do IUC (art. 9.º, 10.º e 13.º; valores da Lei 82/2023, que se mantêm em 2026)
+   e do adicional sobre o gasóleo (Lei 82-B/2014, art. 216.º). Categoria A: ligeiros de passageiros com 1.ª matrícula (em Portugal ou na UE)
+   de 1981 a junho de 2007; B: desde julho de 2007; E: motas desde 1992. Elétricos isentos. É uma estimativa: o valor certo está no Portal das Finanças. */
+const escalao=(v,lim,tx)=>{const i=lim.findIndex(l=>v<=l);return tx[i<0?tx.length-1:i]};
+function iucEstimado(p){
+  const m=p&&p.manut||{},d=m.dataMatricula,cc=+m.cilindrada||0;if(!d||p.tipo==="eletrico")return null;
+  const ano=+d.slice(0,4),gasoleo=[2101,2105].includes(+p.combustivel),gasolina=[3201,3205,3405].includes(+p.combustivel);
+  const r2=v=>Math.round(v*100)/100;
+  if(p.veiculo==="mota"){
+    if(!cc)return null;if(ano<1992||cc<120)return{valor:0,cat:"E",nota:"isenta"};
+    const v=escalao(cc,[250,350,500,750],ano>1996?[6.19,8.76,21.18,63.62,138.15]:[0,6.19,12.53,37.47,67.76]);
+    return{valor:v,cat:"E"};
+  }
+  if((m.categoria||"passageiros")!=="passageiros"||!cc)return null;
+  if(d<"2007-07-01"){
+    if(ano<1981)return{valor:0,cat:"A",nota:"isento"};
+    const col=ano>1995?0:ano>=1990?1:2,T=[[19.90,12.55,8.80],[39.95,22.45,12.55],[62.40,34.87,17.49],[158.31,83.49,36.09],[287.49,156.54,79.72],[512.23,263.11,120.90]];
+    const i=gasolina?[1000,1300,1750,2600,3500].findIndex(l=>cc<=l):[1500,2000,3000].findIndex(l=>cc<=l);
+    let v=T[i<0?(gasolina?5:3):i][col];
+    if(gasoleo)v+=escalao(cc,[1500,2000,3000],col===0?[3.14,6.31,9.86,25.01]:col===1?[1.98,3.55,5.51,13.19]:[1.39,1.98,2.76,5.70]);
+    return{valor:r2(v),cat:"A"};
+  }
+  const co2=+m.co2||0;if(!co2)return null;
+  const wltp=d>="2018-09-01"; // desde setembro de 2018 os carros novos vêm com CO2 medido em WLTP
+  let v=escalao(cc,[1250,1750,2500],[31.77,63.74,127.35,435.84])+escalao(co2,wltp?[140,205,260]:[120,180,250],[65.15,97.63,212.04,363.25]);
+  if(d>"2017-01-01")v+=escalao(co2,wltp?[205,260]:[180,250],[0,31.77,63.74]);
+  v*=ano===2007?1:ano===2008?1.05:ano===2009?1.1:1.15;
+  if(gasoleo)v+=escalao(cc,[1250,1750,2500],[5.02,10.07,20.12,68.85]);
+  return{valor:r2(v),cat:"B"};
+}
+const valorIUC=p=>{const m=p.manut||{};if(m.iucValor)return{valor:+m.iucValor,est:false};const e=iucEstimado(p);return e?{valor:e.valor,est:true}:null};
 function iuc(perfis,hoje){
   const cs=(perfis||[]).filter(p=>p.tipo!=="eletrico"&&p.manut&&(p.manut.dataMatricula||p.manut.iucValor));
   if(!cs.length)return[];
@@ -101,14 +133,14 @@ function iuc(perfis,hoje){
   /* até ao fim de 2026: carro a carro, no mês da matrícula */
   if(y<=2026)for(const p of cs){const dmx=p.manut.dataMatricula;if(!dmx)continue;
     let mes=`${y}-${dmx.slice(5,7)}`;if(fimMes(y,+dmx.slice(5,7))<hoje)continue; // já passou este ano: o seguinte é pelo regime novo
-    out.push(item(p.id,mes,p.nome||"",""))}
+    const v=valorIUC(p);out.push(item(p.id,mes,p.nome||"",v?` (${v.est?"estimativa: ":""}${eur(v.valor)})`:""))}
   /* a partir de 2027: todos os carros juntos */
-  const soma=cs.every(p=>p.manut.iucValor)?cs.reduce((a,p)=>a+(+p.manut.iucValor||0),0):null;
+  const vs=cs.map(valorIUC),soma=vs.every(Boolean)?Math.round(vs.reduce((a,x)=>a+x.valor,0)*100)/100:null,est=vs.some(x=>x&&x.est);
   for(const ano of [Math.max(y,2027),Math.max(y,2027)+1]){
     const ms=mesesIUC(ano,soma).filter(m=>fimMes(ano,m)>=hoje);
     if(!ms.length)continue;
     const m=ms[0],n=mesesIUC(ano,soma).length,i=mesesIUC(ano,soma).indexOf(m)+1;
-    const det=soma==null?` (diga o valor do IUC de cada carro para o site saber quantas prestações são)`:n>1?` (prestação ${i} de ${n}; total anual ${eur(soma)})`:` (total anual ${eur(soma)})`;
+    const det=soma==null?` (diga o valor do IUC de cada carro, ou a cilindrada e o CO2, para o site saber quantas prestações são)`:n>1?` (prestação ${i} de ${n}; total anual ${est?"estimado ":""}${eur(soma)})`:` (total anual ${est?"estimado ":""}${eur(soma)})`;
     if(y<=2026&&out.length)break; // ainda há pagamentos de 2026 por fazer: mostra esses primeiro
     out.push(item("conta",`${ano}-${String(m).padStart(2,"0")}`,"",det));break;
   }
@@ -137,6 +169,6 @@ function ics(lista){
   return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Postos de Abastecimento//Lembretes//PT","CALSCALE:GREGORIAN",...ev,"END:VCALENDAR"].join("\r\n");
 }
 
-const api={calcular,atencao,ics,prazosInspecao,mesesIUC,somaMeses};
+const api={iucEstimado,calcular,atencao,ics,prazosInspecao,mesesIUC,somaMeses};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else raiz.Lembretes=api;
 })(typeof window!=="undefined"?window:globalThis);

@@ -77,11 +77,11 @@
     if (q) {
       /* o QR é fiável: os seus valores mandam; o resto do texto (OCR das outras páginas) só completa o que falta, como a data */
       const c = q.c, outro = lerDUA(t.replace(q.xml, " ")), d2 = (c.D2 || "").replace(/\s*VAR\s*:.*$/i, "").trim(), par = d2.match(/\(([^)]{1,20})\)/);
-      const cod = ["A " + (c.A || ""), "D.1 " + (c.D1 || ""), "D.3 " + (c.D3 || (par ? par[1] : d2) || ""), "J.1 " + (c.J1 || ""), "J.2 " + (c.J2 || ""), "P.1 " + (c.P1 || ""), "P.2 " + (c.P2 || ""), "P.3 " + (c.P3 || "")];
+      const cod = ["A " + (c.A || ""), "D.1 " + (c.D1 || ""), "D.3 " + (c.D3 || (par ? par[1] : d2) || ""), "J.1 " + (c.J1 || ""), "J.2 " + (c.J2 || ""), "P.1 " + (c.P1 || ""), "P.2 " + (c.P2 || ""), "P.3 " + (c.P3 || ""), "V.7 " + (c.V7 || "")];
       const r = lerDUA(cod.filter(l => /\s\S/.test(l)).join("\n"));
-      for (const k of ["matricula", "dataMatricula", "marca", "modelo", "cilindrada", "potenciaKw", "energia"]) if (!r[k] && outro[k]) r[k] = outro[k];
+      for (const k of ["matricula", "dataMatricula", "marca", "modelo", "cilindrada", "potenciaKw", "energia", "co2"]) if (!r[k] && outro[k]) r[k] = outro[k];
       if (!r.categoria && outro.categoria) Object.assign(r, { categoria: outro.categoria, categoriaTexto: outro.categoriaTexto, motociclo: outro.motociclo });
-      r.nome = [r.marca, r.modelo].filter(Boolean).join(" ").replace(/\s+/g, " ").trim() || null;
+    r.nome = [r.marca, r.modelo].filter(Boolean).join(" ").replace(/\s+/g, " ").trim() || null;
       r.fonte = "qr"; r.ok = !!(r.matricula || r.dataMatricula || r.marca);
       return r;
     }
@@ -118,6 +118,11 @@
     if (cc) r.cilindrada = +cc.match(/\d+/)[0];
     const kw = campo(linhas, /potencia util maxima( \(em kw\))?/i, v => /^\d/.test(v)) || campo(linhas, /^P\.?\s?2\b/i, v => /^\d/.test(v));
     if (kw) r.potenciaKw = +kw.match(/\d+/)[0];
+    /* CO2 (V.7), para a estimativa do IUC; no papel, V.1, V.5 e V.7 estão na mesma linha e o CO2 é o último valor da linha seguinte */
+    const iV = linhas.findIndex(l => /\(V\.?\s?7\)|CO\s?2 \(em g\/km\)/i.test(l));
+    let co = iV >= 0 && linhas[iV + 1] ? (linhas[iV + 1].match(/\b\d{2,3}\b(?!.*\b\d{2,3}\b)/) || [])[0] : null;
+    if (!co) co = campo(linhas, /^V\.?\s?7\b/i, v => /^\d{1,3}\b/.test(v));
+    if (co) { const n = +String(co).match(/\d+/)[0]; if (n > 0 && n < 600) r.co2 = n }
     r.nome = [r.marca, r.modelo].filter(Boolean).join(" ").replace(/\s+/g, " ").trim() || null;
     r.ok = !!(r.matricula || r.dataMatricula || r.marca);
     return r;

@@ -316,6 +316,13 @@ function proxDatas(p){
   const ds=l.filter(x=>x.quando).slice(0,3).map(x=>`${x.nivel==="urgente"||x.nivel==="breve"?"⚠️ ":""}${x.titulo} ${x.quando.split("-").reverse().join("/")}`);
   return ds.length?`<div class="muted">📅 ${esc(ds.join(" · "))}</div>`:"";
 }
+/* estimativa do IUC pelas tabelas oficiais (lembretes.js), quando o valor não é indicado */
+function iucEstTxt(p){const m=p.manut||{},e=window.Lembretes&&Lembretes.iucEstimado(p),nf=v=>v.toFixed(2).replace(".",",")+" €";
+  if(e)return `Estimativa do IUC: <b>${nf(e.valor)}</b> por ano (categoria ${e.cat}${e.nota?", "+e.nota:""}, tabelas de 2026)${m.iucValor?" — usa-se o valor que indicou":""}. O valor certo está no Portal das Finanças.`;
+  if(!m.dataMatricula)return "Para estimar o IUC: data da 1.ª matrícula e cilindrada"+(mota(p)?".":" (e o CO₂, nos carros desde julho de 2007).");
+  if(!mota(p)&&(m.categoria||"passageiros")!=="passageiros")return "A estimativa do IUC só existe para ligeiros de passageiros e motas.";
+  return "Para estimar o IUC: "+[!m.cilindrada&&"cilindrada",!mota(p)&&m.dataMatricula>="2007-07-01"&&!m.co2&&"CO₂"].filter(Boolean).join(" e ")+" (estão no DUA).";
+}
 function manutCampos(p){
   const m=p.manut||{},v=k=>m[k]??"";
   const inp=(k,l,t,extra="")=>`<label class="f">${l}<input type="${t}" data-m="${k}" value="${esc(String(v(k)))}" ${extra}></label>`;
@@ -333,7 +340,10 @@ function manutCampos(p){
     <div class="grid2">${inp("seguradora","Seguradora","text",'maxlength="40" placeholder="ex.: Fidelidade"')}
       ${inp("seguroRenov","Renovação do seguro","date")}
       ${inp("seguroPreco","Prémio anual (€)","number",'min="0" step="0.01" placeholder="ex.: 320"')}
-      ${p.tipo!=="eletrico"?inp("iucValor","IUC por ano (€)","number",'min="0" step="0.01" placeholder="ex.: 150"'):""}</div>
+      ${p.tipo!=="eletrico"?inp("iucValor","IUC por ano (€)","number",'min="0" step="0.01" placeholder="se não souber, o site estima"')
+        +inp("cilindrada","Cilindrada (cm³)","number",'min="50" max="9000" step="1" placeholder="DUA: P.1"')
+        +(mota(p)?"":inp("co2","CO₂ (g/km)","number",'min="0" max="600" step="1" placeholder="DUA: V.7"')):""}</div>
+    ${p.tipo!=="eletrico"?`<p class="muted" data-iucest style="margin:0;font-size:.85rem">${iucEstTxt(p)}</p>`:""}
   </section>`;
 }
 /* ---------- Juntar ou preencher um carro a partir do DUA (dua.js); o documento é lido só aqui e não é guardado ---------- */
@@ -387,7 +397,7 @@ $("duaFile").onchange=async()=>{
     const saved=A.data.perfis||[],ex=alvo?editing.get(alvo):null;
     const igual=!ex&&r.matricula?saved.find(p=>!p.partilhado&&p.matricula===r.matricula):null;
     const e=r.energia||{},tipo=e.tipo||(ex||igual||{}).tipo||"combustivel";
-    const manut=m=>({...(m||{}),...(r.dataMatricula?{dataMatricula:r.dataMatricula}:{}),...(r.categoria?{categoria:r.categoria}:{})});
+    const manut=m=>({...(m||{}),...(r.dataMatricula?{dataMatricula:r.dataMatricula}:{}),...(r.categoria?{categoria:r.categoria}:{}),...(r.cilindrada?{cilindrada:r.cilindrada}:{}),...(r.co2?{co2:r.co2}:{})});
     let p;
     if(ex){p=ex;if(r.motociclo)p.veiculo="mota";if(r.matricula)p.matricula=r.matricula;if(!p.nome&&r.nome)p.nome=r.nome;p.manut=manut(p.manut);if(e.combustivel&&p.tipo!=="eletrico"&&!p.combustivel){p.combustivel=e.combustivel;p.combustiveis=[e.combustivel]}}
     else if(igual){p=clone(igual);p.manut=manut(p.manut);editing.set(p.id,p)}
@@ -553,10 +563,10 @@ function renderProfiles(){
       try{tMsg("");await A.transferirCarro(id,e);tMsg("Proposta enviada. Quando a pessoa aceitar na conta dela, o carro e o histórico passam para lá (até 30 minutos depois).",true)}catch(er){tMsg(A.msg(er))}});
     if(!editing.has(id))return;
     const dr=editing.get(id);
-    el.querySelectorAll("[data-fuel]").forEach(c=>c.onchange=()=>{const l=[...el.querySelectorAll("[data-fuel]:checked")].map(x=>+x.value);if(!l.length){c.checked=true;return}dr.combustiveis=l;dr.combustivel=l[0]});
+    el.querySelectorAll("[data-fuel]").forEach(c=>c.onchange=()=>{const l=[...el.querySelectorAll("[data-fuel]:checked")].map(x=>+x.value);if(!l.length){c.checked=true;return}dr.combustiveis=l;dr.combustivel=l[0];const ie=el.querySelector("[data-iucest]");if(ie)ie.innerHTML=iucEstTxt(dr)});
     el.querySelectorAll("[data-k]").forEach(inp=>inp.oninput=inp.onchange=()=>{const k=inp.dataset.k;let v=inp.value;if(inp.type==="number"||k==="combustivel"||k==="potenciaMin")v=v===""?null:Number(String(v).replace(",","."));
       if(k==="veiculo"){if(v)dr.veiculo=v;else delete dr.veiculo;dr.manut={...(dr.manut||{}),categoria:v?"outro":"passageiros"};renderProfiles();return}dr[k]=v});
-    el.querySelectorAll("[data-m]").forEach(inp=>inp.oninput=inp.onchange=()=>{const k=inp.dataset.m;let v=inp.value.trim();if(inp.type==="number")v=v===""?null:Number(v.replace(",","."));dr.manut={...(dr.manut||{}),[k]:v===""?null:v}});
+    el.querySelectorAll("[data-m]").forEach(inp=>inp.oninput=inp.onchange=()=>{const k=inp.dataset.m;let v=inp.value.trim();if(inp.type==="number")v=v===""?null:Number(v.replace(",","."));dr.manut={...(dr.manut||{}),[k]:v===""?null:v};const ie=el.querySelector("[data-iucest]");if(ie)ie.innerHTML=iucEstTxt(dr)});
     el.querySelector('[data-act="revhoje"]')?.addEventListener("click",()=>{const e=dr.estatisticas||{},h=hojeISO();const kmv=e.kmUlt?Math.round(e.kmUlt+(e.kmDia||0)*Math.max(0,(Date.parse(h)-Date.parse(e.kmUltData||h))/864e5)):null;
       dr.manut={...(dr.manut||{}),revUltData:h,revUltKm:kmv};el.querySelector('[data-m="revUltData"]').value=h;el.querySelector('[data-m="revUltKm"]').value=kmv??""});
     el.querySelectorAll("[data-conn]").forEach(c=>c.onchange=()=>{dr.fichas=[...el.querySelectorAll("[data-conn]:checked")].map(x=>x.dataset.conn)});
