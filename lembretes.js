@@ -120,6 +120,11 @@ function iucEstimado(p){
   if(gasoleo)v+=escalao(cc,[1250,1750,2500],[5.02,10.07,20.12,68.85]);
   return{valor:r2(v),cat:"B"};
 }
+/* o que falta para estimar o IUC deste carro */
+function faltaIUC(p){const m=p.manut||{};if(!m.dataMatricula)return "a data da 1.ª matrícula";
+  if(p.veiculo!=="mota"&&(m.categoria||"passageiros")!=="passageiros")return "o valor do IUC (a estimativa é só para ligeiros de passageiros e motas)";
+  const f=[!m.cilindrada&&"a cilindrada",p.veiculo!=="mota"&&m.dataMatricula>="2007-07-01"&&!m.co2&&"o CO₂"].filter(Boolean);
+  return (f.length?f.join(" e "):"o valor do IUC")+(f.length?" (no DUA) ou o valor do IUC":"")}
 const valorIUC=p=>{const m=p.manut||{};if(m.iucValor)return{valor:+m.iucValor,est:false};const e=iucEstimado(p);return e?{valor:e.valor,est:true}:null};
 function iuc(perfis,hoje){
   const cs=(perfis||[]).filter(p=>p.tipo!=="eletrico"&&p.manut&&(p.manut.dataMatricula||p.manut.iucValor));
@@ -141,7 +146,8 @@ function iuc(perfis,hoje){
     const ms=mesesIUC(ano,soma).filter(m=>fimMes(ano,m)>=hoje);
     if(!ms.length)continue;
     const m=ms[0],n=mesesIUC(ano,soma).length,i=mesesIUC(ano,soma).indexOf(m)+1;
-    const det=soma==null?` (diga o valor do IUC de cada carro, ou a cilindrada e o CO2, para o site saber quantas prestações são)`:n>1?` (prestação ${i} de ${n}; total anual ${est?"estimado ":""}${eur(soma)})`:` (total anual ${est?"estimado ":""}${eur(soma)})`;
+    const conh=vs.filter(Boolean),falta=cs.filter((p,k)=>!vs[k]).map(p=>`${p.nome||"carro"}: ${faltaIUC(p)}`);
+    const det=soma==null?` (${conh.length?`estimado até agora ${eur(Math.round(conh.reduce((a,x)=>a+x.valor,0)*100)/100)}; `:""}para estimar o total, indique em Editar → Seguro e IUC — ${falta.join("; ")})`:n>1?` (prestação ${i} de ${n}; total anual ${est?"estimado ":""}${eur(soma)})`:` (total anual ${est?"estimado ":""}${eur(soma)})`;
     if(y<=2026&&out.length)break; // ainda há pagamentos de 2026 por fazer: mostra esses primeiro
     out.push(item("conta",`${ano}-${String(m).padStart(2,"0")}`,"",det));break;
   }
