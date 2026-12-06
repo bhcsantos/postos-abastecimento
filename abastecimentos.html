@@ -176,10 +176,12 @@ input[type=date]{font:inherit;padding:10px 12px;border:1px solid var(--line);bor
     <div class="pend" id="pendBox" hidden></div>
     <section class="card" id="novo">
       <h2 id="formTitle">Registar abastecimento</h2>
-      <p>Tire uma foto ao talão e outra ao conta-quilómetros, ou escolha fotos ou o PDF da fatura que já tenha no telemóvel ou no computador (para preencher mais tarde): o site lê os valores e preenche o formulário. As fotos e os PDF são lidos só no seu telemóvel ou computador e descartados logo a seguir; nunca são enviados nem guardados. Confirme os valores antes de gravar.</p>
-      <p class="mailtip" id="mailtip">📧 <b>Ou por email</b> <span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span><b>:</b> reencaminhe a fatura para <a href="mailto:tanquecerto+faturas@gmail.com?subject=Fatura&body=km%20">tanquecerto+faturas@gmail.com</a> a partir do email da sua conta, e escreva os km no texto (por exemplo, <i>km 123456</i>). Se tiver mais de um carro, escreva também a matrícula ou o nome do carro. Até 30 minutos depois aparece aqui um abastecimento <b>por confirmar</b> e recebe uma resposta com o que foi lido.</p>
+      <p>Fotografe o talão e o conta-quilómetros (ou escolha a fatura em PDF): o site preenche o formulário. <button type="button" class="ajuda" data-ajuda="registar" data-titulo="Registar um abastecimento" aria-label="Ajuda: Registar um abastecimento">?</button></p>
+      <template id="ajuda-registar"><p>Tire uma foto ao talão e outra ao conta-quilómetros, ou escolha fotos ou o PDF da fatura que já tenha no telemóvel ou no computador (para preencher mais tarde). No computador, pode arrastar o ficheiro para a caixa do talão ou colar a imagem.</p><p>O site lê litros, preço, total, data, descontos, saldo usado e o posto (pela morada no talão ou pela sua localização), e o código QR da fatura quando existe. Um talão com dois abastecimentos (ex.: 98 e 95) mostra os dois para escolher.</p><p><b>Privacidade:</b> as fotos e os PDF são lidos só no seu telemóvel ou computador e descartados logo a seguir; nunca são enviados nem guardados (a não ser que escolha "Enviar ao programador" quando um talão não é lido).</p><p>Confirme os valores antes de gravar: o site avisa se as contas não batem ou se os km não fazem sentido com os abastecimentos antes e depois.</p></template>
+      <p class="mailtip hbox" id="mailtip" style="padding-right:42px">📧 <b>Ou por email</b> <span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span><b>:</b> reencaminhe a fatura para <a href="mailto:tanquecerto+faturas@gmail.com?subject=Fatura&body=km%20">tanquecerto+faturas@gmail.com</a> com os km no texto (ex.: <i>km 123456</i>).<button type="button" class="ajuda canto" data-ajuda="email" data-titulo="Faturas por email" aria-label="Ajuda: faturas por email">?</button></p>
+      <template id="ajuda-email"><p>Reencaminhe a fatura para <b>tanquecerto+faturas@gmail.com</b> a partir do email da sua conta e escreva os km no texto (por exemplo, <i>km 123456</i>). Se tiver mais de um carro, escreva também a matrícula ou o nome do carro.</p><p>Até 30 minutos depois aparece aqui um abastecimento <b>por confirmar</b> e recebe uma resposta com o que foi lido. Lê PDF, fotos e o texto do próprio email.</p><p id="ajudaCodigo">Código pessoal: normalmente não é preciso. Se o seu email provar que foi enviado por si (Gmail, Outlook e a maioria provam), entra sem código. Se não provar, recebe uma resposta a pedir que reenvie com o código no assunto. Assim nenhum email com o seu endereço falsificado entra na sua conta.</p></template>
       <div class="ocrbox">
-        <div class="shot" data-kind="talao"><strong>1. Talão</strong><div class="row"><label class="btn ghost sm" for="fTalao">📷 Fotografar</label><label class="btn ghost sm" for="fTalaoF">📁 Escolher ficheiro</label></div><input type="file" id="fTalao" accept="image/*" capture="environment"><input type="file" id="fTalaoF" accept="image/*,application/pdf,.pdf"><div class="amostra" id="multi" hidden></div><div class="amostra" id="amostra" hidden></div><span class="st" id="sTalao">Litros, preço, total, data, descontos e posto. Aceita fotos e PDF (ex.: fatura recebida por email). No computador, pode arrastar o ficheiro para aqui.</span></div>
+        <div class="shot" data-kind="talao"><strong>1. Talão</strong><div class="row"><label class="btn ghost sm" for="fTalao">📷 Fotografar</label><label class="btn ghost sm" for="fTalaoF">📁 Escolher ficheiro</label></div><input type="file" id="fTalao" accept="image/*" capture="environment"><input type="file" id="fTalaoF" accept="image/*,application/pdf,.pdf"><div class="amostra" id="multi" hidden></div><div class="amostra" id="amostra" hidden></div><span class="st" id="sTalao">Litros, preço, total, data, descontos e posto.</span></div>
         <div class="shot" data-kind="km"><strong>2. Conta-quilómetros</strong><div class="row"><label class="btn ghost sm" for="fKm">📷 Fotografar</label><label class="btn ghost sm" for="fKmF">📁 Escolher ficheiro</label></div><input type="file" id="fKm" accept="image/*" capture="environment"><input type="file" id="fKmF" accept="image/*"><span class="st" id="sKm">Os km totais do painel.</span></div>
       </div>
       <div class="grid3">
@@ -191,9 +193,9 @@ input[type=date]{font:inherit;padding:10px 12px;border:1px solid var(--line);bor
         <label class="f">Preço por litro (€)<input type="number" id="iPreco" inputmode="decimal" min="0" step="0.001"></label>
         <label class="f">Total pago (€)<input type="number" id="iTotal" inputmode="decimal" min="0" step="0.01"></label>
         <label class="f">Desconto no talão (€)<input type="number" id="iDesc" inputmode="decimal" min="0" step="0.01" placeholder="0,00"></label>
-        <label class="f">Saldo usado (€)<input type="number" id="iSaldo" inputmode="decimal" min="0" step="0.01" placeholder="0,00"></label>
+        <label class="f"><span>Saldo usado (€) <button type="button" class="ajuda" data-ajuda="saldo" data-titulo="Saldo usado" aria-label="Ajuda: Saldo usado">?</button></span><input type="number" id="iSaldo" inputmode="decimal" min="0" step="0.01" placeholder="0,00"></label>
       </div>
-      <p class="muted" style="margin:0;font-size:.85rem">Saldo usado: saldo de um cartão ou app gasto neste abastecimento (ex.: saldo My Repsol). Não é desconto: foi ganho antes.</p>
+      <template id="ajuda-saldo"><p>Saldo de um cartão ou app gasto neste abastecimento (ex.: saldo My Repsol, saldo gow da Moeve). Não é desconto: foi ganho antes, noutros abastecimentos ou compras.</p><p>Entra na conta do total e conta como dinheiro pago (gasto, preço médio, comparação com o preço esperado), mas não como poupança.</p></template>
       <div class="msg" id="editLine" hidden></div>
       <label class="f">Procurar o posto pelo nome ou localidade<input type="text" id="iPostoQ" placeholder="Ex.: Repsol Antas, Galp Boavista, Maia…" autocomplete="off"></label>
       <label class="f">Posto<select id="iPosto"><option value="">— Escolha o posto (use a localização) —</option></select></label>
@@ -205,19 +207,18 @@ input[type=date]{font:inherit;padding:10px 12px;border:1px solid var(--line);bor
     </section>
 
     <section class="card">
-      <h2>Resumo</h2>
+      <h2>Resumo <button type="button" class="ajuda" data-ajuda="resumo" data-titulo="Como se calcula o resumo" aria-label="Ajuda: Como se calcula o resumo">?</button></h2>
       <div class="row"><label class="f" style="flex-direction:row;align-items:center;gap:8px">Período <select id="iPeriodo" style="width:auto"><option value="all">Desde o início</option><option value="12">Últimos 12 meses</option><option value="ano">Este ano</option><option value="3">Últimos 3 meses</option></select></label></div>
       <div class="stats" id="stats"></div>
       <div class="months" id="months"></div>
       <div class="muted" style="font-size:.85rem">Gráficos e histórico completo: <span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span></div>
       <div class="graf" id="graf"></div>
-      <p class="muted" style="margin:0">Poupança com os cartões: o desconto na hora (preço afixado na DGEG − o que pagou) mais o saldo que os cartões dão, nos abastecimentos com posto indicado. Face ao preço habitual: a diferença entre o preço mediano do combustível no distrito nesse dia e o custo real que pagou (positivo = poupou).</p>
-      <p class="muted" style="margin:0">O consumo só se calcula de depósito cheio a depósito cheio: precisa de dois abastecimentos com "Atestei" marcado e os km. Os abastecimentos sem atestar pelo meio também contam. Se não atestou, desmarque "Atestei" nesse registo.</p>
+      <template id="ajuda-resumo"><p><b>Poupança com os cartões:</b> o desconto na hora (preço afixado na DGEG − o que pagou) mais o saldo que os cartões dão, nos abastecimentos com posto indicado.</p><p><b>Face ao preço habitual:</b> a diferença entre o preço mediano do combustível no distrito nesse dia e o custo real que pagou (positivo = poupou).</p><p><b>Consumo:</b> só se calcula de depósito cheio a depósito cheio — precisa de dois abastecimentos com "Atestei" marcado e os km. Os abastecimentos sem atestar pelo meio também contam. Se não atestou, desmarque "Atestei" nesse registo.</p></template>
     </section>
 
     <section class="card">
-      <h2>Custo de um abastecimento</h2>
-      <p>Que quantidade usar na lista de postos para calcular quanto custa abastecer (e, com a localização ligada, quanto custa contando a viagem até ao posto).</p>
+      <h2>Custo de um abastecimento <button type="button" class="ajuda" data-ajuda="custo" data-titulo="Custo de um abastecimento" aria-label="Ajuda: Custo de um abastecimento">?</button></h2>
+      <template id="ajuda-custo"><p>Que quantidade usar na lista de postos para calcular quanto custa abastecer e, com a localização ligada, quanto custa contando a viagem até ao posto (ida e volta, com o consumo do carro).</p></template>
       <div class="radio" id="base"></div>
     </section>
 
@@ -770,7 +771,8 @@ A.on(a=>{if(!a.loaded)return;$("loading").hidden=true;const on=!!a.user;$("in").
 /* Código pessoal das faturas por email (ponto 29): só é preciso quando o email não chega confirmado pelo Gmail */
 async function mostrarCodigo(){const c=await A.invoiceCode?.().catch(()=>null);if(!c)return;const p=$("mailtip"),a=p.querySelector("a");
   a.href=a.href.replace("subject=Fatura","subject="+encodeURIComponent("Fatura #"+c));
-  p.insertAdjacentHTML("beforeend",` O seu código: <b>#${esc(c)}</b>. Normalmente não é preciso: se o seu email provar que foi enviado por si (Gmail, Outlook e a maioria provam), entra sem código. Se não provar, recebe uma resposta a pedir que reenvie com o código no assunto (por exemplo, <i>Fatura #${esc(c)}</i>). Assim nenhum email com o seu endereço falsificado entra na sua conta.`)}
+  const t=$("ajuda-email").content.getElementById("ajudaCodigo");
+  if(t)t.innerHTML=`O seu código pessoal: <b>#${esc(c)}</b>. Normalmente não é preciso: se o seu email provar que foi enviado por si (Gmail, Outlook e a maioria provam), entra sem código. Se não provar, recebe uma resposta a pedir que reenvie com o código no assunto (por exemplo, <i>Fatura #${esc(c)}</i>). Assim nenhum email com o seu endereço falsificado entra na sua conta.`}
 </script>
 <script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>

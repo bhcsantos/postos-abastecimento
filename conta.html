@@ -69,6 +69,7 @@ textarea{min-height:110px;resize:vertical}
 .chips label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:500;font-size:.9rem;cursor:pointer;background:var(--bg)}
 .chips label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
 .chips input{width:16px;height:16px;margin:0}
+.chips.fichas svg{width:30px;height:30px;flex:none}
 .pill.on{background:var(--accent);border-color:var(--accent);color:var(--surface)}
 .chk{display:flex;flex-wrap:wrap;gap:6px 14px}
 .chk label{display:inline-flex;align-items:center;gap:6px;font-weight:400}
@@ -170,33 +171,36 @@ a{color:var(--accent)}
     <div class="msg err" id="dataErr" role="alert"></div>
 
     <section class="card">
-      <h2>Perfis</h2>
-      <p>Um perfil por carro. O perfil ativo escolhe o combustível ou as fichas, os cartões de desconto e calcula quanto custa atestar ou carregar. Dados dos elétricos: <a href="https://open-ev-data.github.io" target="_blank" rel="noopener">OpenEV Data</a> (<a href="https://cdla.dev/permissive-2-0/" target="_blank" rel="noopener">CDLA-Permissive-2.0</a>).</p>
+      <h2>Perfis <button type="button" class="ajuda" data-ajuda="perfis" data-titulo="Perfis dos carros" aria-label="Ajuda: Perfis dos carros">?</button></h2>
+      <p>Um perfil por carro.</p>
+      <template id="ajuda-perfis"><p>Um perfil por carro. O perfil ativo escolhe o combustível ou as fichas, os cartões de desconto e calcula quanto custa atestar ou carregar. Mude de perfil no topo de qualquer página.</p><p><b>Juntar a partir do DUA:</b> escolha o PDF do Certificado de Matrícula (app gov.pt / Automóvel Online) ou fotografe o Documento Único: o site preenche a matrícula, a data da 1.ª matrícula, a marca, o modelo e o combustível. O documento é lido só no seu dispositivo e não é guardado; nome e morada são ignorados.</p><p>Híbrido sem ficha (que não se liga à corrente)? Escolha "Carro a combustível".</p><p><b>Transferir:</b> em Editar, "🔄 Transferir" passa o carro, com o histórico, para outra conta (ex.: vendeu-o).</p><p><span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span> até 3 carros · <span class="premtag fam" title="Funcionalidade do plano Família — grátis durante os testes">👪 Família</span> até 5 carros, partilhados com a família. Durante os testes pode juntar os que quiser.</p><p class="muted">Dados dos elétricos: <a href="https://open-ev-data.github.io" target="_blank" rel="noopener">OpenEV Data</a> (<a href="https://cdla.dev/permissive-2-0/" target="_blank" rel="noopener">CDLA-Permissive-2.0</a>).</p></template>
       <div id="transfBox" class="list"></div>
       <div class="msg" id="transfMsg" role="status"></div>
       <div id="profiles" class="list"></div>
+      <div class="row"><label class="btn" for="duaFile" title="PDF do Certificado de Matrícula (app gov.pt) ou fotografia do Documento Único">📄 Juntar a partir do DUA</label><input type="file" id="duaFile" accept="image/*,application/pdf,.pdf" hidden></div>
+      <div class="msg" id="duaMsg" role="status"></div>
       <div class="row"><button type="button" class="btn ghost" id="addFuel">+ Carro a combustível</button><button type="button" class="btn ghost" id="addHyb">+ Híbrido plug-in</button><button type="button" class="btn ghost" id="addEv">+ Carro elétrico</button></div>
-      <p class="muted" style="margin:0">Híbrido sem ficha (que não se liga à corrente)? Escolha "Carro a combustível".</p>
       <p class="muted" style="margin:0" id="profPlano" hidden><span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span> até 3 carros · <span class="premtag fam" title="Funcionalidade do plano Família — grátis durante os testes">👪 Família</span> até 5 carros, partilhados com a família. Durante os testes pode juntar os que quiser.</p>
     </section>
 
     <section class="card" id="familia">
-      <h2>Família <span class="premtag fam" title="Funcionalidade do plano Família — grátis durante os testes">👪 Família</span></h2>
-      <p>Partilhe carros com a família: cada pessoa entra com a sua conta, vê os carros que lhe atribuir e regista os abastecimentos deles, que ficam juntos no histórico do carro. Quem cria a família é o <b>Master</b>; os convidados são <b>membros</b>.</p>
+      <h2>Família <span class="premtag fam" title="Funcionalidade do plano Família — grátis durante os testes">👪 Família</span> <button type="button" class="ajuda" data-ajuda="familia" data-titulo="Família" aria-label="Ajuda: Família">?</button></h2>
+      <p>Partilhe carros com quem vive consigo.</p>
+      <template id="ajuda-familia"><p>Cada pessoa entra com a sua própria conta. Quem cria a família é o <b>Master</b>; os convidados são <b>membros</b>.</p><ul><li><b>Convidar:</b> escreva o email da pessoa; ela recebe um email e aceita na conta dela (com o email confirmado).</li><li><b>Carros:</b> escolha que carros cada membro vê. Os abastecimentos que ele regista ficam no histórico do carro, com "Registado por …". Só o Master muda os dados do carro.</li><li><b>Cartões comuns:</b> entram nos cartões dos membros; cada um pode tirá-los ou juntar outros.</li><li><b>Sair:</b> um membro pode sair quando quiser, ou pedir para sair levando os carros que lhe foram atribuídos (o Master autoriza; o carro e o histórico passam para a conta dele).</li></ul><p>Os perfis, favoritos, alertas e lembretes de cada pessoa continuam só dela. Plano Família: o Master e 2 membros (durante os testes, até 10).</p></template>
       <div id="famConvites" class="list"></div>
       <div id="famBox" class="list"></div>
       <div class="msg" id="famMsg" role="status"></div>
     </section>
 
     <section class="card" id="lembretes">
-      <h2>Lembretes dos carros</h2>
-      <p>Revisão, inspeção, IUC e seguro. Preencha em cada perfil (Editar → "Manutenção e documentos"); os quilómetros vêm dos seus abastecimentos. Quando falta pouco aparece um <strong style="color:var(--bad)">!</strong> no botão da conta e recebe um aviso (por email e/ou notificação, como em "Avisos").</p>
+      <h2>Lembretes dos carros <button type="button" class="ajuda" data-ajuda="lembretes" data-titulo="Lembretes dos carros" aria-label="Ajuda: Lembretes dos carros">?</button></h2>
+      <p>Revisão, inspeção, IUC e seguro — preencha em Editar → "Manutenção e documentos".</p>
+      <template id="ajuda-lembretes"><p>Preencha em cada perfil (Editar → "Manutenção e documentos"); os quilómetros vêm dos seus abastecimentos.</p><ul><li><b>Revisão:</b> a cada X km e/ou meses; avisa a 1500 km ou 30 dias.</li><li><b>Inspeção:</b> pela data da 1.ª matrícula (ligeiros de passageiros: aos 4, 6 e 8 anos, depois todos os anos); avisa 90, 30 e 7 dias antes.</li><li><b>IUC:</b> no mês da matrícula até 2026; a partir de 2027, em abril (e julho/outubro, conforme o total).</li><li><b>Seguro:</b> avisa 45 e 7 dias antes da renovação.</li></ul><p>Quando falta pouco aparece um <strong style="color:var(--bad)">!</strong> no botão da conta e recebe um aviso por email e/ou notificação (como em "Avisos").</p><p><b>📅 Adicionar ao calendário:</b> descarrega as próximas datas (com alarme uma semana antes) para o Google Calendar, Outlook ou o calendário do telemóvel. Se as datas mudarem, descarregue outra vez.</p></template>
       <div id="lembList" class="list"></div>
       <div class="chk" id="lembTipos" style="flex-wrap:wrap;gap:6px 16px">
         <label><input type="checkbox" data-lt="revisao"> Revisão</label><label><input type="checkbox" data-lt="inspecao"> Inspeção</label><label><input type="checkbox" data-lt="iuc"> IUC</label><label><input type="checkbox" data-lt="seguro"> Seguro</label>
       </div>
       <div class="row"><button type="button" class="btn ghost" id="lembIcs">📅 Adicionar ao calendário</button></div>
-      <p class="muted" style="margin:0">O ficheiro do calendário traz as próximas datas (com alarme uma semana antes) e abre no Google Calendar, Outlook ou no calendário do telemóvel. Se as datas mudarem, descarregue-o outra vez.</p>
     </section>
 
     <a class="card" href="ajuda.html" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:12px"><span style="font-size:1.6rem">❓</span><span style="flex:1"><strong style="font-size:1.05rem">Ajuda</strong><br><span class="muted">Manual de todas as funcionalidades do site.</span></span><span style="color:var(--accent);font-weight:700">→</span></a>
@@ -218,20 +222,19 @@ a{color:var(--accent)}
     </section>
 
     <section class="card">
-      <h2>Alertas de preço</h2>
-      <p class="muted" style="margin:0">Grátis: até 2 alertas · <span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span> alertas ilimitados.</p>
-      <p>Crie alertas na ficha de cada posto ("Avisar-me quando baixar de…").</p>
+      <h2>Alertas de preço <button type="button" class="ajuda" data-ajuda="alertas" data-titulo="Alertas de preço" aria-label="Ajuda: Alertas de preço">?</button></h2>
+      <p>Crie alertas na ficha de cada posto. <span class="muted">Grátis: até 2 · <span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span> ilimitados.</span></p>
+      <template id="ajuda-alertas"><p>Na ficha de um posto, "Avisar-me quando baixar de…". Quando o preço baixar até ao valor do alerta, recebe um aviso (por email e/ou notificação, como em "Avisos"). Volta a avisar se descer mais, ou depois de o preço subir outra vez acima do alerta.</p><p>Grátis: até 2 alertas · <span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span> alertas ilimitados (durante os testes, sem limite).</p></template>
       <div id="alerts" class="list"></div>
-      <p class="muted" style="margin:0">Quando o preço baixar até ao valor do alerta, recebe um aviso (veja como em "Avisos", abaixo). Volta a avisar se descer mais, ou depois de o preço subir outra vez acima do alerta.</p>
     </section>
 
     <section class="card" id="avisos">
-      <h2>Avisos</h2>
-      <p>Como quer ser avisado dos alertas de preço, da previsão da semana e das respostas aos seus pedidos. Os avisos são verificados a cada 30 minutos.</p>
+      <h2>Avisos <button type="button" class="ajuda" data-ajuda="avisos" data-titulo="Avisos" aria-label="Ajuda: Avisos">?</button></h2>
+      <template id="ajuda-avisos"><p>Como quer ser avisado dos alertas de preço, lembretes, previsão da semana, convites e respostas aos seus pedidos. Os avisos são verificados a cada 30 minutos.</p><p>As notificações no dispositivo não tocam de noite: das 22h às 8h (sábado, domingo e feriados até às 10h) ficam guardadas e chegam juntas de manhã. Os emails seguem na hora.</p><p>No iPhone, as notificações só funcionam com o site instalado no ecrã principal.</p><p><b>Partilhar o preço dos talões:</b> quando a DGEG não tem o preço do posto atualizado, o site partilha só o posto, o combustível, o preço e o dia (sem nada que o identifique), e avisa sempre antes de gravar.</p></template>
       <label class="chk"><input type="checkbox" id="emailAlerts"> <span>Por email <span class="muted" id="avEmail"></span></span></label>
-      <label class="chk"><input type="checkbox" id="prevAviso"> <span>Receber a previsão de preços da semana seguinte (às sextas-feiras)</span></label>
-      <label class="chk"><input type="checkbox" id="campAviso"> <span>Avisar quando começa ou está a acabar uma campanha dos meus cartões (de manhã, no máximo uma vez por dia)</span></label>
-      <label class="chk"><input type="checkbox" id="partPrecos"> <span>Partilhar anonimamente o preço dos meus talões quando a DGEG não tem o preço do posto atualizado (só o posto, o combustível, o preço e o dia; avisa sempre antes de gravar)</span></label>
+      <label class="chk"><input type="checkbox" id="prevAviso"> <span>Previsão de preços da semana seguinte (às sextas)</span></label>
+      <label class="chk"><input type="checkbox" id="campAviso"> <span>Campanhas dos meus cartões: quando começam ou estão a acabar</span></label>
+      <label class="chk"><input type="checkbox" id="partPrecos"> <span>Partilhar anonimamente o preço dos meus talões quando a DGEG não está atualizada</span></label>
       <div class="row"><button type="button" class="btn ghost" id="pushBtn">Ativar notificações neste dispositivo</button></div>
       <p class="muted" id="pushMsg" style="margin:0"></p>
     </section>
@@ -258,12 +261,20 @@ a{color:var(--accent)}
 
 <script src="descontos.js"></script>
 <script src="lembretes.js"></script>
+<script src="dua.js"></script>
 <script type="module">
 import "./account.js";
 const A=window.Account, $=id=>document.getElementById(id);
 const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const FUELS=[[2101,"Gasóleo simples"],[2105,"Gasóleo especial"],[3201,"Gasolina 95 simples"],[3205,"Gasolina 95 especial"],[3405,"Gasolina 98 especial"],[1120,"GPL Auto"]];
 const CONNS=[["Mennekes","Tipo 2 (Mennekes)"],["CCS","CCS"],["CHAdeMO","CHAdeMO"],["Industrial","Industrial"]];
+/* Desenho da face de cada ficha (vista de frente), para reconhecer a do carro */
+const FICHA_SVG={
+  Mennekes:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 13 Q8 8 13 8 H27 Q32 8 32 13 V22 A12 12 0 0 1 8 22 Z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="16" cy="13" r="2" fill="currentColor"/><circle cx="24" cy="13" r="2" fill="currentColor"/><circle cx="12.5" cy="20" r="2.6" fill="currentColor"/><circle cx="20" cy="20" r="2.6" fill="currentColor"/><circle cx="27.5" cy="20" r="2.6" fill="currentColor"/><circle cx="16" cy="27" r="2.6" fill="currentColor"/><circle cx="24" cy="27" r="2.6" fill="currentColor"/></svg>`,
+  CCS:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 6 Q9 3 12 3 H28 Q31 3 31 6 V12 A11 9 0 0 1 9 12 Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="15" cy="7.5" r="1.7" fill="currentColor"/><circle cx="20" cy="7.5" r="1.7" fill="currentColor"/><circle cx="25" cy="7.5" r="1.7" fill="currentColor"/><circle cx="17" cy="13" r="1.7" fill="currentColor"/><circle cx="23" cy="13" r="1.7" fill="currentColor"/><rect x="9" y="23" width="22" height="14" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="15" cy="30" r="3.6" fill="currentColor"/><circle cx="25" cy="30" r="3.6" fill="currentColor"/></svg>`,
+  CHAdeMO:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="18" y="4" width="4" height="3" fill="currentColor"/><circle cx="13" cy="20" r="4.2" fill="currentColor"/><circle cx="27" cy="20" r="4.2" fill="currentColor"/><circle cx="20" cy="11" r="1.7" fill="currentColor"/><circle cx="15" cy="28" r="1.7" fill="currentColor"/><circle cx="20" cy="29" r="1.7" fill="currentColor"/><circle cx="25" cy="28" r="1.7" fill="currentColor"/></svg>`,
+  Industrial:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="#2a7de1" stroke-width="2.4"/><rect x="18" y="3.5" width="4" height="4" rx="1" fill="#2a7de1"/><circle cx="20" cy="12" r="3" fill="currentColor"/><circle cx="13" cy="24" r="3" fill="currentColor"/><circle cx="27" cy="24" r="3" fill="currentColor"/></svg>`
+};
 const voltar=new URLSearchParams(location.search).get("voltar");
 let signup=false;
 
@@ -324,6 +335,49 @@ function manutCampos(p){
       ${p.tipo!=="eletrico"?inp("iucValor","IUC por ano (€)","number",'min="0" step="0.01" placeholder="ex.: 150"'):""}</div>
   </section>`;
 }
+/* ---------- Juntar ou preencher um carro a partir do DUA (dua.js); o documento é lido só aqui e não é guardado ---------- */
+let duaAlvo=null,pdfP=null,tessP=null;
+const carregar=(src,nome)=>new Promise((ok,ko)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>ko(new Error("Não foi possível carregar o leitor de "+nome+"."));document.head.appendChild(s)});
+const pdfjs=()=>pdfP||(pdfP=carregar("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js","PDF").then(()=>{const L=window.pdfjsLib;L.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";return L}).catch(e=>{pdfP=null;throw e}));
+const tess=()=>tessP||(tessP=carregar("https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js","texto").then(()=>window.Tesseract).catch(e=>{tessP=null;throw e}));
+async function ocrCanvas(cv,msg){const T=await tess();msg("A ler o documento… (pode demorar uns segundos)");const r=await T.recognize(cv,"por");return r.data.text||""}
+async function canvasDe(fonte,w,h){const k=Math.min(2.2,2400/Math.max(w,h)),cv=document.createElement("canvas");cv.width=Math.round(w*k);cv.height=Math.round(h*k);
+  const c=cv.getContext("2d",{willReadFrequently:true});c.drawImage(fonte,0,0,cv.width,cv.height);
+  const d=c.getImageData(0,0,cv.width,cv.height),p=d.data;for(let i=0;i<p.length;i+=4){const g=0.299*p[i]+0.587*p[i+1]+0.114*p[i+2],v=g>150?255:g<90?0:(g-90)*4.25;p[i]=p[i+1]=p[i+2]=v}c.putImageData(d,0,0);return cv}
+async function textoDUA(f,msg){
+  if(f.type==="application/pdf"||/\.pdf$/i.test(f.name||"")){
+    msg("A abrir o PDF…");const L=await pdfjs(),doc=await L.getDocument({data:await f.arrayBuffer()}).promise;let texto="";
+    for(let n=1;n<=Math.min(doc.numPages,6);n++){const pg=await doc.getPage(n),tc=await pg.getTextContent();
+      const linhas=new Map();for(const it of tc.items){const y=Math.round(it.transform[5]/3);(linhas.get(y)||linhas.set(y,[]).get(y)).push(it)}
+      texto+=[...linhas.entries()].sort((a,b)=>b[0]-a[0]).map(([,l])=>l.sort((a,b)=>a.transform[4]-b.transform[4]).map(i=>i.str).join(" ")).join("\n")+"\n"}
+    if(texto.replace(/\s/g,"").length>60)return texto;
+    const pg=await doc.getPage(1),vp=pg.getViewport({scale:2.5}),cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;
+    await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;return ocrCanvas(await canvasDe(cv,cv.width,cv.height),msg)}
+  const img=await createImageBitmap(f);try{return await ocrCanvas(await canvasDe(img,img.width,img.height),msg)}finally{img.close&&img.close()}
+}
+$("duaFile").onchange=async()=>{
+  const f=$("duaFile").files[0];$("duaFile").value="";if(!f)return;
+  const alvo=duaAlvo;duaAlvo=null;
+  const box=$("duaMsg"),msg=(t,cl="")=>{box.className="msg "+cl;box.textContent=t};
+  try{
+    const r=DUA.lerDUA(await textoDUA(f,msg));
+    if(!r.ok){msg("Não consegui ler o documento. Tente com uma fotografia mais nítida (de frente, com boa luz) ou com o PDF da app gov.pt.","err");return}
+    const saved=A.data.perfis||[],ex=alvo?editing.get(alvo):null;
+    const igual=!ex&&r.matricula?saved.find(p=>!p.partilhado&&p.matricula===r.matricula):null;
+    const e=r.energia||{},tipo=e.tipo||(ex||igual||{}).tipo||"combustivel";
+    const manut=m=>({...(m||{}),...(r.dataMatricula?{dataMatricula:r.dataMatricula}:{}),...(r.categoria?{categoria:r.categoria}:{})});
+    let p;
+    if(ex){p=ex;if(r.matricula)p.matricula=r.matricula;if(!p.nome&&r.nome)p.nome=r.nome;p.manut=manut(p.manut);if(e.combustivel&&p.tipo!=="eletrico"&&!p.combustivel){p.combustivel=e.combustivel;p.combustiveis=[e.combustivel]}}
+    else if(igual){p=clone(igual);p.manut=manut(p.manut);editing.set(p.id,p)}
+    else{p={id:newId(),nome:r.nome||"",matricula:r.matricula||"",tipo,descontos:{programas:[],condicoes:[]},manut:manut({}),
+      ...(tipo!=="eletrico"?{combustivel:e.combustivel||3201,combustiveis:[e.combustivel||3201],deposito:null,consumo:null}:{}),
+      ...(tipo!=="combustivel"?{fichas:tipo==="eletrico"?["Mennekes","CCS"]:["Mennekes"],potenciaMin:0,bateria:null,[tipo==="hibrido"?"consumoEletrico":"consumo"]:null}:{})}}
+    const lido=[r.matricula&&"matrícula "+r.matricula,r.dataMatricula&&"1.ª matrícula "+r.dataMatricula.split("-").reverse().join("/"),r.nome,e.tipo==="eletrico"?"elétrico":e.tipo==="hibrido"?"híbrido":(FUELS.find(x=>x[0]===e.combustivel)||[,""])[1].toLowerCase()].filter(Boolean).join(" · ");
+    msg(`Lido do DUA: ${lido}.${igual?" Este carro já está nos seus perfis: atualizei a data e a categoria.":""}${r.motociclo?" É um motociclo: o site funciona para o combustível, mas o cálculo automático da inspeção é só para ligeiros.":""}${tipo==="hibrido"?" Se for um híbrido sem ficha (não se liga à corrente), escolha antes \"Carro a combustível\".":""} Confira e carregue em Gravar.`,"ok");
+    if(ex)renderProfiles();else startNew(p);
+  }catch(er){msg(A.msg(er),"err")}
+};
+
 /* ---------- Reclamação de propriedade de uma matrícula registada noutra conta ---------- */
 async function lerFoto(f){
   if(f.type==="application/pdf"){if(f.size>650000)throw{message:"O PDF é grande demais (máx. 650 KB). Envie uma fotografia."};
@@ -401,8 +455,8 @@ async function renderFamilia(){
     ${membros.length?`<div><strong>Membros</strong></div>${membros.map(u=>`<div class="li"><span class="t"><strong>${esc(f.nomes?.[u]||"Membro")}</strong><br><span class="muted">Carros: ${carros.map(p=>`<label style="margin-right:10px;white-space:nowrap"><input type="checkbox" data-car="${esc(p.id)}" data-uid="${esc(u)}" ${(f.carros?.[p.id]||[]).includes(u)?"checked":""}> ${esc(p.nome)}</label>`).join("")}</span></span><button type="button" class="btn ghost sm" data-rm="${esc(u)}">Retirar</button></div>`).join("")}`:""}
     ${enviados.length?`<div><strong>Convites à espera</strong></div>${enviados.map(c=>`<div class="li"><span class="t">${esc(c.email)}</span><button type="button" class="btn ghost sm" data-cc="${esc(c.id)}">Cancelar</button></div>`).join("")}`:""}
     <form class="row" id="famForm" style="margin:0"><input type="email" id="famEmail" placeholder="email da pessoa a convidar" style="flex:1;min-width:200px" required><button class="btn">Convidar</button></form>
-    <p class="muted" style="margin:0">A pessoa recebe um email e aceita em "A minha conta", com sessão iniciada com esse email. Plano Família: o Master e 2 membros (durante os testes, até 10).</p>
-    ${papel==="master"?`<div><strong>Cartões comuns</strong> <span class="muted">— entram nos cartões dos membros (cada um pode retirá-los ou juntar outros)</span></div>
+
+    ${papel==="master"?`<div><strong>Cartões comuns</strong></div>
     <div class="chk" style="flex-wrap:wrap;gap:6px 14px">${((window.Discounts&&Discounts.prefs.programas)||[]).map(id=>`<label><input type="checkbox" data-cart="${esc(id)}" ${(f.cartoes||[]).includes(id)?"checked":""}> ${esc(Discounts.prog(id)?.nome||id)}</label>`).join("")||`<span class="muted">Ainda não tem cartões de desconto.</span>`}</div>
     <div class="row"><button type="button" class="btn danger sm" id="famDel">Apagar a família</button></div>`:""}`;
   $("famForm").onsubmit=famTry(async e=>{e.preventDefault();await A.convidar($("famEmail").value);famMsg("Convite enviado. A pessoa recebe um email nos próximos 30 minutos.",true);renderFamilia()});
@@ -430,7 +484,7 @@ function compactCard(p,active,extra){
       <div class="muted">${TIPO[p.tipo]||""}${p.carro?` · ${esc(p.carro.rotulo.replace(p.nome,"").replace(/^ /,""))}`:""}</div>
       <div class="muted">${esc(summary(p))}</div>${proxDatas(p)}</div>
     ${!p.partilhado&&p.matricula&&(A.matriculasOcupadas||[]).includes(p.matricula)?`<div class="msg err" style="grid-column:1/-1;margin:0">⚠️ A matrícula ${esc(p.matricula)} está registada noutra conta (por exemplo, o carro foi reclamado por um novo dono). Se o carro já não é seu, apague-o ou transfira-o.</div>`:""}
-    <div class="pcact">${p.partilhado?`<span class="pill" title="Carro do Master da família; só ele muda os dados do carro">👪 de ${esc(p.donoNome||"família")}</span>`:""}${extra?A.plano("premium"):""}${active?`<span class="pill on">Perfil ativo</span>`:`<button type="button" class="btn ghost sm" data-act="use">Usar</button>`}${p.partilhado?"":`<button type="button" class="btn ghost sm" data-act="edit">Editar</button><button type="button" class="btn ghost sm" data-act="transf" title="Passar este carro, com o histórico, para outra conta">Transferir</button>`}</div>
+    <div class="pcact">${p.partilhado?`<span class="pill" title="Carro do Master da família; só ele muda os dados do carro">👪 de ${esc(p.donoNome||"família")}</span>`:""}${extra?A.plano("premium"):""}${active?`<span class="pill on">Perfil ativo</span>`:`<button type="button" class="btn ghost sm" data-act="use">Usar</button>`}${p.partilhado?"":`<button type="button" class="btn ghost sm" data-act="edit">Editar</button>`}</div>
   </div>`;
 }
 function editCard(p,active,isNew){
@@ -438,7 +492,7 @@ function editCard(p,active,isNew){
   const num=(k,l,min,max,step,ph)=>`<label class="f">${l}<input type="number" min="${min}" max="${max}" step="${step}" data-k="${k}" value="${p[k]??""}" placeholder="${ph}"></label>`;
   return `<div class="prof editing${active?" active":""}" data-id="${esc(p.id)}">
     <header><strong>${ICON[p.tipo]||""} ${isNew?"Novo perfil":"Editar perfil"}</strong><span class="pill">${TIPO[p.tipo]||""}</span></header>
-    <div class="carinfo">${p.carro?`Carro: <strong>${esc(p.carro.rotulo)}</strong> · dados do catálogo${p.carro.fonte?` (<a href="${esc(p.carro.fonte)}" target="_blank" rel="noopener">fonte</a>)`:""}. Pode corrigir os valores abaixo.`:"Escolha o seu carro para preencher os dados automaticamente."} <button type="button" class="btn ghost sm" data-act="pick">${p.carro?"Mudar de carro":"Escolher o meu carro"}</button></div>
+    <div class="carinfo">${p.carro?`Carro: <strong>${esc(p.carro.rotulo)}</strong> · dados do catálogo${p.carro.fonte?` (<a href="${esc(p.carro.fonte)}" target="_blank" rel="noopener">fonte</a>)`:""}. Pode corrigir os valores abaixo.`:"Escolha o seu carro para preencher os dados automaticamente."} <button type="button" class="btn ghost sm" data-act="pick">${p.carro?"Mudar de carro":"Escolher o meu carro"}</button> <button type="button" class="btn ghost sm" data-act="dua" title="Preencher a matrícula, a data da 1.ª matrícula e o combustível a partir do DUA">📄 Preencher com o DUA</button></div>
     <div class="picker" data-picker hidden></div>
     <section class="psec"><h4>🚗 Carro</h4><div class="grid2">
       <label class="f">Nome<input type="text" data-k="nome" value="${esc(p.nome)}" maxlength="40" placeholder="ex.: BMW 530e"></label>
@@ -453,12 +507,12 @@ function editCard(p,active,isNew){
       <div class="grid3">${num("bateria","Bateria (kWh)",3,200,0.1,p.tipo==="hibrido"?"ex.: 13":"ex.: 60")+num(p.tipo==="hibrido"?"consumoEletrico":"consumo","Consumo (kWh/100 km)",5,40,0.1,"ex.: 17")}
       <label class="f">Carregador mínimo<select data-k="potenciaMin">${[[0,"Qualquer"],[11,"≥ 11 kW"],[22,"≥ 22 kW"],[50,"≥ 50 kW"],[150,"≥ 150 kW"]].map(([v,l])=>`<option value="${v}" ${(p.potenciaMin||0)==v?"selected":""}>${l}</option>`).join("")}</select></label></div>
       <div><div class="lbl">Fichas do carro${p.tipo==="hibrido"?` <span class="muted">— a maioria dos híbridos plug-in só tem Tipo 2</span>`:""}</div>
-      <div class="chips">${CONNS.map(([v,l])=>`<label><input type="checkbox" data-conn="${v}" ${(p.fichas||[]).includes(v)?"checked":""}> ${l}</label>`).join("")}</div></div>
+      <div class="chips fichas">${CONNS.map(([v,l])=>`<label title="${l}"><input type="checkbox" data-conn="${v}" ${(p.fichas||[]).includes(v)?"checked":""}> ${FICHA_SVG[v]||""} ${l}</label>`).join("")}</div></div>
     </section>`:""}
     ${manutCampos(p)}
     <div class="msg err" data-err></div>
     <div data-claim hidden></div>
-    <div class="row"><button type="button" class="btn" data-act="save">Gravar</button><button type="button" class="btn ghost" data-act="cancel">Cancelar</button>${isNew?"":`<button type="button" class="btn danger" data-act="del" style="margin-left:auto">Apagar perfil</button>`}</div>
+    <div class="row"><button type="button" class="btn" data-act="save">Gravar</button><button type="button" class="btn ghost" data-act="cancel">Cancelar</button>${isNew?"":`<button type="button" class="btn ghost" data-act="transf" title="Passar este carro, com o histórico, para outra conta (ex.: vendeu-o)" style="margin-left:auto">🔄 Transferir</button><button type="button" class="btn danger" data-act="del">Apagar perfil</button>`}</div>
   </div>`;
 }
 function renderProfiles(){
@@ -483,6 +537,7 @@ function renderProfiles(){
       dr.manut={...(dr.manut||{}),revUltData:h,revUltKm:kmv};el.querySelector('[data-m="revUltData"]').value=h;el.querySelector('[data-m="revUltKm"]').value=kmv??""});
     el.querySelectorAll("[data-conn]").forEach(c=>c.onchange=()=>{dr.fichas=[...el.querySelectorAll("[data-conn]:checked")].map(x=>x.dataset.conn)});
     el.querySelector('[data-act="pick"]').onclick=()=>openPicker(el.querySelector("[data-picker]"),dr);
+    el.querySelector('[data-act="dua"]').onclick=()=>{duaAlvo=id;$("duaFile").click()};
     el.querySelector('[data-act="cancel"]').onclick=()=>{editing.delete(id);renderProfiles()};
     el.querySelector('[data-act="save"]').onclick=async()=>{
       const pl=normPlate(dr.matricula); if(pl===null){el.querySelector("[data-err]").textContent="A matrícula deve ter 6 letras ou números, por exemplo AA-00-BB.";return}

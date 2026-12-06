@@ -503,10 +503,39 @@ css.textContent = `.topbar{display:flex;flex-wrap:wrap;align-items:center;justif
 .premtag{display:inline-flex;align-items:center;gap:3px;font-size:.72rem;font-weight:700;line-height:1.5;border-radius:999px;padding:0 8px;background:#fff4d6;color:#7a5a00;border:1px solid #e8c45a;vertical-align:middle;white-space:nowrap;cursor:help;font-style:normal}
 .premtag.fam{background:#e7f3ec;color:#1d6b40;border-color:#8cc7a4}
 @media (prefers-color-scheme:dark){.premtag{background:#3a3014;color:#f3d277;border-color:#7a6422}.premtag.fam{background:#163325;color:#8fdcae;border-color:#2f6b4a}}
+.ajuda{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--accent);font:700 .9rem/1 system-ui,sans-serif;cursor:pointer;display:inline-grid;place-items:center;padding:0;vertical-align:middle;margin-left:6px}
+.ajuda:hover{border-color:var(--accent)}
+label .ajuda,.f .ajuda{width:20px;height:20px;font-size:.75rem;margin-left:4px}
+.hbox{position:relative}.hbox>.ajuda.canto{position:absolute;top:8px;right:8px;margin:0}
+dialog.ajudadlg{border:1px solid var(--line);border-radius:14px;padding:0;max-width:min(560px,calc(100vw - 32px));width:100%;background:var(--surface);color:var(--fg);box-shadow:0 12px 40px rgba(0,0,0,.35)}
+dialog.ajudadlg::backdrop{background:rgba(0,0,0,.45)}
+.ajudadlg .ad-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.ajudadlg .ad-h strong{font-size:1.05rem}
+.ajudadlg .ad-x{border:0;background:none;color:var(--fg);font-size:1.4rem;line-height:1;cursor:pointer;padding:4px 8px}
+.ajudadlg .ad-b{padding:12px 16px 16px;max-height:70vh;overflow:auto;line-height:1.5;font-size:.95rem}
+.ajudadlg .ad-b p{margin:0 0 10px}.ajudadlg .ad-b ul{margin:0 0 10px;padding-left:20px}.ajudadlg .ad-b a{color:var(--accent)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (max-width:520px){.acctbtn .nm{display:none}}`;
 document.head.appendChild(css);
 
+/* Botões de ajuda "?": <button class="ajuda" data-ajuda="ID" data-titulo="…">?</button> + <template id="ajuda-ID">texto</template>.
+   Abre uma janela com a explicação completa; os textos visíveis ficam curtos. */
+document.addEventListener("click", ev => {
+  const b = ev.target.closest(".ajuda[data-ajuda]"); if (!b) return;
+  ev.preventDefault(); ev.stopPropagation();
+  const t = document.getElementById("ajuda-" + b.dataset.ajuda); if (!t) return;
+  let d = document.getElementById("ajudaDlg");
+  if (!d) {
+    d = document.createElement("dialog"); d.id = "ajudaDlg"; d.className = "ajudadlg";
+    d.innerHTML = `<div class="ad-h"><strong></strong><button type="button" class="ad-x" aria-label="Fechar">×</button></div><div class="ad-b"></div>`;
+    d.querySelector(".ad-x").onclick = () => d.close();
+    d.addEventListener("click", e => { if (e.target === d) d.close() }); // clicar fora fecha
+    document.body.appendChild(d);
+  }
+  d.querySelector("strong").textContent = b.dataset.titulo || "Ajuda";
+  d.querySelector(".ad-b").replaceChildren(t.content.cloneNode(true));
+  d.showModal(); d.querySelector(".ad-b").scrollTop = 0;
+});
 window.Account = A;
 A.ready = new Promise(res => onAuthStateChanged(auth, async u => { await A.loadUser(u); res(A) }));
 
