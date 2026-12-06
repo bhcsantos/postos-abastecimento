@@ -177,7 +177,7 @@ a{color:var(--accent)}
       <div id="transfBox" class="list"></div>
       <div class="msg" id="transfMsg" role="status"></div>
       <div id="profiles" class="list"></div>
-      <div class="row"><label class="btn" for="duaFile" title="PDF do Certificado de Matrícula (app gov.pt) ou fotografia do Documento Único">📄 Juntar a partir do DUA</label><input type="file" id="duaFile" accept="image/*,application/pdf,.pdf" hidden></div>
+      <div class="row"><label class="btn" for="duaFile" title="PDF do Certificado de Matrícula (app gov.pt) ou fotografia do Documento Único">📄 Juntar a partir do DUA</label><input type="file" id="duaFile" accept="image/*,application/pdf,.pdf" multiple hidden><span class="muted" style="font-size:.85rem;align-self:center">PDF da app gov.pt, ou fotos do documento (no cartão, frente e verso)</span></div>
       <div class="msg" id="duaMsg" role="status"></div>
       <div class="row"><button type="button" class="btn ghost" id="addFuel">+ Carro a combustível</button><button type="button" class="btn ghost" id="addHyb">+ Híbrido plug-in</button><button type="button" class="btn ghost" id="addEv">+ Carro elétrico</button></div>
       <p class="muted" style="margin:0" id="profPlano" hidden><span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span> até 3 carros · <span class="premtag fam" title="Funcionalidade do plano Família — grátis durante os testes">👪 Família</span> até 5 carros, partilhados com a família. Durante os testes pode juntar os que quiser.</p>
@@ -356,12 +356,14 @@ async function textoDUA(f,msg){
   const img=await createImageBitmap(f);try{return await ocrCanvas(await canvasDe(img,img.width,img.height),msg)}finally{img.close&&img.close()}
 }
 $("duaFile").onchange=async()=>{
-  const f=$("duaFile").files[0];$("duaFile").value="";if(!f)return;
+  const fs=[...$("duaFile").files];$("duaFile").value="";if(!fs.length)return;
   const alvo=duaAlvo;duaAlvo=null;
   const box=$("duaMsg"),msg=(t,cl="")=>{box.className="msg "+cl;box.textContent=t};
   try{
-    const r=DUA.lerDUA(await textoDUA(f,msg));
+    let texto="";for(const [i,f] of fs.entries()){if(fs.length>1)msg(`A ler ${i+1} de ${fs.length}…`);texto+=await textoDUA(f,t=>msg(fs.length>1?`${t} (${i+1} de ${fs.length})`:t))+"\n"}
+    const r=DUA.lerDUA(texto);texto="";
     if(!r.ok){msg("Não consegui ler o documento. Tente com uma fotografia mais nítida (de frente, com boa luz) ou com o PDF da app gov.pt.","err");return}
+    const falta=[!r.matricula&&"matrícula",!r.dataMatricula&&"data da 1.ª matrícula",!r.energia&&"combustível"].filter(Boolean);
     const saved=A.data.perfis||[],ex=alvo?editing.get(alvo):null;
     const igual=!ex&&r.matricula?saved.find(p=>!p.partilhado&&p.matricula===r.matricula):null;
     const e=r.energia||{},tipo=e.tipo||(ex||igual||{}).tipo||"combustivel";
@@ -373,7 +375,7 @@ $("duaFile").onchange=async()=>{
       ...(tipo!=="eletrico"?{combustivel:e.combustivel||3201,combustiveis:[e.combustivel||3201],deposito:null,consumo:null}:{}),
       ...(tipo!=="combustivel"?{fichas:tipo==="eletrico"?["Mennekes","CCS"]:["Mennekes"],potenciaMin:0,bateria:null,[tipo==="hibrido"?"consumoEletrico":"consumo"]:null}:{})}}
     const lido=[r.matricula&&"matrícula "+r.matricula,r.dataMatricula&&"1.ª matrícula "+r.dataMatricula.split("-").reverse().join("/"),r.nome,e.tipo==="eletrico"?"elétrico":e.tipo==="hibrido"?"híbrido":(FUELS.find(x=>x[0]===e.combustivel)||[,""])[1].toLowerCase()].filter(Boolean).join(" · ");
-    msg(`Lido do DUA: ${lido}.${igual?" Este carro já está nos seus perfis: atualizei a data e a categoria.":""}${r.motociclo?" É um motociclo: o site funciona para o combustível, mas o cálculo automático da inspeção é só para ligeiros.":""}${tipo==="hibrido"?" Se for um híbrido sem ficha (não se liga à corrente), escolha antes \"Carro a combustível\".":""} Confira e carregue em Gravar.`,"ok");
+    msg(`Lido do DUA: ${lido}.${igual?" Este carro já está nos seus perfis: atualizei a data e a categoria.":""}${r.motociclo?" É um motociclo: o site funciona para o combustível, mas o cálculo automático da inspeção é só para ligeiros.":""}${tipo==="hibrido"?" Se for um híbrido sem ficha (não se liga à corrente), escolha antes \"Carro a combustível\".":""} ${falta.length?` Não consegui ler: ${falta.join(", ")}${fs.length===1&&!r.energia&&r.fonte==="foto"?" (no cartão, o combustível está no verso: escolha as duas fotos)":""} — preencha à mão.`:""} Confira e carregue em Gravar.`,"ok");
     if(ex)renderProfiles();else startNew(p);
   }catch(er){msg(A.msg(er),"err")}
 };

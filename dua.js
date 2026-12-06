@@ -16,6 +16,19 @@
     }
     return null;
   }
+  /* matrícula lida sem traços e com letras/números trocados pela leitura da foto (ex.: "AE2SND" → AE-25-ND) */
+  const A_NUM = { O: "0", Q: "0", D: "0", I: "1", L: "1", Z: "2", S: "5", B: "8", G: "6", T: "7" }, A_LET = { 0: "O", 1: "I", 2: "Z", 5: "S", 8: "B", 6: "G" };
+  function matriculaSolta(t) {
+    for (const tok of String(t || "").toUpperCase().replace(/[—–]/g, " ").split(/\s+/)) {
+      const c = tok.replace(/[^A-Z0-9]/g, ""); if (c.length !== 6) continue;
+      const p = [c.slice(0, 2), c.slice(2, 4), c.slice(4)].map(x => {
+        const L = (x.match(/[A-Z]/g) || []).length;
+        return L === 2 || (L === 1 && /[A-Z]/.test(x) && !A_NUM[x.replace(/\d/g, "")]) ? x.replace(/\d/g, d => A_LET[d] || d) : x.replace(/[A-Z]/g, l => A_NUM[l] || l);
+      });
+      const m = matricula(p.join("-")); if (m) return m;
+    }
+    return null;
+  }
   function data(t) {
     let m = String(t || "").match(/\b(\d{4})[-/.](\d{2})[-/.](\d{2})\b/);
     if (m) return `${m[1]}-${m[2]}-${m[3]}`;
@@ -26,14 +39,16 @@
   /* valor de um campo: o que vem a seguir à etiqueta na mesma linha, ou na linha seguinte */
   /* noutro campo do documento físico na mesma linha (ex.: "D.1 BMW D.3 530E"): corta antes do código seguinte */
   const CORTE = /\s(?:[A-Z]\.\s?\d{1,2}(?:\.\d)?|[ABJ])\s/;
+  const VAZIO = /^X{1,4}$/; // campo vazio no documento
   function campo(linhas, re, ok = () => true) {
     for (let i = 0; i < linhas.length; i++) {
       const L = sem(linhas[i]), m = L.match(re); if (!m) continue;
       let resto = L.slice(m.index + m[0].length).replace(/^[\s:.\-]+/, "");
       const c = (" " + resto).search(CORTE); if (c >= 0) resto = (" " + resto).slice(0, c);
       resto = resto.trim();
-      if (resto && ok(resto)) return resto;
-      for (let j = i + 1; j < Math.min(linhas.length, i + 3); j++) { const v = linhas[j].trim(); if (v && ok(v)) return v }
+      resto = resto.replace(/^(X{1,4}\s+)+/, "");
+      if (resto && !VAZIO.test(resto) && ok(resto)) return resto;
+      for (let j = i + 1; j < Math.min(linhas.length, i + 3); j++) { if (/^\([A-Z][\d.]*\)/.test(linhas[j])) break; const v = linhas[j].trim().replace(/^(X{1,4}\s+)+/, ""); if (v && !VAZIO.test(v) && ok(v)) return v }
     }
     return null;
   }
@@ -51,27 +66,34 @@
   }
   function lerDUA(texto) {
     let t = String(texto || "").replace(/\r/g, "");
-    const digital = /CERTIFICADO DE MATRICULA|NUMERO DE MATRICULA|DATA DA PRIMEIRA MATRICULA/i.test(sem(t));
-    /* documento físico lido numa linha só: cada código de campo (A, B, D.1, J, P.3…) começa uma linha */
-    if (!digital) t = t.replace(/\s(?=(?:[A-Z]\.\s?\d{1,2}(?:\.\d)?|[ABJ])\s)/g, "\n");
+    const digital = /NUMERO DE MATRICULA|DATA DA PRIMEIRA MATRICULA/i.test(sem(t)); // PDF da app ou papel antigo (etiquetas por extenso)
+    /* cartão: os códigos (A, B, D.1, J.1, P.3…) vêm antes do valor e há duas colunas na mesma linha → cada código começa uma linha */
+    const codigos = /(^|\s)[DPJ]\.\s?\d\s/.test(t) && !/\([DPJ]\.\d\)/.test(t);
+    if (codigos) t = t.replace(/\s(?=(?:[A-Z]\.\s?\d{1,2}(?:\.\d)?|[ABJ])\s)/g, "\n");
     const linhas = t.split("\n").map(l => l.trim()).filter(Boolean), T = sem(t).toUpperCase();
     const r = { fonte: digital ? "pdf" : "foto" };
     /* matrícula */
-    r.matricula = matricula((campo(linhas, /numero de matricula/i) || "").toUpperCase()) || matricula((campo(linhas, /^A\b[\s.:]/) || "").toUpperCase()) || matricula(T);
+    r.matricula = matricula((campo(linhas, /numero de matricula/i) || "").toUpperCase()) || matricula((campo(linhas, /^A\b[\s.:]/) || "").toUpperCase()) || matriculaSolta(campo(linhas, /^A\b[\s.:—–-]/) || "") || matricula(T);
     /* data da 1.ª matrícula */
     r.dataMatricula = data(campo(linhas, /data da primeira matricula( do veiculo)?/i, v => !!data(v)) || "") || data(campo(linhas, /^B\b[\s.:]/, v => !!data(v)) || "");
     if (!r.dataMatricula && !digital) r.dataMatricula = data(t); // no documento físico, a 1.ª data é a do campo B
     /* marca e modelo */
-    r.marca = campo(linhas, /^marca\b/i) || campo(linhas, /^D\.?\s?1\b/i);
-    r.modelo = campo(linhas, /^denominac(oes|ao) comercia(is|l)\b/i) || campo(linhas, /^D\.?\s?3\b/i) || campo(linhas, /^modelo\b/i) || campo(linhas, /^D\.?\s?2\b/i);
+    /* marca e modelo: só maiúsculas (as etiquetas do papel têm minúsculas); corta o lixo que a foto apanha do fundo */
+    const limpa = v => { const o = []; for (const w of String(v || "").split(/\s+/)) { if (/[<>|=&»”“"]/.test(w) || /^[A-Z]{8,}$/.test(w) || /[a-z]{2}/.test(w)) break; o.push(w) } return o.join(" ").replace(/[;,:]+$/, "").trim() };
+    const MAIUSC = v => !/[a-zà-ú]{3}/.test(v);
+    r.marca = limpa(campo(linhas, /^(\([A-Z][\d.]*\)\s*)?marca\b/i, MAIUSC) || campo(linhas, /^D\.?\s?1\b/i, MAIUSC));
+    if (!/^[A-Z][A-Z0-9 .\-&]{1,24}$/.test(r.marca)) r.marca = null;
+    r.modelo = limpa(campo(linhas, /^(\([A-Z][\d.]*\)\s*)?denominac(oes|ao) comercia(is|l)\b/i) || campo(linhas, /^D\.?\s?3\b/i) || campo(linhas, /^(\([A-Z][\d.]*\)\s*)?modelo(, variante e versao)?\b/i, v => !/^VAR\b/.test(v)) || campo(linhas, /^D\.?\s?2\b/i, v => !/^VAR\b/.test(v))) || null;
+    if (r.modelo && (!r.marca || r.modelo.length > 30)) r.modelo = null; // sem marca, o modelo lido é quase sempre lixo
     if (r.marca && /^[A-Z0-9 .\-]{1,30}$/.test(r.marca)) r.marca = r.marca.length <= 4 ? r.marca : titulo(r.marca);
     /* categoria: ligeiro de passageiros (cálculo automático da inspeção) ou outro */
-    const cat = sem((campo(linhas, /^categoria nacional\b/i) || "") + " " + (campo(linhas, /^tipo de veiculo\b/i) || "") + " " + (campo(linhas, /^J\.?\s?\d?\b/) || "")).toUpperCase() || T;
-    r.categoriaTexto = cat.trim();
+    let cat = sem((campo(linhas, /categoria nacional/i) || "") + " " + (campo(linhas, /tipo de veiculo/i) || "") + " " + (campo(linhas, /^J\.?\s?1\b/) || "") + " " + (campo(linhas, /^J\.?\s?2\b/) || "") + " " + (campo(linhas, /^J\b(?!\.)/) || "")).toUpperCase().trim();
+    if (!/MOTOCICLO|CICLOMOTOR|QUADRICICLO|MERCADORIAS|PESADO|LIGEIRO|PASSAGEIROS/.test(cat)) cat = T;
+    r.categoriaTexto = cat.slice(0, 60);
     r.categoria = /MOTOCICLO|CICLOMOTOR|QUADRICICLO|MERCADORIAS|PESADO|REBOQUE|TRACTOR|TRATOR/.test(cat) ? "outro" : /LIGEIRO|PASSAGEIROS|M1\b/.test(cat) ? "passageiros" : null;
     r.motociclo = /MOTOCICLO|CICLOMOTOR/.test(cat);
     /* combustível */
-    r.energia = energia(campo(linhas, /tipo de combustivel( ou fonte de energia)?/i) || campo(linhas, /^P\.?\s?3\b/i) || "") || energia((linhas.find(l => /^(GASOLINA|GASOLEO|DIESEL|ELE(C)?TRICIDADE|GPL)\b/.test(sem(l).toUpperCase())) || ""));
+    r.energia = energia(campo(linhas, /tipo de combustivel( ou fonte de energia)?/i) || campo(linhas, /^P\.?\s?3\b/i) || "") || energia((linhas.find(l => /\b(GASOLINA|GAS[OÓ]LEO|DIESEL|EL[EÉ]C?TRICIDADE|EL[EÉ]C?TRICO|GPL)\b/.test(l)) || ""));
     if (r.energia) r.energia.texto = String(r.energia.texto).slice(0, 40);
     const cc = campo(linhas, /cilindrada( \(cm3\))?/i, v => /^\d{2,5}\b/.test(v)) || campo(linhas, /^P\.?\s?1\b/i, v => /^\d{2,5}\b/.test(v));
     if (cc) r.cilindrada = +cc.match(/\d+/)[0];
