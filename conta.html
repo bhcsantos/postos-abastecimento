@@ -177,7 +177,7 @@ a{color:var(--accent)}
       <div id="transfBox" class="list"></div>
       <div class="msg" id="transfMsg" role="status"></div>
       <div id="profiles" class="list"></div>
-      <div class="row"><label class="btn" for="duaFile" title="PDF do Certificado de Matrícula (app gov.pt) ou fotografia do Documento Único">📄 Juntar a partir do DUA</label><input type="file" id="duaFile" accept="image/*,application/pdf,.pdf" multiple hidden><span class="muted" style="font-size:.85rem;align-self:center">PDF da app gov.pt, ou fotos do documento (no cartão, frente e verso)</span></div>
+      <div class="row"><label class="btn" for="duaFile" title="PDF do Certificado de Matrícula (app gov.pt) ou fotografia do Documento Único">📄 Juntar a partir do DUA</label><input type="file" id="duaFile" accept="image/*,application/pdf,.pdf" multiple hidden><span class="muted" style="font-size:.85rem;align-self:center">PDF da app gov.pt ou fotos do documento (cartão: frente e verso; papel: a página do código QR e a dos dados)</span></div>
       <div class="msg" id="duaMsg" role="status"></div>
       <div class="row"><button type="button" class="btn ghost" id="addFuel">+ Carro a combustível</button><button type="button" class="btn ghost" id="addHyb">+ Híbrido plug-in</button><button type="button" class="btn ghost" id="addEv">+ Carro elétrico</button></div>
       <p class="muted" style="margin:0" id="profPlano" hidden><span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span> até 3 carros · <span class="premtag fam" title="Funcionalidade do plano Família — grátis durante os testes">👪 Família</span> até 5 carros, partilhados com a família. Durante os testes pode juntar os que quiser.</p>
@@ -344,6 +344,25 @@ async function ocrCanvas(cv,msg){const T=await tess();msg("A ler o documento… 
 async function canvasDe(fonte,w,h){const k=Math.min(2.2,2400/Math.max(w,h)),cv=document.createElement("canvas");cv.width=Math.round(w*k);cv.height=Math.round(h*k);
   const c=cv.getContext("2d",{willReadFrequently:true});c.drawImage(fonte,0,0,cv.width,cv.height);
   const d=c.getImageData(0,0,cv.width,cv.height),p=d.data;for(let i=0;i<p.length;i+=4){const g=0.299*p[i]+0.587*p[i+1]+0.114*p[i+2],v=g>150?255:g<90?0:(g-90)*4.25;p[i]=p[i+1]=p[i+2]=v}c.putImageData(d,0,0);return cv}
+/* QR code do DUA em papel (XML com quase todos os dados do carro): lê-se em menos de um segundo e sem erros, ao contrário do OCR */
+let qrP=null;const jsqr=()=>qrP||(qrP=carregar("https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js","QR").then(()=>window.jsQR).catch(e=>{qrP=null;throw e}));
+async function qrDUA(fonte){
+  try{if("BarcodeDetector" in window){const r=await new BarcodeDetector({formats:["qr_code"]}).detect(fonte);const x=r.map(b=>b.rawValue).find(v=>/<dua\b/i.test(v||""));if(x)return x}}catch(e){}
+  let jsQR;try{jsQR=await jsqr()}catch(e){return null}
+  const W=fonte.width,H=fonte.height,jan=[[0,0,W,H]];
+  for(const k of [0.6,0.4]){const S=Math.round(Math.min(W,H)*k),st=Math.round(S/2);for(let y=0;y<=H-S+st-1;y+=st)for(let x=0;x<=W-S+st-1;x+=st)jan.push([Math.min(x,W-S),Math.min(y,H-S),S,S])}
+  const c=document.createElement("canvas"),g=c.getContext("2d",{willReadFrequently:true});
+  for(const [x,y,w,h] of jan){
+    const k=Math.min(1100,Math.max(w,h)*2)/Math.max(w,h);c.width=Math.round(w*k);c.height=Math.round(h*k);
+    g.drawImage(fonte,x,y,w,h,0,0,c.width,c.height);const im=g.getImageData(0,0,c.width,c.height),d=im.data;
+    for(const bin of [0,1]){
+      if(bin)for(let i=0;i<d.length;i+=4){const v=d[i]*.3+d[i+1]*.59+d[i+2]*.11>128?255:0;d[i]=d[i+1]=d[i+2]=v}
+      const q=jsQR(d,c.width,c.height,{inversionAttempts:"dontInvert"});
+      if(q&&q.binaryData&&q.binaryData.length){const t=new TextDecoder("iso-8859-1").decode(new Uint8Array(q.binaryData));if(/<dua\b/i.test(t))return t}
+    }
+  }
+  return null;
+}
 async function textoDUA(f,msg){
   if(f.type==="application/pdf"||/\.pdf$/i.test(f.name||"")){
     msg("A abrir o PDF…");const L=await pdfjs(),doc=await L.getDocument({data:await f.arrayBuffer()}).promise;let texto="";
@@ -352,8 +371,8 @@ async function textoDUA(f,msg){
       texto+=[...linhas.entries()].sort((a,b)=>b[0]-a[0]).map(([,l])=>l.sort((a,b)=>a.transform[4]-b.transform[4]).map(i=>i.str).join(" ")).join("\n")+"\n"}
     if(texto.replace(/\s/g,"").length>60)return texto;
     const pg=await doc.getPage(1),vp=pg.getViewport({scale:2.5}),cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;
-    await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;return ocrCanvas(await canvasDe(cv,cv.width,cv.height),msg)}
-  const img=await createImageBitmap(f);try{return await ocrCanvas(await canvasDe(img,img.width,img.height),msg)}finally{img.close&&img.close()}
+    await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;msg("A procurar o código QR…");const qr=await qrDUA(cv);if(qr)return qr;return ocrCanvas(await canvasDe(cv,cv.width,cv.height),msg)}
+  const img=await createImageBitmap(f);try{msg("A procurar o código QR…");const qr=await qrDUA(img);if(qr)return qr;return await ocrCanvas(await canvasDe(img,img.width,img.height),msg)}finally{img.close&&img.close()}
 }
 $("duaFile").onchange=async()=>{
   const fs=[...$("duaFile").files];$("duaFile").value="";if(!fs.length)return;
@@ -375,7 +394,7 @@ $("duaFile").onchange=async()=>{
       ...(tipo!=="eletrico"?{combustivel:e.combustivel||3201,combustiveis:[e.combustivel||3201],deposito:null,consumo:null}:{}),
       ...(tipo!=="combustivel"?{fichas:tipo==="eletrico"?["Mennekes","CCS"]:["Mennekes"],potenciaMin:0,bateria:null,[tipo==="hibrido"?"consumoEletrico":"consumo"]:null}:{})}}
     const lido=[r.matricula&&"matrícula "+r.matricula,r.dataMatricula&&"1.ª matrícula "+r.dataMatricula.split("-").reverse().join("/"),r.nome,e.tipo==="eletrico"?"elétrico":e.tipo==="hibrido"?"híbrido":(FUELS.find(x=>x[0]===e.combustivel)||[,""])[1].toLowerCase()].filter(Boolean).join(" · ");
-    msg(`Lido do DUA: ${lido}.${igual?" Este carro já está nos seus perfis: atualizei a data e a categoria.":""}${r.motociclo?" É um motociclo: o site funciona para o combustível, mas o cálculo automático da inspeção é só para ligeiros.":""}${tipo==="hibrido"?" Se for um híbrido sem ficha (não se liga à corrente), escolha antes \"Carro a combustível\".":""} ${falta.length?` Não consegui ler: ${falta.join(", ")}${fs.length===1&&!r.energia&&r.fonte==="foto"?" (no cartão, o combustível está no verso: escolha as duas fotos)":""} — preencha à mão.`:""} Confira e carregue em Gravar.`,"ok");
+    msg(`Lido do DUA: ${lido}.${igual?" Este carro já está nos seus perfis: atualizei a data e a categoria.":""}${r.motociclo?" É um motociclo: o site funciona para o combustível, mas o cálculo automático da inspeção é só para ligeiros.":""}${tipo==="hibrido"?" Se for um híbrido sem ficha (não se liga à corrente), escolha antes \"Carro a combustível\".":""} ${falta.length?` Não consegui ler: ${falta.join(", ")}${fs.length===1&&!r.energia&&r.fonte==="foto"?" (no cartão, o combustível está no verso: escolha as duas fotos)":""}${r.fonte==="qr"&&!r.dataMatricula?" (o código QR não traz a data: está no campo B da outra página)":""} — preencha à mão.`:""} Confira e carregue em Gravar.`,"ok");
     if(ex)renderProfiles();else startNew(p);
   }catch(er){msg(A.msg(er),"err")}
 };

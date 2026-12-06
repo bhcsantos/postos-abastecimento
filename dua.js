@@ -64,8 +64,27 @@
     if (gas) return { tipo: "combustivel", combustivel: 3201, texto: t };
     return null;
   }
+  /* QR code do DUA em papel: XML com os campos (A matrícula, D1 marca, D2 modelo, J1/J2 categoria, P1 cilindrada, P3 combustível; sem a data) */
+  function camposXML(t) {
+    const x = String(t || "").match(/<dua\b[\s\S]*?<\/dua>/i); if (!x) return null;
+    const c = {}, re = /<([A-Za-z0-9]+)(?:\s[^>]*)?>([^<]*)<\/\1>/g; let m;
+    while ((m = re.exec(x[0]))) c[m[1].toUpperCase()] = m[2].replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").trim();
+    return { xml: x[0], c };
+  }
   function lerDUA(texto) {
     let t = String(texto || "").replace(/\r/g, "");
+    const q = camposXML(t);
+    if (q) {
+      /* o QR é fiável: os seus valores mandam; o resto do texto (OCR das outras páginas) só completa o que falta, como a data */
+      const c = q.c, outro = lerDUA(t.replace(q.xml, " ")), d2 = (c.D2 || "").replace(/\s*VAR\s*:.*$/i, "").trim(), par = d2.match(/\(([^)]{1,20})\)/);
+      const cod = ["A " + (c.A || ""), "D.1 " + (c.D1 || ""), "D.3 " + (c.D3 || (par ? par[1] : d2) || ""), "J.1 " + (c.J1 || ""), "J.2 " + (c.J2 || ""), "P.1 " + (c.P1 || ""), "P.2 " + (c.P2 || ""), "P.3 " + (c.P3 || "")];
+      const r = lerDUA(cod.filter(l => /\s\S/.test(l)).join("\n"));
+      for (const k of ["matricula", "dataMatricula", "marca", "modelo", "cilindrada", "potenciaKw", "energia"]) if (!r[k] && outro[k]) r[k] = outro[k];
+      if (!r.categoria && outro.categoria) Object.assign(r, { categoria: outro.categoria, categoriaTexto: outro.categoriaTexto, motociclo: outro.motociclo });
+      r.nome = [r.marca, r.modelo].filter(Boolean).join(" ").replace(/\s+/g, " ").trim() || null;
+      r.fonte = "qr"; r.ok = !!(r.matricula || r.dataMatricula || r.marca);
+      return r;
+    }
     const digital = /NUMERO DE MATRICULA|DATA DA PRIMEIRA MATRICULA/i.test(sem(t)); // PDF da app ou papel antigo (etiquetas por extenso)
     /* cartão: os códigos (A, B, D.1, J.1, P.3…) vêm antes do valor e há duas colunas na mesma linha → cada código começa uma linha */
     const codigos = /(^|\s)[DPJ]\.\s?\d\s/.test(t) && !/\([DPJ]\.\d\)/.test(t);
