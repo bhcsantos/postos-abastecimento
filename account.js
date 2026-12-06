@@ -189,6 +189,21 @@ const A = {
     const r = await addDoc(collection(db, "users", para, "abastecimentos"), novo);
     await deleteDoc(ref); this._donos.delete(id); this._donos.set(r.id, para); return r;
   },
+  /* exportar / importar um carro: abastecimentos de um perfil (de quem for o dono) e escrita em lote na conta */
+  async fillsDoPerfil(pid) {
+    const s = await getDocs(query(collection(db, "users", this.donoDe(pid), "abastecimentos"), where("perfil", "==", pid)));
+    return s.docs.map(d => d.data()).sort((a, b) => String(a.data || "").localeCompare(String(b.data || "")));
+  },
+  async importarFills(pid, lista) {
+    const OK = ['data', 'km', 'litros', 'precoLitro', 'total', 'desconto', 'combustivel', 'posto', 'esperado', 'cheio', 'nota', 'pendente', 'origem', 'avisos', 'saldoUsado'];
+    const col = collection(db, "users", this.user.uid, "abastecimentos");
+    for (let i = 0; i < lista.length; i += 400) {
+      const b = writeBatch(db);
+      for (const f of lista.slice(i, i + 400)) { const x = { perfil: pid, criado: serverTimestamp() }; for (const k of OK) if (f[k] !== undefined) x[k] = f[k]; b.set(doc(col), x) }
+      await b.commit();
+    }
+    return lista.length;
+  },
   /* apaga todos os abastecimentos de um carro (ao apagar o perfil): em lotes de 400 */
   async apagarFillsDoPerfil(pid) {
     const s = await getDocs(query(collection(db, "users", this.user.uid, "abastecimentos"), where("perfil", "==", pid)));

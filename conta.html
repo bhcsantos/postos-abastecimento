@@ -177,7 +177,7 @@ a{color:var(--accent)}
       <div id="transfBox" class="list"></div>
       <div class="msg" id="transfMsg" role="status"></div>
       <div id="profiles" class="list"></div>
-      <div class="row"><label class="btn" for="duaFile" title="PDF do Certificado de Matrícula (app gov.pt) ou fotografia do Documento Único">📄 Juntar a partir do DUA</label><input type="file" id="duaFile" accept="image/*,application/pdf,.pdf" multiple hidden><span class="muted" style="font-size:.85rem;align-self:center">PDF da app gov.pt ou fotos do documento (cartão: frente e verso; papel: a página do código QR e a dos dados)</span></div>
+      <div class="row"><label class="btn ghost" for="carroFile" title="Juntar um carro a partir de um ficheiro exportado (💾 Exportar em Editar)">📂 Importar carro</label><input type="file" id="carroFile" accept=".json,application/json" hidden><label class="btn" for="duaFile" title="PDF do Certificado de Matrícula (app gov.pt) ou fotografia do Documento Único">📄 Juntar a partir do DUA</label><input type="file" id="duaFile" accept="image/*,application/pdf,.pdf" multiple hidden><span class="muted" style="font-size:.85rem;align-self:center">PDF da app gov.pt ou fotos do documento (cartão: frente e verso; papel: a página do código QR e a dos dados)</span></div>
       <div class="msg" id="duaMsg" role="status"></div>
       <div class="row"><button type="button" class="btn ghost" id="addFuel">+ Carro a combustível</button><button type="button" class="btn ghost" id="addHyb">+ Híbrido plug-in</button><button type="button" class="btn ghost" id="addEv">+ Carro elétrico</button><button type="button" class="btn ghost" id="addMota">+ Mota</button></div>
       <p class="muted" style="margin:0" id="profPlano" hidden><span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span> até 3 carros · <span class="premtag fam" title="Funcionalidade do plano Família — grátis durante os testes">👪 Família</span> até 5 carros, partilhados com a família. Durante os testes pode juntar os que quiser.</p>
@@ -385,6 +385,25 @@ async function textoDUA(f,msg){
     await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;msg("A procurar o código QR…");const qr=await qrDUA(cv);if(qr)return qr;return ocrCanvas(await canvasDe(cv,cv.width,cv.height),msg)}
   const img=await createImageBitmap(f);try{msg("A procurar o código QR…");const qr=await qrDUA(img);if(qr)return qr;return await ocrCanvas(await canvasDe(img,img.width,img.height),msg)}finally{img.close&&img.close()}
 }
+/* ---------- Importar um carro exportado (perfil + abastecimentos) ---------- */
+$("carroFile").onchange=async()=>{
+  const f=$("carroFile").files[0];$("carroFile").value="";if(!f)return;
+  const box=$("duaMsg"),msg=(t,cl="")=>{box.className="msg "+cl;box.textContent=t};
+  try{
+    const d=JSON.parse(await f.text());
+    if(d.formato!=="postos-abastecimento/carro"||!d.perfil||typeof d.perfil!=="object")throw new Error("formato");
+    const saved=A.data.perfis||[],p={...d.perfil,id:newId()};for(const k of ["partilhado","dono","donoNome"])delete p[k];
+    if(!["combustivel","hibrido","eletrico"].includes(p.tipo))throw new Error("formato");
+    let nota="";const pl=p.matricula?normPlate(p.matricula):"";p.matricula=pl||"";
+    if(pl&&saved.some(x=>!x.partilhado&&x.matricula===pl)){p.matricula="";nota=` Já tem um carro com a matrícula ${pl}: o importado ficou sem matrícula.`}
+    else if(pl&&!(await A.reservarMatricula(pl))){p.matricula="";nota=` A matrícula ${pl} está registada noutra conta: o carro ficou sem matrícula (pode reclamar a propriedade em Editar).`}
+    const fills=Array.isArray(d.abastecimentos)?d.abastecimentos.filter(x=>x&&typeof x==="object"&&/^\d{4}-\d{2}-\d{2}/.test(String(x.data||""))):[];
+    msg(`A importar ${p.nome||"o carro"}…`);
+    if(fills.length)await A.importarFills(p.id,fills);
+    A.setProfiles([...saved,p],saved.length?A.data.perfilAtivo:p.id);
+    msg(`Importado: ${p.nome||"o carro"} com ${fills.length} ${fills.length===1?"abastecimento":"abastecimentos"}.${nota}`,"ok");
+  }catch(e){console.error(e);msg(e.message==="formato"?"Este ficheiro não é um carro exportado deste site.":"Não foi possível importar o ficheiro. Tente outra vez.","err")}
+};
 $("duaFile").onchange=async()=>{
   const fs=[...$("duaFile").files];$("duaFile").value="";if(!fs.length)return;
   const alvo=duaAlvo;duaAlvo=null;
@@ -545,7 +564,7 @@ function editCard(p,active,isNew){
     ${manutCampos(p)}
     <div class="msg err" data-err></div>
     <div data-claim hidden></div>
-    <div class="row"><button type="button" class="btn" data-act="save">Gravar</button><button type="button" class="btn ghost" data-act="cancel">Cancelar</button>${isNew?"":`<button type="button" class="btn ghost" data-act="transf" title="Passar este carro, com o histórico, para outra conta (ex.: vendeu-o)" style="margin-left:auto">🔄 Transferir</button><button type="button" class="btn danger" data-act="del">Apagar perfil</button>`}</div>
+    <div class="row"><button type="button" class="btn" data-act="save">Gravar</button><button type="button" class="btn ghost" data-act="cancel">Cancelar</button>${isNew?"":`<button type="button" class="btn ghost" data-act="exportar" title="Guardar este carro e todo o histórico num ficheiro, para importar mais tarde" style="margin-left:auto">💾 Exportar</button><button type="button" class="btn ghost" data-act="transf" title="Passar este carro, com o histórico, para outra conta (ex.: vendeu-o)">🔄 Transferir</button><button type="button" class="btn danger" data-act="del">Apagar perfil</button>`}</div>
   </div>`;
 }
 function renderProfiles(){
@@ -558,6 +577,15 @@ function renderProfiles(){
     const id=el.dataset.id;
     el.querySelector('[data-act="use"]')?.addEventListener("click",()=>A.switchProfile(id));
     el.querySelector('[data-act="edit"]')?.addEventListener("click",()=>{editing.set(id,clone(saved.find(x=>x.id===id)));renderProfiles()});
+    el.querySelector('[data-act="exportar"]')?.addEventListener("click",async()=>{const er=el.querySelector("[data-err]");
+      try{const p=saved.find(x=>x.id===id);if(!p)return;er.textContent="";
+        const fills=(await A.fillsDoPerfil(id)).map(f=>{const x={...f};delete x.perfil;delete x.por;if(x.criado&&x.criado.toDate)x.criado=x.criado.toDate().toISOString();return x});
+        const perfil={...p};for(const k of ["partilhado","dono","donoNome"])delete perfil[k];
+        const dados={formato:"postos-abastecimento/carro",versao:1,exportado:new Date().toISOString(),perfil,abastecimentos:fills};
+        const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(dados,null,1)],{type:"application/json"}));
+        a.download=`carro-${(p.nome||"perfil").normalize("NFD").replace(/[^\w]+/g,"-").replace(/^-|-$/g,"").toLowerCase()}-${hojeISO()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+        er.className="msg ok";er.textContent=`Exportado: o carro e ${fills.length} ${fills.length===1?"abastecimento":"abastecimentos"}. Guarde o ficheiro; para o voltar a juntar, use "📂 Importar carro" em Perfis.`;
+      }catch(e){console.error(e);er.className="msg err";er.textContent="Não foi possível exportar. Tente outra vez."}});
     el.querySelector('[data-act="transf"]')?.addEventListener("click",async()=>{const p=saved.find(x=>x.id===id);
       const e=prompt(`Transferir "${p.nome}" com todo o histórico de abastecimentos para outra conta (ex.: vendeu o carro a um familiar, ou vai levá-lo para a sua própria conta).${saved.filter(x=>!x.partilhado).length<=1?"\n\nÉ o único carro desta conta: depois da transferência fica sem carros até juntar outro (nos planos pagos, a subscrição fica suspensa e o tempo que falta não corre até juntar outro carro).":""}\n\nEmail da conta que vai receber o carro:`);if(!e)return;
       try{tMsg("");await A.transferirCarro(id,e);tMsg("Proposta enviada. Quando a pessoa aceitar na conta dela, o carro e o histórico passam para lá (até 30 minutos depois).",true)}catch(er){tMsg(A.msg(er))}});
