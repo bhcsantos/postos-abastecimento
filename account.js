@@ -6,7 +6,7 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, creat
   signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, signOut, deleteUser, updateProfile,
   setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, deleteDoc, addDoc, collection, serverTimestamp, query, where,
-  getDocs, orderBy, updateDoc, runTransaction, arrayUnion, arrayRemove, deleteField } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  getDocs, orderBy, updateDoc, runTransaction, arrayUnion, arrayRemove, deleteField, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // Configuração pública da aplicação web (não é um segredo: a proteção está nas regras do Firestore)
 const firebaseConfig = {
@@ -188,6 +188,12 @@ const A = {
     const novo = { ...s.data(), ...x }; delete novo.por; if (para !== this.user.uid) novo.por = this.user.uid;
     const r = await addDoc(collection(db, "users", para, "abastecimentos"), novo);
     await deleteDoc(ref); this._donos.delete(id); this._donos.set(r.id, para); return r;
+  },
+  /* apaga todos os abastecimentos de um carro (ao apagar o perfil): em lotes de 400 */
+  async apagarFillsDoPerfil(pid) {
+    const s = await getDocs(query(collection(db, "users", this.user.uid, "abastecimentos"), where("perfil", "==", pid)));
+    for (let i = 0; i < s.docs.length; i += 400) { const b = writeBatch(db); s.docs.slice(i, i + 400).forEach(d => b.delete(d.ref)); await b.commit() }
+    return s.size;
   },
   async deleteFill(id) { return deleteDoc(doc(db, "users", this._donos.get(id) || this.user.uid, "abastecimentos", id)) },
 
