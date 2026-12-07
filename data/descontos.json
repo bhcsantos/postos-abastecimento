@@ -747,6 +747,20 @@
    "fonte": "https://www.creditoagricola.pt/ajuda/para-a-minha-empresa/parcerias-e-protocolos/alves-bandeira"
   },
   {
+   "id": "ab-planicare",
+   "nome": "Alves Bandeira — cliente Planicare (app My Planicare)",
+   "grupo": "Alves Bandeira",
+   "marca": "ALVES BANDEIRA",
+   "pesquisa": [
+    "alves bandeira",
+    "planicare",
+    "my planicare",
+    "seguro",
+    "saude"
+   ],
+   "fonte": "https://www.planicare.pt/partnerships/desconto-alves-bandeira"
+  },
+  {
    "id": "moeve-gow",
    "nome": "Moeve — programa Moeve Gow (app ou cartão)",
    "grupo": "Moeve",
@@ -6531,6 +6545,72 @@
    "nota": "Confirmado na página do Crédito Agrícola: 6 cênt./l de desconto imediato, automático, com qualquer cartão de pagamento CA."
   },
   {
+   "marcas": [
+    "ALVES BANDEIRA"
+   ],
+   "tipos": [
+    "gasolina",
+    "gasoleo"
+   ],
+   "exclui": [],
+   "saldo": 0,
+   "cumulativo": false,
+   "fonte": "https://www.planicare.pt/partnerships/desconto-alves-bandeira",
+   "verificado": "2026-12-07",
+   "estado": "confirmado",
+   "id": "ab-planicare-fds",
+   "titulo": "Alves Bandeira — Planicare + Pontos AB ao fim de semana",
+   "requer": [
+    "ab-planicare",
+    "ab-pontos"
+   ],
+   "direto": 0.12,
+   "diasSemana": [
+    0,
+    6
+   ],
+   "quando": "ao fim de semana",
+   "condicoes": "Aos sábados e domingos, 12 cênt./litro de desconto imediato: 6 cênt. da Planicare mais os 6 cênt. da campanha Pontos AB de fim de semana. À quarta-feira (40 € ou mais) a campanha Pontos AB já chega sozinha aos 12 cênt./l. O total não passa de 12 cênt./l face ao preço de referência do dia.",
+   "comoUsar": "Mostre o código da app My Planicare e o cartão Pontos AB (ou a app Alves Bandeira) ao pagar.",
+   "limite": "Só nos postos Alves Bandeira aderentes. Não vale com cartões Frota nem abVantagem Profissional.",
+   "fontes": [
+    "https://www.planicare.pt/partnerships/desconto-alves-bandeira",
+    "https://pontosab.pt/",
+    "https://www.alvesbandeira.pt/pt/parcerias/"
+   ],
+   "nota": "A Planicare indica 6 cênt./l acumuláveis com outras campanhas até 12 cênt./l; a Alves Bandeira diz que os cartões parceiros chegam aos 12 cênt./l com o Pontos AB. Como no Crédito Agrícola, os 12 só contam quando há campanha Pontos AB."
+  },
+  {
+   "marcas": [
+    "ALVES BANDEIRA"
+   ],
+   "tipos": [
+    "gasolina",
+    "gasoleo"
+   ],
+   "exclui": [],
+   "saldo": 0,
+   "cumulativo": false,
+   "fonte": "https://www.planicare.pt/partnerships/desconto-alves-bandeira",
+   "verificado": "2026-12-07",
+   "estado": "confirmado",
+   "id": "ab-planicare",
+   "titulo": "Alves Bandeira — Planicare",
+   "requer": [
+    "ab-planicare"
+   ],
+   "direto": 0.06,
+   "condicoes": "Todos os dias, 6 cênt./litro de desconto direto para clientes Planicare nos postos Alves Bandeira aderentes em Portugal continental. Acumula com o desconto da bomba e com as campanhas em vigor, até ao limite de 12 cênt./l.",
+   "comoUsar": "Na app My Planicare, entre na área reservada, obtenha o código de desconto e mostre-o no posto ao pagar.",
+   "limite": "Só nos postos Alves Bandeira aderentes. Sem data de fim; a Planicare pode alterá-lo sem aviso.",
+   "fontes": [
+    "https://www.planicare.pt/partnerships/desconto-alves-bandeira",
+    "https://www.planicare.pt/listagem-de-parcerias",
+    "https://www.alvesbandeira.pt/pt/parcerias/"
+   ],
+   "nota": "Condições da página da parceria na Planicare (\"6 cênt./litro, acumulável com outras campanhas até 12 cênt./litro\")."
+  },
+  {
    "id": "ab-aniversario-11-dez-2026",
    "titulo": "Alves Bandeira — aniversário dos postos (11/12)",
    "marcas": [
@@ -6554,15 +6634,15 @@
     78113
    ],
    "condicoes": "A 11/12/2026, dia de aniversário dos postos Alves Bandeira de Riachos e Vilela: até 6 cênt./litro de desconto imediato. Soma-se ao desconto que o posto já faz na bomba e a outras campanhas, mas o total não passa de 12 cênt./l face ao preço de referência do dia; o site mostra o valor máximo.",
-   "comoUsar": "Mostre o cartão Pontos AB (ou a app Alves Bandeira) ao pagar.",
+   "comoUsar": "Mostre o cartão Pontos AB (ou a app Alves Bandeira) ao pagar. Atenção: a Alves Bandeira não diz se o cartão Pontos AB é obrigatório; pergunte no posto antes de abastecer.",
    "limite": "Só nesse dia e nesses postos. Não vale com cartões Frota nem abVantagem Profissional.",
    "fonte": "https://pontosab.pt/",
    "fontes": [
     "https://pontosab.pt/"
    ],
    "verificado": "2026-12-07",
-   "estado": "a confirmar",
-   "nota": "Campanha \"Em dias especiais\" da página Pontos AB (postos que fazem anos em dezembro). A página não diz se é preciso o cartão Pontos AB; o site conta-o só a quem tem o cartão Pontos AB, como nas outras campanhas da página."
+   "estado": "confirmado",
+   "nota": "Campanha \"Em dias especiais\" da página Pontos AB (postos que fazem anos em dezembro). A página não diz se é preciso o cartão Pontos AB; por decisão do dono do site (07/12/2026), o site assume que sim e avisa para perguntar no posto."
   },
   {
    "id": "ab-aniversario-15-dez-2026",
@@ -6588,15 +6668,15 @@
     93254
    ],
    "condicoes": "A 15/12/2026, dia de aniversário dos postos Alves Bandeira de Avenida (Vila Nova de Poiares) e Maia: até 6 cênt./litro de desconto imediato. Soma-se ao desconto que o posto já faz na bomba e a outras campanhas, mas o total não passa de 12 cênt./l face ao preço de referência do dia; o site mostra o valor máximo.",
-   "comoUsar": "Mostre o cartão Pontos AB (ou a app Alves Bandeira) ao pagar.",
+   "comoUsar": "Mostre o cartão Pontos AB (ou a app Alves Bandeira) ao pagar. Atenção: a Alves Bandeira não diz se o cartão Pontos AB é obrigatório; pergunte no posto antes de abastecer.",
    "limite": "Só nesse dia e nesses postos. Não vale com cartões Frota nem abVantagem Profissional.",
    "fonte": "https://pontosab.pt/",
    "fontes": [
     "https://pontosab.pt/"
    ],
    "verificado": "2026-12-07",
-   "estado": "a confirmar",
-   "nota": "Campanha \"Em dias especiais\" da página Pontos AB (postos que fazem anos em dezembro). A página não diz se é preciso o cartão Pontos AB; o site conta-o só a quem tem o cartão Pontos AB, como nas outras campanhas da página. \"Avenida\" é o posto ALVES BANDEIRA Avenida (Vila Nova de Poiares, DGEG 68663) e \"Maia\" o posto ALVES BANDEIRA Maia (DGEG 93254)."
+   "estado": "confirmado",
+   "nota": "Campanha \"Em dias especiais\" da página Pontos AB (postos que fazem anos em dezembro). A página não diz se é preciso o cartão Pontos AB; por decisão do dono do site (07/12/2026), o site assume que sim e avisa para perguntar no posto. \"Avenida\" é o posto ALVES BANDEIRA Avenida (Vila Nova de Poiares, DGEG 68663) e \"Maia\" o posto ALVES BANDEIRA Maia (DGEG 93254)."
   },
   {
    "id": "ab-aniversario-18-dez-2026",
@@ -6623,15 +6703,15 @@
     67888
    ],
    "condicoes": "A 18/12/2026, dia de aniversário dos postos Alves Bandeira de Assequins, Casal Novo e Zibreira: até 6 cênt./litro de desconto imediato. Soma-se ao desconto que o posto já faz na bomba e a outras campanhas, mas o total não passa de 12 cênt./l face ao preço de referência do dia; o site mostra o valor máximo.",
-   "comoUsar": "Mostre o cartão Pontos AB (ou a app Alves Bandeira) ao pagar.",
+   "comoUsar": "Mostre o cartão Pontos AB (ou a app Alves Bandeira) ao pagar. Atenção: a Alves Bandeira não diz se o cartão Pontos AB é obrigatório; pergunte no posto antes de abastecer.",
    "limite": "Só nesse dia e nesses postos. Não vale com cartões Frota nem abVantagem Profissional.",
    "fonte": "https://pontosab.pt/",
    "fontes": [
     "https://pontosab.pt/"
    ],
    "verificado": "2026-12-07",
-   "estado": "a confirmar",
-   "nota": "Campanha \"Em dias especiais\" da página Pontos AB (postos que fazem anos em dezembro). A página não diz se é preciso o cartão Pontos AB; o site conta-o só a quem tem o cartão Pontos AB, como nas outras campanhas da página."
+   "estado": "confirmado",
+   "nota": "Campanha \"Em dias especiais\" da página Pontos AB (postos que fazem anos em dezembro). A página não diz se é preciso o cartão Pontos AB; por decisão do dono do site (07/12/2026), o site assume que sim e avisa para perguntar no posto."
   },
   {
    "id": "ab-aniversario-22-dez-2026",
@@ -6657,15 +6737,15 @@
     73827
    ],
    "condicoes": "A 22/12/2026, dia de aniversário dos postos Alves Bandeira de Almeirim e Recarei: até 6 cênt./litro de desconto imediato. Soma-se ao desconto que o posto já faz na bomba e a outras campanhas, mas o total não passa de 12 cênt./l face ao preço de referência do dia; o site mostra o valor máximo.",
-   "comoUsar": "Mostre o cartão Pontos AB (ou a app Alves Bandeira) ao pagar.",
+   "comoUsar": "Mostre o cartão Pontos AB (ou a app Alves Bandeira) ao pagar. Atenção: a Alves Bandeira não diz se o cartão Pontos AB é obrigatório; pergunte no posto antes de abastecer.",
    "limite": "Só nesse dia e nesses postos. Não vale com cartões Frota nem abVantagem Profissional.",
    "fonte": "https://pontosab.pt/",
    "fontes": [
     "https://pontosab.pt/"
    ],
    "verificado": "2026-12-07",
-   "estado": "a confirmar",
-   "nota": "Campanha \"Em dias especiais\" da página Pontos AB (postos que fazem anos em dezembro). A página não diz se é preciso o cartão Pontos AB; o site conta-o só a quem tem o cartão Pontos AB, como nas outras campanhas da página. \"Almeirim\" é o posto ALVES BANDEIRA Almeirim (DGEG 93122)."
+   "estado": "confirmado",
+   "nota": "Campanha \"Em dias especiais\" da página Pontos AB (postos que fazem anos em dezembro). A página não diz se é preciso o cartão Pontos AB; por decisão do dono do site (07/12/2026), o site assume que sim e avisa para perguntar no posto. \"Almeirim\" é o posto ALVES BANDEIRA Almeirim (DGEG 93122)."
   },
   {
    "id": "ab-aniversario-29-dez-2026",
@@ -6689,16 +6769,16 @@
    "postos": [
     68103
    ],
-   "condicoes": "A 29/12/2026, dia de aniversário dos postos Alves Bandeira de Bombarral, Coja e Murteira: até 6 cênt./litro de desconto imediato. Soma-se ao desconto que o posto já faz na bomba e a outras campanhas, mas o total não passa de 12 cênt./l face ao preço de referência do dia; o site mostra o valor máximo.",
-   "comoUsar": "Mostre o cartão Pontos AB (ou a app Alves Bandeira) ao pagar.",
+   "condicoes": "A 29/12/2026, dia de aniversário do posto Alves Bandeira de Coja: até 6 cênt./litro de desconto imediato. Soma-se ao desconto que o posto já faz na bomba e a outras campanhas, mas o total não passa de 12 cênt./l face ao preço de referência do dia; o site mostra o valor máximo.",
+   "comoUsar": "Mostre o cartão Pontos AB (ou a app Alves Bandeira) ao pagar. Atenção: a Alves Bandeira não diz se o cartão Pontos AB é obrigatório; pergunte no posto antes de abastecer.",
    "limite": "Só nesse dia e nesses postos. Não vale com cartões Frota nem abVantagem Profissional.",
    "fonte": "https://pontosab.pt/",
    "fontes": [
     "https://pontosab.pt/"
    ],
    "verificado": "2026-12-07",
-   "estado": "a confirmar",
-   "nota": "Campanha \"Em dias especiais\" da página Pontos AB (postos que fazem anos em dezembro). A página não diz se é preciso o cartão Pontos AB; o site conta-o só a quem tem o cartão Pontos AB, como nas outras campanhas da página. Os postos de Bombarral e Murteira não foram encontrados na lista da DGEG com esse nome; só o de Coja (68103) está associado."
+   "estado": "confirmado",
+   "nota": "Campanha \"Em dias especiais\" da página Pontos AB (postos que fazem anos em dezembro). A página não diz se é preciso o cartão Pontos AB; por decisão do dono do site (07/12/2026), o site assume que sim e avisa para perguntar no posto. A página também indica os postos de Bombarral e Murteira, mas ficam de fora até aparecerem na lista de postos da DGEG."
   },
   {
    "id": "moeve-gow-simples",
