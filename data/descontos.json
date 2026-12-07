@@ -744,7 +744,7 @@
     "banco",
     "cartao"
    ],
-   "fonte": "https://www.alvesbandeira.pt/pt/particulares/"
+   "fonte": "https://www.creditoagricola.pt/ajuda/para-a-minha-empresa/parcerias-e-protocolos/alves-bandeira"
   },
   {
    "id": "moeve-gow",
@@ -6467,7 +6467,7 @@
   },
   {
    "id": "ab-credito-agricola",
-   "titulo": "Alves Bandeira — cartão Crédito Agrícola + Pontos AB",
+   "titulo": "Alves Bandeira — cartão Crédito Agrícola + Pontos AB ao fim de semana",
    "marcas": [
     "ALVES BANDEIRA"
    ],
@@ -6483,23 +6483,27 @@
    "direto": 0.12,
    "saldo": 0,
    "cumulativo": false,
-   "condicoes": "Todos os dias, até 12 cênt./litro de desconto imediato ao pagar com um cartão de débito ou crédito do Crédito Agrícola, sendo também membro do Pontos AB, nos postos Alves Bandeira aderentes. Soma-se ao desconto que o posto já faz na bomba e a outras campanhas, mas o total não passa de 12 cênt./l face ao preço de referência do dia; o site mostra o valor máximo. Por cada litro, 1 cênt. reverte para o combate à pobreza energética.",
-   "comoUsar": "Pague com o cartão de débito ou crédito do Crédito Agrícola e mostre o cartão Pontos AB (ou a app Alves Bandeira).",
+   "condicoes": "Aos sábados e domingos, 12 cênt./litro de desconto imediato: 6 cênt. do cartão Crédito Agrícola mais os 6 cênt. da campanha Pontos AB de fim de semana. Nos outros dias, o cartão dá 6 cênt./l, e à quarta-feira (40 € ou mais) a campanha Pontos AB já chega sozinha aos 12 cênt./l. O total não passa de 12 cênt./l face ao preço de referência do dia. Por cada litro, 1 cênt. reverte para o combate à pobreza energética.",
+   "comoUsar": "Pague com um cartão de débito ou crédito do Crédito Agrícola (o desconto é automático, pelo número do cartão) e mostre o cartão Pontos AB ou a app Alves Bandeira.",
    "limite": "Não vale com cartões Frota nem abVantagem. Só nos postos Alves Bandeira aderentes ao Pontos AB.",
-   "fonte": "https://pontosab.pt/",
+   "fonte": "https://www.creditoagricola.pt/ajuda/para-a-minha-empresa/parcerias-e-protocolos/alves-bandeira",
    "fontes": [
+    "https://www.creditoagricola.pt/ajuda/para-a-minha-empresa/parcerias-e-protocolos/alves-bandeira",
     "https://pontosab.pt/",
-    "https://www.alvesbandeira.pt/pt/particulares/",
-    "https://www.alvesbandeira.pt/pt/parcerias/",
-    "https://pontosab.pt/cartoes/"
+    "https://www.alvesbandeira.pt/pt/parcerias/"
    ],
    "verificado": "2026-12-07",
    "estado": "confirmado",
-   "nota": "O Crédito Agrícola é um dos parceiros da Alves Bandeira (página Particulares). A página de parcerias diz que o cartão de um parceiro dá 6 cênt./l de desconto imediato e que, com o Pontos AB, chega aos 12 cênt./l. A página Pontos AB diz \"até 12 cênt./litro\" para os cartões Crédito Agrícola. Valores de 6 e 12 cênt./l aceites pelo dono do site (07/12/2026)."
+   "nota": "O Crédito Agrícola explica que o desconto de até 12 cênt./l são 6 cênt. imediatos mais 6 cênt. acumuláveis nas campanhas em vigor da Alves Bandeira. Por isso só chega aos 12 cênt./l quando há campanha Pontos AB (fim de semana; à quarta-feira a campanha já dá 12 sozinha).",
+   "diasSemana": [
+    0,
+    6
+   ],
+   "quando": "ao fim de semana"
   },
   {
    "id": "ab-credito-agricola-sem-pontos",
-   "titulo": "Alves Bandeira — cartão Crédito Agrícola (sem Pontos AB)",
+   "titulo": "Alves Bandeira — cartão Crédito Agrícola",
    "marcas": [
     "ALVES BANDEIRA"
    ],
@@ -6514,19 +6518,17 @@
    "direto": 0.06,
    "saldo": 0,
    "cumulativo": false,
-   "condicoes": "Todos os dias, 6 cênt./litro de desconto imediato ao pagar com um cartão de débito ou crédito do Crédito Agrícola nos postos Alves Bandeira aderentes, mesmo sem o cartão Pontos AB. Soma-se ao desconto que o posto já faz na bomba e a outras campanhas, até ao limite de 12 cênt./l face ao preço de referência do dia.",
-   "comoUsar": "Pague com o cartão de débito ou crédito do Crédito Agrícola.",
+   "condicoes": "Todos os dias, 6 cênt./litro de desconto imediato ao pagar com um cartão de débito ou crédito do Crédito Agrícola nos postos Alves Bandeira aderentes, sem precisar do Pontos AB. Soma-se ao desconto que o posto já faz na bomba e às campanhas em vigor, até ao limite de 12 cênt./l face ao preço de referência do dia.",
+   "comoUsar": "Pague com um cartão de débito ou crédito do Crédito Agrícola: o desconto é automático, pelo número do cartão.",
    "limite": "Não vale com cartões Frota nem abVantagem. Só nos postos Alves Bandeira aderentes ao Pontos AB.",
-   "fonte": "https://pontosab.pt/",
+   "fonte": "https://www.creditoagricola.pt/ajuda/para-a-minha-empresa/parcerias-e-protocolos/alves-bandeira",
    "fontes": [
-    "https://pontosab.pt/",
-    "https://www.alvesbandeira.pt/pt/particulares/",
-    "https://www.alvesbandeira.pt/pt/parcerias/",
-    "https://pontosab.pt/cartoes/"
+    "https://www.creditoagricola.pt/ajuda/para-a-minha-empresa/parcerias-e-protocolos/alves-bandeira",
+    "https://www.alvesbandeira.pt/pt/parcerias/"
    ],
    "verificado": "2026-12-07",
    "estado": "confirmado",
-   "nota": "Valor da regra geral dos cartões parceiros na página de parcerias da Alves Bandeira (6 cênt./l sem Pontos AB; 12 cênt./l com Pontos AB). A página do Crédito Agrícola no Pontos AB só indica o máximo de 12 cênt./l. Valores de 6 e 12 cênt./l aceites pelo dono do site (07/12/2026)."
+   "nota": "Confirmado na página do Crédito Agrícola: 6 cênt./l de desconto imediato, automático, com qualquer cartão de pagamento CA."
   },
   {
    "id": "ab-aniversario-11-dez-2026",
