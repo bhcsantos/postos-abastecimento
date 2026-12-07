@@ -744,7 +744,7 @@
     "banco",
     "cartao"
    ],
-   "fonte": "https://pontosab.pt/"
+   "fonte": "https://www.alvesbandeira.pt/pt/particulares/"
   },
   {
    "id": "moeve-gow",
@@ -6467,7 +6467,7 @@
   },
   {
    "id": "ab-credito-agricola",
-   "titulo": "Alves Bandeira — cartão Crédito Agrícola",
+   "titulo": "Alves Bandeira — cartão Crédito Agrícola + Pontos AB",
    "marcas": [
     "ALVES BANDEIRA"
    ],
@@ -6483,17 +6483,50 @@
    "direto": 0.12,
    "saldo": 0,
    "cumulativo": false,
-   "condicoes": "Todos os dias, até 12 cênt./litro de desconto imediato ao pagar com um cartão de débito ou crédito do Crédito Agrícola nos postos Alves Bandeira aderentes ao Pontos AB. Soma-se ao desconto que o posto já faz na bomba e a outras campanhas, mas o total não passa de 12 cênt./l face ao preço de referência do dia; o site mostra o valor máximo.",
+   "condicoes": "Todos os dias, até 12 cênt./litro de desconto imediato ao pagar com um cartão de débito ou crédito do Crédito Agrícola, sendo também membro do Pontos AB, nos postos Alves Bandeira aderentes. Soma-se ao desconto que o posto já faz na bomba e a outras campanhas, mas o total não passa de 12 cênt./l face ao preço de referência do dia; o site mostra o valor máximo. Por cada litro, 1 cênt. reverte para o combate à pobreza energética.",
    "comoUsar": "Pague com o cartão de débito ou crédito do Crédito Agrícola e mostre o cartão Pontos AB (ou a app Alves Bandeira).",
    "limite": "Não vale com cartões Frota nem abVantagem. Só nos postos Alves Bandeira aderentes ao Pontos AB.",
    "fonte": "https://pontosab.pt/",
    "fontes": [
     "https://pontosab.pt/",
+    "https://www.alvesbandeira.pt/pt/particulares/",
+    "https://www.alvesbandeira.pt/pt/parcerias/",
     "https://pontosab.pt/cartoes/"
    ],
    "verificado": "2026-12-07",
    "estado": "a confirmar",
-   "nota": "A página diz \"até 12 cênt./litro\" para clientes do Crédito Agrícola que paguem com o cartão do banco, \"nos postos aderentes ao programa Pontos AB\", mas não diz se é preciso ser membro do Pontos AB. Na página dos cartões parceiros, os cartões de parceiros dão 6 cênt./l e só chegam aos 12 com o Pontos AB. Por prudência, o site só conta este desconto a quem marcar também o cartão Pontos AB."
+   "nota": "O Crédito Agrícola é um dos parceiros da Alves Bandeira (página Particulares). A página de parcerias diz que o cartão de um parceiro dá 6 cênt./l de desconto imediato e que, com o Pontos AB, chega aos 12 cênt./l. A página Pontos AB diz \"até 12 cênt./litro\" para os cartões Crédito Agrícola. Falta a Alves Bandeira confirmar que os 6 cênt./l sem Pontos AB também valem para o Crédito Agrícola (ver a regra seguinte)."
+  },
+  {
+   "id": "ab-credito-agricola-sem-pontos",
+   "titulo": "Alves Bandeira — cartão Crédito Agrícola (sem Pontos AB)",
+   "marcas": [
+    "ALVES BANDEIRA"
+   ],
+   "tipos": [
+    "gasolina",
+    "gasoleo"
+   ],
+   "requer": [
+    "ab-credito-agricola"
+   ],
+   "exclui": [],
+   "direto": 0.06,
+   "saldo": 0,
+   "cumulativo": false,
+   "condicoes": "Todos os dias, 6 cênt./litro de desconto imediato ao pagar com um cartão de débito ou crédito do Crédito Agrícola nos postos Alves Bandeira aderentes, mesmo sem o cartão Pontos AB. Soma-se ao desconto que o posto já faz na bomba e a outras campanhas, até ao limite de 12 cênt./l face ao preço de referência do dia.",
+   "comoUsar": "Pague com o cartão de débito ou crédito do Crédito Agrícola.",
+   "limite": "Não vale com cartões Frota nem abVantagem. Só nos postos Alves Bandeira aderentes ao Pontos AB.",
+   "fonte": "https://pontosab.pt/",
+   "fontes": [
+    "https://pontosab.pt/",
+    "https://www.alvesbandeira.pt/pt/particulares/",
+    "https://www.alvesbandeira.pt/pt/parcerias/",
+    "https://pontosab.pt/cartoes/"
+   ],
+   "verificado": "2026-12-07",
+   "estado": "a confirmar",
+   "nota": "Valor da regra geral dos cartões parceiros na página de parcerias da Alves Bandeira (6 cênt./l sem Pontos AB; 12 cênt./l com Pontos AB). A página do Crédito Agrícola no Pontos AB só indica o máximo de 12 cênt./l."
   },
   {
    "id": "ab-aniversario-11-dez-2026",
