@@ -468,6 +468,7 @@ async function relatorioPDF(p,{custos=true,lista=true}={}){
   if(!an||an.comKm.length<2)par("Sem km suficientes nos abastecimentos para verificar.");
   else if(!an.av.length)par("Os km registados sobem sempre com as datas e não há nada estranho no histórico.",[22,120,60]);
   else{par("A verificar:",[180,90,0]);for(const a of an.av)par("• "+a)}
+  if(p.matricula){y+=2;if(y>275){doc.addPage();y=18}doc.setTextColor(90);doc.text("Recolhas (recalls) por fazer: ver o comprovativo da plataforma RECALL (ACAP/IMT) em",M,y);y+=5;doc.setTextColor(67,56,202);const u=Lembretes.recallURL(p);doc.textWithLink(u,M,y,{url:u});doc.setTextColor(20);y+=5}
   y+=2;
   /* manutenções */
   tit("Manutenções");
@@ -658,7 +659,7 @@ function renderLembretes(){
   const t=lembTipos();$("lembTipos").querySelectorAll("[data-lt]").forEach(c=>c.checked=t[c.dataset.lt]!==false);
   const l=lembDe(d.perfis||[]);
   const nomes=(d.perfis||[]).length>1;
-  $("lembList").innerHTML=l.length?l.map(x=>`<div class="li lb ${x.nivel}"><span class="t"><strong>${esc(x.titulo)}${nomes&&x.nome?` · ${esc(x.nome)}`:""}</strong>${x.quando?` <span class="muted">${x.quando.split("-").reverse().join("/")}</span>`:""}<br><span class="muted">${esc(x.texto)}</span></span></div>`).join("")
+  $("lembList").innerHTML=l.length?l.map(x=>`<div class="li lb ${x.nivel}"><span class="t"><strong>${esc(x.titulo)}${nomes&&x.nome?` · ${esc(x.nome)}`:""}</strong>${x.quando?` <span class="muted">${x.quando.split("-").reverse().join("/")}</span>`:""}<br><span class="muted">${esc(x.texto)}</span>${x.link?` <a href="${esc(x.link.url)}" target="_blank" rel="noopener">${esc(x.link.txt)}</a>`:""}</span></div>`).join("")
     :`<p class="muted">Sem lembretes. Edite um perfil e preencha "Manutenção e documentos".</p>`;
   $("lembIcs").disabled=!l.some(x=>x.quando);
 }
@@ -726,7 +727,7 @@ function compactCard(p,active,extra){
       <div class="muted">${tipoTxt(p)}${p.carro?` · ${esc(p.carro.rotulo.replace(p.nome,"").replace(/^ /,""))}`:""}</div>
       <div class="muted">${esc(summary(p))}</div>${proxDatas(p)}</div>
     ${!p.partilhado&&p.matricula&&(A.matriculasOcupadas||[]).includes(p.matricula)?`<div class="msg err" style="grid-column:1/-1;margin:0">⚠️ A matrícula ${esc(p.matricula)} está registada noutra conta (por exemplo, o carro foi reclamado por um novo dono). Se o carro já não é seu, apague-o ou transfira-o.</div>`:""}
-    <div class="pcact">${p.partilhado?`<span class="pill" title="Carro do Master da família; só ele muda os dados do carro">👪 de ${esc(p.donoNome||"família")}</span>`:""}${extra?A.plano("premium"):""}${active?`<span class="pill on">Perfil ativo</span>`:`<button type="button" class="btn ghost sm" data-act="use">Usar</button>`}${p.partilhado?"":`<button type="button" class="btn ghost sm" data-act="edit">Editar</button>`}</div>
+    <div class="pcact">${p.partilhado?`<span class="pill" title="Carro do Master da família; só ele muda os dados do carro">👪 de ${esc(p.donoNome||"família")}</span>`:""}${extra?A.plano("premium"):""}${p.matricula&&window.Lembretes?`<a class="btn ghost sm" href="${esc(Lembretes.recallURL(p))}" target="_blank" rel="noopener" title="Comprovativo da plataforma RECALL (ACAP/IMT): se este carro tem alguma recolha por fazer. Desde março de 2026, um recall pendente reprova na inspeção.">🔎 Recalls</a>`:""}${active?`<span class="pill on">Perfil ativo</span>`:`<button type="button" class="btn ghost sm" data-act="use">Usar</button>`}${p.partilhado?"":`<button type="button" class="btn ghost sm" data-act="edit">Editar</button>`}</div>
   </div>`;
 }
 function editCard(p,active,isNew){

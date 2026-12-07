@@ -56,6 +56,8 @@ function revisao(p,hoje){
 /* ---------- Inspeção (ligeiros de passageiros: aos 4 anos, depois de 2 em 2 até aos 8, depois todos os anos) ---------- */
 function prazosInspecao(dataMatricula,ate){const r=[];for(const a of [4,6,8])r.push(somaMeses(dataMatricula,12*a));
   for(let a=9;;a++){const s=somaMeses(dataMatricula,12*a);r.push(s);if(s>ate)break}return r}
+/* plataforma RECALL (ACAP com o IMT): com a matrícula, abre logo o comprovativo em PDF desse carro */
+const recallURL=p=>p&&p.matricula?`https://recall.motordata.pt/comprovativo_recall?m=${encodeURIComponent(p.matricula)}&q=`:"https://recall.motordata.pt/";
 function inspecao(p,hoje){
   const m=p.manut||{};if(!m.dataMatricula)return null;const nome=p.nome||"o carro";
   if(p.veiculo==="mota")return{tipo:"inspecao",nome,nivel:"info",titulo:"Inspeção",texto:"As motas não têm inspeção periódica obrigatória no continente."};
@@ -65,9 +67,10 @@ function inspecao(p,hoje){
   const etapa=d<=7?"7":d<=30?"30":hoje>=abre?"90":null;
   const nivel=d<=7?"urgente":d<=30?"breve":hoje>=abre?"janela":"info";
   /* desde 1/3/2026 um carro com uma recolha (recall) por fazer reprova na inspeção: plataforma RECALL da ACAP com o IMT */
-  const texto=`Até ${dm(prazo)}`+(hoje>=abre?` (faltam ${d} ${d===1?"dia":"dias"}; já pode fazer a inspeção). Antes, confirme se o carro tem alguma recolha (recall) por fazer, que é gratuita no concessionário: com uma pendente, o carro reprova (recall.motordata.pt).`:`. Pode fazê-la a partir de ${dm(abre)}.`);
-  return{tipo:"inspecao",nome,nivel,quando:prazo,titulo:"Inspeção",texto,
-    chave:etapa?`insp|${p.id}|${prazo}|${etapa}`:null,aviso:etapa?`Inspeção do ${nome}: ${texto}`:null};
+  const texto=`Até ${dm(prazo)}`+(hoje>=abre?` (faltam ${d} ${d===1?"dia":"dias"}; já pode fazer a inspeção). Antes, confirme se o carro tem alguma recolha (recall) por fazer, que é gratuita no concessionário: com uma pendente, o carro reprova.`:`. Pode fazê-la a partir de ${dm(abre)}.`);
+  const rec=recallURL(p),link=hoje>=abre?{url:rec,txt:"🔎 Verificar recalls"}:null;
+  return{tipo:"inspecao",nome,nivel,quando:prazo,titulo:"Inspeção",texto,link,
+    chave:etapa?`insp|${p.id}|${prazo}|${etapa}`:null,aviso:etapa?`Inspeção do ${nome}: ${texto}${link?` Verificar recalls: ${rec}`:""}`:null};
 }
 
 /* ---------- Seguro (renova todos os anos na mesma data) ---------- */
@@ -177,6 +180,6 @@ function ics(lista){
   return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Postos de Abastecimento//Lembretes//PT","CALSCALE:GREGORIAN",...ev,"END:VCALENDAR"].join("\r\n");
 }
 
-const api={IUC_TABELAS,iucEstimado,calcular,atencao,ics,prazosInspecao,mesesIUC,somaMeses};
+const api={recallURL,IUC_TABELAS,iucEstimado,calcular,atencao,ics,prazosInspecao,mesesIUC,somaMeses};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else raiz.Lembretes=api;
 })(typeof window!=="undefined"?window:globalThis);
