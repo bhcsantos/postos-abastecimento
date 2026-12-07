@@ -1,6 +1,6 @@
 {
- "verificado": "2026-12-06",
- "paginasVerificadas": false,
+ "verificado": "2026-12-07",
+ "paginasVerificadas": true,
  "terminaEmBreve": [],
  "terminouRecentemente": [
   {
@@ -26,34 +26,163 @@
    "titulo": "MB WAY UP! — cashback na bp",
    "fim": "2026-11-30",
    "fonte": "https://www.mbway.pt/mb-way-up/cashback-e-desafios/"
-  },
-  {
-   "id": "petroprix-black-2026",
-   "titulo": "Petroprix — Black Weekend",
-   "fim": "2026-11-29",
-   "fonte": "https://petroprix.pt/black-weekend-2026/"
   }
  ],
- "paginasQueMudaram": [],
- "paginasSemAcesso": [],
+ "paginasQueMudaram": [
+  {
+   "url": "https://cartaomundo.ageas.pt/offer-details.action?o=177519",
+   "campanhas": [
+    "Ageas (sem My Repsol)",
+    "Ageas + Plano Motor",
+    "Ageas + Plano Motor e Luz",
+    "Ageas + Plano Motor, Luz e Calor"
+   ]
+  },
+  {
+   "url": "https://pontosab.pt/",
+   "campanhas": [
+    "Pontos AB ao fim de semana",
+    "Pontos AB à quarta-feira"
+   ]
+  },
+  {
+   "url": "https://www.mbway.pt/mb-way-up/cashback-e-desafios/",
+   "campanhas": [
+    "MB WAY UP! — cashback na bp",
+    "MB WAY — programa MB WAY UP! (pagar com MB WAY)"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/",
+   "campanhas": [
+    "Seguro Directo (sem My Repsol)",
+    "Seguro Directo + Plano Motor",
+    "Seguro Directo + Plano Motor e Luz",
+    "Seguro Directo + Plano Motor, Luz e Calor",
+    "Seguro Directo — cliente"
+   ]
+  },
+  {
+   "url": "https://www.santander.pt/descontos/repsol/combustiveis",
+   "campanhas": [
+    "Santander (sem My Repsol)",
+    "Santander + Plano Motor",
+    "Santander + Plano Motor e Luz",
+    "Santander + Plano Motor, Luz e Calor"
+   ]
+  },
+  {
+   "url": "https://www.slbenfica.pt/pt-pt/socios/mais-vantagens/parceiros/repsol",
+   "campanhas": [
+    "Benfica (sem My Repsol)",
+    "Benfica + Plano Motor",
+    "Benfica + Plano Motor e Luz",
+    "Benfica + Plano Motor, Luz e Calor"
+   ]
+  },
+  {
+   "url": "https://www.vodafone.pt/energia-vodafone-repsol.html",
+   "campanhas": [
+    "Vodafone (sem My Repsol)",
+    "Vodafone + Plano Motor",
+    "Vodafone + Plano Motor e Luz",
+    "Vodafone + Plano Motor, Luz e Calor",
+    "Vodafone — cliente"
+   ]
+  }
+ ],
+ "paginasSemAcesso": [
+  {
+   "url": "https://cartaocontinente.pt/ParceiroDetalhe.aspx?InsigniaId=2",
+   "erro": "HTTP Error 400: Bad Request",
+   "campanhas": [
+    "Cartão Continente + eletricidade Galp — cupão de combustível (compras de 30 € ou mais)",
+    "Cartão Continente — cupão de combustível (compras de 30 € ou mais)",
+    "Cupão Cartão Continente",
+    "Cupão Cartão Continente (cliente de eletricidade Galp)"
+   ]
+  },
+  {
+   "url": "https://www.acp.pt/assistencia/descontos-e-poupanca/descontos-em-destaque/descontos-na-bp",
+   "erro": "HTTP Error 403: Forbidden",
+   "campanhas": [
+    "Cartão ACP na bp (dia 15, bp Ultimate)",
+    "Cartão ACP na bp (dias úteis)",
+    "Cartão ACP na bp (dias úteis, bp Ultimate)",
+    "Cartão ACP na bp (fim de semana)",
+    "Cartão ACP na bp — Super Natal (dia 15)"
+   ]
+  },
+  {
+   "url": "https://www.alvesbandeira.pt/pt/perguntas-frequentes/",
+   "erro": "HTTP Error 403: Forbidden",
+   "campanhas": [
+    "Pontos AB ao fim de semana",
+    "Pontos AB à quarta-feira"
+   ]
+  },
+  {
+   "url": "https://www.alvesbandeira.pt/pt/pontos-ab/",
+   "erro": "HTTP Error 403: Forbidden",
+   "campanhas": [
+    "Alves Bandeira — cartão Pontos AB",
+    "Pontos AB ao fim de semana",
+    "Pontos AB à quarta-feira"
+   ]
+  },
+  {
+   "url": "https://www.deco.proteste.pt/moeve/",
+   "erro": "HTTP Error 403: Forbidden",
+   "campanhas": [
+    "DECO PROteste + Moeve Gow",
+    "DECO PROteste + Moeve Gow (Max/Óptima)",
+    "Moeve — cartão DECO PROteste associado ao Clube Moeve Gow"
+   ]
+  },
+  {
+   "url": "https://www.deco.proteste.pt/moeve/termos-e-condicoes",
+   "erro": "HTTP Error 403: Forbidden",
+   "campanhas": [
+    "DECO PROteste + Moeve Gow",
+    "DECO PROteste + Moeve Gow (Max/Óptima)"
+   ]
+  },
+  {
+   "url": "https://www.fcporto.pt/pt/noticias/20220208-pt-beneficios-para-socios-do-fc-porto-junto-dos-parceiros",
+   "erro": "HTTP Error 403: Forbidden",
+   "campanhas": [
+    "FC Porto (sem My Repsol)",
+    "FC Porto + Plano Motor",
+    "FC Porto + Plano Motor e Luz",
+    "FC Porto + Plano Motor, Luz e Calor"
+   ]
+  }
+ ],
  "hashes": {
-  "https://cartaomundo.ageas.pt/offer-details.action?o=177519": "5811b3cceedd6497ae1392a08fdef23bcca0c43469c8f851a6a96f8c7e6048ef",
+  "https://cartaomundo.ageas.pt/offer-details.action?o=177519": "5c8b452e8edd64614b28d21f97623adc75aaed255d8bcfa9d68fcf7bd371e3c9",
   "https://cdn.sanity.io/files/vhzx0u3q/production/c2ee425add3e67c2d48b8b7050c4bf3dd5cedd9f.pdf": "d01c178f8bb4206f4eba7c27b78f33fb07344fedc975fd23a4b61876a2177ddd",
+  "https://feed.continente.pt/parceria-galp-continente/campanha": "998319592fe7f92166ee535cf487b3545b6c874e03422fdf6fcef8fedd2841b1",
   "https://petroprix.pt/black-weekend-2026/": "c80a24e245fcaad9a4635d735fc39ea80e5c90ba2bd59826006d67f7260d1ffa",
   "https://petroprix.pt/termos-e-condicoes-black-weekend-2026/": "77d93ab2155242a3d2636081ab513fb2ee57da4d2d40682384d6c62038f2d424",
-  "https://pontosab.pt/": "cd0c778689d39af352696c746b0512517158912a5b45398d5648f6621d2dd7c5",
+  "https://pontosab.pt/": "0e89977eed45537830d512bbac648bca06ff49c868b88831171712bbbe441a89",
   "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/condicoes-gerais-campanha-saldo-gow.pdf": "deb6159b020e0ca10aa173731eb286bd39a8d73b47df6592aa9c094d61315186",
   "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/condicoes-gerais-da-promocao-opc-ceme-moeve-260831.pdf": "9f99975172f7553e6de519b8cbf44ee0f04e3e9deafe7b6afd7808a65a077f5d",
   "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/poupe-a-dobrar-bases-legais.pdf": "036e91c7f81ae19aa9de425f41c9033242f40a726d8d2c55530a2962d8b1bfa9",
   "https://www.alvesbandeira.pt/pt/pontos-ab/": "44d99ceaff3683436aa034653d931a3340db83c6e9c4e4f8e16e2be513d83921",
+  "https://www.auchan.pt/pt/campanhas-e-passatempos/": "2b7ceb368c8e5eafeb254fdeeb629b32acaf87653e51472f8eea87fab51889b1",
   "https://www.auchan.pt/pt/termos-condicoes/termos-e-condicoes.html": "7673503f789d434863296bc499691b89888b7ad2857dabdeb7a745aec6a6a1d1",
+  "https://www.bp.com/content/dam/bp/country-sites/pt_pt/portugal/home/products-and-services/campanhas/litro-a-litro/Termos%20e%20Condi%C3%A7%C3%B5es_campanha%20Litro%20a%20Litro%20Q4%202026.pdf": "351394fca24645ea275e39c63fb1b96f9b27916bca517e572f3f86836ca7173c",
+  "https://www.bp.com/pt_pt/portugal/home/campanhas/campanha-litro-a-litro.html": "c6f4ee9034c3ab9b048b0e94bfe8ad3c185d63a0472b501b1ff1b70cb4f0f78d",
+  "https://www.bp.com/pt_pt/portugal/home/campanhas/feitas-as-contas--a-bp-compensa.html": "47eef885b492f24ced5b1761ace04b8fc39eac2dcfebe58e65e26d1014ccf5fa",
+  "https://www.bp.com/pt_pt/portugal/home/produtos-e-servicos/solucoes-particulares/parcerias-e-descontos.html": "4f57f0ff3c3d782848956f8116ceab7f988f53e94c776eb3b2feeb54d67bceab",
   "https://www.epcol.pt/folder/galerianoticia/ficheiro/850_190924_PR%20Parceria%20Sporting_owls7sl2tz.pdf": "a09dd56e1685e49c41fc88e2598196f303fc11878cfbf70ec59cff5c9254f58d",
   "https://www.galp.com/pt/energias/pt/combina": "225fb765652f5f858b7606d7436ce98157a3d9cfc98c37758f0f0aa7e78842e2",
   "https://www.galp.com/pt/energias/system/files/2026-05/combina-termos-e-condicoes.pdf": "0d38c20ce6a21274b940b08c5deeea5b7de4c3661f2e1546f085358640a354f1",
+  "https://www.galp.com/pt/pt/particulares/estrada/app-mundogalp": "19116f058692301f18a296ada6952f080cabfa4edaa10166212f29ed26e67d98",
   "https://www.galp.com/pt/pt/particulares/estrada/galp-continente": "0876fc2f0e5ea57057fbc489e09bea72e16f46d93d389496f2d6029de2f41ff1",
   "https://www.interpass.pt/combustiveis": "a178c747c3a09786297f5c74f66ebb99310754ba81bf1950a972877f4aa59af7",
   "https://www.mbway.pt/mais-do-que-descontos-na-bp-o-mb-way-da-te-dinheiro-de-volta/": "81c30f35215f3f069fae2a19db837828b8f1acb3f1792f659adbe9dc0f5b7251",
-  "https://www.mbway.pt/mb-way-up/cashback-e-desafios/": "9550ac7bd9f5623aca23a0e6ddd5cfd96ddb3fcf88d89589c569222e13bd0498",
+  "https://www.mbway.pt/mb-way-up/cashback-e-desafios/": "52ecc54c7fb44a8ce43ff54f20853a0fd404ecfa1cc0cd3d8b107e9e74a9e59f",
   "https://www.pingodoce.pt/parcerias/desconto-poupa-mais-bp/": "dd2a4e91af9e013f0a3355c2518d6bf844ece3b64bc78f8b1871585db4d745b6",
   "https://www.repsol.pt/particulares/beneficios/": "4d67808ca51be0fef53038bb3ce09247241528e7d189b7c62b1eee0b17e334bc",
   "https://www.repsol.pt/particulares/beneficios/plano-motor-luz-calor/": "d465180409c8a5d5a676c4f996b18620eb5ca213c1bb58044ec94ecb9347353d",
@@ -64,7 +193,7 @@
   "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/edenred/": "8e79eb14eec5df326d6bcd7020c69d500fd705252489f35068e51a33f721f8a3",
   "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/montepio/": "88ee2340bbe6c569e03f375432f3b962febb39b2c6c8ea16450290b2c8d75e53",
   "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/santander/": "d1ce9e7df758b219da25857ae2d8ec6a9b379a2be07ad511566d75686f85cd9b",
-  "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/": "d69bafc6d849fbc51ba632f19487e11277483aa06a32c4ef7763b4a63bf7590b",
+  "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/": "5f485ac9dca94f00e311571b6b299de823331da95c1ba5da571b7236d5d19f75",
   "https://www.repsol.pt/particulares/parceiros/desporto/Betano/": "75f7207c7e1bbf74697d7b3ba886340e6e4e3ef8280e3c882f8d3819c222ee59",
   "https://www.repsol.pt/particulares/parceiros/desporto/benfica/": "003bfb4f2aacce0f21f4cc12a1cfbbe92f6cf980188f02a8823420f1658502b4",
   "https://www.repsol.pt/particulares/parceiros/desporto/braga/": "5fd272cbac1706f3feb045d85269779809ddd5d451251de12d5f31a92b69e8c0",
@@ -95,10 +224,11 @@
   "https://www.repsol.pt/profissionais/parceiros/setor-transportes/antral/": "99776a037db9b0176f6906cb42767314d584a72d5a8c855c027e81ec6bdfff8b",
   "https://www.repsol.pt/profissionais/parceiros/setor-transportes/federacao-portuguesa-taxi/": "e45b83549c61ded0a0ba79176a623150b79a260f69c94581c2e9065d1665f7ce",
   "https://www.repsol.pt/profissionais/parceiros/setor-transportes/taxisRam/": "cb685efd2ed2a06b9b6d403c0378b5db778cbde00f0123ad0834e0f0cc0826e9",
-  "https://www.santander.pt/descontos/repsol/combustiveis": "dad67e5a4ee6e026b0f8ed7b58353727920ccccff33a3310b5f3097701f2c18b",
+  "https://www.santander.pt/descontos/repsol/combustiveis": "0374508ef33ed816dff6fad2fd764b6e36487322b6bc02752f569b0db83009d0",
   "https://www.segurodirecto.pt/vantagens/parcerias/repsol/": "12e5a28f39c5a1b2b607a5658537dca53af704f1f50eb34a49b7f7438245f024",
-  "https://www.slbenfica.pt/pt-pt/socios/mais-vantagens/parceiros/repsol": "91eb2cf143d5ed78ec112e39beeefb669826bdb058706582a889a5d6be2abca1",
-  "https://www.vodafone.pt/energia-vodafone-repsol.html": "28a9379e300713f522e5a9a05ec98b04632759784773ecdad3431be48498448f"
+  "https://www.slbenfica.pt/pt-pt/socios/mais-vantagens/parceiros/repsol": "dfcbd3b1ce9283569e4cf5f4ceb37af3f9b32140a0173da010d279315a270ecb",
+  "https://www.viaverde.pt/particulares/vantagens/bp": "850f9dcfd7a56d57239f5697309061ce69ec1a753fc3bac740d3b8999d68a9d4",
+  "https://www.vodafone.pt/energia-vodafone-repsol.html": "0c58f9f8d1fa82a7f246a362690a861aa7d81624cfeceb4ee82e526caeddad85"
  },
- "ultimaVerificacaoPaginas": "2026-11-30"
+ "ultimaVerificacaoPaginas": "2026-12-07"
 }
