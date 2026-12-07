@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-12-05",
+ "atualizado": "2026-12-07",
  "grupos": [
   "Repsol",
   "Galp",
@@ -733,6 +733,20 @@
    "fonte": "https://www.alvesbandeira.pt/pt/pontos-ab/"
   },
   {
+   "id": "ab-credito-agricola",
+   "nome": "Alves Bandeira — cartão de débito ou crédito Crédito Agrícola",
+   "grupo": "Alves Bandeira",
+   "marca": "ALVES BANDEIRA",
+   "pesquisa": [
+    "alves bandeira",
+    "credito agricola",
+    "ca",
+    "banco",
+    "cartao"
+   ],
+   "fonte": "https://www.alvesbandeira.pt/pt/particulares/"
+  },
+  {
    "id": "moeve-gow",
    "nome": "Moeve — programa Moeve Gow (app ou cartão)",
    "grupo": "Moeve",
@@ -916,7 +930,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://cartaomundo.ageas.pt/offer-details.action?o=177519"
    ],
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-07",
    "estado": "confirmado",
    "nota": "Divisão confirmada na página do Cartão Mundo Ageas: 6 cênt./l de desconto imediato e o restante em saldo My Repsol.",
    "fim": "2026-12-31"
@@ -949,7 +963,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://cartaomundo.ageas.pt/offer-details.action?o=177519"
    ],
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-07",
    "estado": "confirmado",
    "nota": "Divisão confirmada na página do Cartão Mundo Ageas: 6 cênt./l de desconto imediato e o restante em saldo My Repsol.",
    "fim": "2026-12-31"
@@ -982,7 +996,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://cartaomundo.ageas.pt/offer-details.action?o=177519"
    ],
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-07",
    "estado": "confirmado",
    "nota": "Divisão confirmada na página do Cartão Mundo Ageas: 6 cênt./l de desconto imediato e o restante em saldo My Repsol.",
    "fim": "2026-12-31"
@@ -1015,7 +1029,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.segurodirecto.pt/vantagens/parcerias/repsol/"
    ],
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-07",
    "estado": "confirmado",
    "nota": "Divisão igual à dos outros parceiros Repsol (6 cênt./l na hora + o restante em saldo My Repsol), por decisão do dono do site: a página do Seguro Directo não abre a partir daqui.",
    "fim": "2026-12-31"
@@ -1048,7 +1062,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.segurodirecto.pt/vantagens/parcerias/repsol/"
    ],
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-07",
    "estado": "confirmado",
    "nota": "Divisão igual à dos outros parceiros Repsol (6 cênt./l na hora + o restante em saldo My Repsol), por decisão do dono do site: a página do Seguro Directo não abre a partir daqui.",
    "fim": "2026-12-31"
@@ -1081,7 +1095,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.segurodirecto.pt/vantagens/parcerias/repsol/"
    ],
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-07",
    "estado": "confirmado",
    "nota": "Divisão igual à dos outros parceiros Repsol (6 cênt./l na hora + o restante em saldo My Repsol), por decisão do dono do site: a página do Seguro Directo não abre a partir daqui.",
    "fim": "2026-12-31"
@@ -1114,7 +1128,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.santander.pt/descontos/repsol/combustiveis"
    ],
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-07",
    "estado": "confirmado",
    "nota": "Divisão confirmada pelo Santander: até 6 cênt./l de desconto imediato ao pagar com um cartão Santander, e o restante em saldo My Repsol.",
    "fimProvavel": "2026-12-31",
@@ -1149,7 +1163,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.santander.pt/descontos/repsol/combustiveis"
    ],
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-07",
    "estado": "confirmado",
    "nota": "Divisão confirmada pelo Santander: até 6 cênt./l de desconto imediato ao pagar com um cartão Santander, e o restante em saldo My Repsol.",
    "fimProvavel": "2026-12-31",
@@ -1184,7 +1198,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.santander.pt/descontos/repsol/combustiveis"
    ],
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-07",
    "estado": "confirmado",
    "nota": "Divisão confirmada pelo Santander: até 6 cênt./l de desconto imediato ao pagar com um cartão Santander, e o restante em saldo My Repsol.",
    "fimProvavel": "2026-12-31",
@@ -1837,7 +1851,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.slbenfica.pt/pt-pt/socios/mais-vantagens/parceiros/repsol"
    ],
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-07",
    "estado": "confirmado",
    "nota": "O Benfica indica 6 cênt./l de desconto direto para sócios (5 cênt. para adeptos) e o restante em saldo My Repsol; sócios aderentes ao Mais Vantagens têm ainda 2 cênt./l no Repsol Neotech (não incluído).",
    "fimProvavel": "2026-12-31",
@@ -1872,7 +1886,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.slbenfica.pt/pt-pt/socios/mais-vantagens/parceiros/repsol"
    ],
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-07",
    "estado": "confirmado",
    "nota": "O Benfica indica 6 cênt./l de desconto direto para sócios (5 cênt. para adeptos) e o restante em saldo My Repsol; sócios aderentes ao Mais Vantagens têm ainda 2 cênt./l no Repsol Neotech (não incluído).",
    "fimProvavel": "2026-12-31",
@@ -1907,7 +1921,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.slbenfica.pt/pt-pt/socios/mais-vantagens/parceiros/repsol"
    ],
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-07",
    "estado": "confirmado",
    "nota": "O Benfica indica 6 cênt./l de desconto direto para sócios (5 cênt. para adeptos) e o restante em saldo My Repsol; sócios aderentes ao Mais Vantagens têm ainda 2 cênt./l no Repsol Neotech (não incluído).",
    "fimProvavel": "2026-12-31",
@@ -1942,7 +1956,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.fcporto.pt/pt/noticias/20220208-pt-beneficios-para-socios-do-fc-porto-junto-dos-parceiros"
    ],
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-07",
    "estado": "confirmado",
    "nota": "O FC Porto indica 6 cênt./l de desconto para sócios; o restante é saldo My Repsol (formato igual aos outros parceiros).",
    "fimProvavel": "2026-12-31",
@@ -1977,7 +1991,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.fcporto.pt/pt/noticias/20220208-pt-beneficios-para-socios-do-fc-porto-junto-dos-parceiros"
    ],
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-07",
    "estado": "confirmado",
    "nota": "O FC Porto indica 6 cênt./l de desconto para sócios; o restante é saldo My Repsol (formato igual aos outros parceiros).",
    "fimProvavel": "2026-12-31",
@@ -2012,7 +2026,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.fcporto.pt/pt/noticias/20220208-pt-beneficios-para-socios-do-fc-porto-junto-dos-parceiros"
    ],
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-07",
    "estado": "confirmado",
    "nota": "O FC Porto indica 6 cênt./l de desconto para sócios; o restante é saldo My Repsol (formato igual aos outros parceiros).",
    "fimProvavel": "2026-12-31",
@@ -5139,7 +5153,7 @@
    "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/vodafone/",
-   "verificado": "2026-11-29",
+   "verificado": "2026-12-07",
    "estado": "a confirmar",
    "nota": "A Vodafone indica 6 cênt./l de desconto imediato; o saldo My Repsol exige a app My Repsol com o cartão Vodafone associado (códigos copiados da app My Vodafone).",
    "fontes": [
@@ -5178,7 +5192,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.vodafone.pt/energia-vodafone-repsol.html"
    ],
-   "verificado": "2026-11-29",
+   "verificado": "2026-12-07",
    "estado": "confirmado",
    "nota": "Divisão confirmada na página Vodafone + Repsol: 6 cênt./l de desconto imediato Vodafone e o resto em saldo My Repsol (4, 9 ou 14 cênt./l conforme o plano).",
    "fimProvavel": "2026-12-31",
@@ -5213,7 +5227,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.vodafone.pt/energia-vodafone-repsol.html"
    ],
-   "verificado": "2026-11-29",
+   "verificado": "2026-12-07",
    "estado": "confirmado",
    "nota": "Divisão confirmada na página Vodafone + Repsol: 6 cênt./l de desconto imediato Vodafone e o resto em saldo My Repsol (4, 9 ou 14 cênt./l conforme o plano).",
    "fimProvavel": "2026-12-31",
@@ -5248,7 +5262,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.vodafone.pt/energia-vodafone-repsol.html"
    ],
-   "verificado": "2026-11-29",
+   "verificado": "2026-12-07",
    "estado": "confirmado",
    "nota": "Divisão confirmada na página Vodafone + Repsol: 6 cênt./l de desconto imediato Vodafone e o resto em saldo My Repsol (4, 9 ou 14 cênt./l conforme o plano).",
    "fimProvavel": "2026-12-31",
@@ -5680,7 +5694,7 @@
     "https://www.galp.com/pt/pt/particulares/estrada/app-mundogalp",
     "https://www.galp.com/pt/pt/particulares/estrada/galp-continente"
    ],
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-07",
    "estado": "confirmado",
    "nota": "Termos e condições na página da campanha do Continente (vista a 03/12/2026). O fim é 17/01/2027 porque os cupões recebidos até 27/12 valem 21 dias.",
    "fim": "2027-01-17"
@@ -5713,7 +5727,7 @@
     "https://www.galp.com/pt/pt/particulares/estrada/app-mundogalp",
     "https://www.galp.com/pt/pt/particulares/estrada/galp-continente"
    ],
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-07",
    "estado": "confirmado",
    "nota": "Termos e condições na página da campanha do Continente (vista a 03/12/2026). O fim é 17/01/2027 porque os cupões recebidos até 27/12 valem 21 dias. Os termos não preveem valor diferente para clientes de eletricidade Galp: recebem o mesmo cupão de 25 cênt./litro (melhor que o habitual de 14).",
    "fim": "2027-01-17"
@@ -6396,7 +6410,7 @@
    "direto": 0.12,
    "saldo": 0,
    "cumulativo": false,
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-07",
    "estado": "confirmado",
    "id": "ab-quarta",
    "titulo": "Pontos AB à quarta-feira",
@@ -6429,7 +6443,7 @@
    "direto": 0.06,
    "saldo": 0,
    "cumulativo": false,
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-07",
    "estado": "confirmado",
    "id": "ab-fds",
    "titulo": "Pontos AB ao fim de semana",
@@ -6450,6 +6464,239 @@
     "https://www.alvesbandeira.pt/pt/pontos-ab/",
     "https://www.alvesbandeira.pt/pt/perguntas-frequentes/"
    ]
+  },
+  {
+   "id": "ab-credito-agricola",
+   "titulo": "Alves Bandeira — cartão Crédito Agrícola + Pontos AB",
+   "marcas": [
+    "ALVES BANDEIRA"
+   ],
+   "tipos": [
+    "gasolina",
+    "gasoleo"
+   ],
+   "requer": [
+    "ab-credito-agricola",
+    "ab-pontos"
+   ],
+   "exclui": [],
+   "direto": 0.12,
+   "saldo": 0,
+   "cumulativo": false,
+   "condicoes": "Todos os dias, até 12 cênt./litro de desconto imediato ao pagar com um cartão de débito ou crédito do Crédito Agrícola, sendo também membro do Pontos AB, nos postos Alves Bandeira aderentes. Soma-se ao desconto que o posto já faz na bomba e a outras campanhas, mas o total não passa de 12 cênt./l face ao preço de referência do dia; o site mostra o valor máximo. Por cada litro, 1 cênt. reverte para o combate à pobreza energética.",
+   "comoUsar": "Pague com o cartão de débito ou crédito do Crédito Agrícola e mostre o cartão Pontos AB (ou a app Alves Bandeira).",
+   "limite": "Não vale com cartões Frota nem abVantagem. Só nos postos Alves Bandeira aderentes ao Pontos AB.",
+   "fonte": "https://pontosab.pt/",
+   "fontes": [
+    "https://pontosab.pt/",
+    "https://www.alvesbandeira.pt/pt/particulares/",
+    "https://www.alvesbandeira.pt/pt/parcerias/",
+    "https://pontosab.pt/cartoes/"
+   ],
+   "verificado": "2026-12-07",
+   "estado": "confirmado",
+   "nota": "O Crédito Agrícola é um dos parceiros da Alves Bandeira (página Particulares). A página de parcerias diz que o cartão de um parceiro dá 6 cênt./l de desconto imediato e que, com o Pontos AB, chega aos 12 cênt./l. A página Pontos AB diz \"até 12 cênt./litro\" para os cartões Crédito Agrícola. Valores de 6 e 12 cênt./l aceites pelo dono do site (07/12/2026)."
+  },
+  {
+   "id": "ab-credito-agricola-sem-pontos",
+   "titulo": "Alves Bandeira — cartão Crédito Agrícola (sem Pontos AB)",
+   "marcas": [
+    "ALVES BANDEIRA"
+   ],
+   "tipos": [
+    "gasolina",
+    "gasoleo"
+   ],
+   "requer": [
+    "ab-credito-agricola"
+   ],
+   "exclui": [],
+   "direto": 0.06,
+   "saldo": 0,
+   "cumulativo": false,
+   "condicoes": "Todos os dias, 6 cênt./litro de desconto imediato ao pagar com um cartão de débito ou crédito do Crédito Agrícola nos postos Alves Bandeira aderentes, mesmo sem o cartão Pontos AB. Soma-se ao desconto que o posto já faz na bomba e a outras campanhas, até ao limite de 12 cênt./l face ao preço de referência do dia.",
+   "comoUsar": "Pague com o cartão de débito ou crédito do Crédito Agrícola.",
+   "limite": "Não vale com cartões Frota nem abVantagem. Só nos postos Alves Bandeira aderentes ao Pontos AB.",
+   "fonte": "https://pontosab.pt/",
+   "fontes": [
+    "https://pontosab.pt/",
+    "https://www.alvesbandeira.pt/pt/particulares/",
+    "https://www.alvesbandeira.pt/pt/parcerias/",
+    "https://pontosab.pt/cartoes/"
+   ],
+   "verificado": "2026-12-07",
+   "estado": "confirmado",
+   "nota": "Valor da regra geral dos cartões parceiros na página de parcerias da Alves Bandeira (6 cênt./l sem Pontos AB; 12 cênt./l com Pontos AB). A página do Crédito Agrícola no Pontos AB só indica o máximo de 12 cênt./l. Valores de 6 e 12 cênt./l aceites pelo dono do site (07/12/2026)."
+  },
+  {
+   "id": "ab-aniversario-11-dez-2026",
+   "titulo": "Alves Bandeira — aniversário dos postos (11/12)",
+   "marcas": [
+    "ALVES BANDEIRA"
+   ],
+   "tipos": [
+    "gasolina",
+    "gasoleo"
+   ],
+   "requer": [
+    "ab-pontos"
+   ],
+   "exclui": [],
+   "direto": 0.06,
+   "saldo": 0,
+   "cumulativo": false,
+   "inicio": "2026-12-11",
+   "fim": "2026-12-11",
+   "postos": [
+    67864,
+    78113
+   ],
+   "condicoes": "A 11/12/2026, dia de aniversário dos postos Alves Bandeira de Riachos e Vilela: até 6 cênt./litro de desconto imediato. Soma-se ao desconto que o posto já faz na bomba e a outras campanhas, mas o total não passa de 12 cênt./l face ao preço de referência do dia; o site mostra o valor máximo.",
+   "comoUsar": "Mostre o cartão Pontos AB (ou a app Alves Bandeira) ao pagar.",
+   "limite": "Só nesse dia e nesses postos. Não vale com cartões Frota nem abVantagem Profissional.",
+   "fonte": "https://pontosab.pt/",
+   "fontes": [
+    "https://pontosab.pt/"
+   ],
+   "verificado": "2026-12-07",
+   "estado": "a confirmar",
+   "nota": "Campanha \"Em dias especiais\" da página Pontos AB (postos que fazem anos em dezembro). A página não diz se é preciso o cartão Pontos AB; o site conta-o só a quem tem o cartão Pontos AB, como nas outras campanhas da página."
+  },
+  {
+   "id": "ab-aniversario-15-dez-2026",
+   "titulo": "Alves Bandeira — aniversário dos postos (15/12)",
+   "marcas": [
+    "ALVES BANDEIRA"
+   ],
+   "tipos": [
+    "gasolina",
+    "gasoleo"
+   ],
+   "requer": [
+    "ab-pontos"
+   ],
+   "exclui": [],
+   "direto": 0.06,
+   "saldo": 0,
+   "cumulativo": false,
+   "inicio": "2026-12-15",
+   "fim": "2026-12-15",
+   "postos": [
+    68663,
+    93254
+   ],
+   "condicoes": "A 15/12/2026, dia de aniversário dos postos Alves Bandeira de Avenida (Vila Nova de Poiares) e Maia: até 6 cênt./litro de desconto imediato. Soma-se ao desconto que o posto já faz na bomba e a outras campanhas, mas o total não passa de 12 cênt./l face ao preço de referência do dia; o site mostra o valor máximo.",
+   "comoUsar": "Mostre o cartão Pontos AB (ou a app Alves Bandeira) ao pagar.",
+   "limite": "Só nesse dia e nesses postos. Não vale com cartões Frota nem abVantagem Profissional.",
+   "fonte": "https://pontosab.pt/",
+   "fontes": [
+    "https://pontosab.pt/"
+   ],
+   "verificado": "2026-12-07",
+   "estado": "a confirmar",
+   "nota": "Campanha \"Em dias especiais\" da página Pontos AB (postos que fazem anos em dezembro). A página não diz se é preciso o cartão Pontos AB; o site conta-o só a quem tem o cartão Pontos AB, como nas outras campanhas da página. \"Avenida\" é o posto ALVES BANDEIRA Avenida (Vila Nova de Poiares, DGEG 68663) e \"Maia\" o posto ALVES BANDEIRA Maia (DGEG 93254)."
+  },
+  {
+   "id": "ab-aniversario-18-dez-2026",
+   "titulo": "Alves Bandeira — aniversário dos postos (18/12)",
+   "marcas": [
+    "ALVES BANDEIRA"
+   ],
+   "tipos": [
+    "gasolina",
+    "gasoleo"
+   ],
+   "requer": [
+    "ab-pontos"
+   ],
+   "exclui": [],
+   "direto": 0.06,
+   "saldo": 0,
+   "cumulativo": false,
+   "inicio": "2026-12-18",
+   "fim": "2026-12-18",
+   "postos": [
+    93209,
+    93566,
+    67888
+   ],
+   "condicoes": "A 18/12/2026, dia de aniversário dos postos Alves Bandeira de Assequins, Casal Novo e Zibreira: até 6 cênt./litro de desconto imediato. Soma-se ao desconto que o posto já faz na bomba e a outras campanhas, mas o total não passa de 12 cênt./l face ao preço de referência do dia; o site mostra o valor máximo.",
+   "comoUsar": "Mostre o cartão Pontos AB (ou a app Alves Bandeira) ao pagar.",
+   "limite": "Só nesse dia e nesses postos. Não vale com cartões Frota nem abVantagem Profissional.",
+   "fonte": "https://pontosab.pt/",
+   "fontes": [
+    "https://pontosab.pt/"
+   ],
+   "verificado": "2026-12-07",
+   "estado": "a confirmar",
+   "nota": "Campanha \"Em dias especiais\" da página Pontos AB (postos que fazem anos em dezembro). A página não diz se é preciso o cartão Pontos AB; o site conta-o só a quem tem o cartão Pontos AB, como nas outras campanhas da página."
+  },
+  {
+   "id": "ab-aniversario-22-dez-2026",
+   "titulo": "Alves Bandeira — aniversário dos postos (22/12)",
+   "marcas": [
+    "ALVES BANDEIRA"
+   ],
+   "tipos": [
+    "gasolina",
+    "gasoleo"
+   ],
+   "requer": [
+    "ab-pontos"
+   ],
+   "exclui": [],
+   "direto": 0.06,
+   "saldo": 0,
+   "cumulativo": false,
+   "inicio": "2026-12-22",
+   "fim": "2026-12-22",
+   "postos": [
+    93122,
+    73827
+   ],
+   "condicoes": "A 22/12/2026, dia de aniversário dos postos Alves Bandeira de Almeirim e Recarei: até 6 cênt./litro de desconto imediato. Soma-se ao desconto que o posto já faz na bomba e a outras campanhas, mas o total não passa de 12 cênt./l face ao preço de referência do dia; o site mostra o valor máximo.",
+   "comoUsar": "Mostre o cartão Pontos AB (ou a app Alves Bandeira) ao pagar.",
+   "limite": "Só nesse dia e nesses postos. Não vale com cartões Frota nem abVantagem Profissional.",
+   "fonte": "https://pontosab.pt/",
+   "fontes": [
+    "https://pontosab.pt/"
+   ],
+   "verificado": "2026-12-07",
+   "estado": "a confirmar",
+   "nota": "Campanha \"Em dias especiais\" da página Pontos AB (postos que fazem anos em dezembro). A página não diz se é preciso o cartão Pontos AB; o site conta-o só a quem tem o cartão Pontos AB, como nas outras campanhas da página. \"Almeirim\" é o posto ALVES BANDEIRA Almeirim (DGEG 93122)."
+  },
+  {
+   "id": "ab-aniversario-29-dez-2026",
+   "titulo": "Alves Bandeira — aniversário dos postos (29/12)",
+   "marcas": [
+    "ALVES BANDEIRA"
+   ],
+   "tipos": [
+    "gasolina",
+    "gasoleo"
+   ],
+   "requer": [
+    "ab-pontos"
+   ],
+   "exclui": [],
+   "direto": 0.06,
+   "saldo": 0,
+   "cumulativo": false,
+   "inicio": "2026-12-29",
+   "fim": "2026-12-29",
+   "postos": [
+    68103
+   ],
+   "condicoes": "A 29/12/2026, dia de aniversário dos postos Alves Bandeira de Bombarral, Coja e Murteira: até 6 cênt./litro de desconto imediato. Soma-se ao desconto que o posto já faz na bomba e a outras campanhas, mas o total não passa de 12 cênt./l face ao preço de referência do dia; o site mostra o valor máximo.",
+   "comoUsar": "Mostre o cartão Pontos AB (ou a app Alves Bandeira) ao pagar.",
+   "limite": "Só nesse dia e nesses postos. Não vale com cartões Frota nem abVantagem Profissional.",
+   "fonte": "https://pontosab.pt/",
+   "fontes": [
+    "https://pontosab.pt/"
+   ],
+   "verificado": "2026-12-07",
+   "estado": "a confirmar",
+   "nota": "Campanha \"Em dias especiais\" da página Pontos AB (postos que fazem anos em dezembro). A página não diz se é preciso o cartão Pontos AB; o site conta-o só a quem tem o cartão Pontos AB, como nas outras campanhas da página. Os postos de Bombarral e Murteira não foram encontrados na lista da DGEG com esse nome; só o de Coja (68103) está associado."
   },
   {
    "id": "moeve-gow-simples",
@@ -6537,7 +6784,7 @@
     "https://www.deco.proteste.pt/moeve/",
     "https://www.deco.proteste.pt/moeve/termos-e-condicoes"
    ],
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-07",
    "estado": "confirmado"
   },
   {
@@ -6567,7 +6814,7 @@
     "https://www.deco.proteste.pt/moeve/",
     "https://www.deco.proteste.pt/moeve/termos-e-condicoes"
    ],
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-07",
    "estado": "confirmado"
   },
   {
@@ -6784,7 +7031,7 @@
    "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/ageas/",
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-07",
    "estado": "confirmado",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/ageas/",
@@ -6819,7 +7066,7 @@
    "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/santander/",
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-07",
    "estado": "confirmado",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/santander/",
@@ -6856,7 +7103,7 @@
    "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/desporto/benfica/",
-   "verificado": "2026-11-30",
+   "verificado": "2026-12-07",
    "estado": "confirmado",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/desporto/benfica/",
@@ -6893,7 +7140,7 @@
    "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/desporto/porto/",
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-07",
    "estado": "confirmado",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/desporto/porto/",
@@ -6967,7 +7214,7 @@
    "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/",
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-07",
    "estado": "confirmado",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/",
