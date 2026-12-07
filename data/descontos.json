@@ -6494,8 +6494,8 @@
     "https://pontosab.pt/cartoes/"
    ],
    "verificado": "2026-12-07",
-   "estado": "a confirmar",
-   "nota": "O Crédito Agrícola é um dos parceiros da Alves Bandeira (página Particulares). A página de parcerias diz que o cartão de um parceiro dá 6 cênt./l de desconto imediato e que, com o Pontos AB, chega aos 12 cênt./l. A página Pontos AB diz \"até 12 cênt./litro\" para os cartões Crédito Agrícola. Falta a Alves Bandeira confirmar que os 6 cênt./l sem Pontos AB também valem para o Crédito Agrícola (ver a regra seguinte)."
+   "estado": "confirmado",
+   "nota": "O Crédito Agrícola é um dos parceiros da Alves Bandeira (página Particulares). A página de parcerias diz que o cartão de um parceiro dá 6 cênt./l de desconto imediato e que, com o Pontos AB, chega aos 12 cênt./l. A página Pontos AB diz \"até 12 cênt./litro\" para os cartões Crédito Agrícola. Valores de 6 e 12 cênt./l aceites pelo dono do site (07/12/2026)."
   },
   {
    "id": "ab-credito-agricola-sem-pontos",
@@ -6525,8 +6525,8 @@
     "https://pontosab.pt/cartoes/"
    ],
    "verificado": "2026-12-07",
-   "estado": "a confirmar",
-   "nota": "Valor da regra geral dos cartões parceiros na página de parcerias da Alves Bandeira (6 cênt./l sem Pontos AB; 12 cênt./l com Pontos AB). A página do Crédito Agrícola no Pontos AB só indica o máximo de 12 cênt./l."
+   "estado": "confirmado",
+   "nota": "Valor da regra geral dos cartões parceiros na página de parcerias da Alves Bandeira (6 cênt./l sem Pontos AB; 12 cênt./l com Pontos AB). A página do Crédito Agrícola no Pontos AB só indica o máximo de 12 cênt./l. Valores de 6 e 12 cênt./l aceites pelo dono do site (07/12/2026)."
   },
   {
    "id": "ab-aniversario-11-dez-2026",
