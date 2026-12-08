@@ -89,7 +89,10 @@ textarea{min-height:110px;resize:vertical}
 .mnbar>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mnbar .b{height:8px;border-radius:999px;background:var(--line);overflow:hidden}.mnbar .b i{display:block;height:100%;background:var(--accent);border-radius:999px}
 .mnbar .v{font-variant-numeric:tabular-nums;font-weight:600;text-align:right;min-width:6.5em}
-.mnano{display:flex;justify-content:space-between;margin:16px 0 6px;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px}
+.mnano{display:flex;width:100%;justify-content:space-between;align-items:center;margin:8px 0 6px;font:inherit;font-size:.82rem;font-weight:700;letter-spacing:.06em;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;text-align:left}
+.mnano:hover{border-color:var(--accent)}.mnano.aberto{background:transparent;border-color:transparent;border-bottom-color:var(--line);border-radius:0;padding-inline:2px;color:var(--muted)}
+.mnano .mnn{font-weight:500;letter-spacing:0;color:var(--muted)}
+.mnmaisano{display:block;margin:2px auto 8px}
 .mnrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin-bottom:6px;cursor:pointer}
 .mnrow:hover{border-color:var(--accent)}
 .mnico{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);font-size:1rem}
@@ -749,7 +752,7 @@ const MN_ICO={revisao:"🛢️",pneus:"🛞",reparacao:"🔧",inspecao:"📋",se
 const eurTxt=v=>(Math.round(v*100)/100).toLocaleString("pt-PT",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
 const kmEstimado=p=>{const e=(p&&p.estatisticas)||{},h=hojeISO();return e.kmUlt?Math.round(e.kmUlt+(e.kmDia||0)*Math.max(0,(Date.parse(h)-Date.parse(e.kmUltData||h))/864e5)):null};
 const mnKey=x=>[x.data,x.tipo,x.km??"",x.custo??"",(x.desc||"").trim().toLowerCase()].join("|");
-let mnPre=null;let mnNovo=null;let mnEdit=null; // carro escolhido a partir do Editar
+let mnPre=null;let mnNovo=null;let mnEdit=null;let mnVista={chave:null}; // carro escolhido a partir do Editar
 function renderManut(){
   const d=A.data;if(!d)return;const ps=d.perfis||[],meus=ps.filter(p=>!p.partilhado);
   const opt=(v,l,sel)=>`<option value="${esc(v)}" ${sel?"selected":""}>${esc(l)}</option>`;
@@ -774,7 +777,13 @@ function renderManut(){
     <span class="mnv${+m.custo<0?" neg":""}">${m.custo!=null?eurTxt(+m.custo):"—"}</span>
     <div class="mnmais"><p class="muted">${det}</p>${m._p.partilhado?"":`<div class="row"><button type="button" class="btn ghost sm" data-mned="${esc(m._p.id)}|${esc(m.id)}">✏️ Editar</button><button type="button" class="btn ghost sm" data-mndel="${esc(m._p.id)}|${esc(m.id)}">🗑️ Apagar</button></div>`}</div></div>`};
   const anosL=[...new Set(l.map(m=>m.data.slice(0,4)))];
-  $("mnList").innerHTML=l.length?anosL.map(a=>{const la=l.filter(m=>m.data.startsWith(a));return`<div class="mnano"><span>${a}</span><span>${eurTxt(la.reduce((s,m)=>s+(+m.custo||0),0))}</span></div>`+la.map(linha).join("")}).join("")
+  /* o ano mais recente aberto com os 5 últimos (botão "Ver mais"); os outros anos fechados, abrem ao tocar no cabeçalho.
+     Com um ano escolhido no filtro, ou com o registo acabado de gravar, mostra tudo o que for preciso. */
+  const chaveC=fc+"|"+ft+"|"+fa;if(mnVista.chave!==chaveC)mnVista={chave:chaveC,abertos:new Set(anosL.slice(0,1)),todos:new Set()};
+  if(mnNovo){const n=l.find(m=>m.id===mnNovo);if(n){const a=n.data.slice(0,4);mnVista.abertos.add(a);mnVista.todos.add(a)}}
+  $("mnList").innerHTML=l.length?anosL.map(a=>{const la=l.filter(m=>m.data.startsWith(a)),ab=!!fa||mnVista.abertos.has(a),tudo=!!fa||mnVista.todos.has(a),vis=tudo?la:la.slice(0,5);
+    return`<button type="button" class="mnano${ab?" aberto":""}" data-mnano="${a}" aria-expanded="${ab}"><span>${ab?"▾":"▸"} ${a} <span class="mnn">· ${la.length} ${la.length===1?"registo":"registos"}</span></span><span>${eurTxt(la.reduce((s,m)=>s+(+m.custo||0),0))}</span></button>`
+      +(ab?vis.map(linha).join("")+(la.length>vis.length?`<button type="button" class="btn ghost sm mnmaisano" data-mntodos="${a}">Ver mais ${la.length-vis.length} de ${a}</button>`:""):"")}).join("")
     :`<p class="muted">${todas.length?"Nada com estes filtros.":"Ainda sem manutenções registadas."}</p>`;
   /* material comprado e ainda por montar (todos os carros do filtro, sem olhar ao tipo e ao ano) */
   const pm=todas.filter(m=>m.porMontar&&!m._p.partilhado&&(!fc||m._p.id===fc)).sort((a,b)=>a.data.localeCompare(b.data));
@@ -792,6 +801,8 @@ function renderManut(){
     $("mnResumo").innerHTML=`<div class="mntot"><div><span class="muted">Total</span><b>${eurTxt(tot)}</b></div><div class="muted">${l.length} ${l.length===1?"registo":"registos"}${porKm?"<br>"+porKm:""}</div></div>`+
       (porTipo.length>1?`<div class="mnbars">${porTipo.map(([v,n,x])=>`<div class="mnbar"><span>${MN_ICO[v]} ${esc(n)}</span><span class="b"><i style="width:${Math.max(2,Math.round(Math.max(0,x)/max*100))}%"></i></span><span class="v">${eurTxt(x)}</span></div>`).join("")}</div>`:"");
   }
+  $("mnList").querySelectorAll("[data-mnano]").forEach(b=>b.onclick=()=>{const a=b.dataset.mnano;if(fa)return;mnVista.abertos.has(a)?mnVista.abertos.delete(a):mnVista.abertos.add(a);renderManut()});
+  $("mnList").querySelectorAll("[data-mntodos]").forEach(b=>b.onclick=()=>{mnVista.todos.add(b.dataset.mntodos);renderManut()});
   $("mnList").querySelectorAll("[data-mnrow]").forEach(r=>{const t=e=>{if(e.target.closest("button"))return;const o=r.classList.toggle("aberto");r.setAttribute("aria-expanded",o)};r.onclick=t;r.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();t(e)}}});
   $("mnList").querySelectorAll("[data-mned]").forEach(b=>b.onclick=()=>{const [pid,mid]=b.dataset.mned.split("|");mnAbrirEdicao(pid,mid)});
   $("mnList").querySelectorAll("[data-mndel]").forEach(b=>b.onclick=()=>{const [pid,mid]=b.dataset.mndel.split("|");if(!confirm("Apagar este registo de manutenção?"))return;
