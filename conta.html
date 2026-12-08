@@ -95,6 +95,7 @@ textarea{min-height:110px;resize:vertical}
 .mnt{display:grid;min-width:0}.mnt strong{font-weight:600;overflow-wrap:anywhere;line-height:1.3}.mnt .muted{font-size:.82rem}
 .mnv{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.mnv.neg{color:var(--good)}
 .mnrow.pormontar{border-style:dashed}
+#duaMsg.impbox{border:2px solid var(--accent);border-radius:12px;padding:12px 14px;background:var(--accent-soft);margin-top:8px}
 .mnpm{margin:10px 0 4px;padding:10px 12px;border:1px dashed var(--sel);border-radius:10px;background:color-mix(in srgb,var(--sel) 10%,transparent);display:grid;gap:6px;font-size:.92rem}
 .mnpmi{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.mnpmi .muted{font-size:.84rem}
 .mnact{display:flex;gap:2px}.ib{background:none;border:0;cursor:pointer;font-size:1rem;padding:6px;border-radius:8px;line-height:1;opacity:.75}.ib:hover{opacity:1;background:var(--accent-soft)}
@@ -554,18 +555,25 @@ $("carroFile").onchange=async()=>{
   const src=d.perfil,saved=A.data.perfis||[],meus=saved.filter(x=>!x.partilhado);
   const fills=Array.isArray(d.abastecimentos)?d.abastecimentos.filter(x=>x&&typeof x==="object"&&/^\d{4}-\d{2}-\d{2}/.test(String(x.data||""))):[];
   const mns=Array.isArray(src.manutencoes)?src.manutencoes.filter(m=>m&&/^\d{4}-\d{2}-\d{2}$/.test(String(m.data||""))):[];
-  const pl=src.matricula?normPlate(src.matricula):"",igual=pl?meus.find(x=>x.matricula===pl):null;
+  const pl=src.matricula?normPlate(src.matricula):"",igualPl=pl?meus.find(x=>x.matricula===pl):null;
+  /* sem matrícula igual, tenta pelo nome; se não houver nenhum parecido, obriga a escolher (nada de "carro novo" por omissão) */
+  const nm=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g,"");
+  const igualNome=!igualPl&&src.nome?meus.find(x=>nm(x.nome)&&nm(x.nome)===nm(src.nome)):null,igual=igualPl||igualNome;
   const opt=(v,l,sel)=>`<option value="${esc(v)}" ${sel?"selected":""}>${esc(l)}</option>`;
-  msg(`<b>📂 ${esc(src.nome||"Carro")}${pl?` (${esc(pl)})`:""}</b> · exportado a ${esc(String(d.exportado||"").slice(0,10).split("-").reverse().join("/"))} · ${fills.length} abastecimentos · ${mns.length} manutenções${igual?`<br>Já tem um carro com esta matrícula: por omissão, os dados juntam-se a ele, sem duplicar o que já lá está.`:""}
-    <div class="grid2" style="margin:8px 0"><label class="f">Importar para<select data-imp="alvo">${opt("","Um carro novo",!igual)}${meus.map(p=>opt(p.id,"Juntar a: "+(p.nome||"Carro")+(p.matricula?" ("+p.matricula+")":""),igual&&igual.id===p.id)).join("")}</select></label></div>
+  msg(`<b>📂 ${esc(src.nome||"Carro")}${pl?` (${esc(pl)})`:""}</b> · exportado a ${esc(String(d.exportado||"").slice(0,10).split("-").reverse().join("/"))} · ${fills.length} abastecimentos · ${mns.length} manutenções${igual?`<br>Já tem um carro com ${igualPl?"esta matrícula":"este nome"}: por omissão, os dados juntam-se a ele, sem duplicar o que já lá está.`:""}
+    <div class="grid2" style="margin:8px 0"><label class="f">Importar para<select data-imp="alvo">${igual?"":`<option value="?" selected disabled>— Escolha: carro novo ou juntar a um existente —</option>`}${opt("","Um carro novo",false)}${meus.map(p=>opt(p.id,"Juntar a: "+(p.nome||"Carro")+(p.matricula?" ("+p.matricula+")":""),igual&&igual.id===p.id)).join("")}</select></label></div>
     <div class="chk" style="flex-wrap:wrap;gap:6px 16px"><label><input type="checkbox" data-imp="carro" checked> Dados do carro</label><label><input type="checkbox" data-imp="manut" checked> Manutenção e lembretes</label><label><input type="checkbox" data-imp="mns" ${mns.length?"checked":"disabled"}> Registo de manutenções (${mns.length})</label><label><input type="checkbox" data-imp="fills" ${fills.length?"checked":"disabled"}> Abastecimentos (${fills.length})</label></div>
     <p class="muted" data-imp="nota" style="margin:4px 0;font-size:.85rem"></p>
     <div class="row" style="margin:6px 0 0"><button type="button" class="btn sm" data-imp="ok">Importar</button><button type="button" class="btn ghost sm" data-imp="cx">Cancelar</button></div>`);
   const q=k=>box.querySelector(`[data-imp="${k}"]`);
-  const nota=()=>{const novo=!q("alvo").value;q("carro").disabled=novo;if(novo)q("carro").checked=true;
+  box.classList.add("impbox");box.scrollIntoView({behavior:"smooth",block:"center"});
+  const nota=()=>{const v=q("alvo").value;q("ok").disabled=v==="?";if(v==="?"){q("nota").textContent="Escolha primeiro para onde vão os dados.";return}
+    const novo=!v;q("carro").disabled=novo;if(novo)q("carro").checked=true;
     q("nota").textContent=novo?"Cria um carro novo com o que escolher.":"Junta ao carro escolhido: os dados só preenchem o que estiver vazio; abastecimentos e manutenções iguais aos que já existem são ignorados."};
-  nota();q("alvo").onchange=nota;q("cx").onclick=()=>msg("");
+  nota();q("alvo").onchange=nota;q("cx").onclick=()=>{msg("");box.classList.remove("impbox")};
   q("ok").onclick=async()=>{
+    if(q("alvo").value==="?")return;
+    if(!q("alvo").value&&meus.some(x=>nm(x.nome)&&nm(x.nome)===nm(src.nome))&&!confirm(`Já tem um carro chamado "${src.nome}". Criar outro carro novo na mesma?`))return;
     const alvoId=q("alvo").value,ch=k=>q(k).checked&&!q(k).disabled||(k==="carro"&&!alvoId);
     if(!["carro","manut","mns","fills"].some(ch)){q("nota").textContent="Escolha pelo menos um tipo de dados.";return}
     q("ok").disabled=true;
