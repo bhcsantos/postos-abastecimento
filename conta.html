@@ -156,9 +156,11 @@ textarea{min-height:110px;resize:vertical}
 .kind.fuel{background:#1d1f23}.kind.ev{background:#1d8a4a}
 .state{font-size:.72rem;border-radius:999px;padding:1px 8px;background:var(--accent-soft);color:var(--accent)}
 a{color:var(--accent)}
-.pc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.pc{display:grid;grid-template-columns:auto minmax(0,1fr) 19.5rem;gap:12px;align-items:center} /* coluna dos botões com largura fixa: as matrículas ficam todas alinhadas */
 .pcico{font-size:1.4rem;display:grid;justify-items:center;align-content:center;width:1.6em;flex:none;line-height:1.15}
-.pctitle{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pctitle{display:flex;align-items:flex-start;gap:8px}
+.pctitle strong{flex:1;min-width:0}
+.pctitle .plate{margin-left:auto;flex:none;white-space:nowrap}
 .pctitle strong{font-size:1.05rem}
 .pcact{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .btn.sm{padding:5px 12px;font-size:.85rem}
