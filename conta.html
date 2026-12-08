@@ -164,8 +164,17 @@ a{color:var(--accent)}
 .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;padding:3px 14px;border-radius:999px;box-sizing:content-box}
 .tabbar button[aria-current="page"]{color:var(--accent)}
 .tabbar button[aria-current="page"] svg{background:var(--accent-soft)}
-@media (min-width:760px){.tabbar{left:50%;right:auto;transform:translateX(-50%);width:min(560px,100%);bottom:12px;border:1px solid var(--line);border-radius:16px;padding:4px}}
 body.comtabs{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+/* PC: separadores no topo, por baixo do título, fixos ao fazer scroll */
+@media (min-width:760px){
+  body.comtabs{padding-bottom:0}
+  #in>header{order:-2}
+  .tabbar{order:-1;position:sticky;top:8px;left:auto;right:auto;bottom:auto;display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 3px rgba(20,32,46,.08)}
+  .tabbar button{display:flex;align-items:center;gap:8px;flex:1;justify-content:center;font-size:.95rem;padding:9px 12px;border-radius:9px}
+  .tabbar svg{width:20px;height:20px;padding:0;background:none!important}
+  .tabbar button[aria-current="page"]{background:var(--accent-soft)}
+  .tabbar button:hover{color:var(--fg)}
+}
 #in [data-tab][hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="mobile.css">
