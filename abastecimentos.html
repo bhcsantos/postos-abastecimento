@@ -216,6 +216,12 @@ input[type=date]{font:inherit;padding:10px 12px;border:1px solid var(--line);bor
       <template id="ajuda-resumo"><p><b>Poupança com os cartões:</b> o desconto na hora (preço afixado na DGEG − o que pagou) mais o saldo que os cartões dão, nos abastecimentos com posto indicado.</p><p><b>Face ao preço habitual:</b> a diferença entre o preço mediano do combustível no distrito nesse dia e o custo real que pagou (positivo = poupou).</p><p><b>Consumo:</b> só se calcula de depósito cheio a depósito cheio — precisa de dois abastecimentos com "Atestei" marcado e os km. Os abastecimentos sem atestar pelo meio também contam. Se não atestou, desmarque "Atestei" nesse registo.</p></template>
     </section>
 
+    <section class="card" id="porCartao">
+      <h2>Poupança por cartão <button type="button" class="ajuda" data-ajuda="cartoes" data-titulo="Poupança por cartão" aria-label="Ajuda: Poupança por cartão">?</button></h2>
+      <template id="ajuda-cartoes"><p>Quanto já poupou com cada cartão ou app de desconto, somando os abastecimentos registados em todos os seus carros. É <b>só informativo</b>: o saldo pode ter sido gasto noutro sítio, por isso não é o saldo que tem no cartão.</p><ul><li>Em cada abastecimento, a poupança real (desconto na hora mais o saldo que ganhou) é repartida pelos cartões que dão desconto nesse posto e combustível, com os cartões que tem agora.</li><li><b>✏️ Corrigir:</b> escreva quanto acha que já poupou até hoje; a partir daí o site soma os novos abastecimentos.</li><li><b>↺ Recomeçar:</b> volta a contar do zero a partir de hoje.</li></ul></template>
+      <div id="cartList" class="list"></div>
+    </section>
+
     <section class="card">
       <h2>Custo de um abastecimento <button type="button" class="ajuda" data-ajuda="custo" data-titulo="Custo de um abastecimento" aria-label="Ajuda: Custo de um abastecimento">?</button></h2>
       <template id="ajuda-custo"><p>Que quantidade usar na lista de postos para calcular quanto custa abastecer e, com a localização ligada, quanto custa contando a viagem até ao posto (ida e volta, com o consumo do carro).</p></template>
@@ -750,9 +756,33 @@ function render(){
   $("iCarro").innerHTML=carros.map(x=>`<option value="${esc(x.id)}"${x.id===selC?" selected":""}>${esc(x.nome||"Carro")}${x.matricula?" · "+esc(x.matricula):""}</option>`).join("")||`<option value="">Sem carro — junte um em A minha conta</option>`;
   $("carroBox").hidden=carros.length<2;
   carroMudou(true);
-  const s=renderStats();renderBase(s);renderFills();guardarMedias(s);validar();
+  const s=renderStats();renderBase(s);renderFills();guardarMedias(s);validar();renderCartoes();
   const np=doPerfil(true).filter(f=>f.pendente).length;$("pendBox").hidden=!np;
   $("pendBox").innerHTML=np?`📧 Tem <b>${np}</b> ${np===1?"abastecimento recebido por email":"abastecimentos recebidos por email"} por confirmar. <a href="#fills">Ver no histórico</a>. Não contam para as médias até os confirmar.`:"";
+}
+/* ---------- Poupança por cartão (informativa): poupança real de cada abastecimento repartida pelos cartões que deram desconto ---------- */
+function poupancaPorCartao(){
+  const D=window.Discounts;if(!D||!D.data)return null;
+  const nomeProg=id=>((D.data.programas||[]).find(x=>x.id===id)||{}).nome||id,cfg=(A.data&&A.data.poupancaCartoes)||{},tot={},desde={};
+  for(const pid of D.prefs.programas||[]){tot[pid]=0}
+  for(const f of fills){if(f.pendente||!f.litros||!f.posto||!f.posto.marca)continue;
+    const e=okEsp(f.esperado)?f.esperado:null,pr=e?e.precoBomba:(f.precoLitro||null);if(!pr)continue;
+    const a=D.apply(f.posto.marca,FN[f.combustivel],pr,f.posto.id),cont={};let soma=0;
+    for(const r of a.regras||[]){const v=((r.direto||0)+(r.saldo||0))*f.litros;if(v<=0)continue;const ps=(r.requer&&r.requer.length?r.requer:["outros"]);for(const id of ps)cont[id]=(cont[id]||0)+v/ps.length;soma+=v}
+    if(!soma)continue;
+    const real=e?Math.max(0,e.precoBomba*f.litros-pagoF(f))+Math.max(0,(e.precoComDesc-e.custoReal)*f.litros):(f.desconto||soma);
+    const k=real/soma;
+    for(const [id,v] of Object.entries(cont))tot[id]=(tot[id]||0)+v*k}
+  return Object.keys(tot).map(id=>{const c=cfg[id]||{};return{id,nome:id==="outros"?"Outros descontos (sem cartão)":nomeProg(id),calc:tot[id],valor:Math.max(0,tot[id]+(c.ajuste||0)),desde:c.desde||null,editado:!!c.desde}}).sort((a,b)=>b.valor-a.valor);
+}
+function renderCartoes(){
+  const l=poupancaPorCartao();if(!l){$("cartList").innerHTML=`<p class="muted">A carregar os cartões…</p>`;return}
+  const dt=s=>s.split("-").reverse().join("/");
+  $("cartList").innerHTML=l.length?l.map(x=>`<div class="li"><span class="t"><strong>${esc(x.nome)}</strong><br><span class="muted">Com este cartão já poupou <b>${eur(x.valor)}</b>${x.desde?` (desde ${dt(x.desde)}${x.editado&&x.valor!==0?", com o valor que corrigiu":""})`:" até hoje"}</span></span>${x.id==="outros"?"":`<button type="button" class="btn ghost sm" data-ced="${esc(x.id)}" title="Corrigir o valor">✏️</button><button type="button" class="btn ghost sm" data-crs="${esc(x.id)}" title="Recomeçar do zero">↺</button>`}</div>`).join("")
+    :`<p class="muted">Escolha os seus cartões de desconto no topo da página para ver quanto poupa com cada um.</p>`;
+  const grava=(id,v)=>{const c={...((A.data&&A.data.poupancaCartoes)||{})};const x=l.find(y=>y.id===id);c[id]={desde:hoje(),ajuste:Math.round((v-x.calc)*100)/100};A.save({poupancaCartoes:c},true);renderCartoes()};
+  $("cartList").querySelectorAll("[data-ced]").forEach(b=>b.onclick=()=>{const x=l.find(y=>y.id===b.dataset.ced);const r=prompt(`Quanto acha que já poupou com ${x.nome} até hoje (€)?`,x.valor.toFixed(2).replace(".",","));if(r==null)return;const v=+String(r).replace(",",".").replace(/[^\d.]/g,"");if(!isFinite(v)||v<0){alert("Valor inválido.");return}grava(x.id,Math.round(v*100)/100)});
+  $("cartList").querySelectorAll("[data-crs]").forEach(b=>b.onclick=()=>{const x=l.find(y=>y.id===b.dataset.crs);if(confirm(`Recomeçar a contar a poupança com ${x.nome} a partir de hoje?`))grava(x.id,0)});
 }
 /* combustíveis do carro escolhido no formulário */
 function carroMudou(silencioso){
@@ -766,7 +796,7 @@ $("iPeriodo").onchange=()=>renderStats();
 $("iData").value=hoje();
 let started=false;
 A.on(a=>{if(!a.loaded)return;$("loading").hidden=true;const on=!!a.user;$("in").hidden=!on;$("out").hidden=on;if(!on||!a.data)return;
-  if(window.Discounts&&!Discounts.data)Discounts.load().then(validar);
+  if(window.Discounts&&!Discounts.data)Discounts.load().then(()=>{validar();if(started)renderCartoes()});
   if(!started){started=true;carregar();mostrarCodigo()}else render()});
 /* Código pessoal das faturas por email (ponto 29): só é preciso quando o email não chega confirmado pelo Gmail */
 async function mostrarCodigo(){const c=await A.invoiceCode?.().catch(()=>null);if(!c)return;const p=$("mailtip"),a=p.querySelector("a");

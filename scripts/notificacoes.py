@@ -324,6 +324,43 @@ def criar_codigos(db, users):
         print(f"Código das faturas criado para {uid}")
 
 
+def limpar_fills_orfaos(db, users):
+    """Limpeza feita uma única vez (pedida pelo dono a 08/12/2026): apaga os abastecimentos de carros que já não existem
+    em nenhum perfil da conta (perfis apagados antes de "apagar o perfil" passar a apagar o histórico, v127).
+    Ficam: os pendentes e os sem carro (faturas por email por atribuir), os das últimas 48 horas e as contas sem a lista de perfis."""
+    try:
+        marca = db.collection("sistema").document("limpezas")
+        feito = (marca.get().to_dict() or {}).get("fillsOrfaos")
+        if not feito:
+            limite, n, contas = agora() - timedelta(hours=48), 0, 0
+            for uid in list(users):
+                u = db.collection("users").document(uid).get().to_dict() or {}  # lido agora: as transferências desta passagem já mudaram perfis
+                if not isinstance(u.get("perfis"), list):
+                    continue
+                ids = {p.get("id") for p in u["perfis"] if isinstance(p, dict)}
+                apagar = []
+                for d in db.collection("users").document(uid).collection("abastecimentos").stream():
+                    f = d.to_dict() or {}
+                    pid, cr = f.get("perfil"), f.get("criado")
+                    if not pid or pid in ids or f.get("pendente"):
+                        continue
+                    if cr is not None and hasattr(cr, "timestamp") and cr.timestamp() > limite.timestamp():
+                        continue
+                    apagar.append(d.reference)
+                if apagar:
+                    contas += 1; n += len(apagar)
+                    if not DRY:
+                        for i in range(0, len(apagar), 400):
+                            b = db.batch()
+                            for r in apagar[i:i + 400]: b.delete(r)
+                            b.commit()
+            print(f"Limpeza: {n} abastecimento(s) de carros apagados em {contas} conta(s){' (simulação)' if DRY else ''}")
+            if not DRY:
+                marca.set({"fillsOrfaos": agora().isoformat(), "fillsOrfaosApagados": n}, merge=True)
+    except Exception as e:
+        print("Limpeza: erro", e)
+
+
 def main():
     sa_txt = os.environ.get("FIREBASE_SERVICE_ACCOUNT")
     if not sa_txt:
@@ -649,6 +686,8 @@ def main():
             print(f"Preços vistos: apagados {len(velhos)} registo(s) com mais de 8 dias")
     except Exception as e:
         print("Preços vistos: erro", e)
+
+    limpar_fills_orfaos(db, users)
 
     mail.fechar()
     print(f"Emails enviados: {mail.n} · notificações push: {push.n}")
