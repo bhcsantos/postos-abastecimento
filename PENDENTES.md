@@ -29,12 +29,6 @@ Lista do que ficou combinado para mais tarde.
 
 ## Para o dono do site testar ou confirmar
 
-21. **Abastecimentos com faturas reais.** Testar:
-    - a foto de um talão verdadeiro e do conta-quilómetros;
-    - o PDF de uma fatura recebida por email;
-    - reencaminhar uma fatura para o endereço +faturas com a matrícula e os km no texto.
-
-    Se algum não for bem lido, enviar o ficheiro (pela própria app ou aqui, com os dados pessoais tapados).
 22. **Alerta de preço de ponta a ponta.** Criar um alerta num posto com um valor acima do preço atual e confirmar que chegam o email e a notificação (até cerca de 1 hora).
 
 36. **Agendador no Cloudflare: renovar o token do GitHub até 15/11/2027** (expira a **04/12/2027**). Montado a 04/12/2026 e a funcionar. Quando expirar, os avisos voltam a depender dos agendamentos do GitHub (atrasos de até 1 hora); criar um token igual e substituir o segredo `GITHUB_TOKEN` no Worker (ver `cloudflare/LEIA-ME.md`).
