@@ -715,9 +715,9 @@ function renderLembretes(){
 $("lembTipos").querySelectorAll("[data-lt]").forEach(c=>c.onchange=()=>{const t=lembTipos();t[c.dataset.lt]=c.checked;A.save({lembretes:t},true);A.emit()});
 $("lembIcs").onclick=()=>{const l=lembDe(A.data?.perfis||[]);const b=new Blob([Lembretes.ics(l)],{type:"text/calendar"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="lembretes-carros.ics";document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
 /* ---------- Registo de manutenções (perfil.manutencoes: [{id,data,tipo,desc,km,custo}]) ---------- */
-const MN_TIPOS=[["revisao","Revisão / óleo"],["pneus","Pneus"],["reparacao","Reparação"],["inspecao","Inspeção"],["seguro","Seguro"],["acessorios","Acessórios"],["outros","Outros"]];
+const MN_TIPOS=[["revisao","Revisão / óleo"],["pneus","Pneus"],["reparacao","Reparação"],["inspecao","Inspeção"],["seguro","Seguro"],["acessorios","Acessórios"],["assinaturas","Assinaturas"],["outros","Outros"]];
 const mnTipoNome=t=>(MN_TIPOS.find(x=>x[0]===t)||[,"Outros"])[1];
-const MN_ICO={revisao:"🛢️",pneus:"🛞",reparacao:"🔧",inspecao:"📋",seguro:"🛡️",acessorios:"🧩",outros:"📦"};
+const MN_ICO={revisao:"🛢️",pneus:"🛞",reparacao:"🔧",inspecao:"📋",seguro:"🛡️",acessorios:"🧩",assinaturas:"🔁",outros:"📦"};
 const eurTxt=v=>(Math.round(v*100)/100).toLocaleString("pt-PT",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
 const kmEstimado=p=>{const e=(p&&p.estatisticas)||{},h=hojeISO();return e.kmUlt?Math.round(e.kmUlt+(e.kmDia||0)*Math.max(0,(Date.parse(h)-Date.parse(e.kmUltData||h))/864e5)):null};
 const mnKey=x=>[x.data,x.tipo,x.km??"",x.custo??"",(x.desc||"").trim().toLowerCase()].join("|");
