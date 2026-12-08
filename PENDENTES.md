@@ -8,8 +8,6 @@ Lista do que ficou combinado para mais tarde.
 
 ## Funcionalidades
 
-19. **Conta Gmail do site `tanquecerto@gmail.com`: confirmar o envio.** A 05/12/2026 os segredos foram atualizados, a leitura da caixa funciona e o endereço para reencaminhar faturas passou a `tanquecerto+faturas@gmail.com`. Falta só ver o primeiro email de aviso a sair pela conta nova (alerta de preço ou previsão da semana); se falhar, a tarefa "Avisos" mostra o erro no passo "Enviar avisos".
-
 34. **Planos (gratuito, Premium, Família) — decidido a 05/12/2026, por implementar depois de testar.** Ordem: 1) lembretes (feito a 05/12/2026, em todos os planos); 2) partilha em família (feito a 05/12/2026: convites por email, membros, carros atribuídos, abastecimentos partilhados, cartões comuns, sair/retirar, matrícula única; a 05/12/2026 também a transferência de um carro com o histórico por email e a saída de um membro levando carros, com autorização do Master — feitas pelo servidor até 30 minutos depois de aceites); 3) pagamentos. Etiquetas "⭐ Premium" e "👪 Família" já aparecem nas funcionalidades pagas (só informativas). **Sem paywall por agora**: primeiro testar e dar a testar.
    - **Proposta de preços (por confirmar):** Gratuito 1 conta/1 carro; Premium 12 €/ano, 1 conta, até 3 carros; Família 24 €/ano, 1 Master + 2 Slaves, 5 carros; +2 €/ano por carro extra; +3 €/ano por utilizador extra (inclui 1 carro). Só anual, para pagar menos comissões.
    - **O que fica grátis e o que é pago (proposta, por decidir):** grátis — mapa, preços, cartões de desconto e "melhor possível", previsão, ERSE, favoritos, percurso, 1 carro, registo de abastecimentos com leitura do talão, resumo básico, lembretes, até 2 alertas de preço. Premium — até 3 carros, alertas ilimitados, faturas por email, histórico completo com gráficos, exportar para Excel, comparar carros, leitura de talões com IA (ponto 24). Família — tudo do Premium mais partilha, Slaves, cartões comuns e transferências.
@@ -29,7 +27,6 @@ Lista do que ficou combinado para mais tarde.
 
 ## Para o dono do site testar ou confirmar
 
-22. **Alerta de preço de ponta a ponta.** Criar um alerta num posto com um valor acima do preço atual e confirmar que chegam o email e a notificação (até cerca de 1 hora).
 
 36. **Agendador no Cloudflare: renovar o token do GitHub até 15/11/2027** (expira a **04/12/2027**). Montado a 04/12/2026 e a funcionar. Quando expirar, os avisos voltam a depender dos agendamentos do GitHub (atrasos de até 1 hora); criar um token igual e substituir o segredo `GITHUB_TOKEN` no Worker (ver `cloudflare/LEIA-ME.md`).
 37. **Nome do site por decidir (ainda não aplicar).** O Gmail `tanquecerto@gmail.com` foi criado só para tirar os emails do site da conta pessoal do dono (05/12/2026); **o nome não está escolhido**. TanqueCerto é um dos candidatos (`tanquecerto.pt` e `.com` livres a 05/12/2026; sem marca ou app com este nome). Logótipo: gota índigo (#6366f1 → #4338ca) com raio amarelo (#facc15); evitar laranja, verde e vermelho, que lembram as marcas.
