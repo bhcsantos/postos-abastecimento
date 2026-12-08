@@ -19,6 +19,7 @@ import email, imaplib, io, json, os, re, shutil, smtplib, subprocess, sys, unico
 from datetime import datetime, timedelta, timezone
 from email.header import decode_header, make_header
 from email.message import EmailMessage
+import email_html
 from email.utils import parseaddr
 
 SITE = "https://bhcsantos.github.io/postos-abastecimento/"
@@ -309,7 +310,9 @@ def main():
     def responder(para, assunto, texto):
         m = EmailMessage()
         m["From"], m["To"], m["Subject"] = f"Postos de Abastecimento <{user}>", para, assunto
-        m.set_content(texto + f"\n\nVer e confirmar: {SITE}abastecimentos.html\n\n—\nResposta automática do site Postos de Abastecimento. O anexo não foi guardado.")
+        rod = "Resposta automática do site Postos de Abastecimento. O anexo não foi guardado."
+        m.set_content(texto + f"\n\nVer e confirmar: {SITE}abastecimentos.html\n\n—\n" + rod)
+        m.add_alternative(email_html.montar(assunto, texto, SITE + "abastecimentos.html", SITE, rod), subtype="html")
         if DRY:
             print("[resposta]", para, assunto, "\n", texto)
         else:

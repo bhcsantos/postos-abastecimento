@@ -31,8 +31,15 @@ ficam guardadas em pushPendentes/{uid} e saem juntas na primeira corrida depois 
 import base64, hashlib, json, os, re, smtplib, subprocess, sys, time, urllib.request
 from datetime import date, datetime, timedelta, timezone
 from email.message import EmailMessage
+import email_html
 
 SITE = "https://bhcsantos.github.io/postos-abastecimento/"
+
+
+def data_pt(t):
+    """'2026-12-07 00:05' → '07/12/2026 às 00:05'."""
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}:\d{2}))?", str(t or ""))
+    return (f"{m[3]}/{m[2]}/{m[1]}" + (f" às {m[4]}" if m[4] else "")) if m else (t or "—")
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 API = "https://precoscombustiveis.dgeg.gov.pt/api/PrecoComb/GetDadosPosto?id="
 ESTADO = {"novo": "Recebido", "analise": "Em análise", "planeado": "Planeado", "feito": "Feito", "recusado": "Recusado"}
@@ -61,7 +68,7 @@ class Correio:
     def __init__(self):
         self.user, self.pw, self.smtp, self.n = os.environ.get("GMAIL_USER"), os.environ.get("GMAIL_APP_PASSWORD"), None, 0
 
-    def enviar(self, para, assunto, texto, url=SITE, rodape=None):
+    def enviar(self, para, assunto, texto, url=SITE, rodape=None, botao=None, destaque=None, linhas=None, titulo=None):
         if not para or not self.user or not self.pw:
             return False
         if DRY:
@@ -72,8 +79,11 @@ class Correio:
         m = EmailMessage()
         m["From"] = f"Postos de Abastecimento <{self.user}>"
         m["To"], m["Subject"] = para, assunto
-        rodape = f"\n\n{url}\n\n—\n" + (rodape or f"Recebe este email porque o pediu em Postos de Abastecimento. Para deixar de receber, desligue a opção em A minha conta: {SITE}conta.html")
-        m.set_content(texto + rodape)
+        rod = rodape or f"Recebe este email porque o pediu em Postos de Abastecimento. Para deixar de receber, desligue a opção em A minha conta: {SITE}conta.html"
+        extra = ("\n\n" + "\n".join(f"{x[0]}: {x[1]}" for x in linhas)) if linhas else ""
+        topo = (f"{destaque.get('rotulo')}: {destaque.get('valor')}" + (f" ({destaque['sub']})" if destaque.get("sub") else "") + "\n\n") if destaque else ""
+        m.set_content(topo + texto + extra + f"\n\n{url}\n\n—\n" + rod)
+        m.add_alternative(email_html.montar(assunto, texto, url, SITE, rod, botao, destaque, linhas, titulo), subtype="html")
         try:
             self.smtp.send_message(m); self.n += 1; return True
         except Exception as e:
@@ -427,7 +437,13 @@ def main():
                     url = f"{SITE}posto.html?id={pid}"
                     env = False
                     if u.get("emailAlertas", True) is not False:
-                        env |= mail.enviar(email_de(uid), "Alerta de preço: " + titulo, corpo + f"\n\nPosto: {p.get('Nome')} ({p.get('Marca')})\nAtualizado na DGEG: {c.get('DataAtualizacao')}", url)
+                        dif = round((lim - v) * 100, 1)
+                        env |= mail.enviar(email_de(uid), "Alerta de preço: " + titulo,
+                            f"O preço baixou para {eur(v)}, abaixo do seu alerta de {eur(lim)}.", url,
+                            destaque={"rotulo": a.get("combustivel") or "Preço", "valor": eur(v), "cor": email_html.VERDE,
+                                      "sub": f"O seu alerta: {eur(lim)}" + (f" · {str(dif).replace('.', ',')} cênt. abaixo" if dif > 0 else "")},
+                            titulo=f"O preço baixou em {a.get('nome') or p.get('Nome')}",
+                            linhas=[("Posto", p.get("Nome") or "—"), ("Marca", p.get("Marca") or "—"), ("Atualizado na DGEG", data_pt(c.get("DataAtualizacao")))])
                     env |= push.enviar(uid, u, "Alerta de preço", f"{titulo} (alerta: {eur(lim)})", url)
                     if env:
                         a["avisado"] = {"preco": v, "data": agora().strftime("%Y-%m-%d %H:%M")}; mudou = True
@@ -451,7 +467,10 @@ def main():
             for uid, u in users.items():
                 if not u.get("previsao"): continue
                 if u.get("emailAlertas", True) is not False:
-                    mail.enviar(email_de(uid), f"Preços na próxima semana ({ini} a {fim})", corpo + "\n\nEstimativa do setor, não oficial.")
+                    cor = lambda x: email_html.VERDE if x < -0.0005 else (email_html.VERMELHO if x > 0.0005 else email_html.SUAVE)
+                    seta = lambda x: ("▼ " if x < -0.0005 else "▲ " if x > 0.0005 else "") + txt(x)
+                    mail.enviar(email_de(uid), f"Preços na próxima semana ({ini} a {fim})", "Estimativa do setor para a próxima semana (não oficial).",
+                                linhas=[("Gasóleo", seta(prev["gasoleo"]), cor(prev["gasoleo"])), ("Gasolina", seta(prev["gasolina"]), cor(prev["gasolina"]))])
                 push.enviar(uid, u, f"Próxima semana ({ini} a {fim})", corpo.replace("\n", " · "), SITE)
             if not DRY:
                 sistema.set({"previsaoEnviada": prev["semanaInicio"]}, merge=True)
