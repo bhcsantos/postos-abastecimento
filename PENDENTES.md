@@ -39,6 +39,7 @@ Lista do que ficou combinado para mais tarde.
       - comprar o domínio (.com no Cloudflare ou Namecheap; .pt no OVHcloud ou PTServidor) e apontar o DNS (Cloudflare) para o GitHub Pages;
       - Email Routing para o Gmail do site (ou criar um Gmail com o nome escolhido);
       - mudar o nome, o logótipo e os ícones no site;
+      - mudar o nome e o logótipo nos emails: `NOME` e o cabeçalho em `scripts/email_html.py`, e o remetente ("Postos de Abastecimento <…>") e os rodapés em `scripts/notificacoes.py` e `scripts/faturas_email.py`;
       - acrescentar o domínio aos *Authorized domains* do Firebase.
 
     Ao mudar de endereço, os utilizadores têm de voltar a entrar e voltar a ligar as notificações.
