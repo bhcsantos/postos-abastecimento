@@ -1,6 +1,6 @@
 {
- "verificado": "2026-12-07",
- "paginasVerificadas": true,
+ "verificado": "2026-12-08",
+ "paginasVerificadas": false,
  "terminaEmBreve": [],
  "terminouRecentemente": [
   {
@@ -8,156 +8,10 @@
    "titulo": "Gasolineiras Auchan — 20 cênt./litro em saldo Clube Auchan",
    "fim": "2026-12-02",
    "fonte": "https://www.auchan.pt/pt/campanhas-e-passatempos/"
-  },
-  {
-   "id": "moeve-dobrar-simples",
-   "titulo": "Moeve Gow — Poupe a Dobrar (saldo extra)",
-   "fim": "2026-11-30",
-   "fonte": "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/poupe-a-dobrar-bases-legais.pdf"
-  },
-  {
-   "id": "moeve-dobrar-max",
-   "titulo": "Moeve Gow — Poupe a Dobrar (saldo extra, Max/Óptima)",
-   "fim": "2026-11-30",
-   "fonte": "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/poupe-a-dobrar-bases-legais.pdf"
-  },
-  {
-   "id": "mbway-bp",
-   "titulo": "MB WAY UP! — cashback na bp",
-   "fim": "2026-11-30",
-   "fonte": "https://www.mbway.pt/mb-way-up/cashback-e-desafios/"
   }
  ],
- "paginasQueMudaram": [
-  {
-   "url": "https://cartaomundo.ageas.pt/offer-details.action?o=177519",
-   "campanhas": [
-    "Ageas (sem My Repsol)",
-    "Ageas + Plano Motor",
-    "Ageas + Plano Motor e Luz",
-    "Ageas + Plano Motor, Luz e Calor"
-   ]
-  },
-  {
-   "url": "https://pontosab.pt/",
-   "campanhas": [
-    "Pontos AB ao fim de semana",
-    "Pontos AB à quarta-feira"
-   ]
-  },
-  {
-   "url": "https://www.mbway.pt/mb-way-up/cashback-e-desafios/",
-   "campanhas": [
-    "MB WAY UP! — cashback na bp",
-    "MB WAY — programa MB WAY UP! (pagar com MB WAY)"
-   ]
-  },
-  {
-   "url": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/",
-   "campanhas": [
-    "Seguro Directo (sem My Repsol)",
-    "Seguro Directo + Plano Motor",
-    "Seguro Directo + Plano Motor e Luz",
-    "Seguro Directo + Plano Motor, Luz e Calor",
-    "Seguro Directo — cliente"
-   ]
-  },
-  {
-   "url": "https://www.santander.pt/descontos/repsol/combustiveis",
-   "campanhas": [
-    "Santander (sem My Repsol)",
-    "Santander + Plano Motor",
-    "Santander + Plano Motor e Luz",
-    "Santander + Plano Motor, Luz e Calor"
-   ]
-  },
-  {
-   "url": "https://www.slbenfica.pt/pt-pt/socios/mais-vantagens/parceiros/repsol",
-   "campanhas": [
-    "Benfica (sem My Repsol)",
-    "Benfica + Plano Motor",
-    "Benfica + Plano Motor e Luz",
-    "Benfica + Plano Motor, Luz e Calor"
-   ]
-  },
-  {
-   "url": "https://www.vodafone.pt/energia-vodafone-repsol.html",
-   "campanhas": [
-    "Vodafone (sem My Repsol)",
-    "Vodafone + Plano Motor",
-    "Vodafone + Plano Motor e Luz",
-    "Vodafone + Plano Motor, Luz e Calor",
-    "Vodafone — cliente"
-   ]
-  }
- ],
- "paginasSemAcesso": [
-  {
-   "url": "https://cartaocontinente.pt/ParceiroDetalhe.aspx?InsigniaId=2",
-   "erro": "HTTP Error 400: Bad Request",
-   "campanhas": [
-    "Cartão Continente + eletricidade Galp — cupão de combustível (compras de 30 € ou mais)",
-    "Cartão Continente — cupão de combustível (compras de 30 € ou mais)",
-    "Cupão Cartão Continente",
-    "Cupão Cartão Continente (cliente de eletricidade Galp)"
-   ]
-  },
-  {
-   "url": "https://www.acp.pt/assistencia/descontos-e-poupanca/descontos-em-destaque/descontos-na-bp",
-   "erro": "HTTP Error 403: Forbidden",
-   "campanhas": [
-    "Cartão ACP na bp (dia 15, bp Ultimate)",
-    "Cartão ACP na bp (dias úteis)",
-    "Cartão ACP na bp (dias úteis, bp Ultimate)",
-    "Cartão ACP na bp (fim de semana)",
-    "Cartão ACP na bp — Super Natal (dia 15)"
-   ]
-  },
-  {
-   "url": "https://www.alvesbandeira.pt/pt/perguntas-frequentes/",
-   "erro": "HTTP Error 403: Forbidden",
-   "campanhas": [
-    "Pontos AB ao fim de semana",
-    "Pontos AB à quarta-feira"
-   ]
-  },
-  {
-   "url": "https://www.alvesbandeira.pt/pt/pontos-ab/",
-   "erro": "HTTP Error 403: Forbidden",
-   "campanhas": [
-    "Alves Bandeira — cartão Pontos AB",
-    "Pontos AB ao fim de semana",
-    "Pontos AB à quarta-feira"
-   ]
-  },
-  {
-   "url": "https://www.deco.proteste.pt/moeve/",
-   "erro": "HTTP Error 403: Forbidden",
-   "campanhas": [
-    "DECO PROteste + Moeve Gow",
-    "DECO PROteste + Moeve Gow (Max/Óptima)",
-    "Moeve — cartão DECO PROteste associado ao Clube Moeve Gow"
-   ]
-  },
-  {
-   "url": "https://www.deco.proteste.pt/moeve/termos-e-condicoes",
-   "erro": "HTTP Error 403: Forbidden",
-   "campanhas": [
-    "DECO PROteste + Moeve Gow",
-    "DECO PROteste + Moeve Gow (Max/Óptima)"
-   ]
-  },
-  {
-   "url": "https://www.fcporto.pt/pt/noticias/20220208-pt-beneficios-para-socios-do-fc-porto-junto-dos-parceiros",
-   "erro": "HTTP Error 403: Forbidden",
-   "campanhas": [
-    "FC Porto (sem My Repsol)",
-    "FC Porto + Plano Motor",
-    "FC Porto + Plano Motor e Luz",
-    "FC Porto + Plano Motor, Luz e Calor"
-   ]
-  }
- ],
+ "paginasQueMudaram": [],
+ "paginasSemAcesso": [],
  "hashes": {
   "https://cartaomundo.ageas.pt/offer-details.action?o=177519": "5c8b452e8edd64614b28d21f97623adc75aaed255d8bcfa9d68fcf7bd371e3c9",
   "https://cdn.sanity.io/files/vhzx0u3q/production/c2ee425add3e67c2d48b8b7050c4bf3dd5cedd9f.pdf": "d01c178f8bb4206f4eba7c27b78f33fb07344fedc975fd23a4b61876a2177ddd",
