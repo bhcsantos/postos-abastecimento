@@ -94,6 +94,9 @@ textarea{min-height:110px;resize:vertical}
 .mnico{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);font-size:1.05rem}
 .mnt{display:grid;min-width:0}.mnt strong{font-weight:600;overflow-wrap:anywhere;line-height:1.3}.mnt .muted{font-size:.82rem}
 .mnv{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.mnv.neg{color:var(--good)}
+.mnrow.pormontar{border-style:dashed}
+.mnpm{margin:10px 0 4px;padding:10px 12px;border:1px dashed var(--sel);border-radius:10px;background:color-mix(in srgb,var(--sel) 10%,transparent);display:grid;gap:6px;font-size:.92rem}
+.mnpmi{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.mnpmi .muted{font-size:.84rem}
 .mnact{display:flex;gap:2px}.ib{background:none;border:0;cursor:pointer;font-size:1rem;padding:6px;border-radius:8px;line-height:1;opacity:.75}.ib:hover{opacity:1;background:var(--accent-soft)}
 @media (max-width:480px){.mnfil{grid-template-columns:1fr 1fr}.mnfil select:first-child{grid-column:1/-1}.mnbar{grid-template-columns:minmax(0,8em) 1fr auto;gap:8px}.mnrow{grid-template-columns:auto minmax(0,1fr) auto}.mnact{grid-column:3;justify-self:end}.mnv{grid-column:3}.mnrow .mnico{grid-row:span 2}.mnt{grid-row:span 2}}
 .alfuel{display:inline-block;font-size:.78rem;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin:4px 4px 0 0}
@@ -243,13 +246,15 @@ body.comtabs{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 
     <section class="card" id="manutencoes" data-tab="carros">
       <h2>🛠️ Manutenções <button type="button" class="ajuda" data-ajuda="manutencoes" data-titulo="Registo de manutenções" aria-label="Ajuda: Registo de manutenções">?</button></h2>
-      <template id="ajuda-manutencoes"><p>Registe o que faz a cada carro: data, tipo, o que foi feito, quilómetros e custo. Depois filtre por carro, tipo e ano e veja quanto gastou.</p><ul><li><b>Reinicia o contador da revisão:</b> marque numa revisão completa (vem marcado no tipo "Revisão / óleo"); fica como última revisão e o lembrete conta a partir daí. Trocar pneus ou uma reparação não mexe no contador.</li><li>Os km vêm preenchidos com a estimativa dos seus abastecimentos; corrija se for preciso.</li><li>O registo vai no ficheiro do carro (💾 Exportar) e passa com o carro numa transferência.</li></ul></template>
+      <template id="ajuda-manutencoes"><p>Registe o que faz a cada carro: data, tipo, o que foi feito, quilómetros e custo. Depois filtre por carro, tipo e ano e veja quanto gastou.</p><ul><li><b>Reinicia o contador da revisão:</b> marque numa revisão completa (vem marcado no tipo "Revisão / óleo"); fica como última revisão e o lembrete conta a partir daí. Trocar pneus ou uma reparação não mexe no contador.</li><li>Os km vêm preenchidos com a estimativa dos seus abastecimentos; corrija se for preciso.</li><li>O registo vai no ficheiro do carro (💾 Exportar) e passa com o carro numa transferência.</li></ul><p><b>Comprou e montou noutro dia?</b> A data é a da compra (conta para os gastos). Em "Montagem" escolha "Noutro dia" (data e km da montagem) ou "Ainda não montei": fica em "⏳ Por montar" até tocar em "Montei hoje".</p></template>
       <details id="mnAdd"><summary class="btn ghost sm" style="display:inline-block">+ Registar manutenção</summary>
         <div class="grid2" style="margin-top:10px">
           <label class="f">Carro<select id="mnCarro"></select></label>
           <label class="f">Tipo<select id="mnTipo"></select></label>
-          <label class="f">Data<input type="date" id="mnData"></label>
-          <label class="f">Quilómetros<input type="number" id="mnKm" min="0" step="1" placeholder="ex.: 90000"></label>
+          <label class="f">Data (compra ou serviço)<input type="date" id="mnData"></label>
+          <label class="f">Montagem<select id="mnMont"><option value="">No mesmo dia</option><option value="outro">Noutro dia</option><option value="nao">Ainda não montei</option></select></label>
+          <label class="f" id="mnMontDataL" hidden>Data da montagem<input type="date" id="mnMontData"></label>
+          <label class="f" id="mnKmL">Quilómetros (na montagem)<input type="number" id="mnKm" min="0" step="1" placeholder="ex.: 90000"></label>
           <label class="f">O que foi feito<input type="text" id="mnDesc" maxlength="120" placeholder="ex.: óleo e filtros"></label>
           <label class="f">Custo (€)<input type="number" id="mnCusto" min="0" step="0.01" placeholder="ex.: 180"></label>
         </div>
@@ -257,6 +262,7 @@ body.comtabs{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
         <div class="row"><button type="button" class="btn sm" id="mnGravar">Gravar</button><button type="button" class="btn ghost sm" id="mnCancelar" hidden>Cancelar</button><span class="msg" id="mnMsg"></span></div>
       </details>
       <div class="mnok" id="mnOk" role="status" hidden></div>
+      <div id="mnPorMontar"></div>
       <div class="mnfil"><select id="mnFCarro" aria-label="Carro"></select><select id="mnFTipo" aria-label="Tipo"></select><select id="mnFAno" aria-label="Ano"></select></div>
       <div id="mnResumo"></div>
       <div id="mnList"></div>
@@ -530,7 +536,7 @@ async function relatorioPDF(p,{custos=true,lista=true}={}){
   y+=2;
   /* manutenções */
   tit("Manutenções");
-  if(mns.length)tab(["Data","Tipo","O que foi feito","Km",...(custos?["Custo"]:[])],mns.map(x=>[dt(x.data),mnTipoNome(x.tipo),x.desc||"",nkm(x.km),...(custos?[x.custo!=null?eur2(+x.custo):"—"]:[])]),{columnStyles:{3:{halign:"right"},4:{halign:"right"}}});
+  if(mns.length)tab(["Data","Tipo","O que foi feito","Km",...(custos?["Custo"]:[])],mns.map(x=>[dt(x.data),mnTipoNome(x.tipo),(x.desc||"")+(x.porMontar?" (por montar)":x.montData?` (montado a ${dt(x.montData)})`:""),nkm(x.km),...(custos?[x.custo!=null?eur2(+x.custo):"—"]:[])]),{columnStyles:{3:{halign:"right"},4:{halign:"right"}}});
   else{par("Sem manutenções registadas.");y+=2}
   /* abastecimentos */
   if(lista&&an){tit("Abastecimentos");
@@ -723,7 +729,9 @@ function renderLembretes(){
 }
 $("lembTipos").querySelectorAll("[data-lt]").forEach(c=>c.onchange=()=>{const t=lembTipos();t[c.dataset.lt]=c.checked;A.save({lembretes:t},true);A.emit()});
 $("lembIcs").onclick=()=>{const l=lembDe(A.data?.perfis||[]);const b=new Blob([Lembretes.ics(l)],{type:"text/calendar"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="lembretes-carros.ics";document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
-/* ---------- Registo de manutenções (perfil.manutencoes: [{id,data,tipo,desc,km,custo}]) ---------- */
+/* ---------- Registo de manutenções (perfil.manutencoes: [{id,data,tipo,desc,km,custo,montData?,porMontar?}])
+   data = compra ou serviço (conta para os custos); km = na montagem; montData = dia da montagem quando não é o da compra;
+   porMontar = comprado e ainda não montado (sem km). ---------- */
 const MN_TIPOS=[["acessorios","Acessórios"],["assinaturas","Assinaturas"],["equipamento","Equipamento"],["impostos","Impostos (IUC)"],["inspecao","Inspeção"],["pecas","Peças e consumíveis"],["pneus","Pneus"],["reparacao","Reparação"],["revisao","Revisão / óleo"],["seguro","Seguro"],["outros","Outros"]]; // por ordem alfabética; "Outros" no fim
 const mnTipoNome=t=>(MN_TIPOS.find(x=>x[0]===t)||[,"Outros"])[1];
 const MN_ICO={revisao:"🛢️",pneus:"🛞",reparacao:"🔧",inspecao:"📋",seguro:"🛡️",acessorios:"🧩",assinaturas:"🔁",equipamento:"🪖",impostos:"🏛️",pecas:"⚙️",outros:"📦"};
@@ -746,13 +754,18 @@ function renderManut(){
   $("mnAdd").hidden=!meus.length;
   const l=todas.filter(m=>(!fc||m._p.id===fc)&&(!ft||m.tipo===ft)&&(!fa||m.data.startsWith(fa))).sort((a,b)=>b.data.localeCompare(a.data)||(b.km||0)-(a.km||0));
   const varios=ps.length>1&&!fc,ddmm=x=>x.slice(8,10)+"/"+x.slice(5,7);
-  const linha=m=>`<div class="mnrow${m.id===mnNovo?" mnnovo":""}"><span class="mnico" title="${esc(mnTipoNome(m.tipo))}">${MN_ICO[m.tipo]||"📦"}</span>
-    <span class="mnt"><strong>${esc(m.desc||mnTipoNome(m.tipo))}</strong><span class="muted">${ddmm(m.data)} · ${esc(mnTipoNome(m.tipo))}${m.km!=null?" · "+Number(m.km).toLocaleString("pt-PT")+" km":""}${varios?" · "+esc(m._p.nome||""):""}</span></span>
+  const dtc=x=>x.slice(8,10)+"/"+x.slice(5,7)+"/"+x.slice(2,4);
+  const linha=m=>`<div class="mnrow${m.id===mnNovo?" mnnovo":""}${m.porMontar?" pormontar":""}"><span class="mnico" title="${esc(mnTipoNome(m.tipo))}">${MN_ICO[m.tipo]||"📦"}</span>
+    <span class="mnt"><strong>${esc(m.desc||mnTipoNome(m.tipo))}</strong><span class="muted">${m.porMontar?`⏳ por montar · comprado ${ddmm(m.data)}`:m.montData?`comprado ${ddmm(m.data)} · montado ${dtc(m.montData)}`:ddmm(m.data)} · ${esc(mnTipoNome(m.tipo))}${m.km!=null?" · "+Number(m.km).toLocaleString("pt-PT")+" km":""}${varios?" · "+esc(m._p.nome||""):""}</span></span>
     <span class="mnv${+m.custo<0?" neg":""}">${m.custo!=null?eurTxt(+m.custo):"—"}</span>
     ${m._p.partilhado?"":`<span class="mnact"><button type="button" class="ib" data-mned="${esc(m._p.id)}|${esc(m.id)}" aria-label="Editar" title="Editar">✏️</button><button type="button" class="ib" data-mndel="${esc(m._p.id)}|${esc(m.id)}" aria-label="Apagar" title="Apagar">🗑️</button></span>`}</div>`;
   const anosL=[...new Set(l.map(m=>m.data.slice(0,4)))];
   $("mnList").innerHTML=l.length?anosL.map(a=>{const la=l.filter(m=>m.data.startsWith(a));return`<div class="mnano"><span>${a}</span><span>${eurTxt(la.reduce((s,m)=>s+(+m.custo||0),0))}</span></div>`+la.map(linha).join("")}).join("")
     :`<p class="muted">${todas.length?"Nada com estes filtros.":"Ainda sem manutenções registadas."}</p>`;
+  /* material comprado e ainda por montar (todos os carros do filtro, sem olhar ao tipo e ao ano) */
+  const pm=todas.filter(m=>m.porMontar&&!m._p.partilhado&&(!fc||m._p.id===fc)).sort((a,b)=>a.data.localeCompare(b.data));
+  $("mnPorMontar").innerHTML=pm.length?`<div class="mnpm"><b>⏳ Por montar (${pm.length})</b>${pm.map(m=>`<div class="mnpmi"><span>${esc(m.desc||mnTipoNome(m.tipo))}<span class="muted"> · comprado ${dtc(m.data)}${varios?" · "+esc(m._p.nome||""):""}</span></span><button type="button" class="btn ghost sm" data-mnmont="${esc(m._p.id)}|${esc(m.id)}">Montei hoje</button></div>`).join("")}</div>`:"";
+  $("mnPorMontar").querySelectorAll("[data-mnmont]").forEach(b=>b.onclick=()=>{const [pid,mid]=b.dataset.mnmont.split("|");mnAbrirEdicao(pid,mid,true)});
   /* resumo de custos */
   const tot=l.reduce((a,m)=>a+(+m.custo||0),0);
   if(!l.length){$("mnResumo").innerHTML="";}
@@ -765,15 +778,21 @@ function renderManut(){
     $("mnResumo").innerHTML=`<div class="mntot"><div><span class="muted">Total</span><b>${eurTxt(tot)}</b></div><div class="muted">${l.length} ${l.length===1?"registo":"registos"}${porKm?"<br>"+porKm:""}</div></div>`+
       (porTipo.length>1?`<div class="mnbars">${porTipo.map(([v,n,x])=>`<div class="mnbar"><span>${MN_ICO[v]} ${esc(n)}</span><span class="b"><i style="width:${Math.max(2,Math.round(Math.max(0,x)/max*100))}%"></i></span><span class="v">${eurTxt(x)}</span></div>`).join("")}</div>`:"");
   }
-  $("mnList").querySelectorAll("[data-mned]").forEach(b=>b.onclick=()=>{const [pid,mid]=b.dataset.mned.split("|");const p=(A.data.perfis||[]).find(x=>x.id===pid),m=p&&(p.manutencoes||[]).find(x=>x.id===mid);if(!m)return;
-    mnEdit={pid,id:mid};$("mnAdd").open=true;$("mnCarro").value=pid;$("mnTipo").value=m.tipo;$("mnData").value=m.data;$("mnKm").value=m.km??"";$("mnDesc").value=m.desc||"";$("mnCusto").value=m.custo??"";$("mnReset").checked=false;
-    $("mnGravar").textContent="Gravar alterações";$("mnCancelar").hidden=false;$("mnOk").hidden=true;$("mnAdd").scrollIntoView({behavior:"smooth",block:"start"})});
+  $("mnList").querySelectorAll("[data-mned]").forEach(b=>b.onclick=()=>{const [pid,mid]=b.dataset.mned.split("|");mnAbrirEdicao(pid,mid)});
   $("mnList").querySelectorAll("[data-mndel]").forEach(b=>b.onclick=()=>{const [pid,mid]=b.dataset.mndel.split("|");if(!confirm("Apagar este registo de manutenção?"))return;
     A.setProfiles((A.data.perfis||[]).map(p=>p.id===pid?{...p,manutencoes:(p.manutencoes||[]).filter(m=>m.id!==mid)}:p));const dr=editing.get(pid);if(dr)dr.manutencoes=(dr.manutencoes||[]).filter(m=>m.id!==mid)});
 }
+/* Abre o formulário com um registo; "montar" = vem do botão "Montei hoje" (montagem hoje, km estimados) */
+function mnAbrirEdicao(pid,mid,montar){const p=(A.data.perfis||[]).find(x=>x.id===pid),m=p&&(p.manutencoes||[]).find(x=>x.id===mid);if(!m)return;
+  mnEdit={pid,id:mid,montar:!!montar};$("mnAdd").open=true;$("mnCarro").value=pid;$("mnTipo").value=m.tipo;$("mnData").value=m.data;$("mnDesc").value=m.desc||"";$("mnCusto").value=m.custo??"";$("mnReset").checked=false;
+  if(montar){const h=hojeISO();$("mnMont").value=m.data===h?"":"outro";$("mnMontData").value=h;$("mnKm").value=kmEstimado(p)??""}
+  else{$("mnMont").value=m.porMontar?"nao":m.montData?"outro":"";$("mnMontData").value=m.montData||"";$("mnKm").value=m.km??""}
+  mnMontUI();$("mnGravar").textContent=montar?"Gravar a montagem":"Gravar alterações";$("mnCancelar").hidden=false;$("mnOk").hidden=true;$("mnAdd").scrollIntoView({behavior:"smooth",block:"start"});if(montar)$("mnKm").focus()}
+const mnMontUI=()=>{const v=$("mnMont").value;$("mnMontDataL").hidden=v!=="outro";$("mnKmL").hidden=v==="nao";if(v==="outro"&&!$("mnMontData").value)$("mnMontData").value=hojeISO()};
+$("mnMont").onchange=()=>{mnMontUI();if($("mnMont").value==="nao")$("mnReset").checked=false};
 const mnPreencher=()=>{const p=(A.data.perfis||[]).find(x=>x.id===$("mnCarro").value);$("mnKm").value=kmEstimado(p)??"";if(!$("mnData").value)$("mnData").value=hojeISO();$("mnReset").checked=$("mnTipo").value==="revisao"};
-$("mnAdd").addEventListener("toggle",()=>{if($("mnAdd").open){if(mnEdit)return;$("mnOk").hidden=true;$("mnData").value=hojeISO();mnPreencher()}else if(mnEdit)mnSairEdit()});
-const mnSairEdit=()=>{mnEdit=null;$("mnGravar").textContent="Gravar";$("mnCancelar").hidden=true;$("mnDesc").value="";$("mnCusto").value=""};
+$("mnAdd").addEventListener("toggle",()=>{if($("mnAdd").open){if(mnEdit)return;$("mnOk").hidden=true;$("mnData").value=hojeISO();$("mnMont").value="";$("mnMontData").value="";mnMontUI();mnPreencher()}else if(mnEdit)mnSairEdit()});
+const mnSairEdit=()=>{mnEdit=null;$("mnGravar").textContent="Gravar";$("mnCancelar").hidden=true;$("mnDesc").value="";$("mnCusto").value="";$("mnMont").value="";$("mnMontData").value="";mnMontUI()};
 $("mnCancelar").onclick=()=>{mnSairEdit();$("mnAdd").open=false};
 $("mnCarro").onchange=()=>{mnPre=null;mnPreencher()};$("mnTipo").onchange=()=>{$("mnReset").checked=$("mnTipo").value==="revisao"};
 ["mnFCarro","mnFTipo","mnFAno"].forEach(k=>$(k).onchange=renderManut);
@@ -782,10 +801,13 @@ $("mnGravar").onclick=()=>{
   const msg=(t,c)=>{$("mnMsg").className="msg "+c;$("mnMsg").textContent=t};
   if(!pid||!/^\d{4}-\d{2}-\d{2}$/.test(data)){msg("Escolha o carro e a data.","err");return}
   if(data>hojeISO()){msg("A data não pode ser no futuro.","err");return}
-  const ed=mnEdit,m={id:ed?ed.id:newId(),data,tipo:$("mnTipo").value,desc:$("mnDesc").value.trim().slice(0,120),km,custo};
-  const reset=$("mnReset").checked;
+  const mo=$("mnMont").value,md=$("mnMontData").value;
+  if(mo==="outro"){if(!/^\d{4}-\d{2}-\d{2}$/.test(md)){msg("Escolha a data da montagem.","err");return}if(md<data){msg("A montagem não pode ser antes da compra.","err");return}if(md>hojeISO()){msg("A data da montagem não pode ser no futuro.","err");return}}
+  const ed=mnEdit,m={id:ed?ed.id:newId(),data,tipo:$("mnTipo").value,desc:$("mnDesc").value.trim().slice(0,120),km:mo==="nao"?null:km,custo};
+  if(mo==="nao")m.porMontar=true;else if(mo==="outro"&&md!==data)m.montData=md;
+  const reset=$("mnReset").checked&&mo!=="nao",dRev=m.montData||data;
   const upd=p=>{const n={...p,manutencoes:[...(p.manutencoes||[]).filter(x=>!ed||x.id!==ed.id),m]};
-    if(reset&&(!p.manut||!p.manut.revUltData||data>=p.manut.revUltData))n.manut={...(p.manut||{}),revUltData:data,revUltKm:km};return n};
+    if(reset&&(!p.manut||!p.manut.revUltData||dRev>=p.manut.revUltData))n.manut={...(p.manut||{}),revUltData:dRev,revUltKm:m.km};return n};
   const tira=p=>({...p,manutencoes:(p.manutencoes||[]).filter(x=>x.id!==ed.id)});
   A.setProfiles((A.data.perfis||[]).map(p=>p.id===pid?upd(p):(ed&&p.id===ed.pid?tira(p):p)));
   const dr=editing.get(pid);if(dr){const n=upd(dr);dr.manutencoes=n.manutencoes;dr.manut=n.manut}
@@ -794,7 +816,7 @@ $("mnGravar").onclick=()=>{
   mnPre=null;$("mnDesc").value="";$("mnCusto").value="";msg("","");
   const pn=((A.data.perfis||[]).find(p=>p.id===pid)||{}).nome||"";
   mnNovo=m.id;$("mnAdd").open=false;["mnFCarro","mnFTipo","mnFAno"].forEach(k=>{$(k).value=""});renderManut();
-  const ok=$("mnOk");ok.hidden=false;ok.innerHTML=`✅ <b>Manutenção ${ed?"alterada":"registada"}:</b> ${esc(mnTipoNome(m.tipo))}${pn?" · "+esc(pn):""}, ${data.split("-").reverse().join("/")}${custo!=null?" · "+custo.toFixed(2).replace(".",",")+" €":""}.${reset?" O contador da revisão recomeça nesta data.":""}`;
+  const ok=$("mnOk");ok.hidden=false;ok.innerHTML=`✅ <b>${m.porMontar?"Guardado como por montar":ed&&ed.montar?"Montagem registada":"Manutenção "+(ed?"alterada":"registada")}:</b> ${esc(mnTipoNome(m.tipo))}${pn?" · "+esc(pn):""}, ${data.split("-").reverse().join("/")}${custo!=null?" · "+custo.toFixed(2).replace(".",",")+" €":""}.${m.montData?" Montado a "+m.montData.split("-").reverse().join("/")+".":""}${reset?" O contador da revisão recomeça na data da montagem.":""}`;
   clearTimeout(ok._t);ok._t=setTimeout(()=>{ok.hidden=true;mnNovo=null},8000);
   setTimeout(()=>document.querySelector("#mnList .mnnovo")?.scrollIntoView({behavior:"smooth",block:"center"}),50);
 };
