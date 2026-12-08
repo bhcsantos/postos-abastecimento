@@ -140,6 +140,14 @@ a{color:var(--accent)}
 @media (max-width:640px){.picker .grid4{grid-template-columns:1fr 1fr}}
 .carinfo{font-size:.85rem;color:var(--muted)}
 .carinfo strong{color:var(--fg)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border-top:1px solid var(--line);padding:4px max(6px,env(safe-area-inset-left)) calc(4px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-right));box-shadow:0 -2px 10px rgba(0,0,0,.12)}
+.tabbar button{font:inherit;font-size:.78rem;font-weight:600;background:none;border:0;color:var(--muted);display:grid;justify-items:center;gap:3px;padding:6px 2px;cursor:pointer;border-radius:10px}
+.tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;padding:3px 14px;border-radius:999px;box-sizing:content-box}
+.tabbar button[aria-current="page"]{color:var(--accent)}
+.tabbar button[aria-current="page"] svg{background:var(--accent-soft)}
+@media (min-width:760px){.tabbar{left:50%;right:auto;transform:translateX(-50%);width:min(560px,100%);bottom:12px;border:1px solid var(--line);border-radius:16px;padding:4px}}
+body.comtabs{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+#in [data-tab][hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="mobile.css">
 </head>
@@ -172,7 +180,7 @@ a{color:var(--accent)}
     </header>
     <div class="msg err" id="dataErr" role="alert"></div>
 
-    <section class="card">
+    <section class="card" data-tab="carros">
       <h2>Perfis <button type="button" class="ajuda" data-ajuda="perfis" data-titulo="Perfis dos carros" aria-label="Ajuda: Perfis dos carros">?</button></h2>
       <p>Um perfil por carro.</p>
       <template id="ajuda-perfis"><p>Um perfil por carro. O perfil ativo escolhe o combustível ou as fichas, os cartões de desconto e calcula quanto custa atestar ou carregar. Mude de perfil no topo de qualquer página.</p><p><b>Juntar a partir do DUA:</b> escolha o PDF do Certificado de Matrícula (app gov.pt / Automóvel Online) ou fotografe o Documento Único: o site preenche a matrícula, a data da 1.ª matrícula, a marca, o modelo e o combustível. O documento é lido só no seu dispositivo e não é guardado; nome e morada são ignorados.</p><p>Híbrido sem ficha (que não se liga à corrente)? Escolha "Carro a combustível".</p><p><b>Transferir:</b> em Editar, "🔄 Transferir" passa o carro, com o histórico, para outra conta (ex.: vendeu-o).</p><p><span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span> até 3 carros · <span class="premtag fam" title="Funcionalidade do plano Família — grátis durante os testes">👪 Família</span> até 5 carros, partilhados com a família. Durante os testes pode juntar os que quiser.</p><p class="muted">Dados dos elétricos: <a href="https://open-ev-data.github.io" target="_blank" rel="noopener">OpenEV Data</a> (<a href="https://cdla.dev/permissive-2-0/" target="_blank" rel="noopener">CDLA-Permissive-2.0</a>).</p></template>
@@ -185,7 +193,7 @@ a{color:var(--accent)}
       <p class="muted" style="margin:0" id="profPlano" hidden><span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span> até 3 carros · <span class="premtag fam" title="Funcionalidade do plano Família — grátis durante os testes">👪 Família</span> até 5 carros, partilhados com a família. Durante os testes pode juntar os que quiser.</p>
     </section>
 
-    <section class="card" id="familia">
+    <section class="card" id="familia" data-tab="conta">
       <h2>Família <span class="premtag fam" title="Funcionalidade do plano Família — grátis durante os testes">👪 Família</span> <button type="button" class="ajuda" data-ajuda="familia" data-titulo="Família" aria-label="Ajuda: Família">?</button></h2>
       <p>Partilhe carros com quem vive consigo.</p>
       <template id="ajuda-familia"><p>Cada pessoa entra com a sua própria conta. Quem cria a família é o <b>Master</b>; os convidados são <b>membros</b>.</p><ul><li><b>Convidar:</b> escreva o email da pessoa; ela recebe um email e aceita na conta dela (com o email confirmado).</li><li><b>Carros:</b> escolha que carros cada membro vê. Os abastecimentos que ele regista ficam no histórico do carro, com "Registado por …". Só o Master muda os dados do carro.</li><li><b>Cartões comuns:</b> entram nos cartões dos membros; cada um pode tirá-los ou juntar outros.</li><li><b>Sair:</b> um membro pode sair quando quiser, ou pedir para sair levando os carros que lhe foram atribuídos (o Master autoriza; o carro e o histórico passam para a conta dele).</li></ul><p>Os perfis, favoritos, alertas e lembretes de cada pessoa continuam só dela. Plano Família: o Master e 2 membros (durante os testes, até 10).</p></template>
@@ -194,7 +202,7 @@ a{color:var(--accent)}
       <div class="msg" id="famMsg" role="status"></div>
     </section>
 
-    <section class="card" id="lembretes">
+    <section class="card" id="lembretes" data-tab="carros">
       <h2>Lembretes dos carros <button type="button" class="ajuda" data-ajuda="lembretes" data-titulo="Lembretes dos carros" aria-label="Ajuda: Lembretes dos carros">?</button></h2>
       <p>Revisão, inspeção, IUC e seguro — preencha em Editar → "Manutenção e documentos".</p>
       <template id="ajuda-lembretes"><p>Preencha em cada perfil (Editar → "Manutenção e documentos"); os quilómetros vêm dos seus abastecimentos.</p><ul><li><b>Revisão:</b> a cada X km e/ou meses; avisa a 1500 km ou 30 dias.</li><li><b>Inspeção:</b> pela data da 1.ª matrícula (ligeiros de passageiros: aos 4, 6 e 8 anos, depois todos os anos); avisa 90, 30 e 7 dias antes.</li><li><b>IUC:</b> no mês da matrícula até 2026; a partir de 2027, em abril (e julho/outubro, conforme o total).</li><li><b>Seguro:</b> avisa 45 e 7 dias antes da renovação.</li></ul><p>Quando falta pouco aparece um <strong style="color:var(--bad)">!</strong> no botão da conta e recebe um aviso por email e/ou notificação (como em "Avisos").</p><p><b>📅 Adicionar ao calendário:</b> descarrega as próximas datas (com alarme uma semana antes) para o Google Calendar, Outlook ou o calendário do telemóvel. Se as datas mudarem, descarregue outra vez.</p></template>
@@ -205,7 +213,7 @@ a{color:var(--accent)}
       <div class="row"><button type="button" class="btn ghost" id="lembIcs">📅 Adicionar ao calendário</button></div>
     </section>
 
-    <section class="card" id="manutencoes">
+    <section class="card" id="manutencoes" data-tab="carros">
       <h2>🛠️ Manutenções <button type="button" class="ajuda" data-ajuda="manutencoes" data-titulo="Registo de manutenções" aria-label="Ajuda: Registo de manutenções">?</button></h2>
       <template id="ajuda-manutencoes"><p>Registe o que faz a cada carro: data, tipo, o que foi feito, quilómetros e custo. Depois filtre por carro, tipo e ano e veja quanto gastou.</p><ul><li><b>Reinicia o contador da revisão:</b> marque numa revisão completa (vem marcado no tipo "Revisão / óleo"); fica como última revisão e o lembrete conta a partir daí. Trocar pneus ou uma reparação não mexe no contador.</li><li>Os km vêm preenchidos com a estimativa dos seus abastecimentos; corrija se for preciso.</li><li>O registo vai no ficheiro do carro (💾 Exportar) e passa com o carro numa transferência.</li></ul></template>
       <details id="mnAdd"><summary class="btn ghost sm" style="display:inline-block">+ Registar manutenção</summary>
@@ -225,32 +233,32 @@ a{color:var(--accent)}
       <div id="mnList" class="list"></div>
     </section>
 
-    <a class="card" href="ajuda.html" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:12px"><span style="font-size:1.6rem">❓</span><span style="flex:1"><strong style="font-size:1.05rem">Ajuda</strong><br><span class="muted">Manual de todas as funcionalidades do site.</span></span><span style="color:var(--accent);font-weight:700">→</span></a>
+    <a class="card" data-tab="conta" href="ajuda.html" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:12px"><span style="font-size:1.6rem">❓</span><span style="flex:1"><strong style="font-size:1.05rem">Ajuda</strong><br><span class="muted">Manual de todas as funcionalidades do site.</span></span><span style="color:var(--accent);font-weight:700">→</span></a>
 
-    <a class="card" href="abastecimentos.html" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:12px"><span style="font-size:1.6rem">🧾</span><span style="flex:1"><strong style="font-size:1.05rem">Os meus abastecimentos</strong><br><span class="muted">Fotografe o talão e os quilómetros: consumos, gastos e se pagou o preço certo.</span></span><span style="color:var(--accent);font-weight:700">→</span></a>
+    <a class="card" data-tab="carros" href="abastecimentos.html" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:12px"><span style="font-size:1.6rem">🧾</span><span style="flex:1"><strong style="font-size:1.05rem">Os meus abastecimentos</strong><br><span class="muted">Fotografe o talão e os quilómetros: consumos, gastos e se pagou o preço certo.</span></span><span style="color:var(--accent);font-weight:700">→</span></a>
 
-    <section class="card">
+    <section class="card" data-tab="favoritos">
       <h2>Postos favoritos</h2>
       <p>Marque um posto com ☆ na lista para o guardar aqui.</p>
       <p id="favHead" class="muted" style="margin:0"></p>
       <div id="favs" class="list"></div>
     </section>
 
-    <section class="card">
+    <section class="card" data-tab="favoritos">
       <h2>Casa e trabalho</h2>
       <p>Para usar como ponto de partida do percurso. Defina cada um quando lá estiver, com a localização do telemóvel.</p>
       <div id="places" class="list"></div>
       <div class="msg" id="placeMsg" role="status"></div>
     </section>
 
-    <section class="card" id="alertas">
+    <section class="card" id="alertas" data-tab="alertas">
       <h2>Alertas de preço <button type="button" class="ajuda" data-ajuda="alertas" data-titulo="Alertas de preço" aria-label="Ajuda: Alertas de preço">?</button></h2>
       <p>Crie alertas na ficha de cada posto. <span class="muted">Grátis: até 2 · <span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span> ilimitados.</span></p>
       <template id="ajuda-alertas"><p>Na ficha de um posto, "Avisar-me quando baixar de…". Quando o preço baixar até ao valor do alerta, recebe um aviso (por email e/ou notificação, como em "Avisos"). Volta a avisar se descer mais, ou depois de o preço subir outra vez acima do alerta.</p><p>Grátis: até 2 alertas · <span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span> alertas ilimitados (durante os testes, sem limite).</p></template>
       <div id="alerts" class="list"></div>
     </section>
 
-    <section class="card" id="avisos">
+    <section class="card" id="avisos" data-tab="alertas">
       <h2>Avisos <button type="button" class="ajuda" data-ajuda="avisos" data-titulo="Avisos" aria-label="Ajuda: Avisos">?</button></h2>
       <template id="ajuda-avisos"><p>Como quer ser avisado dos alertas de preço, lembretes, previsão da semana, convites e respostas aos seus pedidos. Os avisos são verificados a cada 30 minutos.</p><p>As notificações no dispositivo não tocam de noite: das 22h às 8h (sábado, domingo e feriados até às 10h) ficam guardadas e chegam juntas de manhã. Os emails seguem na hora.</p><p>No iPhone, as notificações só funcionam com o site instalado no ecrã principal.</p><p><b>Partilhar o preço dos talões:</b> quando a DGEG não tem o preço do posto atualizado, o site partilha só o posto, o combustível, o preço e o dia (sem nada que o identifique), e avisa sempre antes de gravar.</p></template>
       <label class="chk"><input type="checkbox" id="emailAlerts"> <span>Por email <span class="muted" id="avEmail"></span></span></label>
@@ -261,7 +269,7 @@ a{color:var(--accent)}
       <p class="muted" id="pushMsg" style="margin:0"></p>
     </section>
 
-    <section class="card" id="ideas">
+    <section class="card" id="ideas" data-tab="conta">
       <h2>Pedir uma funcionalidade</h2>
       <p>Diga-nos o que gostava que o site fizesse, ou o que está mal.</p>
       <label class="f"><span class="sr">O seu pedido</span><textarea id="reqText" maxlength="2000" placeholder="Por exemplo: gostava de ver os postos com lavagem automática…"></textarea></label>
@@ -270,13 +278,19 @@ a{color:var(--accent)}
       <div id="myReqs" class="list"></div>
     </section>
 
-    <section class="card">
+    <section class="card" data-tab="conta">
       <h2>Os meus dados</h2>
       <p>Pode descarregar tudo o que guardamos sobre si, ou apagar a conta e os dados de vez.</p>
       <div class="row"><button type="button" class="btn ghost" id="exportBtn">Descarregar os meus dados</button><button type="button" class="btn danger" id="delBtn">Apagar a minha conta</button><a href="privacidade.html">Política de privacidade</a><a href="admin.html" id="adminLink" hidden>Administração</a></div>
       <div id="delConfirm" hidden class="prof"><strong>Apagar a conta de vez?</strong><span class="muted">Os perfis, favoritos, alertas e pedidos são apagados e não podem ser recuperados.</span><div class="row"><button type="button" class="btn danger" id="delYes">Sim, apagar tudo</button><button type="button" class="btn ghost" id="delNo">Cancelar</button></div></div>
       <div class="msg" id="dataMsg" role="status"></div>
     </section>
+  <nav class="tabbar" id="tabbar" aria-label="Partes da conta">
+      <button type="button" data-tabbtn="carros"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14M6 17v2M18 17v2M4 13l2-6h12l2 6v4H4z M7.5 14h.01M16.5 14h.01"/></svg>Carros</button>
+      <button type="button" data-tabbtn="alertas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>Alertas</button>
+      <button type="button" data-tabbtn="favoritos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>Favoritos</button>
+      <button type="button" data-tabbtn="conta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8"/></svg>Conta</button>
+    </nav>
   </div>
   <p class="muted" id="loading">A carregar…</p>
 </div>
@@ -297,6 +311,19 @@ const FICHA_SVG={
   CHAdeMO:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="18" y="4" width="4" height="3" fill="currentColor"/><circle cx="13" cy="20" r="4.2" fill="currentColor"/><circle cx="27" cy="20" r="4.2" fill="currentColor"/><circle cx="20" cy="11" r="1.7" fill="currentColor"/><circle cx="15" cy="28" r="1.7" fill="currentColor"/><circle cx="20" cy="29" r="1.7" fill="currentColor"/><circle cx="25" cy="28" r="1.7" fill="currentColor"/></svg>`,
   Industrial:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="#2a7de1" stroke-width="2.4"/><rect x="18" y="3.5" width="4" height="4" rx="1" fill="#2a7de1"/><circle cx="20" cy="12" r="3" fill="currentColor"/><circle cx="13" cy="24" r="3" fill="currentColor"/><circle cx="27" cy="24" r="3" fill="currentColor"/></svg>`
 };
+/* Separadores da conta (barra em baixo): Carros, Alertas, Favoritos, Conta */
+const TAB_DE={perfis:"carros",lembretes:"carros",manutencoes:"carros",alertas:"alertas",avisos:"alertas",favoritos:"favoritos",locais:"favoritos",familia:"conta",ideas:"conta",dados:"conta",conta:"conta",carros:"carros"};
+function mostrarTab(t,semScroll){if(!document.querySelector(`[data-tabbtn="${t}"]`))t="carros";
+  document.querySelectorAll("#in [data-tab]").forEach(x=>x.hidden=x.dataset.tab!==t);
+  document.querySelectorAll("[data-tabbtn]").forEach(b=>{if(b.dataset.tabbtn===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  try{localStorage.setItem("contaTab",t)}catch(e){}
+  if(!semScroll)window.scrollTo({top:0})}
+function irPara(el,opt){if(typeof el==="string")el=document.getElementById(el);if(!el)return;const s=el.closest("section[data-tab]");if(s&&s.hidden)mostrarTab(s.dataset.tab,true);setTimeout(()=>el.scrollIntoView(opt||{behavior:"smooth",block:"start"}),30)}
+window.irPara=irPara;
+document.querySelectorAll("[data-tabbtn]").forEach(b=>b.onclick=()=>{mostrarTab(b.dataset.tabbtn);history.replaceState(null,"",location.pathname+location.search+"#"+b.dataset.tabbtn)});
+document.body.classList.add("comtabs");
+{const h=location.hash.slice(1);let t=TAB_DE[h];if(!t){try{t=localStorage.getItem("contaTab")}catch(e){}}mostrarTab(t||"carros",true)}
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TAB_DE[h]){const el=document.getElementById(h);if(el)irPara(el);else mostrarTab(TAB_DE[h])}});
 const voltar=new URLSearchParams(location.search).get("voltar");
 let signup=false;
 
@@ -593,7 +620,7 @@ function abrirReclamacao(box,pl){
     if(!f&&!confirm("Enviar sem a fotografia do documento? Sem prova, o pedido pode ser recusado."))return;
     try{m.className="msg";m.textContent="A enviar…";const ft=f?await lerFoto(f):null;
       await A.reclamarMatricula({matricula:pl,texto:box.querySelector("[data-ct]").value,foto:ft?.dados,tipoFoto:ft?.tipo});
-      box.hidden=true;tMsg("Reclamação enviada. Recebe um email quando for decidida; o estado aparece aqui.",true);$("transfBox").scrollIntoView({behavior:"smooth",block:"center"})}
+      box.hidden=true;tMsg("Reclamação enviada. Recebe um email quando for decidida; o estado aparece aqui.",true);irPara($("transfBox"),{behavior:"smooth",block:"center"})}
     catch(e){m.className="msg err";m.textContent=A.msg(e)}};
 }
 /* ---------- Transferências de carros (account.js; o servidor faz a mudança) ---------- */
@@ -797,7 +824,7 @@ function renderProfiles(){
     el.querySelectorAll("[data-k]").forEach(inp=>inp.oninput=inp.onchange=()=>{const k=inp.dataset.k;let v=inp.value;if(inp.type==="number"||k==="combustivel"||k==="potenciaMin")v=v===""?null:Number(String(v).replace(",","."));
       if(k==="veiculo"){if(v)dr.veiculo=v;else delete dr.veiculo;dr.manut={...(dr.manut||{}),categoria:v?"outro":"passageiros"};renderProfiles();return}dr[k]=v});
     el.querySelectorAll("[data-m]").forEach(inp=>inp.oninput=inp.onchange=()=>{const k=inp.dataset.m;let v=inp.value.trim();if(inp.type==="number")v=v===""?null:Number(v.replace(",","."));dr.manut={...(dr.manut||{}),[k]:v===""?null:v};const ie=el.querySelector("[data-iucest]");if(ie)ie.innerHTML=iucEstTxt(dr)});
-    el.querySelector('[data-act="revhoje"]')?.addEventListener("click",()=>{if(!(A.data.perfis||[]).some(x=>x.id===id&&!x.partilhado)){el.querySelector("[data-err]").textContent="Grave primeiro o carro; depois registe as manutenções.";return}mnPre=id;renderManut();$("mnAdd").open=true;$("mnCarro").value=id;$("mnTipo").value="revisao";mnPreencher();$("manutencoes").scrollIntoView({behavior:"smooth",block:"start"})});
+    el.querySelector('[data-act="revhoje"]')?.addEventListener("click",()=>{if(!(A.data.perfis||[]).some(x=>x.id===id&&!x.partilhado)){el.querySelector("[data-err]").textContent="Grave primeiro o carro; depois registe as manutenções.";return}mnPre=id;renderManut();$("mnAdd").open=true;$("mnCarro").value=id;$("mnTipo").value="revisao";mnPreencher();irPara("manutencoes")});
     el.querySelectorAll("[data-conn]").forEach(c=>c.onchange=()=>{dr.fichas=[...el.querySelectorAll("[data-conn]:checked")].map(x=>x.dataset.conn)});
     const pk=el.querySelector('[data-act="pick"]');if(pk)pk.onclick=()=>openPicker(el.querySelector("[data-picker]"),dr);
     el.querySelector('[data-act="dua"]').onclick=()=>{duaAlvo=id;$("duaFile").click()};
@@ -870,7 +897,7 @@ async function openPicker(box,p){
   };
   bindAsk(box,p);
 }
-function bindAsk(box,p){const a=box.querySelector("[data-ask]");if(a)a.onclick=e=>{e.preventDefault();$("reqText").value=`Acrescentar ao catálogo de carros (${({combustivel:"combustível",hibrido:"híbrido plug-in",eletrico:"elétrico"})[p.tipo]}): marca, modelo, ano e versão = `;$("reqText").oninput();document.getElementById("ideas").scrollIntoView({behavior:"smooth"});$("reqText").focus()}}
+function bindAsk(box,p){const a=box.querySelector("[data-ask]");if(a)a.onclick=e=>{e.preventDefault();$("reqText").value=`Acrescentar ao catálogo de carros (${({combustivel:"combustível",hibrido:"híbrido plug-in",eletrico:"elétrico"})[p.tipo]}): marca, modelo, ano e versão = `;$("reqText").oninput();irPara("ideas");$("reqText").focus()}}
 
 /* ---------- Favoritos, locais, alertas ---------- */
 /* Favoritos: os postos de combustível aparecem com o preço do combustível do perfil ativo (com os seus descontos),
@@ -1039,7 +1066,7 @@ A.on(async a=>{
   renderProfiles();renderFavs();renderPlaces();renderAlerts();renderLembretes();renderManut();renderFamilia();renderTransf();
 });
 A.ready.then(async()=>{if(A.user){renderReqs();$("adminLink").hidden=!(await A.isAdmin())}});
-if(location.hash==="#ideas"||location.hash==="#lembretes"||location.hash==="#manutencoes"||location.hash==="#familia")A.ready.then(()=>setTimeout(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView(),300));
+{const h=location.hash.slice(1),el=h&&document.getElementById(h);if(el&&el.closest("section[data-tab]"))A.ready.then(()=>setTimeout(()=>irPara(el,{block:"start"}),300))}
 </script>
 <script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body>
