@@ -157,7 +157,7 @@ textarea{min-height:110px;resize:vertical}
 .state{font-size:.72rem;border-radius:999px;padding:1px 8px;background:var(--accent-soft);color:var(--accent)}
 a{color:var(--accent)}
 .pc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
-.pcico{font-size:1.4rem}
+.pcico{font-size:1.4rem;display:grid;justify-items:center;align-content:center;width:1.6em;flex:none;line-height:1.15}
 .pctitle{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .pctitle strong{font-size:1.05rem}
 .pcact{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
@@ -803,7 +803,7 @@ function renderManut(){
     $("mnResumo").innerHTML=`<div class="mntot"><div><span class="muted">Total</span><b>${eurTxt(tot)}</b></div><div class="muted">${l.length} ${l.length===1?"registo":"registos"}${porKm?"<br>"+porKm:""}</div></div>`+
       (porTipo.length>1?`<div class="mnbars">${porTipo.map(([v,n,x])=>`<div class="mnbar"><span>${MN_ICO[v]} ${esc(n)}</span><span class="b"><i style="width:${Math.max(2,Math.round(Math.max(0,x)/max*100))}%"></i></span><span class="v">${eurTxt(x)}</span></div>`).join("")}</div>`:"");
   }
-  $("mnList").querySelectorAll("[data-mnano]").forEach(b=>b.onclick=()=>{const a=b.dataset.mnano;if(fa)return;mnVista.abertos.has(a)?mnVista.abertos.delete(a):mnVista.abertos.add(a);renderManut()});
+  $("mnList").querySelectorAll("[data-mnano]").forEach(b=>b.onclick=()=>{const a=b.dataset.mnano;if(fa)return;if(mnVista.abertos.has(a)){mnVista.abertos.delete(a);mnVista.todos.delete(a)}else mnVista.abertos.add(a);renderManut()});
   $("mnList").querySelectorAll("[data-mntodos]").forEach(b=>b.onclick=()=>{mnVista.todos.add(b.dataset.mntodos);renderManut()});
   $("mnList").querySelectorAll("[data-mnrow]").forEach(r=>{const t=e=>{if(e.target.closest("button"))return;const o=r.classList.toggle("aberto");r.setAttribute("aria-expanded",o)};r.onclick=t;r.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();t(e)}}});
   $("mnList").querySelectorAll("[data-mned]").forEach(b=>b.onclick=()=>{const [pid,mid]=b.dataset.mned.split("|");mnAbrirEdicao(pid,mid)});
@@ -851,7 +851,7 @@ $("mnGravar").onclick=()=>{
 };
 function compactCard(p,active,extra){
   return `<div class="prof pc${active?" active":""}" data-id="${esc(p.id)}">
-    <span class="pcico" aria-hidden="true">${icone(p)}</span>
+    <span class="pcico" aria-hidden="true">${[...icone(p).matchAll(/\p{Extended_Pictographic}\uFE0F?/gu)].map(x=>`<span>${x[0]}</span>`).join("")}</span>
     <div class="pctxt"><div class="pctitle"><strong>${esc(p.nome)}</strong>${p.matricula?`<span class="plate">${esc(p.matricula)}</span>`:""}</div>
       <div class="muted">${tipoTxt(p)}${p.carro?` · ${esc(p.carro.rotulo.replace(p.nome,"").replace(/^ /,""))}`:""}</div>
       <div class="muted">${esc(summary(p))}</div>${proxDatas(p)}</div>
