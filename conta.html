@@ -102,6 +102,7 @@ textarea{min-height:110px;resize:vertical}
 .mnmais p{margin:0 0 6px;overflow-wrap:anywhere}.mnmais .muted{font-size:.85rem}.mnmais .row{margin:4px 0 0;gap:6px}
 .mnrow.pormontar{border-style:dashed}
 .mnpm{margin:10px 0 4px;padding:10px 12px;border:1px dashed var(--sel);border-radius:10px;background:color-mix(in srgb,var(--sel) 10%,transparent);display:grid;gap:6px;font-size:.92rem}
+.mnpm summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}.mnpm summary::-webkit-details-marker{display:none}.mnpm summary::after{content:"▸";color:var(--muted)}.mnpm[open] summary::after{content:"▾"}.mnpm[open] summary{margin-bottom:4px}
 .mnpmi{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.mnpmi .muted{font-size:.84rem}
 #duaMsg.impbox{border:2px solid var(--accent);border-radius:12px;padding:12px 14px;background:var(--accent-soft);margin-top:8px}
 .mnrow.aberto{border-color:var(--accent)}.mnrow.aberto .mnmais{display:block}.mnrow.aberto .mnt strong{white-space:normal}
@@ -752,7 +753,7 @@ const MN_ICO={revisao:"🛢️",pneus:"🛞",reparacao:"🔧",inspecao:"📋",se
 const eurTxt=v=>(Math.round(v*100)/100).toLocaleString("pt-PT",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
 const kmEstimado=p=>{const e=(p&&p.estatisticas)||{},h=hojeISO();return e.kmUlt?Math.round(e.kmUlt+(e.kmDia||0)*Math.max(0,(Date.parse(h)-Date.parse(e.kmUltData||h))/864e5)):null};
 const mnKey=x=>[x.data,x.tipo,x.km??"",x.custo??"",(x.desc||"").trim().toLowerCase()].join("|");
-let mnPre=null;let mnNovo=null;let mnEdit=null;let mnVista={chave:null}; // carro escolhido a partir do Editar
+let mnPre=null;let mnNovo=null;let mnEdit=null;let mnVista={chave:null};let mnPmAberto=false; // carro escolhido a partir do Editar
 function renderManut(){
   const d=A.data;if(!d)return;const ps=d.perfis||[],meus=ps.filter(p=>!p.partilhado);
   const opt=(v,l,sel)=>`<option value="${esc(v)}" ${sel?"selected":""}>${esc(l)}</option>`;
@@ -787,7 +788,8 @@ function renderManut(){
     :`<p class="muted">${todas.length?"Nada com estes filtros.":"Ainda sem manutenções registadas."}</p>`;
   /* material comprado e ainda por montar (todos os carros do filtro, sem olhar ao tipo e ao ano) */
   const pm=todas.filter(m=>m.porMontar&&!m._p.partilhado&&(!fc||m._p.id===fc)).sort((a,b)=>a.data.localeCompare(b.data));
-  $("mnPorMontar").innerHTML=pm.length?`<div class="mnpm"><b>⏳ Por montar (${pm.length})</b>${pm.map(m=>`<div class="mnpmi"><span>${esc(m.desc||mnTipoNome(m.tipo))}<span class="muted"> · comprado ${dtc(m.data)}${varios?" · "+esc(m._p.nome||""):""}</span></span><button type="button" class="btn ghost sm" data-mnmont="${esc(m._p.id)}|${esc(m.id)}">Montei hoje</button></div>`).join("")}</div>`:"";
+  $("mnPorMontar").innerHTML=pm.length?`<details class="mnpm"${mnPmAberto?" open":""}><summary><b>⏳ Por montar: ${pm.length} ${pm.length===1?"item":"itens"}</b></summary>${pm.map(m=>`<div class="mnpmi"><span>${esc(m.desc||mnTipoNome(m.tipo))}<span class="muted"> · comprado ${dtc(m.data)}${varios?" · "+esc(m._p.nome||""):""}</span></span><button type="button" class="btn ghost sm" data-mnmont="${esc(m._p.id)}|${esc(m.id)}">Montei hoje</button></div>`).join("")}</details>`:"";
+  $("mnPorMontar").querySelector("details")?.addEventListener("toggle",e=>{mnPmAberto=e.target.open});
   $("mnPorMontar").querySelectorAll("[data-mnmont]").forEach(b=>b.onclick=()=>{const [pid,mid]=b.dataset.mnmont.split("|");mnAbrirEdicao(pid,mid,true)});
   /* resumo de custos */
   const tot=l.reduce((a,m)=>a+(+m.custo||0),0);
