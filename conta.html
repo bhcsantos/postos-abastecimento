@@ -749,18 +749,18 @@ const MN_ICO={revisao:"🛢️",pneus:"🛞",reparacao:"🔧",inspecao:"📋",se
 const eurTxt=v=>(Math.round(v*100)/100).toLocaleString("pt-PT",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
 const kmEstimado=p=>{const e=(p&&p.estatisticas)||{},h=hojeISO();return e.kmUlt?Math.round(e.kmUlt+(e.kmDia||0)*Math.max(0,(Date.parse(h)-Date.parse(e.kmUltData||h))/864e5)):null};
 const mnKey=x=>[x.data,x.tipo,x.km??"",x.custo??"",(x.desc||"").trim().toLowerCase()].join("|");
-let mnPre=null;let mnNovo=null;let mnEdit=null;let mnFiltroIni=false; // carro escolhido a partir do Editar
+let mnPre=null;let mnNovo=null;let mnEdit=null; // carro escolhido a partir do Editar
 function renderManut(){
   const d=A.data;if(!d)return;const ps=d.perfis||[],meus=ps.filter(p=>!p.partilhado);
   const opt=(v,l,sel)=>`<option value="${esc(v)}" ${sel?"selected":""}>${esc(l)}</option>`;
-  if(!mnFiltroIni&&$("mnFCarro").options.length===0){mnFiltroIni=true;const at=ps.find(p=>p.id===d.perfilAtivo);if(ps.length>1&&at&&(at.manutencoes||[]).length)$("mnFCarro").innerHTML=`<option value="${esc(at.id)}" selected></option>`}
-  const fc=$("mnFCarro").value||"",ft=$("mnFTipo").value||"",fa=$("mnFAno").value||"";
+  /* cada carro com as suas contas: mostra só o carro ativo (escolher outro aqui muda o carro ativo) */
+  const fc=(ps.find(p=>p.id===d.perfilAtivo)||ps[0]||{}).id||"",ft=$("mnFTipo").value||"",fa=$("mnFAno").value||"";
   const todas=ps.flatMap(p=>(p.manutencoes||[]).map(m=>({...m,_p:p})));
-  const anos=[...new Set(todas.map(m=>m.data.slice(0,4)))].sort().reverse();
-  $("mnFCarro").innerHTML=opt("","Todos os carros",!fc)+ps.map(p=>opt(p.id,p.nome||"Carro",fc===p.id)).join("");
+  const anos=[...new Set(todas.filter(m=>m._p.id===fc).map(m=>m.data.slice(0,4)))].sort().reverse();
+  $("mnFCarro").innerHTML=ps.map(p=>opt(p.id,p.nome||"Carro",fc===p.id)).join("");
   $("mnFTipo").innerHTML=opt("","Todos os tipos",!ft)+MN_TIPOS.map(([v,l])=>opt(v,l,ft===v)).join("");
   $("mnFAno").innerHTML=opt("","Todos os anos",!fa)+anos.map(a=>opt(a,a,fa===a)).join("");
-  const cSel=mnPre||$("mnCarro").value||d.perfilAtivo;
+  const cSel=mnPre||d.perfilAtivo;
   $("mnCarro").innerHTML=meus.map(p=>opt(p.id,p.nome||"Carro",p.id===cSel)).join("");
   if(!$("mnTipo").options.length)$("mnTipo").innerHTML=MN_TIPOS.map(([v,l])=>opt(v,l,v==="revisao")).join("");
   $("mnAdd").hidden=!meus.length;
@@ -768,7 +768,7 @@ function renderManut(){
   const varios=ps.length>1&&!fc,ddmm=x=>x.slice(8,10)+"/"+x.slice(5,7);
   const dtc=x=>x.slice(8,10)+"/"+x.slice(5,7)+"/"+x.slice(2,4);
   const linha=m=>{const meta=(m.porMontar?`⏳ por montar · comprado ${ddmm(m.data)}`:m.montData?`comprado ${ddmm(m.data)} · montado ${dtc(m.montData)}`:ddmm(m.data))+` · ${esc(mnTipoNome(m.tipo))}`+(m.km!=null?" · "+Number(m.km).toLocaleString("pt-PT")+" km":"");
-    const det=[varios||ps.length>1?`🚗 ${esc(m._p.nome||"Carro")}`:"",`📅 ${m.porMontar?"Comprado a "+dtc(m.data)+" · por montar":m.montData?"Comprado a "+dtc(m.data)+" · montado a "+dtc(m.montData):dtc(m.data)}`,m.km!=null?`🛣️ ${Number(m.km).toLocaleString("pt-PT")} km`:""].filter(Boolean).join(" · ");
+    const det=[varios?`🚗 ${esc(m._p.nome||"Carro")}`:"",`📅 ${m.porMontar?"Comprado a "+dtc(m.data)+" · por montar":m.montData?"Comprado a "+dtc(m.data)+" · montado a "+dtc(m.montData):dtc(m.data)}`,m.km!=null?`🛣️ ${Number(m.km).toLocaleString("pt-PT")} km`:""].filter(Boolean).join(" · ");
     return`<div class="mnrow${m.id===mnNovo?" mnnovo":""}${m.porMontar?" pormontar":""}" data-mnrow tabindex="0" aria-expanded="false"><span class="mnico" title="${esc(mnTipoNome(m.tipo))}">${MN_ICO[m.tipo]||"📦"}</span>
     <span class="mnt"><strong>${esc(m.desc||mnTipoNome(m.tipo))}</strong><span class="muted">${meta}</span></span>
     <span class="mnv${+m.custo<0?" neg":""}">${m.custo!=null?eurTxt(+m.custo):"—"}</span>
@@ -810,7 +810,8 @@ $("mnAdd").addEventListener("toggle",()=>{if($("mnAdd").open){if(mnEdit)return;$
 const mnSairEdit=()=>{mnEdit=null;$("mnGravar").textContent="Gravar";$("mnCancelar").hidden=true;$("mnDesc").value="";$("mnCusto").value="";$("mnMont").value="";$("mnMontData").value="";mnMontUI()};
 $("mnCancelar").onclick=()=>{mnSairEdit();$("mnAdd").open=false};
 $("mnCarro").onchange=()=>{mnPre=null;mnPreencher()};$("mnTipo").onchange=()=>{$("mnReset").checked=$("mnTipo").value==="revisao"};
-["mnFCarro","mnFTipo","mnFAno"].forEach(k=>$(k).onchange=renderManut);
+["mnFTipo","mnFAno"].forEach(k=>$(k).onchange=renderManut);
+$("mnFCarro").onchange=()=>{const v=$("mnFCarro").value;if(v&&v!==A.data.perfilAtivo)A.switchProfile(v)};
 $("mnGravar").onclick=()=>{
   const pid=$("mnCarro").value,data=$("mnData").value,km=$("mnKm").value===""?null:Math.round(+$("mnKm").value),custo=$("mnCusto").value===""?null:Math.round(+String($("mnCusto").value).replace(",",".")*100)/100;
   const msg=(t,c)=>{$("mnMsg").className="msg "+c;$("mnMsg").textContent=t};
@@ -830,7 +831,7 @@ $("mnGravar").onclick=()=>{
   if(ed)mnSairEdit();
   mnPre=null;$("mnDesc").value="";$("mnCusto").value="";msg("","");
   const pn=((A.data.perfis||[]).find(p=>p.id===pid)||{}).nome||"";
-  mnNovo=m.id;$("mnAdd").open=false;["mnFCarro","mnFTipo","mnFAno"].forEach(k=>{$(k).value=""});renderManut();
+  mnNovo=m.id;$("mnAdd").open=false;["mnFTipo","mnFAno"].forEach(k=>{$(k).value=""});if(pid!==A.data.perfilAtivo)A.switchProfile(pid);else renderManut();
   const ok=$("mnOk");ok.hidden=false;ok.innerHTML=`✅ <b>${m.porMontar?"Guardado como por montar":ed&&ed.montar?"Montagem registada":"Manutenção "+(ed?"alterada":"registada")}:</b> ${esc(mnTipoNome(m.tipo))}${pn?" · "+esc(pn):""}, ${data.split("-").reverse().join("/")}${custo!=null?" · "+custo.toFixed(2).replace(".",",")+" €":""}.${m.montData?" Montado a "+m.montData.split("-").reverse().join("/")+".":""}${reset?" O contador da revisão recomeça na data da montagem.":""}`;
   clearTimeout(ok._t);ok._t=setTimeout(()=>{ok.hidden=true;mnNovo=null},8000);
   setTimeout(()=>document.querySelector("#mnList .mnnovo")?.scrollIntoView({behavior:"smooth",block:"center"}),50);
