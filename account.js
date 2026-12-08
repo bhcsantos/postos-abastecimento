@@ -518,6 +518,9 @@ css.textContent = `.topbar{display:flex;flex-wrap:wrap;align-items:center;justif
 .acctbtn .lb{position:absolute;top:-6px;right:-6px;background:#c0392b;color:#fff;border-radius:999px;min-width:20px;height:20px;display:grid;place-items:center;font-size:.8rem;font-weight:800;box-shadow:0 0 0 2px var(--surface)}
 .acctbtn .av{width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--surface);display:grid;place-items:center;font-weight:700}
 .acctprof select{font:inherit;font-weight:600;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);max-width:46vw}
+/* PC: separadores e conta numa só linha; em páginas estreitas, os separadores encurtam ("Carregadores") e o perfil encolhe */
+@media (min-width:601px){.topbar{flex-wrap:nowrap;container-type:inline-size}.topbar>nav.tabs{flex:none}.topright{flex:1 1 auto;min-width:0;flex-wrap:nowrap}.acct{min-width:0}.acctprof{min-width:0;flex:0 1 auto;display:flex}.acctprof select{max-width:100%;min-width:0;text-overflow:ellipsis}.topright .acctbtn,.topright .discbtn{flex:none}}
+@container (max-width:980px){.topbar .tl-x{display:none}}
 .acctbtn.fills{padding:6px 10px;font-size:1.1rem}
 .acctbtn.novos{position:relative;padding:6px 12px;gap:6px;border-color:#c0392b}
 .acctbtn.novos .nb{background:#c0392b;color:#fff;border-radius:999px;font-size:.78rem;font-weight:700;min-width:20px;height:20px;display:grid;place-items:center;padding:0 6px}
