@@ -77,6 +77,8 @@ textarea{min-height:110px;resize:vertical}
 .li{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);flex-wrap:wrap}
 .li .t{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
 .li a{color:var(--accent);font-weight:600;text-decoration:none}
+.alfuel{display:inline-block;font-size:.78rem;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin:4px 4px 0 0}
+.alrow .muted{font-size:.85rem}
 .muted{color:var(--muted);font-size:.86rem}
 .kind{font-size:.72rem;border-radius:4px;padding:1px 6px;color:#fff}
 .fp{display:block;margin-top:4px;font-size:.9rem;font-family:var(--mono)}.fp .best{font-family:var(--body);font-size:.72rem;font-weight:700;background:var(--good,#1d8a4a);color:#fff;border-radius:999px;padding:1px 8px;margin-right:4px}.fp .good{color:var(--good,#1d8a4a)}.fp .stale{font-family:var(--body);font-size:.78rem;color:#b35c00}
@@ -241,7 +243,7 @@ a{color:var(--accent)}
       <div class="msg" id="placeMsg" role="status"></div>
     </section>
 
-    <section class="card">
+    <section class="card" id="alertas">
       <h2>Alertas de preço <button type="button" class="ajuda" data-ajuda="alertas" data-titulo="Alertas de preço" aria-label="Ajuda: Alertas de preço">?</button></h2>
       <p>Crie alertas na ficha de cada posto. <span class="muted">Grátis: até 2 · <span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span> ilimitados.</span></p>
       <template id="ajuda-alertas"><p>Na ficha de um posto, "Avisar-me quando baixar de…". Quando o preço baixar até ao valor do alerta, recebe um aviso (por email e/ou notificação, como em "Avisos"). Volta a avisar se descer mais, ou depois de o preço subir outra vez acima do alerta.</p><p>Grátis: até 2 alertas · <span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span> alertas ilimitados (durante os testes, sem limite).</p></template>
@@ -953,8 +955,9 @@ function renderPlaces(){
 }
 function renderAlerts(){
   const a=A.data?.alertas||[];
-  $("alerts").innerHTML=a.length?a.map((x,i)=>`<div class="li"><span class="t"><strong>${esc(x.nome)}</strong><br><span class="muted">${esc(x.combustivel)} abaixo de ${Number(x.limite).toFixed(3).replace(".",",")} €</span></span><a href="posto.html?id=${esc(x.posto)}">Abrir ficha</a><button type="button" class="btn ghost" data-rma="${i}">Apagar</button></div>`).join(""):`<p class="muted">Ainda não tem alertas.</p>`;
-  $("alerts").querySelectorAll("[data-rma]").forEach(b=>b.onclick=()=>{const l=[...a];l.splice(+b.dataset.rma,1);A.save({alertas:l},true);A.emit()});
+  const e3=v=>Number(v).toFixed(3).replace(".",",")+" €",dtav=d=>{const[x,h]=String(d||"").split(" ");return x.split("-").reverse().join("/")+(h?" às "+h:"")};
+  $("alerts").innerHTML=a.length?a.map((x,i)=>`<div class="li alrow"><span class="t"><a href="posto.html?id=${esc(x.posto)}"><strong>${esc(x.nome||"Posto")}</strong></a><br><span class="alfuel">${esc(x.combustivel)}</span> abaixo de <strong>${e3(x.limite)}</strong><br><span class="muted">${x.avisado?`🔔 Avisado ${esc(dtav(x.avisado.data))} (a ${e3(x.avisado.preco)}); volta a avisar se descer mais.`:"À espera de que o preço baixe. Verificado a cada 30 minutos."}</span></span><button type="button" class="btn ghost sm" data-rma="${i}">Apagar</button></div>`).join(""):`<p class="muted">Ainda não tem alertas. Abra a ficha de um posto e use "Avisar-me quando o preço baixar".</p>`;
+  $("alerts").querySelectorAll("[data-rma]").forEach(b=>b.onclick=()=>{const x=a[+b.dataset.rma];if(!confirm(`Apagar o alerta de ${x.combustivel} em ${x.nome||"este posto"}?`))return;const l=[...a];l.splice(+b.dataset.rma,1);A.save({alertas:l},true);A.emit()});
   $("emailAlerts").checked=A.data?.emailAlertas!==false;
   $("prevAviso").checked=!!A.data?.previsao;
   $("campAviso").checked=!!A.data?.avisoCampanhas;

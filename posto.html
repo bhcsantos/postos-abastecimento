@@ -67,6 +67,19 @@ dialog.dlg::backdrop{background:rgba(10,16,26,.55)}
 .rule .st{font-size:.7rem;border-radius:999px;padding:1px 8px;margin-left:4px}
 .rule .st.ok{background:var(--good);color:#fff}.rule .st.warn{background:#d97a00;color:#fff}
 .dlgact{display:flex;gap:8px}
+.alform{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:10px}
+.alform label{display:grid;gap:4px;font-weight:600;font-size:.9rem}
+.alform select,.alform input{font:inherit;padding:8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.alok{margin:10px 0 0;padding:10px 12px;border-radius:8px;border:1px solid var(--good);border-left-width:4px;color:var(--fg);background:color-mix(in srgb,var(--good) 12%,transparent);font-size:.92rem}
+.alok.err{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.allist{display:grid;gap:8px;margin-top:12px}
+.allist h3{margin:0;font-size:.8rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.alrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg)}
+.alrow .t{flex:1 1 200px;min-width:0}
+.alrow .st{display:block;font-size:.84rem;color:var(--muted);margin-top:2px}
+.alrow .st.on{color:var(--good)}
+@keyframes alflash{from{box-shadow:0 0 0 3px var(--good)}to{box-shadow:0 0 0 0 transparent}}
+.alrow.novo{animation:alflash 2s ease-out}
 
 .tablewrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:.93rem}
@@ -274,12 +287,13 @@ async function main(){
     <section class="card">
       <h2>Avisar-me quando o preço baixar</h2>
       <p class="note" style="margin:0">Grátis: até 2 alertas · <span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span> alertas ilimitados.</p>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">
-        <label style="display:grid;gap:4px;font-weight:600;font-size:.9rem">Combustível<select id="alFuel" style="font:inherit;padding:8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--fg)">${fuels.map(c=>`<option value="${esc(c.name)}">${esc(c.name)} (agora ${eur(c.price)})</option>`).join("")}</select></label>
-        <label style="display:grid;gap:4px;font-weight:600;font-size:.9rem">Abaixo de (€/litro)<input id="alVal" type="number" step="0.001" min="0.5" max="4" style="font:inherit;padding:8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--fg);width:9em"></label>
+      <div class="alform">
+        <label>Combustível<select id="alFuel">${fuels.map(c=>`<option value="${esc(c.name)}">${esc(c.name)} (agora ${eur(c.price)})</option>`).join("")}</select></label>
+        <label>Abaixo de (€/litro)<input id="alVal" type="number" step="0.001" min="0.5" max="4" style="width:9em"></label>
         <button type="button" class="btn" id="alBtn">Criar alerta</button>
       </div>
-      <p class="note" id="alMsg" style="margin:0">Precisa de ter sessão iniciada. Os alertas ficam na sua conta.</p>
+      <p class="note" id="alMsg" style="margin:8px 0 0">Precisa de ter sessão iniciada. Os alertas ficam na sua conta.</p>
+      <div class="allist" id="alList" hidden></div>
     </section>
 
     <section class="card">
@@ -332,15 +346,31 @@ async function main(){
   const favItem={k:"fuel",id,t:p.Nome,sub:[p.Marca,m.Morada,m.Localidade].filter(Boolean).join(" · "),lat,lng:lon};
   const updFav=()=>{const on=!!window.Account?.isFav("fuel",id);$("favbtn").textContent=on?"★ Nos favoritos (retirar)":"☆ Guardar nos favoritos";$("favbtn").classList.toggle("on",on)};
   $("favbtn").onclick=()=>{if(!window.Account?.user){location.href="conta.html?voltar="+encodeURIComponent("posto.html?id="+id);return}Account.toggleFav(favItem);updFav()};
-  const setAlVal=()=>{const c=fuels.find(x=>x.name===$("alFuel").value);const ex=(window.Account?.data?.alertas||[]).find(x=>x.posto===id&&x.combustivel===$("alFuel").value);$("alVal").value=ex?ex.limite:(c?(c.price-0.05).toFixed(3):"")};
+  const meus=()=>(window.Account?.data?.alertas||[]).filter(x=>String(x.posto)===String(id));
+  const setAlVal=()=>{const c=fuels.find(x=>x.name===$("alFuel").value);const ex=meus().find(x=>x.combustivel===$("alFuel").value);$("alVal").value=ex?ex.limite:(c?(c.price-0.05).toFixed(3):"");$("alBtn").textContent=ex?"Atualizar alerta":"Criar alerta"};
+  const alMsg=(html,tipo)=>{const m=$("alMsg");m.className=tipo?"alok"+(tipo==="err"?" err":""):"note";m.innerHTML=html};
+  let novoAl="";
+  const renderAl=()=>{
+    const l=meus(),box=$("alList");box.hidden=!l.length;
+    box.innerHTML=l.length?`<h3>Os seus alertas neste posto</h3>`+l.map((x,i)=>{const c=fuels.find(f=>f.name===x.combustivel),lim=Number(x.limite),av=x.avisado;
+      let st;if(!c)st=`<span class="st">Este combustível não tem preço neste momento.</span>`;
+      else if(c.price<=lim+1e-9)st=`<span class="st on">🔔 O preço atual (${eur(c.price)}) já está abaixo do alerta: ${av?`avisado a ${esc(String(av.data||"").split(" ")[0].split("-").reverse().join("/"))}${String(av.data||"").split(" ")[1]?" às "+esc(String(av.data).split(" ")[1]):""}`:"vai receber o aviso na próxima verificação (até 30 minutos)"}.</span>`;
+      else st=`<span class="st">Agora a ${eur(c.price)}: faltam ${((c.price-lim)*100).toFixed(1).replace(".",",")} cênt. para avisar.</span>`;
+      return`<div class="alrow${x.combustivel===novoAl?" novo":""}"><span class="t"><strong>${esc(x.combustivel)}</strong> abaixo de <strong>${eur(lim)}</strong>${st}</span><button type="button" class="btn ghost" data-rmal="${i}">Apagar</button></div>`}).join(""):"";
+    box.querySelectorAll("[data-rmal]").forEach(b=>b.onclick=()=>{const x=l[+b.dataset.rmal];if(!confirm(`Apagar o alerta de ${x.combustivel} abaixo de ${eur(Number(x.limite))}?`))return;
+      Account.setAlert({posto:x.posto,fuelId:x.fuelId,limite:0});novoAl="";alMsg(`Alerta de ${esc(x.combustivel)} apagado.`,"ok");setAlVal();renderAl()});
+    novoAl="";
+  };
   if(fuels.length){$("alFuel").onchange=setAlVal;setAlVal()}
   $("alBtn").onclick=()=>{
     if(!window.Account?.user){location.href="conta.html?voltar="+encodeURIComponent("posto.html?id="+id);return}
-    const v=parseFloat(String($("alVal").value).replace(",","."));if(!(v>0)){$("alMsg").textContent="Escreva o preço abaixo do qual quer ser avisado.";return}
-    const name=$("alFuel").value;Account.setAlert({posto:id,nome:p.Nome,combustivel:name,fuelId:HIST_ID[name]||"",limite:+v.toFixed(3)});
-    $("alMsg").textContent=`Alerta guardado: avisamos quando ${name} baixar de ${v.toFixed(3).replace(".",",")} €. Veja e gira os alertas em "A minha conta".`};
-  const acctUpd=()=>{updFav();if(window.Account?.user)$("alMsg").textContent=$("alMsg").textContent.startsWith("Precisa")?"Os alertas ficam na sua conta. Veja e gira-os em \"A minha conta\".":$("alMsg").textContent};
-  window.onProfile=acctUpd; updFav();
+    const v=parseFloat(String($("alVal").value).replace(",","."));if(!(v>0)){alMsg("Escreva o preço abaixo do qual quer ser avisado.","err");return}
+    const name=$("alFuel").value,ja=meus().some(x=>x.combustivel===name),c=fuels.find(x=>x.name===name);
+    Account.setAlert({posto:id,nome:p.Nome,combustivel:name,fuelId:HIST_ID[name]||"",limite:+v.toFixed(3)});
+    novoAl=name;setAlVal();renderAl();
+    alMsg(`✅ <b>Alerta ${ja?"atualizado":"criado"}.</b> Avisamos quando ${esc(name)} baixar de ${eur(v)}${c&&c.price<=v?" (o preço atual já está abaixo: o aviso chega na próxima verificação, até 30 minutos)":""}. Pode vê-lo aqui em baixo e em <a href="conta.html#alertas">A minha conta</a>.`,"ok")};
+  const acctUpd=()=>{updFav();if(window.Account?.user&&$("alMsg").textContent.startsWith("Precisa"))alMsg(`Os alertas ficam na sua conta. Veja e gira-os aqui ou em <a href="conta.html#alertas">A minha conta</a>.`);if(fuels.length)setAlVal();renderAl()};
+  window.onProfile=acctUpd; acctUpd();
 
   /* Histórico (guardado todos os dias pelo GitHub Actions a partir da DGEG) */
   loadHistory(id,p,m,fuels);
