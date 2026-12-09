@@ -4,7 +4,7 @@ Lista do que ficou combinado para mais tarde.
 
 - Cada ponto tem um número fixo, para se poder dizer "ponto 7 resolvido".
 - Quando um ponto fica feito, sai da lista e o número não volta a ser usado. O histórico fica nos commits.
-- Pontos novos recebem o número seguinte ao maior já usado (último usado: 40).
+- Pontos novos recebem o número seguinte ao maior já usado (último usado: 41).
 
 ## Funcionalidades
 
@@ -46,6 +46,17 @@ Lista do que ficou combinado para mais tarde.
     Ao mudar de endereço, os utilizadores têm de voltar a entrar e voltar a ligar as notificações.
 
 ## Sugestões (por decidir)
+
+41. **Plano para os primeiros 1 000 utilizadores (combinado a 09/12/2026; começar depois de escolher o nome, ponto 37).** Primeiro ter utilizadores, depois cobrar. Por ordem:
+    1. **Medir** (código): contar visitas e contas novas por semana, com uma ferramenta sem cookies e que respeite a privacidade (ex.: Cloudflare Web Analytics, grátis); registar o site na Google Search Console para ver as pesquisas que lá levam.
+    2. **Aparecer no Google** (código): páginas por concelho ("Gasóleo mais barato em Matosinhos hoje"), com os dados que o site já tem; fichas dos postos com o nome do posto e da localidade no título e na descrição; mapa do site (sitemap) para o Google.
+    3. **Partilhar** (código): botão para partilhar "o posto mais barato perto de mim" e "abasteci aqui e poupei X €"; o convite para a família mais visível.
+    4. **Ir onde as pessoas estão** (dono): publicações úteis em grupos de Facebook e fóruns de condutores, motards e donos de elétricos, e no Reddit r/portugal (ex.: como juntar os descontos Repsol + Fnac); sem publicidade paga.
+    5. **Imprensa** (dono): contactar sites e jornalistas de automóveis e tecnologia (Razão Automóvel, Pplware, 4gnews…), de preferência numa semana de subida de preços.
+    6. **Quem convida ganha** (código, quando houver planos — ponto 34): ex.: um mês de Premium por cada amigo que crie conta.
+    7. **Ouvir os primeiros utilizadores:** usar o "Pedir uma funcionalidade" e rever o que se mede no passo 1 todas as semanas.
+
+    Contexto (estimativa especulativa de 09/12/2026): com 1 000 contas e 2 % a pagar, cerca de 250 €/ano; com 10 000 e 3 %, cerca de 4 000 €/ano. As comissões de seguros (data de renovação que o site já conhece) e de cartões de desconto podem valer mais do que as subscrições.
 
 24. **Ler talões com IA (Claude).** Mais fiável do que a leitura no telemóvel, sobretudo no conta-quilómetros e em talões amarrotados. Custa cerca de 0,3 a 0,5 cênt. por foto e precisa de uma chave da API da Anthropic. Ficou combinado decidir mais tarde.
 25. **Registo de carregamentos elétricos** para híbridos e elétricos (kWh, €/kWh, posto, km), com consumo em kWh/100 km e custo por 100 km, como os abastecimentos.
