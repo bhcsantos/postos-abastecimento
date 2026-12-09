@@ -130,10 +130,13 @@ function faltaIUC(p){const m=p.manut||{};if(!m.dataMatricula)return "a data da 1
   const f=[!m.cilindrada&&"a cilindrada",p.veiculo!=="mota"&&m.dataMatricula>="2007-07-01"&&!m.co2&&"o CO₂"].filter(Boolean);
   return (f.length?f.join(" e "):"o valor do IUC")+(f.length?" (no DUA) ou o valor do IUC":"")}
 const valorIUC=p=>{const m=p.manut||{};if(m.iucValor)return{valor:+m.iucValor,est:false};const e=iucEstimado(p);return e?{valor:e.valor,est:true}:null};
-/* IUC já pago: um registo de manutenção do tipo "impostos" (Impostos (IUC)) entre 60 dias antes do mês de pagamento e o fim
-   desse mês. Até 2026 conta o do próprio carro; a partir de 2027 (pagamento da conta toda) basta o de um dos carros. */
-const pagoIUC=(ps,mesIni)=>{const [yy,mm]=mesIni.split("-").map(Number),fim=fimMes(yy,mm),de=somaDias(`${mesIni}-01`,-60);
-  for(const p of ps)for(const r of p.manutencoes||[])if(r&&r.tipo==="impostos"&&!r.porMontar&&r.data>=de&&r.data<=fim)return r.data;return null};
+/* IUC já pago: um registo de manutenção do tipo "impostos" (Impostos (IUC)) entre 60 dias antes do mês de pagamento e
+   "depois" dias depois do fim desse mês (pagamento atrasado). Até 2026 conta o do próprio carro; a partir de 2027
+   (pagamento da conta toda) basta o de um dos carros. */
+const pagoIUC=(ps,mesIni,depois=0)=>{const [yy,mm]=mesIni.split("-").map(Number),fim=fimMes(yy,mm),de=somaDias(`${mesIni}-01`,-60),ate=somaDias(fim,depois);
+  for(const p of ps)for(const r of p.manutencoes||[])if(r&&r.tipo==="impostos"&&!r.porMontar&&r.data>=de&&r.data<=ate)return r.data;return null};
+/* quem regista o IUC nas manutenções (pelo menos um registo) recebe aviso se um pagamento passar sem registo */
+const registaIUC=ps=>ps.some(p=>(p.manutencoes||[]).some(r=>r&&r.tipo==="impostos"));
 function iuc(perfis,hoje){
   const cs=(perfis||[]).filter(p=>p.tipo!=="eletrico"&&p.manut&&(p.manut.dataMatricula||p.manut.iucValor));
   if(!cs.length)return[];
@@ -144,20 +147,28 @@ function iuc(perfis,hoje){
     return{tipo:"iuc",nome,nivel:noMes?(dF<=7?"urgente":"breve"):"info",quando:fim,titulo:"IUC",
       texto:texto+" O documento de pagamento está no Portal das Finanças (Cidadãos → Veículos → IUC).",
       chave:etapa?`iuc|${id}|${mesIni}|${etapa}`:null,aviso:etapa?`IUC${nome?" do "+nome:""}: ${texto}`:null}};
+  const atraso=(id,mesIni,nome)=>{const [yy,mm]=mesIni.split("-").map(Number),fim=fimMes(yy,mm);
+    const texto=`Não tem registado o pagamento do IUC de ${MESES[mm-1]} de ${yy} (o prazo acabou a ${dm(fim)}). Se já pagou, registe-o em Manutenções (tipo "Impostos (IUC)"); se não, pague no Portal das Finanças: com atraso há juros e coima.`;
+    return{tipo:"iuc",nome,nivel:"urgente",quando:fim,titulo:"IUC por pagar?",texto,chave:`iuc|${id}|${mesIni}|atraso`,aviso:`IUC${nome?" do "+nome:""}: ${texto}`}};
   /* até ao fim de 2026: carro a carro, no mês da matrícula */
   if(y<=2026)for(const p of cs){const dmx=p.manut.dataMatricula;if(!dmx)continue;
-    let mes=`${y}-${dmx.slice(5,7)}`;if(fimMes(y,+dmx.slice(5,7))<hoje)continue; // já passou este ano: o seguinte é pelo regime novo
+    let mes=`${y}-${dmx.slice(5,7)}`;const fimM=fimMes(y,+dmx.slice(5,7));
+    if(fimM<hoje){ // já passou este ano: se regista o IUC e não há registo deste, avisa (até 90 dias); o seguinte é pelo regime novo
+      if(dias(fimM,hoje)<=90&&registaIUC([p])&&!pagoIUC([p],mes,90))out.push(atraso(p.id,mes,p.nome||""));
+      continue}
     if(pagoIUC([p],mes))continue; // já registado como pago
     const v=valorIUC(p);out.push(item(p.id,mes,p.nome||"",v?` (${v.est?"estimativa: ":""}${eur(v.valor)})`:""))}
   /* a partir de 2027: todos os carros juntos */
   const vs=cs.map(valorIUC),soma=vs.every(Boolean)?Math.round(vs.reduce((a,x)=>a+x.valor,0)*100)/100:null,est=vs.some(x=>x&&x.est);
+  if(registaIUC(cs))for(const ano of [y-1,y].filter(a=>a>=2027))for(const m of mesesIUC(ano,soma)){const mi=`${ano}-${String(m).padStart(2,"0")}`,f=fimMes(ano,m);
+    if(f<hoje&&dias(f,hoje)<=90&&!pagoIUC(cs,mi,30))out.unshift(atraso("conta",mi,""))}
   for(const ano of [Math.max(y,2027),Math.max(y,2027)+1]){
     const ms=mesesIUC(ano,soma).filter(m=>fimMes(ano,m)>=hoje&&!pagoIUC(cs,`${ano}-${String(m).padStart(2,"0")}`));
     if(!ms.length)continue;
     const m=ms[0],n=mesesIUC(ano,soma).length,i=mesesIUC(ano,soma).indexOf(m)+1;
     const conh=vs.filter(Boolean),falta=cs.filter((p,k)=>!vs[k]).map(p=>`${p.nome||"carro"}: ${faltaIUC(p)}`);
     const det=soma==null?` (${conh.length?`estimado até agora ${eur(Math.round(conh.reduce((a,x)=>a+x.valor,0)*100)/100)}; `:""}para estimar o total, indique em Editar → Seguro e IUC — ${falta.join("; ")})`:n>1?` (prestação ${i} de ${n}; total anual ${est?"estimado ":""}${eur(soma)})`:` (total anual ${est?"estimado ":""}${eur(soma)})`;
-    if(y<=2026&&out.length)break; // ainda há pagamentos de 2026 por fazer: mostra esses primeiro
+    if(y<=2026&&out.some(x=>x.titulo==="IUC"))break; // ainda há pagamentos de 2026 por fazer: mostra esses primeiro
     out.push(item("conta",`${ano}-${String(m).padStart(2,"0")}`,"",det));break;
   }
   return out;
