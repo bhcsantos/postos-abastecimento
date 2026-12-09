@@ -270,7 +270,7 @@ body.comtabs{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
       <div class="col">
         <section class="card" id="manutencoes" data-tab="carros">
           <h2>🛠️ Manutenções <button type="button" class="ajuda" data-ajuda="manutencoes" data-titulo="Registo de manutenções" aria-label="Ajuda: Registo de manutenções">?</button></h2>
-          <template id="ajuda-manutencoes"><p>Registe o que faz a cada carro: data, tipo, o que foi feito, quilómetros e custo. Depois filtre por carro, tipo e ano e veja quanto gastou.</p><ul><li><b>Reinicia o contador da revisão:</b> marque numa revisão completa (vem marcado no tipo "Revisão / óleo"); fica como última revisão e o lembrete conta a partir daí. Trocar pneus ou uma reparação não mexe no contador.</li><li>Os km vêm preenchidos com a estimativa dos seus abastecimentos; corrija se for preciso.</li><li>O registo vai no ficheiro do carro (💾 Exportar) e passa com o carro numa transferência.</li></ul><p><b>Comprou e montou noutro dia?</b> A data é a da compra (conta para os gastos). Em "Montagem" escolha "Noutro dia" (data e km da montagem) ou "Ainda não montei": fica em "⏳ Por montar" até tocar em "Montei hoje".</p></template>
+          <template id="ajuda-manutencoes"><p>Registe o que faz a cada carro: data, tipo, o que foi feito, quilómetros e custo. Depois filtre por carro, tipo e ano e veja quanto gastou.</p><ul><li><b>Reinicia o contador da revisão:</b> marque numa revisão completa (vem marcado no tipo "Revisão / óleo"); fica como última revisão e o lembrete conta a partir daí. Trocar pneus ou uma reparação não mexe no contador.</li><li><b>Seguro:</b> ao registar o pagamento, pode atualizar o perfil: a renovação passa a ser a data do registo + 1 ano e o valor anual o custo. Os lembretes e o calendário usam essa data.</li><li><b>Impostos (IUC):</b> o registo conta como pago (até 60 dias antes do mês de pagamento) e o lembrete desse pagamento deixa de aparecer. O valor do IUC continua a ser o das tabelas oficiais (ou o que indicar no perfil).</li><li>Os km vêm preenchidos com a estimativa dos seus abastecimentos; corrija se for preciso.</li><li>O registo vai no ficheiro do carro (💾 Exportar) e passa com o carro numa transferência.</li></ul><p><b>Comprou e montou noutro dia?</b> A data é a da compra (conta para os gastos). Em "Montagem" escolha "Noutro dia" (data e km da montagem) ou "Ainda não montei": fica em "⏳ Por montar" até tocar em "Montei hoje".</p></template>
           <details id="mnAdd"><summary class="btn ghost sm" style="display:inline-block">+ Registar manutenção</summary>
             <div class="grid2" style="margin-top:10px">
               <label class="f">Carro<select id="mnCarro"></select></label>
@@ -282,7 +282,9 @@ body.comtabs{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
               <label class="f">O que foi feito<input type="text" id="mnDesc" maxlength="120" placeholder="ex.: óleo e filtros"></label>
               <label class="f">Custo (€)<input type="number" id="mnCusto" min="0" step="0.01" placeholder="ex.: 180"></label>
             </div>
-            <label class="chk"><input type="checkbox" id="mnReset"> Reinicia o contador da revisão</label>
+            <label class="chk" id="mnResetL"><input type="checkbox" id="mnReset"> Reinicia o contador da revisão</label>
+            <label class="chk" id="mnSegL" hidden><input type="checkbox" id="mnSeg" checked> <span id="mnSegTxt">Atualiza a renovação do seguro no perfil</span></label>
+            <p class="muted" id="mnIucL" hidden style="margin:0">🏛️ O IUC fica registado como pago: o lembrete desse pagamento deixa de aparecer. O valor do IUC continua a ser o das tabelas (ou o que indicar no perfil).</p>
             <div class="row"><button type="button" class="btn sm" id="mnGravar">Gravar</button><button type="button" class="btn ghost sm" id="mnCancelar" hidden>Cancelar</button><span class="msg" id="mnMsg"></span></div>
           </details>
           <div class="mnok" id="mnOk" role="status" hidden></div>
@@ -895,17 +897,23 @@ function renderManut(){
 }
 /* Abre o formulário com um registo; "montar" = vem do botão "Montei hoje" (montagem hoje, km estimados) */
 function mnAbrirEdicao(pid,mid,montar){const p=(A.data.perfis||[]).find(x=>x.id===pid),m=p&&(p.manutencoes||[]).find(x=>x.id===mid);if(!m)return;
-  mnEdit={pid,id:mid,montar:!!montar};$("mnAdd").open=true;$("mnCarro").value=pid;$("mnTipo").value=m.tipo;$("mnData").value=m.data;$("mnDesc").value=m.desc||"";$("mnCusto").value=m.custo??"";$("mnReset").checked=false;
+  mnEdit={pid,id:mid,montar:!!montar};$("mnAdd").open=true;$("mnCarro").value=pid;$("mnTipo").value=m.tipo;$("mnData").value=m.data;$("mnDesc").value=m.desc||"";$("mnCusto").value=m.custo??"";$("mnReset").checked=false;$("mnSeg").checked=false;mnTipoUI();
   if(montar){const h=hojeISO();$("mnMont").value=m.data===h?"":"outro";$("mnMontData").value=h;$("mnKm").value=kmEstimado(p)??""}
   else{$("mnMont").value=m.porMontar?"nao":m.montData?"outro":"";$("mnMontData").value=m.montData||"";$("mnKm").value=m.km??""}
   mnMontUI();$("mnGravar").textContent=montar?"Gravar a montagem":"Gravar alterações";$("mnCancelar").hidden=false;$("mnOk").hidden=true;$("mnAdd").scrollIntoView({behavior:"smooth",block:"start"});if(montar)$("mnKm").focus()}
 const mnMontUI=()=>{const v=$("mnMont").value;$("mnMontDataL").hidden=v!=="outro";$("mnKmL").hidden=v==="nao";if(v==="outro"&&!$("mnMontData").value)$("mnMontData").value=hojeISO()};
 $("mnMont").onchange=()=>{mnMontUI();if($("mnMont").value==="nao")$("mnReset").checked=false};
-const mnPreencher=()=>{const p=(A.data.perfis||[]).find(x=>x.id===$("mnCarro").value);$("mnKm").value=kmEstimado(p)??"";if(!$("mnData").value)$("mnData").value=hojeISO();$("mnReset").checked=$("mnTipo").value==="revisao"};
-$("mnAdd").addEventListener("toggle",()=>{if($("mnAdd").open){if(mnEdit)return;$("mnOk").hidden=true;$("mnData").value=hojeISO();$("mnMont").value="";$("mnMontData").value="";mnMontUI();mnPreencher()}else if(mnEdit)mnSairEdit()});
+const mnPreencher=()=>{const p=(A.data.perfis||[]).find(x=>x.id===$("mnCarro").value);$("mnKm").value=kmEstimado(p)??"";if(!$("mnData").value)$("mnData").value=hojeISO();$("mnReset").checked=$("mnTipo").value==="revisao";mnTipoUI()};
+$("mnAdd").addEventListener("toggle",()=>{if($("mnAdd").open){if(mnEdit)return;$("mnOk").hidden=true;$("mnSeg").checked=true;$("mnData").value=hojeISO();$("mnMont").value="";$("mnMontData").value="";mnMontUI();mnPreencher()}else if(mnEdit)mnSairEdit()});
 const mnSairEdit=()=>{mnEdit=null;$("mnGravar").textContent="Gravar";$("mnCancelar").hidden=true;$("mnDesc").value="";$("mnCusto").value="";$("mnMont").value="";$("mnMontData").value="";mnMontUI()};
 $("mnCancelar").onclick=()=>{mnSairEdit();$("mnAdd").open=false};
-$("mnCarro").onchange=()=>{mnPre=null;mnPreencher()};$("mnTipo").onchange=()=>{$("mnReset").checked=$("mnTipo").value==="revisao"};
+/* opções que dependem do tipo: revisão (reinicia o contador), seguro (atualiza a renovação no perfil), IUC (fica pago) */
+function mnTipoUI(){const t=$("mnTipo").value,d=$("mnData").value,c=$("mnCusto").value;
+  $("mnResetL").hidden=t!=="revisao";$("mnSegL").hidden=t!=="seguro";$("mnIucL").hidden=t!=="impostos";
+  if(t==="seguro"){const r=/^\d{4}-\d{2}-\d{2}$/.test(d)?Lembretes.somaMeses(d,12):null,v=c===""?null:+String(c).replace(",",".");
+    $("mnSegTxt").textContent=`Atualiza o perfil: o seguro renova a ${r?r.split("-").reverse().join("/"):"(data + 1 ano)"}`+(v>0?` e custa ${eurTxt(v)} por ano`:"")+" (para os lembretes)"}}
+$("mnCarro").onchange=()=>{mnPre=null;mnPreencher()};$("mnTipo").onchange=()=>{$("mnReset").checked=$("mnTipo").value==="revisao";mnTipoUI()};
+["mnData","mnCusto"].forEach(k=>$(k).addEventListener("input",mnTipoUI));
 ["mnFTipo","mnFAno"].forEach(k=>$(k).onchange=renderManut);
 $("mnFCarro").onchange=()=>{const v=$("mnFCarro").value;if(v&&v!==A.data.perfilAtivo)A.switchProfile(v)};
 $("mnGravar").onclick=()=>{
@@ -917,9 +925,10 @@ $("mnGravar").onclick=()=>{
   if(mo==="outro"){if(!/^\d{4}-\d{2}-\d{2}$/.test(md)){msg("Escolha a data da montagem.","err");return}if(md<data){msg("A montagem não pode ser antes da compra.","err");return}if(md>hojeISO()){msg("A data da montagem não pode ser no futuro.","err");return}}
   const ed=mnEdit,m={id:ed?ed.id:newId(),data,tipo:$("mnTipo").value,desc:$("mnDesc").value.trim().slice(0,120),km:mo==="nao"?null:km,custo};
   if(mo==="nao")m.porMontar=true;else if(mo==="outro"&&md!==data)m.montData=md;
-  const reset=$("mnReset").checked&&mo!=="nao",dRev=m.montData||data;
+  const reset=m.tipo==="revisao"&&$("mnReset").checked&&mo!=="nao",dRev=m.montData||data,seg=m.tipo==="seguro"&&$("mnSeg").checked&&mo!=="nao";
   const upd=p=>{const n={...p,manutencoes:[...(p.manutencoes||[]).filter(x=>!ed||x.id!==ed.id),m]};
-    if(reset&&(!p.manut||!p.manut.revUltData||dRev>=p.manut.revUltData))n.manut={...(p.manut||{}),revUltData:dRev,revUltKm:m.km};return n};
+    if(reset&&(!p.manut||!p.manut.revUltData||dRev>=p.manut.revUltData))n.manut={...(p.manut||{}),revUltData:dRev,revUltKm:m.km};
+    if(seg)n.manut={...(n.manut||p.manut||{}),seguroRenov:Lembretes.somaMeses(data,12),...(m.custo>0?{seguroPreco:m.custo}:{})};return n};
   const tira=p=>({...p,manutencoes:(p.manutencoes||[]).filter(x=>x.id!==ed.id)});
   A.setProfiles((A.data.perfis||[]).map(p=>p.id===pid?upd(p):(ed&&p.id===ed.pid?tira(p):p)));
   const dr=editing.get(pid);if(dr){const n=upd(dr);dr.manutencoes=n.manutencoes;dr.manut=n.manut}

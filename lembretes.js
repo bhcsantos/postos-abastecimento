@@ -130,6 +130,10 @@ function faltaIUC(p){const m=p.manut||{};if(!m.dataMatricula)return "a data da 1
   const f=[!m.cilindrada&&"a cilindrada",p.veiculo!=="mota"&&m.dataMatricula>="2007-07-01"&&!m.co2&&"o CO₂"].filter(Boolean);
   return (f.length?f.join(" e "):"o valor do IUC")+(f.length?" (no DUA) ou o valor do IUC":"")}
 const valorIUC=p=>{const m=p.manut||{};if(m.iucValor)return{valor:+m.iucValor,est:false};const e=iucEstimado(p);return e?{valor:e.valor,est:true}:null};
+/* IUC já pago: um registo de manutenção do tipo "impostos" (Impostos (IUC)) entre 60 dias antes do mês de pagamento e o fim
+   desse mês. Até 2026 conta o do próprio carro; a partir de 2027 (pagamento da conta toda) basta o de um dos carros. */
+const pagoIUC=(ps,mesIni)=>{const [yy,mm]=mesIni.split("-").map(Number),fim=fimMes(yy,mm),de=somaDias(`${mesIni}-01`,-60);
+  for(const p of ps)for(const r of p.manutencoes||[])if(r&&r.tipo==="impostos"&&!r.porMontar&&r.data>=de&&r.data<=fim)return r.data;return null};
 function iuc(perfis,hoje){
   const cs=(perfis||[]).filter(p=>p.tipo!=="eletrico"&&p.manut&&(p.manut.dataMatricula||p.manut.iucValor));
   if(!cs.length)return[];
@@ -143,11 +147,12 @@ function iuc(perfis,hoje){
   /* até ao fim de 2026: carro a carro, no mês da matrícula */
   if(y<=2026)for(const p of cs){const dmx=p.manut.dataMatricula;if(!dmx)continue;
     let mes=`${y}-${dmx.slice(5,7)}`;if(fimMes(y,+dmx.slice(5,7))<hoje)continue; // já passou este ano: o seguinte é pelo regime novo
+    if(pagoIUC([p],mes))continue; // já registado como pago
     const v=valorIUC(p);out.push(item(p.id,mes,p.nome||"",v?` (${v.est?"estimativa: ":""}${eur(v.valor)})`:""))}
   /* a partir de 2027: todos os carros juntos */
   const vs=cs.map(valorIUC),soma=vs.every(Boolean)?Math.round(vs.reduce((a,x)=>a+x.valor,0)*100)/100:null,est=vs.some(x=>x&&x.est);
   for(const ano of [Math.max(y,2027),Math.max(y,2027)+1]){
-    const ms=mesesIUC(ano,soma).filter(m=>fimMes(ano,m)>=hoje);
+    const ms=mesesIUC(ano,soma).filter(m=>fimMes(ano,m)>=hoje&&!pagoIUC(cs,`${ano}-${String(m).padStart(2,"0")}`));
     if(!ms.length)continue;
     const m=ms[0],n=mesesIUC(ano,soma).length,i=mesesIUC(ano,soma).indexOf(m)+1;
     const conh=vs.filter(Boolean),falta=cs.filter((p,k)=>!vs[k]).map(p=>`${p.nome||"carro"}: ${faltaIUC(p)}`);
