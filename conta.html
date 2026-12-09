@@ -57,6 +57,7 @@ textarea{min-height:110px;resize:vertical}
 .prof header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .prof header strong{font-size:1.05rem}
 .pill{font-size:.72rem;border-radius:999px;padding:2px 9px;border:1px solid var(--line);color:var(--muted)}
+.calbox{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px}.calbox h3{margin:0 0 .3rem;font-size:1rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.calon{font-size:.75rem;font-weight:600;color:var(--good);border:1px solid var(--good);border-radius:999px;padding:0 8px}.calcarros{flex-wrap:wrap;gap:6px 16px;margin-bottom:6px}.calbtns{flex-wrap:wrap}.calnota{font-size:.85rem;margin:.4rem 0}.calmais summary{cursor:pointer;color:var(--muted)}.calbox .msg:empty{display:none}
 .lb{border-left:4px solid var(--line)}.lb.urgente{border-left-color:var(--bad)}.lb.breve{border-left-color:var(--sel)}.lb.janela{border-left-color:var(--accent)}
 .psec{border:1px solid var(--line);border-radius:10px;padding:10px 12px 12px;display:grid;gap:10px;background:var(--surface)}
 .psec h4{margin:0;font-size:.98rem}
@@ -246,12 +247,12 @@ body.comtabs{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
     <section class="card" id="lembretes" data-tab="carros">
       <h2>Lembretes dos carros <button type="button" class="ajuda" data-ajuda="lembretes" data-titulo="Lembretes dos carros" aria-label="Ajuda: Lembretes dos carros">?</button></h2>
       <p>Revisão, inspeção, IUC e seguro — preencha em Editar → "Manutenção e documentos".</p>
-      <template id="ajuda-lembretes"><p>Preencha em cada perfil (Editar → "Manutenção e documentos"); os quilómetros vêm dos seus abastecimentos.</p><ul><li><b>Revisão:</b> a cada X km e/ou meses; avisa a 1500 km ou 30 dias.</li><li><b>Inspeção:</b> pela data da 1.ª matrícula (ligeiros de passageiros: aos 4, 6 e 8 anos, depois todos os anos); avisa 90, 30 e 7 dias antes.</li><li><b>IUC:</b> no mês da matrícula até 2026; a partir de 2027, em abril (e julho/outubro, conforme o total).</li><li><b>Seguro:</b> avisa 45 e 7 dias antes da renovação.</li></ul><p>Quando falta pouco aparece um <strong style="color:var(--bad)">!</strong> no botão da conta e recebe um aviso por email e/ou notificação (como em "Avisos").</p><p><b>📅 Adicionar ao calendário:</b> descarrega as próximas datas (com alarme uma semana antes) para o Google Calendar, Outlook ou o calendário do telemóvel. Se as datas mudarem, descarregue outra vez.</p></template>
+      <template id="ajuda-lembretes"><p>Preencha em cada perfil (Editar → "Manutenção e documentos"); os quilómetros vêm dos seus abastecimentos.</p><ul><li><b>Revisão:</b> a cada X km e/ou meses; avisa a 1500 km ou 30 dias.</li><li><b>Inspeção:</b> pela data da 1.ª matrícula (ligeiros de passageiros: aos 4, 6 e 8 anos, depois todos os anos); avisa 90, 30 e 7 dias antes.</li><li><b>IUC:</b> no mês da matrícula até 2026; a partir de 2027, em abril (e julho/outubro, conforme o total).</li><li><b>Seguro:</b> avisa 45 e 7 dias antes da renovação.</li></ul><p>Quando falta pouco aparece um <strong style="color:var(--bad)">!</strong> no botão da conta e recebe um aviso por email e/ou notificação (como em "Avisos").</p><p><b>📅 O meu calendário:</b> junta as próximas datas (com alarme uma semana antes) ao Google Calendar, iPhone ou Outlook como um calendário à parte, que se atualiza sozinho. Cada pessoa tem o seu link secreto e escolhe que carros entram (os seus e, numa família, os que o Master lhe atribuiu). Se partilhar o link por engano, use "Gerar novo link".</p></template>
       <div id="lembList" class="list"></div>
       <div class="chk" id="lembTipos" style="flex-wrap:wrap;gap:6px 16px">
         <label><input type="checkbox" data-lt="revisao"> Revisão</label><label><input type="checkbox" data-lt="inspecao"> Inspeção</label><label><input type="checkbox" data-lt="iuc"> IUC</label><label><input type="checkbox" data-lt="seguro"> Seguro</label>
       </div>
-      <div class="row"><button type="button" class="btn ghost" id="lembIcs">📅 Adicionar ao calendário</button></div>
+      <div class="calbox" id="calBox"></div>
     </section>
 
     <section class="card" id="manutencoes" data-tab="carros">
@@ -742,10 +743,37 @@ function renderLembretes(){
   const nomes=(d.perfis||[]).length>1;
   $("lembList").innerHTML=l.length?l.map(x=>`<div class="li lb ${x.nivel}"><span class="t"><strong>${esc(x.titulo)}${nomes&&x.nome?` · ${esc(x.nome)}`:""}</strong>${x.quando?` <span class="muted">${x.quando.split("-").reverse().join("/")}</span>`:""}<br><span class="muted">${esc(x.texto)}</span>${x.link?` <a href="${esc(x.link.url)}" target="_blank" rel="noopener">${esc(x.link.txt)}</a>`:""}</span></div>`).join("")
     :`<p class="muted">Sem lembretes. Edite um perfil e preencha "Manutenção e documentos".</p>`;
-  $("lembIcs").disabled=!l.some(x=>x.quando);
+  renderCal(l);
 }
 $("lembTipos").querySelectorAll("[data-lt]").forEach(c=>c.onchange=()=>{const t=lembTipos();t[c.dataset.lt]=c.checked;A.save({lembretes:t},true);A.emit()});
-$("lembIcs").onclick=()=>{const l=lembDe(A.data?.perfis||[]);const b=new Blob([Lembretes.ics(l)],{type:"text/calendar"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="lembretes-carros.ics";document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
+/* ---------- Calendário subscrito (link secreto por conta; o servidor e esta página mantêm-no atualizado) ---------- */
+let calMsgT=null;
+function calMsg(t){const m=$("calMsg");if(!m)return;m.textContent=t;clearTimeout(calMsgT);calMsgT=setTimeout(()=>{if($("calMsg"))$("calMsg").textContent=""},4000)}
+function renderCal(l){
+  const d=A.data,c=d.calendario,b=$("calBox"),url=A.calURL(),temDatas=l.some(x=>x.quando);
+  if(!c||!c.token||!url){
+    b.innerHTML=`<h3>📅 O meu calendário ${A.plano("premium")}</h3><p class="muted">Junte estas datas ao Google Calendar, iPhone ou Outlook como um calendário à parte, que <b>se atualiza sozinho</b> quando as datas mudam. O link é só seu.</p>
+      <div class="row"><button type="button" class="btn" id="calOn">📅 Criar o meu calendário</button><button type="button" class="btn ghost" id="calDl"${temDatas?"":" disabled"}>Descarregar ficheiro (.ics)</button></div>`;
+  }else{
+    const fora=new Set(c.fora||[]),ps=d.perfis||[];
+    const web=url.replace(/^https:/,"webcal:"),goo="https://calendar.google.com/calendar/render?cid="+encodeURIComponent(web);
+    b.innerHTML=`<h3>📅 O meu calendário ${A.plano("premium")} <span class="calon">ligado</span></h3>
+      ${ps.length>1?`<p class="muted" style="margin:.2rem 0">Carros neste calendário:</p><div class="chk calcarros">${ps.map(p=>`<label><input type="checkbox" data-calc="${esc(p.id)}"${fora.has(p.id)?"":" checked"}> ${esc(p.nome||"Carro")}${p.partilhado?` <span class="muted">· de ${esc(p.donoNome||"Master")}</span>`:""}</label>`).join("")}</div>`:""}
+      <div class="row calbtns"><a class="btn" href="${esc(goo)}" target="_blank" rel="noopener">Adicionar ao Google Calendar</a><a class="btn" href="${esc(web)}">iPhone / Outlook</a><button type="button" class="btn ghost" id="calCopy">📋 Copiar link</button></div>
+      <p class="muted calnota">Atualiza-se sozinho: o iPhone costuma ver as alterações em poucas horas; o Google Calendar pode demorar até um dia. Não partilhe o link: quem o tiver vê as datas (sem a matrícula).</p>
+      <details class="calmais"><summary>Mais opções</summary><div class="row"><button type="button" class="btn ghost" id="calNovo">🔄 Gerar novo link</button><button type="button" class="btn ghost" id="calOff">Desligar calendário</button><button type="button" class="btn ghost" id="calDl"${temDatas?"":" disabled"}>Descarregar ficheiro (.ics)</button></div>
+        <p class="muted">"Gerar novo link" corta o acesso ao link antigo (se o partilhou por engano); depois adicione o novo no calendário e apague o antigo.</p></details>`;
+    A.calPublicar();
+  }
+  b.insertAdjacentHTML("beforeend",`<p class="msg ok" id="calMsg" aria-live="polite"></p>`);
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+  on("calOn",async()=>{$("calOn").disabled=true;try{await A.calAtivar();calMsg("Calendário criado. Escolha onde o quer adicionar.")}catch(e){console.error(e);calMsg("Não foi possível criar o calendário.")}});
+  on("calNovo",async()=>{if(!confirm("Gerar um link novo? O link antigo deixa de funcionar e terá de adicionar o novo no seu calendário."))return;await A.calAtivar();calMsg("Link novo criado. Adicione-o outra vez e apague o calendário antigo.")});
+  on("calOff",async()=>{if(!confirm("Desligar o calendário? O link deixa de funcionar e o calendário fica vazio nas suas apps."))return;await A.calDesligar()});
+  on("calCopy",async()=>{try{await navigator.clipboard.writeText(url);calMsg("Link copiado.")}catch(e){prompt("Copie o link:",url)}});
+  on("calDl",()=>{const f=new Set((c&&c.fora)||[]);const l2=lembDe((A.data?.perfis||[]).filter(p=>!f.has(p.id)));const bl=new Blob([Lembretes.ics(l2)],{type:"text/calendar"});const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="lembretes-carros.ics";document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)});
+  b.querySelectorAll("[data-calc]").forEach(x=>x.onchange=async()=>{await A.calCarro(x.dataset.calc,x.checked);calMsg(x.checked?"Carro incluído no calendário.":"Carro retirado do calendário.")});
+}
 /* ---------- Registo de manutenções (perfil.manutencoes: [{id,data,tipo,desc,km,custo,montData?,porMontar?}])
    data = compra ou serviço (conta para os custos); km = na montagem; montData = dia da montagem quando não é o da compra;
    porMontar = comprado e ainda não montado (sem km). ---------- */

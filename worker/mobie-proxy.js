@@ -13,6 +13,10 @@
 //   GET /dgeg/GetDadosPosto?id=                                                 (cache 15 min)
 // Guarda ainda uma "última cópia boa" durante 7 dias: se a DGEG estiver lenta (mais de 10 s)
 // ou em baixo, responde com essa cópia e o cabeçalho X-Copia: antiga.
+//
+// E os calendários dos lembretes dos carros ("Adicionar ao calendário" em A minha conta):
+//   GET /cal/<link secreto>.ics   lê calendarios/<link> no Firestore (só esse documento; a coleção não se
+//                                 pode listar) e devolve-o como calendário. Cache 5 min.
 
 const ORIGEM = "https://data.mobie.pt";
 const PERMITIDOS = ["https://bhcsantos.github.io"];
@@ -26,6 +30,17 @@ const ROTAS = [
 const DGEG = "https://precoscombustiveis.dgeg.gov.pt/api/PrecoComb/";
 const DGEG_ROTAS = { PesquisarPostos: ["idsTiposComb", "idDistrito", "qtdPorPagina", "pagina"], GetDadosPosto: ["id"] };
 const DGEG_TTL = 900, DGEG_COPIA = 7 * 86400;
+
+const FIRESTORE = "https://firestore.googleapis.com/v1/projects/bhcsantos-postos-abastecimento/databases/(default)/documents/calendarios/";
+
+async function calendario(token) {
+  const r = await fetch(FIRESTORE + token, { cf: { cacheTtl: 300, cacheEverything: true } });
+  if (r.status === 404 || r.status === 403) return new Response("Calendário não encontrado (o link pode ter sido trocado ou desligado).", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  if (!r.ok) return new Response("Erro ao ler o calendário", { status: 502 });
+  const j = await r.json(), ics = j && j.fields && j.fields.ics && j.fields.ics.stringValue;
+  if (!ics) return new Response("Calendário vazio", { status: 404 });
+  return new Response(ics, { status: 200, headers: { "Content-Type": "text/calendar; charset=utf-8", "Cache-Control": "private, max-age=300", "Content-Disposition": 'inline; filename="lembretes-carros.ics"', "X-Robots-Tag": "noindex" } });
+}
 
 async function dgeg(url, origin, ctx) {
   const nome = url.pathname.slice(6), params = DGEG_ROTAS[nome];
@@ -66,6 +81,8 @@ export default {
     const url = new URL(req.url);
     const origin = req.headers.get("Origin");
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...cors(origin), "Access-Control-Max-Age": "86400" } });
+    const cal = url.pathname.match(/^\/cal\/([A-Za-z0-9_-]{20,64})\.ics$/);
+    if (cal && (req.method === "GET" || req.method === "HEAD")) return calendario(cal[1]);
     if (req.method !== "GET") return new Response("Método não permitido", { status: 405, headers: cors(origin) });
 
     if (url.pathname.startsWith("/dgeg/")) return dgeg(url, origin, ctx);

@@ -10,7 +10,22 @@ service cloud.firestore {
     match /users/{uid} {
       allow read, delete: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['nome', 'perfis', 'perfilAtivo', 'favoritos', 'locais', 'alertas', 'percurso', 'criado', 'atualizado', 'emailAlertas', 'previsao', 'push', 'avisoCampanhas', 'partilharPrecos', 'lembretes', 'familia', 'familiaCartoes', 'recebidos', 'transferidos', 'poupancaCartoes']);
+        && request.resource.data.keys().hasOnly(['nome', 'perfis', 'perfilAtivo', 'favoritos', 'locais', 'alertas', 'percurso', 'criado', 'atualizado', 'emailAlertas', 'previsao', 'push', 'avisoCampanhas', 'partilharPrecos', 'lembretes', 'familia', 'familiaCartoes', 'recebidos', 'transferidos', 'poupancaCartoes', 'calendario']);
+    }
+
+    // Calendário subscrito dos lembretes (id = link secreto do utilizador, guardado em users/{uid}.calendario.token).
+    // Quem tem o link lê esse documento (é o que o Worker em /cal/{token}.ics faz); não se pode listar a coleção.
+    // Só o dono grava, e só no link que está na sua conta. O servidor também o atualiza (e apaga os links antigos).
+    match /calendarios/{t} {
+      function meuLink() {
+        return t == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('calendario', {}).get('token', '');
+      }
+      allow get: if true;
+      allow create, update: if signedIn() && request.resource.data.uid == request.auth.uid && meuLink()
+        && (resource == null || resource.data.uid == request.auth.uid)
+        && request.resource.data.keys().hasOnly(['uid', 'ics', 'atualizado'])
+        && request.resource.data.ics is string && request.resource.data.ics.size() < 300000;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
 
     // Abastecimentos registados pelo próprio (lidos das fotos do talão e do conta-quilómetros; as fotos não são guardadas)

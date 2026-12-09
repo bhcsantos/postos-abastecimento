@@ -371,6 +371,50 @@ def limpar_fills_orfaos(db, users):
         print("Limpeza: erro", e)
 
 
+TOKEN_CAL = re.compile(r"^[A-Za-z0-9_-]{20,64}$")
+
+
+def perfis_do_calendario(uid, u, familias):
+    """Carros que entram no calendário de uma conta: os seus e, se for membro de uma família, os atribuídos pelo Master."""
+    perfis = [p for p in (u.get("perfis") or []) if p and not p.get("partilhado")]
+    for fid, f in familias.items():
+        if fid == uid or uid not in (f.get("membros") or []): continue
+        for pid, quem in (f.get("carros") or {}).items():
+            p = (f.get("perfis") or {}).get(pid)
+            if p and uid in (quem or []): perfis.append({**p, "id": pid, "partilhado": True})
+    return perfis
+
+
+def calendarios(db, users, hoje):
+    cals, dono = [], {}
+    familias = None
+    for uid, u in users.items():
+        c = u.get("calendario") or {}
+        t = c.get("token")
+        if not isinstance(t, str) or not TOKEN_CAL.match(t): continue
+        if familias is None: familias = {d.id: d.to_dict() for d in db.collection("familias").stream()}
+        cals.append({"token": t, "perfis": perfis_do_calendario(uid, u, familias), "fora": c.get("fora") or [], "tipos": u.get("lembretes") or {}})
+        dono[t] = uid
+    existentes = {d.id: d.to_dict() for d in db.collection("calendarios").stream()}
+    n_apag = 0
+    for t, x in existentes.items():  # links trocados ou desligados
+        if t not in dono and not DRY:
+            db.collection("calendarios").document(t).delete(); n_apag += 1
+    if not cals:
+        print(f"Calendários: nenhum ativo; {n_apag} antigo(s) apagado(s)"); return
+    p = subprocess.run(["node", os.path.join(ROOT, "scripts", "calendario-cli.js")], input=json.dumps({"hoje": hoje, "cals": cals}),
+                       capture_output=True, text=True, timeout=120)
+    if p.returncode: raise RuntimeError(p.stderr[-500:])
+    n_mud = 0
+    for t, ics in json.loads(p.stdout or "{}").items():
+        e = existentes.get(t) or {}
+        if e.get("ics") == ics and e.get("uid") == dono[t]: continue
+        n_mud += 1
+        if not DRY:
+            db.collection("calendarios").document(t).set({"uid": dono[t], "ics": ics, "atualizado": agora()})
+    print(f"Calendários: {len(cals)} ativo(s), {n_mud} atualizado(s), {n_apag} antigo(s) apagado(s)")
+
+
 def main():
     sa_txt = os.environ.get("FIREBASE_SERVICE_ACCOUNT")
     if not sa_txt:
@@ -584,6 +628,14 @@ def main():
                 sistema.set({"lembretesDia": hoje_l}, merge=True)
         except Exception as e:
             print("Lembretes: erro", e)
+
+    # 7b) calendários subscritos (link secreto por conta, servido pelo Worker em /cal/<token>.ics):
+    #     carros da própria conta e, para um membro da família, os que o Master lhe atribuiu; cada pessoa
+    #     escolhe os carros (calendario.fora). Só grava quando o conteúdo muda; apaga os links antigos.
+    try:
+        calendarios(db, users, hoje_l)
+    except Exception as e:
+        print("Calendários: erro", e)
 
     # 8) convites para a família: um email para a pessoa convidada (uma vez por convite; no máximo 5 por Master e por corrida)
     try:

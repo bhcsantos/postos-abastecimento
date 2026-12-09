@@ -142,12 +142,46 @@ const A = {
     const ab = await getDocs(collection(db, "users", u.uid, "abastecimentos")).catch(() => null);
     if (ab) for (const d of ab.docs) await deleteDoc(d.ref).catch(() => {});
     await deleteDoc(doc(db, "codigos", u.uid)).catch(() => {});
+    if (this.data?.calendario?.token) await deleteDoc(doc(db, "calendarios", this.data.calendario.token)).catch(() => {});
     if (this.famPapel === "master") await this.apagarFamilia().catch(() => {});
     if (this.famPapel === "membro") await this.sairFamilia().catch(() => {});
     for (const p of (this.data?.perfis || []).filter(x => !x.partilhado)) await this.libertarMatricula(p.matricula);
     await deleteDoc(doc(db, "users", u.uid));
     await deleteUser(u);
     ["pp-descontos", "route-v1"].forEach(k => { try { localStorage.removeItem(k) } catch (e) {} });
+  },
+  /* ---------- Calendário subscrito dos lembretes (calendarios/{token}; o Worker serve-o em /cal/{token}.ics) ----------
+     O link é secreto (24 bytes ao acaso) e só deste utilizador. A página grava logo o conteúdo; o servidor (a cada 30 min)
+     volta a gerá-lo, também quando o Master muda um carro partilhado. calendario: {token, fora: [ids de carros deixados de fora]} */
+  CAL_BASE: "https://mobie-proxy.bhcsantos.workers.dev/cal/",
+  calURL() { const t = this.data?.calendario?.token; return t ? this.CAL_BASE + t + ".ics" : null },
+  _novoToken() { const b = crypto.getRandomValues(new Uint8Array(24)); return btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") },
+  async calAtivar() {
+    const ant = this.data.calendario || {};
+    await this.save({ calendario: { token: this._novoToken(), fora: ant.fora || [] } }, true);
+    if (ant.token) await deleteDoc(doc(db, "calendarios", ant.token)).catch(() => {});
+    this._calUlt = null; await this.calPublicar(); this.emit();
+  },
+  async calDesligar() {
+    const t = this.data.calendario?.token;
+    await this.save({ calendario: null }, true);
+    if (t) await deleteDoc(doc(db, "calendarios", t)).catch(() => {});
+    this._calUlt = null; this.emit();
+  },
+  async calCarro(id, incluir) {
+    const c = { ...(this.data.calendario || {}) }, f = new Set(c.fora || []);
+    incluir ? f.delete(id) : f.add(id); c.fora = [...f];
+    await this.save({ calendario: c }, true); await this.calPublicar();
+  },
+  /* grava o conteúdo atual (só se mudou desde a última vez nesta página) */
+  async calPublicar() {
+    const c = this.data?.calendario, L = window.Lembretes;
+    if (!c?.token || !L?.calendario) return;
+    const hoje = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    const ics = L.calendario(this.data.perfis || [], { hoje, fora: c.fora, tipos: this.data.lembretes || {} });
+    if (ics === this._calUlt) return;
+    this._calUlt = ics;
+    await setDoc(doc(db, "calendarios", c.token), { uid: this.user.uid, ics, atualizado: serverTimestamp() }).catch(e => { this._calUlt = null; console.error(e) });
   },
   /* Código pessoal das faturas por email (criado pelo servidor até 15 minutos depois de criar a conta) */
   async invoiceCode() {

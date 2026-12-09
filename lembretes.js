@@ -170,16 +170,26 @@ function calcular(perfis,hoje){
 /* Há alguma coisa a chamar a atenção (o "!" no botão da conta)? */
 const atencao=l=>l.filter(x=>x.nivel==="urgente"||x.nivel==="breve");
 
-/* Ficheiro de calendário (.ics) com as próximas datas */
-function ics(lista){
+/* Calendário (.ics) com as próximas datas. o.nome: nome do calendário subscrito (link "Adicionar ao calendário"),
+   o.hoje: data fixa no DTSTAMP (para o conteúdo só mudar quando mudam as datas). Sem matrícula: só o nome do carro. */
+function ics(lista,o={}){
   const esc=t=>String(t).replace(/[\\;,]/g,m=>"\\"+m).replace(/\n/g,"\\n");
+  const stamp=o.hoje?o.hoje.replace(/-/g,"")+"T000000Z":new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
   const ev=lista.filter(x=>x.quando).map(x=>{const d=x.quando.replace(/-/g,""),fim=somaDias(x.quando,1).replace(/-/g,"");
-    return ["BEGIN:VEVENT",`UID:${x.tipo}-${x.perfil||"conta"}-${d}@postos-abastecimento`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,"").slice(0,15)}Z`,
+    return ["BEGIN:VEVENT",`UID:${x.tipo}-${x.perfil||"conta"}-${d}@postos-abastecimento`,`DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${d}`,`DTEND;VALUE=DATE:${fim}`,`SUMMARY:${esc(x.titulo+(x.nome?" — "+x.nome:""))}`,`DESCRIPTION:${esc(x.texto)}`,
-      "BEGIN:VALARM","TRIGGER:-P7D","ACTION:DISPLAY",`DESCRIPTION:${esc(x.titulo)}`,"END:VALARM","END:VEVENT"].join("\r\n")});
-  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Postos de Abastecimento//Lembretes//PT","CALSCALE:GREGORIAN",...ev,"END:VCALENDAR"].join("\r\n");
+      "TRANSP:TRANSPARENT","BEGIN:VALARM","TRIGGER:-P7D","ACTION:DISPLAY",`DESCRIPTION:${esc(x.titulo)}`,"END:VALARM","END:VEVENT"].join("\r\n")});
+  const cab=o.nome?[`X-WR-CALNAME:${esc(o.nome)}`,"X-WR-TIMEZONE:Europe/Lisbon","REFRESH-INTERVAL;VALUE=DURATION:PT6H","X-PUBLISHED-TTL:PT6H"]:[];
+  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Postos de Abastecimento//Lembretes//PT","CALSCALE:GREGORIAN","METHOD:PUBLISH",...cab,...ev,"END:VCALENDAR"].join("\r\n");
+}
+/* O calendário subscrito de uma conta: os carros escolhidos (fora = ids deixados de fora) e os tipos de lembrete ligados */
+const CAL_NOME="Lembretes dos carros";
+function calendario(perfis,o={}){
+  const fora=new Set(o.fora||[]),t=o.tipos||{};
+  const l=calcular((perfis||[]).filter(p=>!fora.has(p.id)),o.hoje).filter(x=>t[x.tipo]!==false);
+  return ics(l,{nome:CAL_NOME,hoje:o.hoje});
 }
 
-const api={recallURL,IUC_TABELAS,iucEstimado,calcular,atencao,ics,prazosInspecao,mesesIUC,somaMeses};
+const api={recallURL,IUC_TABELAS,iucEstimado,calcular,atencao,ics,calendario,prazosInspecao,mesesIUC,somaMeses};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else raiz.Lembretes=api;
 })(typeof window!=="undefined"?window:globalThis);
