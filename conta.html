@@ -112,7 +112,7 @@ textarea{min-height:110px;resize:vertical}
 .mnrow.pormontar{border-style:dashed}
 .mnpm{margin:10px 0 4px;padding:10px 12px;border:1px dashed var(--sel);border-radius:10px;background:color-mix(in srgb,var(--sel) 10%,transparent);display:grid;gap:6px;font-size:.92rem}
 .mnpm summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}.mnpm summary::-webkit-details-marker{display:none}.mnpm summary::after{content:"▸";color:var(--muted)}.mnpm[open] summary::after{content:"▾"}.mnpm[open] summary{margin-bottom:4px}
-.mnpmrow{grid-template-columns:auto minmax(0,1fr) auto auto;cursor:default;margin-bottom:0}.mnpmrow:hover{border-color:var(--line)}.mnmont{white-space:nowrap}
+.mnpmrow{grid-template-columns:auto minmax(0,1fr) auto auto;margin-bottom:0}.mnmont{white-space:nowrap}
 @media (max-width:560px){.mnpmrow{grid-template-columns:auto minmax(0,1fr) auto}.mnmont{grid-column:2/-1;justify-self:end;margin-top:6px}}
 #duaMsg.impbox{border:2px solid var(--accent);border-radius:12px;padding:12px 14px;background:var(--accent-soft);margin-top:8px}
 .mnrow.aberto{border-color:var(--accent)}.mnrow.aberto .mnmais{display:block}.mnrow.aberto .mnt strong{white-space:normal}
@@ -867,10 +867,11 @@ function renderManut(){
     :`<p class="muted">${todas.length?"Nada com estes filtros.":"Ainda sem manutenções registadas."}</p>`;
   /* material comprado e ainda por montar (todos os carros do filtro, sem olhar ao tipo e ao ano) */
   const pm=todas.filter(m=>m.porMontar&&!m._p.partilhado&&(!fc||m._p.id===fc)).sort((a,b)=>a.data.localeCompare(b.data));
-  $("mnPorMontar").innerHTML=pm.length?`<details class="mnpm"${mnPmAberto?" open":""}><summary><b>⏳ Por montar: ${pm.length} ${pm.length===1?"item":"itens"}</b></summary>${pm.map(m=>`<div class="mnrow mnpmrow"><span class="mnico" title="${esc(mnTipoNome(m.tipo))}">${MN_ICO[m.tipo]||"📦"}</span>
+  $("mnPorMontar").innerHTML=pm.length?`<details class="mnpm"${mnPmAberto?" open":""}><summary><b>⏳ Por montar: ${pm.length} ${pm.length===1?"item":"itens"}</b></summary>${pm.map(m=>`<div class="mnrow mnpmrow" data-mnrow tabindex="0" aria-expanded="false"><span class="mnico" title="${esc(mnTipoNome(m.tipo))}">${MN_ICO[m.tipo]||"📦"}</span>
     <span class="mnt"><strong title="${esc(m.desc||"")}">${esc(m.desc||mnTipoNome(m.tipo))}</strong><span class="muted">comprado ${dtc(m.data)} · ${esc(mnTipoNome(m.tipo))}${varios?" · "+esc(m._p.nome||""):""}</span></span>
     <span class="mnv${+m.custo<0?" neg":""}">${m.custo!=null?eurTxt(+m.custo):"—"}</span>
-    <button type="button" class="btn ghost sm mnmont" data-mnmont="${esc(m._p.id)}|${esc(m.id)}" title="Regista a montagem com a data de hoje e os km estimados (pode corrigir antes de gravar)">🔧 Montei hoje</button></div>`).join("")}</details>`:"";
+    <button type="button" class="btn ghost sm mnmont" data-mnmont="${esc(m._p.id)}|${esc(m.id)}" title="Regista a montagem com a data de hoje e os km estimados (pode corrigir antes de gravar)">🔧 Montei hoje</button>
+    <div class="mnmais"><p class="muted">📅 Comprado a ${dtc(m.data)} · por montar${varios?" · 🚗 "+esc(m._p.nome||""):""}</p><div class="row"><button type="button" class="btn ghost sm" data-mned="${esc(m._p.id)}|${esc(m.id)}">✏️ Editar</button><button type="button" class="btn ghost sm" data-mndel="${esc(m._p.id)}|${esc(m.id)}">🗑️ Apagar</button></div></div></div>`).join("")}</details>`:"";
   $("mnPorMontar").querySelector("details")?.addEventListener("toggle",e=>{mnPmAberto=e.target.open});
   $("mnPorMontar").querySelectorAll("[data-mnmont]").forEach(b=>b.onclick=()=>{const [pid,mid]=b.dataset.mnmont.split("|");mnAbrirEdicao(pid,mid,true)});
   /* resumo de custos */
@@ -887,9 +888,9 @@ function renderManut(){
   }
   $("mnList").querySelectorAll("[data-mnano]").forEach(b=>b.onclick=()=>{const a=b.dataset.mnano;if(fa)return;if(mnVista.abertos.has(a)){mnVista.abertos.delete(a);mnVista.todos.delete(a)}else mnVista.abertos.add(a);renderManut()});
   $("mnList").querySelectorAll("[data-mntodos]").forEach(b=>b.onclick=()=>{mnVista.todos.add(b.dataset.mntodos);renderManut()});
-  $("mnList").querySelectorAll("[data-mnrow]").forEach(r=>{const t=e=>{if(e.target.closest("button"))return;const o=r.classList.toggle("aberto");r.setAttribute("aria-expanded",o)};r.onclick=t;r.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();t(e)}}});
-  $("mnList").querySelectorAll("[data-mned]").forEach(b=>b.onclick=()=>{const [pid,mid]=b.dataset.mned.split("|");mnAbrirEdicao(pid,mid)});
-  $("mnList").querySelectorAll("[data-mndel]").forEach(b=>b.onclick=()=>{const [pid,mid]=b.dataset.mndel.split("|");if(!confirm("Apagar este registo de manutenção?"))return;
+  document.querySelectorAll("#mnList [data-mnrow],#mnPorMontar [data-mnrow]").forEach(r=>{const t=e=>{if(e.target.closest("button"))return;const o=r.classList.toggle("aberto");r.setAttribute("aria-expanded",o)};r.onclick=t;r.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();t(e)}}});
+  document.querySelectorAll("#mnList [data-mned],#mnPorMontar [data-mned]").forEach(b=>b.onclick=()=>{const [pid,mid]=b.dataset.mned.split("|");mnAbrirEdicao(pid,mid)});
+  document.querySelectorAll("#mnList [data-mndel],#mnPorMontar [data-mndel]").forEach(b=>b.onclick=()=>{const [pid,mid]=b.dataset.mndel.split("|");if(!confirm("Apagar este registo de manutenção?"))return;
     A.setProfiles((A.data.perfis||[]).map(p=>p.id===pid?{...p,manutencoes:(p.manutencoes||[]).filter(m=>m.id!==mid)}:p));const dr=editing.get(pid);if(dr)dr.manutencoes=(dr.manutencoes||[]).filter(m=>m.id!==mid)});
 }
 /* Abre o formulário com um registo; "montar" = vem do botão "Montei hoje" (montagem hoje, km estimados) */
