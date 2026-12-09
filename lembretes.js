@@ -6,6 +6,7 @@
      revKm, revMeses        revisão a cada X km e/ou Y meses (o que chegar primeiro)
      revUltData, revUltKm   última revisão
      dataMatricula          data da 1.ª matrícula (Documento Único Automóvel)
+     dataMatriculaPT        importados: data da matrícula portuguesa (o mês do IUC até 2026)
      categoria              "passageiros" (cálculo automático da inspeção) ou "outro"
      iucValor               IUC anual deste carro (opcional; sem ele, usa a estimativa de iucEstimado)
      cilindrada, co2        cm3 e g/km (DUA: P.1 e V.7), para estimar o IUC
@@ -138,7 +139,7 @@ const pagoIUC=(ps,mesIni,depois=0)=>{const [yy,mm]=mesIni.split("-").map(Number)
 /* quem regista o IUC nas manutenções (pelo menos um registo) recebe aviso se um pagamento passar sem registo */
 const registaIUC=ps=>ps.some(p=>(p.manutencoes||[]).some(r=>r&&r.tipo==="impostos"));
 function iuc(perfis,hoje){
-  const cs=(perfis||[]).filter(p=>p.tipo!=="eletrico"&&p.manut&&(p.manut.dataMatricula||p.manut.iucValor));
+  const cs=(perfis||[]).filter(p=>p.tipo!=="eletrico"&&p.manut&&(p.manut.dataMatricula||p.manut.dataMatriculaPT||p.manut.iucValor));
   if(!cs.length)return[];
   const y=+hoje.slice(0,4),out=[];
   const item=(id,mesIni,nome,detalhe)=>{const [yy,mm]=mesIni.split("-").map(Number),fim=fimMes(yy,mm),ini=`${mesIni}-01`;
@@ -151,7 +152,7 @@ function iuc(perfis,hoje){
     const texto=`Não tem registado o pagamento do IUC de ${MESES[mm-1]} de ${yy} (o prazo acabou a ${dm(fim)}). Se já pagou, registe-o em Manutenções (tipo "Impostos (IUC)"); se não, pague no Portal das Finanças: com atraso há juros e coima.`;
     return{tipo:"iuc",nome,nivel:"urgente",quando:fim,titulo:"IUC por pagar?",texto,chave:`iuc|${id}|${mesIni}|atraso`,aviso:`IUC${nome?" do "+nome:""}: ${texto}`}};
   /* até ao fim de 2026: carro a carro, no mês da matrícula */
-  if(y<=2026)for(const p of cs){const dmx=p.manut.dataMatricula;if(!dmx)continue;
+  if(y<=2026)for(const p of cs){const dmx=p.manut.dataMatriculaPT||p.manut.dataMatricula;if(!dmx)continue; // importados: mês da matrícula portuguesa
     let mes=`${y}-${dmx.slice(5,7)}`;const fimM=fimMes(y,+dmx.slice(5,7));
     if(fimM<hoje){ // já passou este ano: se regista o IUC e não há registo deste, avisa (até 90 dias); o seguinte é pelo regime novo
       if(dias(fimM,hoje)<=90&&registaIUC([p])&&!pagoIUC([p],mes,90))out.push(atraso(p.id,mes,p.nome||""));
