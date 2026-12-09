@@ -6,7 +6,7 @@ let ent="";process.stdin.on("data",d=>ent+=d).on("end",()=>{
   const {hoje,users=[]}=JSON.parse(ent||"{}");
   const out=[];
   for(const u of users){const t=u.tipos||{};
-    const av=calcular(u.perfis||[],hoje).filter(x=>x.chave&&t[x.tipo]!==false).map(x=>({chave:x.chave,tipo:x.tipo,titulo:x.titulo,texto:x.aviso||x.texto}));
+    const av=calcular(u.perfis||[],hoje,{antecedencia:t.antecedencia}).filter(x=>x.chave&&t[x.tipo]!==false).map(x=>({chave:x.chave,tipo:x.tipo,titulo:x.titulo,texto:x.aviso||x.texto}));
     if(av.length)out.push({uid:u.uid,avisos:av})}
   process.stdout.write(JSON.stringify(out));
 });

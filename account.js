@@ -506,7 +506,7 @@ const A = {
       if (!this._lembP) this._lembP = new Promise(ok => { const s = document.createElement("script"); s.src = "lembretes.js"; s.onload = ok; s.onerror = ok; document.head.appendChild(s) });
       this._lembP.then(() => window.Lembretes && this.marcaLembretes()); return;
     }
-    const t = this.data?.lembretes || {}, l = Lembretes.atencao(Lembretes.calcular(perfis)).filter(x => t[x.tipo] !== false);
+    const t = this.data?.lembretes || {}, l = Lembretes.atencao(Lembretes.calcular(perfis, undefined, { antecedencia: t.antecedencia })).filter(x => t[x.tipo] !== false);
     const me = document.querySelector("#acctBox .acctbtn.me"); if (!me) return;
     me.querySelector(".lb")?.remove();
     if (!l.length) { me.title = "A minha conta"; return }

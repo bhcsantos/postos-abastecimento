@@ -57,6 +57,10 @@ textarea{min-height:110px;resize:vertical}
 .prof header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .prof header strong{font-size:1.05rem}
 .pill{font-size:.72rem;border-radius:999px;padding:2px 9px;border:1px solid var(--line);color:var(--muted)}
+.lembant{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px}.lembant summary{cursor:pointer;font-weight:600}
+.antrow{display:grid;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}.antrow:last-of-type{border-bottom:0}
+.antchips{display:flex;flex-wrap:wrap;gap:6px}.antchip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;font-size:.88rem;cursor:pointer}
+.antchip:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
 .calbox{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px}.calbox h3{margin:0 0 .25rem;font-size:1.02rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.calon{font-size:.75rem;font-weight:600;color:var(--good);border:1px solid var(--good);border-radius:999px;padding:0 8px}
 .calsub{margin:.1rem 0 .7rem;color:var(--muted)}.calpasso{margin:.8rem 0 .4rem;font-weight:600}
 .calcarros{display:flex;flex-wrap:wrap;gap:8px}.calcar{display:inline-flex;gap:6px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:999px;cursor:pointer}
@@ -259,11 +263,12 @@ body.comtabs{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
         <section class="card" id="lembretes" data-tab="carros">
           <h2>Lembretes dos carros <button type="button" class="ajuda" data-ajuda="lembretes" data-titulo="Lembretes dos carros" aria-label="Ajuda: Lembretes dos carros">?</button></h2>
           <p>Revisão, inspeção, IUC e seguro — preencha em Editar → "Manutenção e documentos".</p>
-          <template id="ajuda-lembretes"><p>Preencha em cada perfil (Editar → "Manutenção e documentos"); os quilómetros vêm dos seus abastecimentos.</p><ul><li><b>Revisão:</b> a cada X km e/ou meses; avisa a 1500 km ou 30 dias.</li><li><b>Inspeção:</b> pela data da 1.ª matrícula (ligeiros de passageiros: aos 4, 6 e 8 anos, depois todos os anos); avisa 90, 30 e 7 dias antes.</li><li><b>IUC:</b> no mês da matrícula até 2026 (importados: o da matrícula portuguesa); a partir de 2027, em abril (e julho/outubro, conforme o total).</li><li><b>Seguro:</b> avisa 45 e 7 dias antes da renovação.</li></ul><p>Quando falta pouco aparece um <strong style="color:var(--bad)">!</strong> no botão da conta e recebe um aviso por email e/ou notificação (como em "Avisos").</p><p><b>📅 O meu calendário:</b> carregue em "Ligar o meu calendário" e escolha a app que usa (Google Calendar, Calendário da Apple ou Outlook). As datas aparecem como um calendário à parte, com aviso uma semana antes, e atualizam-se sozinhas. Cada pessoa tem o seu link secreto e escolhe que carros entram (os seus e, numa família, os que o Master lhe atribuiu). Se partilhar o link por engano, use "Gerar novo link".</p></template>
+          <template id="ajuda-lembretes"><p>Preencha em cada perfil (Editar → "Manutenção e documentos"); os quilómetros vêm dos seus abastecimentos.</p><ul><li><b>Revisão:</b> a cada X km e/ou meses; avisa a 1500 km ou 30 dias.</li><li><b>Inspeção:</b> pela data da 1.ª matrícula (ligeiros de passageiros: aos 4, 6 e 8 anos, depois todos os anos); avisa 90, 30 e 7 dias antes.</li><li><b>IUC:</b> no mês da matrícula até 2026 (importados: o da matrícula portuguesa); a partir de 2027, em abril (e julho/outubro, conforme o total).</li><li><b>Seguro:</b> avisa 45 e 7 dias antes da renovação.</li></ul><p>Quando falta pouco aparece um <strong style="color:var(--bad)">!</strong> no botão da conta e recebe um aviso por email e/ou notificação (como em "Avisos").</p><p><b>⏰ Quando avisar:</b> escolha, para cada tipo, com que antecedência quer ser avisado (ex.: inspeção a 3 meses, 1 mês, 15 dias e 1 semana). Vale para os avisos por email e notificação e para os alarmes do calendário.</p><p><b>📅 O meu calendário:</b> carregue em "Ligar o meu calendário" e escolha a app que usa (Google Calendar, Calendário da Apple ou Outlook). As datas aparecem como um calendário à parte, com aviso uma semana antes, e atualizam-se sozinhas. Cada pessoa tem o seu link secreto e escolhe que carros entram (os seus e, numa família, os que o Master lhe atribuiu). Se partilhar o link por engano, use "Gerar novo link".</p></template>
           <div id="lembList" class="list"></div>
           <div class="chk" id="lembTipos" style="flex-wrap:wrap;gap:6px 16px">
             <label><input type="checkbox" data-lt="revisao"> Revisão</label><label><input type="checkbox" data-lt="inspecao"> Inspeção</label><label><input type="checkbox" data-lt="iuc"> IUC</label><label><input type="checkbox" data-lt="seguro"> Seguro</label>
           </div>
+          <details class="lembant" id="lembAnt"><summary>⏰ Quando avisar <span class="muted">— antecedência de cada lembrete</span></summary><div id="lembAntL"></div></details>
           <div class="calbox" id="calBox"></div>
         </section>
       </div>
@@ -447,7 +452,7 @@ function summary(p){
 /* ---------- Lembretes (revisão, inspeção, IUC, seguro) — cálculo em lembretes.js ---------- */
 const hojeISO=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const lembTipos=()=>({revisao:true,inspecao:true,iuc:true,seguro:true,...(A.data?.lembretes||{})});
-const lembDe=perfis=>window.Lembretes?Lembretes.calcular(perfis,hojeISO()).filter(x=>lembTipos()[x.tipo]!==false):[];
+const lembDe=perfis=>window.Lembretes?Lembretes.calcular(perfis,hojeISO(),{antecedencia:lembTipos().antecedencia}).filter(x=>lembTipos()[x.tipo]!==false):[];
 function proxDatas(p){
   const l=lembDe([p]).filter(x=>x.quando&&x.tipo!=="iuc"||x.tipo==="iuc"&&x.perfil===p.id);
   const ds=l.filter(x=>x.quando).slice(0,3).map(x=>`${x.nivel==="urgente"||x.nivel==="breve"?"⚠️ ":""}${x.titulo} ${x.quando.split("-").reverse().join("/")}`);
@@ -786,7 +791,20 @@ function renderLembretes(){
   const nomes=(d.perfis||[]).length>1;
   $("lembList").innerHTML=l.length?l.map(x=>`<div class="li lb ${x.nivel}"><span class="t"><strong>${esc(x.titulo)}${nomes&&x.nome?` · ${esc(x.nome)}`:""}</strong>${x.quando?` <span class="muted">${x.quando.split("-").reverse().join("/")}</span>`:""}<br><span class="muted">${esc(x.texto)}</span>${x.link?` <a href="${esc(x.link.url)}" target="_blank" rel="noopener">${esc(x.link.txt)}</a>`:""}</span></div>`).join("")
     :`<p class="muted">Sem lembretes. Edite um perfil e preencha "Manutenção e documentos".</p>`;
+  renderAnt();
   renderCal(l);
+}
+/* antecedência dos avisos (email/push e alarmes do calendário), por tipo; guardada em lembretes.antecedencia */
+const ANT_OPC=[[90,"3 meses"],[60,"2 meses"],[45,"45 dias"],[30,"1 mês"],[15,"15 dias"],[7,"1 semana"],[5,"5 dias"],[3,"3 dias"],[1,"1 dia"]];
+const ANT_TIPOS=[["inspecao","🔧 Inspeção"],["seguro","🛡️ Seguro"],["iuc","🏛️ IUC"],["revisao","🛢️ Revisão"]];
+function antDe(t){const a=lembTipos().antecedencia||{};return Array.isArray(a[t])?a[t]:Lembretes.ANTEC_DEF[t]}
+function renderAnt(){const b=$("lembAntL");if(!b||!window.Lembretes)return;const t=lembTipos();
+  b.innerHTML=ANT_TIPOS.filter(([k])=>t[k]!==false).map(([k,n])=>{const sel=new Set(antDe(k));
+    return`<div class="antrow"><b>${n}</b><div class="antchips">${ANT_OPC.map(([d,l])=>`<label class="antchip"><input type="checkbox" data-ant="${k}" value="${d}"${sel.has(d)?" checked":""}> ${l}</label>`).join("")}</div>${k==="revisao"?`<span class="muted">Também avisa quando faltarem 1500 km.</span>`:""}${!sel.size?`<span class="muted">Sem avisos antes da data.</span>`:""}</div>`}).join("")
+    +`<p class="muted" style="margin:6px 0 0">Vale para os avisos por email e notificação e para os alarmes do calendário. <button type="button" class="linkbtn" id="antRepor">Repor o normal</button></p>`;
+  b.querySelectorAll("[data-ant]").forEach(c=>c.onchange=()=>{const k=c.dataset.ant,l=[...b.querySelectorAll(`[data-ant="${k}"]:checked`)].map(x=>+x.value);
+    const tt=lembTipos();tt.antecedencia={...(tt.antecedencia||{}),[k]:l};A.save({lembretes:tt},true);A.emit()});
+  $("antRepor").onclick=()=>{const tt=lembTipos();tt.antecedencia=null;A.save({lembretes:tt},true);A.emit()};
 }
 $("lembTipos").querySelectorAll("[data-lt]").forEach(c=>c.onchange=()=>{const t=lembTipos();t[c.dataset.lt]=c.checked;A.save({lembretes:t},true);A.emit()});
 /* ---------- Calendário subscrito (link secreto por conta; o servidor e esta página mantêm-no atualizado) ---------- */

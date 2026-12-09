@@ -31,6 +31,16 @@ const fimMes=(y,m)=>S(new Date(Date.UTC(y,m,0))); // m de 1 a 12
 function kmHoje(p,hoje){const e=p.estatisticas||{};if(!e.kmUlt)return null;
   return e.kmDia&&e.kmUltData?e.kmUlt+e.kmDia*Math.max(0,dias(e.kmUltData,hoje)):e.kmUlt}
 
+/* ---------- Antecedência dos avisos (por tipo, em dias antes da data), à escolha em A minha conta ----------
+   Cada antecedência é uma "etapa": o aviso por email/push sai uma vez em cada etapa e o calendário tem um alarme em cada uma.
+   Os nomes antigos das etapas mantêm-se (para não repetir avisos já enviados). */
+const ANTEC_DEF={inspecao:[90,30,7],seguro:[45,7],iuc:[30,7],revisao:[30]};
+const ANTEC_NOME={iuc:{30:"mes",7:"fim"},revisao:{30:"breve"}};
+let ANTEC={}; // definido em calcular()
+const antec=t=>{const l=ANTEC&&ANTEC[t];return(Array.isArray(l)?l:ANTEC_DEF[t]||[]).map(Number).filter(x=>x>0&&x<=366).sort((a,b)=>b-a)};
+/* a etapa de hoje: a menor antecedência que já foi alcançada (d = dias até à data) */
+const etapaDe=(t,d)=>{let e=null;for(const x of antec(t))if(d<=x)e=x;return e==null||d<0?null:(ANTEC_NOME[t]&&ANTEC_NOME[t][e])||String(e)};
+
 /* ---------- Revisão ---------- */
 function revisao(p,hoje){
   const m=p.manut||{};if(!m.revKm&&!m.revMeses)return null;
@@ -48,8 +58,8 @@ function revisao(p,hoje){
   if(passou)texto=falta!=null&&falta<=0?`Passou do limite há cerca de ${km(-falta)} km.`:`Passou da data limite (${dm(limData)}).`;
   else texto=[falta!=null?`faltam cerca de ${km(falta)} km`:"",quando?`até ${dataKm&&quando===dataKm?"≈ "+mesAno(quando):dm(quando)}`:""].filter(Boolean).join(", ").replace(/^./,c=>c.toUpperCase())+".";
   if(falta==null&&m.revKm)texto+=" Registe abastecimentos com os km para o site estimar quando chega aos "+km(limKm||m.revKm)+" km.";
-  const etapa=passou?"passou":nivel==="breve"?"breve":null;
-  return{tipo:"revisao",nome,nivel,quando,titulo:"Revisão",texto,
+  const etapa=passou?"passou":(dQ!=null?etapaDe("revisao",dQ):null)||(falta!=null&&falta<=1500?"km":null);
+  return{tipo:"revisao",nome,nivel,quando,titulo:"Revisão",texto,antecedencia:antec("revisao"),
     chave:etapa?`rev|${p.id}|${m.revUltData||m.revUltKm}|${etapa}`:null,
     aviso:etapa?`Revisão do ${nome}: ${texto}`:null};
 }
@@ -65,12 +75,12 @@ function inspecao(p,hoje){
   if((m.categoria||"passageiros")!=="passageiros")return{tipo:"inspecao",nome,nivel:"info",titulo:"Inspeção",texto:"O cálculo automático só existe, para já, para ligeiros de passageiros."};
   const prazo=prazosInspecao(m.dataMatricula,hoje).find(s=>s>=hoje);
   const abre=somaMeses(prazo,-3),d=dias(hoje,prazo);
-  const etapa=d<=7?"7":d<=30?"30":hoje>=abre?"90":null;
+  const etapa=etapaDe("inspecao",d);
   const nivel=d<=7?"urgente":d<=30?"breve":hoje>=abre?"janela":"info";
   /* desde 1/3/2026 um carro com uma recolha (recall) por fazer reprova na inspeção: plataforma RECALL da ACAP com o IMT */
   const texto=`Até ${dm(prazo)}`+(hoje>=abre?` (faltam ${d} ${d===1?"dia":"dias"}; já pode fazer a inspeção). Antes, confirme se o carro tem alguma recolha (recall) por fazer, que é gratuita no concessionário: com uma pendente, o carro reprova.`:`. Pode fazê-la a partir de ${dm(abre)}.`);
   const rec=recallURL(p),link=hoje>=abre?{url:rec,txt:"🔎 Verificar recalls"}:null;
-  return{tipo:"inspecao",nome,nivel,quando:prazo,titulo:"Inspeção",texto,link,
+  return{tipo:"inspecao",nome,nivel,quando:prazo,titulo:"Inspeção",texto,link,antecedencia:antec("inspecao"),
     chave:etapa?`insp|${p.id}|${prazo}|${etapa}`:null,aviso:etapa?`Inspeção do ${nome}: ${texto}${link?` Verificar recalls: ${rec}`:""}`:null};
 }
 
@@ -78,9 +88,9 @@ function inspecao(p,hoje){
 function seguro(p,hoje){
   const m=p.manut||{};if(!m.seguroRenov)return null;const nome=p.nome||"o carro";
   let r=m.seguroRenov;while(r<hoje)r=somaMeses(r,12);
-  const d=dias(hoje,r),etapa=d<=7?"7":d<=45?"45":null;
+  const d=dias(hoje,r),etapa=etapaDe("seguro",d);
   const texto=`Renova a ${dm(r)}${m.seguradora?` (${m.seguradora})`:""}${m.seguroPreco?`, ${eur(+m.seguroPreco)} por ano`:""}.`+(d<=45?` Se quiser mudar, compare agora: para não renovar, normalmente é preciso avisar a seguradora com antecedência (veja a sua apólice).`:"");
-  return{tipo:"seguro",nome,nivel:d<=7?"urgente":d<=45?"breve":"info",quando:r,titulo:"Seguro",texto,
+  return{tipo:"seguro",nome,nivel:d<=7?"urgente":d<=45?"breve":"info",quando:r,titulo:"Seguro",texto,antecedencia:antec("seguro"),
     chave:etapa?`seg|${p.id}|${r}|${etapa}`:null,aviso:etapa?`Seguro do ${nome}: ${texto}`:null};
 }
 
@@ -143,9 +153,9 @@ function iuc(perfis,hoje){
   if(!cs.length)return[];
   const y=+hoje.slice(0,4),out=[];
   const item=(id,mesIni,nome,detalhe)=>{const [yy,mm]=mesIni.split("-").map(Number),fim=fimMes(yy,mm),ini=`${mesIni}-01`;
-    const dF=dias(hoje,fim),noMes=hoje>=ini&&hoje<=fim,etapa=noMes?(dF<=7?"fim":"mes"):null;
+    const dF=dias(hoje,fim),noMes=hoje>=ini&&hoje<=fim,etapa=etapaDe("iuc",dF);
     const texto=noMes?`Paga-se este mês, até ${dm(fim)}${detalhe}.`:`Próximo pagamento em ${MESES[mm-1]} de ${yy}${detalhe}.`;
-    return{tipo:"iuc",nome,nivel:noMes?(dF<=7?"urgente":"breve"):"info",quando:fim,titulo:"IUC",
+    return{tipo:"iuc",nome,nivel:noMes?(dF<=7?"urgente":"breve"):"info",quando:fim,titulo:"IUC",antecedencia:antec("iuc"),
       texto:texto+" O documento de pagamento está no Portal das Finanças (Cidadãos → Veículos → IUC).",
       chave:etapa?`iuc|${id}|${mesIni}|${etapa}`:null,aviso:etapa?`IUC${nome?" do "+nome:""}: ${texto}`:null}};
   const atraso=(id,mesIni,nome)=>{const [yy,mm]=mesIni.split("-").map(Number),fim=fimMes(yy,mm);
@@ -176,8 +186,10 @@ function iuc(perfis,hoje){
 }
 
 /* Todos os lembretes da conta, do mais próximo para o mais distante */
-function calcular(perfis,hoje){
+/* o: {antecedencia: {inspecao:[90,30,7], ...}} (dias antes; sem um tipo, usa ANTEC_DEF) */
+function calcular(perfis,hoje,o={}){
   hoje=hoje||S(new Date(Date.now()-new Date().getTimezoneOffset()*6e4));
+  ANTEC=(o&&o.antecedencia)||{};
   const l=[];
   for(const p of perfis||[])for(const f of [revisao,inspecao,seguro]){const x=f(p,hoje);if(x)l.push({...x,perfil:p.id})}
   l.push(...iuc(perfis,hoje));
@@ -195,7 +207,7 @@ function ics(lista,o={}){
   const ev=lista.filter(x=>x.quando).map(x=>{const d=x.quando.replace(/-/g,""),fim=somaDias(x.quando,1).replace(/-/g,"");
     return ["BEGIN:VEVENT",`UID:${x.tipo}-${x.perfil||"conta"}-${d}@postos-abastecimento`,`DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${d}`,`DTEND;VALUE=DATE:${fim}`,`SUMMARY:${esc(x.titulo+(x.nome?" — "+x.nome:""))}`,`DESCRIPTION:${esc(x.texto)}`,
-      "TRANSP:TRANSPARENT","BEGIN:VALARM","TRIGGER:-P7D","ACTION:DISPLAY",`DESCRIPTION:${esc(x.titulo)}`,"END:VALARM","END:VEVENT"].join("\r\n")});
+      "TRANSP:TRANSPARENT",...(x.antecedencia||[7]).flatMap(a=>["BEGIN:VALARM",`TRIGGER:-P${a}D`,"ACTION:DISPLAY",`DESCRIPTION:${esc(x.titulo+(x.nome?" — "+x.nome:""))}`,"END:VALARM"]),"END:VEVENT"].join("\r\n")});
   const cab=o.nome?[`X-WR-CALNAME:${esc(o.nome)}`,"X-WR-TIMEZONE:Europe/Lisbon","REFRESH-INTERVAL;VALUE=DURATION:PT6H","X-PUBLISHED-TTL:PT6H"]:[];
   return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Postos de Abastecimento//Lembretes//PT","CALSCALE:GREGORIAN","METHOD:PUBLISH",...cab,...ev,"END:VCALENDAR"].join("\r\n");
 }
@@ -203,10 +215,10 @@ function ics(lista,o={}){
 const CAL_NOME="Lembretes dos carros";
 function calendario(perfis,o={}){
   const fora=new Set(o.fora||[]),t=o.tipos||{};
-  const l=calcular((perfis||[]).filter(p=>!fora.has(p.id)),o.hoje).filter(x=>t[x.tipo]!==false);
+  const l=calcular((perfis||[]).filter(p=>!fora.has(p.id)),o.hoje,{antecedencia:t.antecedencia}).filter(x=>t[x.tipo]!==false);
   return ics(l,{nome:CAL_NOME,hoje:o.hoje});
 }
 
-const api={recallURL,IUC_TABELAS,iucEstimado,calcular,atencao,ics,calendario,prazosInspecao,mesesIUC,somaMeses};
+const api={ANTEC_DEF,recallURL,IUC_TABELAS,iucEstimado,calcular,atencao,ics,calendario,prazosInspecao,mesesIUC,somaMeses};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else raiz.Lembretes=api;
 })(typeof window!=="undefined"?window:globalThis);
