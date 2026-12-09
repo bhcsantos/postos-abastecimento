@@ -99,6 +99,7 @@ function seguro(p,hoje){
    A partir de 2027 (Decreto-Lei 161/2026): uma liquidação por contribuinte, com todos os carros.
      2027 (transição): outubro se o total for até 500 €; julho e outubro acima disso.
      2028 em diante: abril (até 100 €); abril e outubro (até 500 €); abril, julho e outubro (mais de 500 €).
+     Com mais de uma prestação, pode pagar tudo na primeira (2027: art. 6.º, n.º 1, b); 2028+: art. 17.º, n.º 4).
    Carros 100% elétricos estão isentos. */
 function mesesIUC(ano,total){
   if(ano===2027)return total==null?[7,10]:total<=500?[10]:[7,10];
@@ -178,7 +179,7 @@ function iuc(perfis,hoje){
     if(!ms.length)continue;
     const m=ms[0],n=mesesIUC(ano,soma).length,i=mesesIUC(ano,soma).indexOf(m)+1;
     const conh=vs.filter(Boolean),falta=cs.filter((p,k)=>!vs[k]).map(p=>`${p.nome||"carro"}: ${faltaIUC(p)}`);
-    const det=soma==null?` (${conh.length?`estimado até agora ${eur(Math.round(conh.reduce((a,x)=>a+x.valor,0)*100)/100)}; `:""}para estimar o total, indique em Editar → Seguro e IUC — ${falta.join("; ")})`:n>1?` (prestação ${i} de ${n}; total anual ${est?"estimado ":""}${eur(soma)})`:` (total anual ${est?"estimado ":""}${eur(soma)})`;
+    const det=soma==null?` (${conh.length?`estimado até agora ${eur(Math.round(conh.reduce((a,x)=>a+x.valor,0)*100)/100)}; `:""}para estimar o total, indique em Editar → Seguro e IUC — ${falta.join("; ")})`:n>1?` (prestação ${i} de ${n}; total anual ${est?"estimado ":""}${eur(soma)}${i===1?`; pode pagar tudo de uma vez já em ${MESES[m-1]}`:""})`:` (total anual ${est?"estimado ":""}${eur(soma)})`;
     if(y<=2026&&out.some(x=>x.titulo==="IUC"))break; // ainda há pagamentos de 2026 por fazer: mostra esses primeiro
     out.push(item("conta",`${ano}-${String(m).padStart(2,"0")}`,"",det));break;
   }
