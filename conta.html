@@ -57,7 +57,15 @@ textarea{min-height:110px;resize:vertical}
 .prof header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .prof header strong{font-size:1.05rem}
 .pill{font-size:.72rem;border-radius:999px;padding:2px 9px;border:1px solid var(--line);color:var(--muted)}
-.calbox{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px}.calbox h3{margin:0 0 .3rem;font-size:1rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.calon{font-size:.75rem;font-weight:600;color:var(--good);border:1px solid var(--good);border-radius:999px;padding:0 8px}.calcarros{flex-wrap:wrap;gap:6px 16px;margin-bottom:6px}.calbtns{flex-wrap:wrap}.calnota{font-size:.85rem;margin:.4rem 0}.calmais summary{cursor:pointer;color:var(--muted)}.calbox .msg:empty{display:none}
+.calbox{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px}.calbox h3{margin:0 0 .25rem;font-size:1.02rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.calon{font-size:.75rem;font-weight:600;color:var(--good);border:1px solid var(--good);border-radius:999px;padding:0 8px}
+.calsub{margin:.1rem 0 .7rem;color:var(--muted)}.calpasso{margin:.8rem 0 .4rem;font-weight:600}
+.calcarros{display:flex;flex-wrap:wrap;gap:8px}.calcar{display:inline-flex;gap:6px;align-items:center;padding:6px 10px;border:1px solid var(--line);border-radius:999px;cursor:pointer}
+.calapps{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px}
+.calapp{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--fg);background:var(--surface)}
+.calapp:hover{border-color:var(--accent);background:var(--accent-soft)}.calapp b{display:block}.calapp small{display:block;color:var(--muted);font-size:.8rem;line-height:1.3}.calico{font-size:1.5rem;line-height:1}
+.calnota{font-size:.86rem;color:var(--muted);margin:.6rem 0 0}.linkbtn{font:inherit;background:none;border:0;padding:0;color:var(--accent);font-weight:600;cursor:pointer;text-decoration:underline}
+.calmais{margin-top:.8rem}.calmais summary{cursor:pointer;color:var(--muted);font-size:.9rem}.calop{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}.calop .muted{font-size:.84rem;flex:1;min-width:200px}
+.calbox .msg:empty{display:none}
 .lb{border-left:4px solid var(--line)}.lb.urgente{border-left-color:var(--bad)}.lb.breve{border-left-color:var(--sel)}.lb.janela{border-left-color:var(--accent)}
 .psec{border:1px solid var(--line);border-radius:10px;padding:10px 12px 12px;display:grid;gap:10px;background:var(--surface)}
 .psec h4{margin:0;font-size:.98rem}
@@ -190,6 +198,16 @@ body.comtabs{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   .tabbar button:hover{color:var(--fg)}
 }
 #in [data-tab][hidden]{display:none!important}
+/* PC largo: duas colunas por separador (no telemóvel as colunas desaparecem e fica a ordem de sempre) */
+.tabcols,.tabcols>.col{display:contents}
+@media (min-width:1100px){
+  .wrap{max-width:1280px}
+  .tabcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+  .tabcols>.col{display:grid;gap:16px;align-content:start;min-width:0}
+  /* na coluna, os botões do carro passam para baixo (como no telemóvel) para o nome não ficar espremido */
+  .tabcols .pc{grid-template-columns:auto minmax(0,1fr)}.tabcols .pcact{grid-column:2/-1;justify-content:flex-end}
+}
+
 </style>
 <link rel="stylesheet" href="mobile.css">
 </head>
@@ -222,115 +240,135 @@ body.comtabs{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
     </header>
     <div class="msg err" id="dataErr" role="alert"></div>
 
-    <section class="card" data-tab="carros">
-      <h2>Perfis <button type="button" class="ajuda" data-ajuda="perfis" data-titulo="Perfis dos carros" aria-label="Ajuda: Perfis dos carros">?</button></h2>
-      <p>Um perfil por carro.</p>
-      <template id="ajuda-perfis"><p>Um perfil por carro. O perfil ativo escolhe o combustível ou as fichas, os cartões de desconto e calcula quanto custa atestar ou carregar. Mude de perfil no topo de qualquer página.</p><p><b>Juntar a partir do DUA:</b> escolha o PDF do Certificado de Matrícula (app gov.pt / Automóvel Online) ou fotografe o Documento Único: o site preenche a matrícula, a data da 1.ª matrícula, a marca, o modelo e o combustível. O documento é lido só no seu dispositivo e não é guardado; nome e morada são ignorados.</p><p>Híbrido sem ficha (que não se liga à corrente)? Escolha "Carro a combustível".</p><p><b>Transferir:</b> em Editar, "🔄 Transferir" passa o carro, com o histórico, para outra conta (ex.: vendeu-o).</p><p><span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span> até 3 carros · <span class="premtag fam" title="Funcionalidade do plano Família — grátis durante os testes">👪 Família</span> até 5 carros, partilhados com a família. Durante os testes pode juntar os que quiser.</p><p class="muted">Dados dos elétricos: <a href="https://open-ev-data.github.io" target="_blank" rel="noopener">OpenEV Data</a> (<a href="https://cdla.dev/permissive-2-0/" target="_blank" rel="noopener">CDLA-Permissive-2.0</a>).</p></template>
-      <div id="transfBox" class="list"></div>
-      <div class="msg" id="transfMsg" role="status"></div>
-      <div id="profiles" class="list"></div>
-      <div class="row"><label class="btn ghost" for="carroFile" title="Juntar um carro a partir de um ficheiro exportado (💾 Exportar em Editar)">📂 Importar carro</label><input type="file" id="carroFile" accept=".json,application/json" hidden><label class="btn" for="duaFile" title="PDF do Certificado de Matrícula (app gov.pt) ou fotografia do Documento Único">📄 Juntar a partir do DUA</label><input type="file" id="duaFile" accept="image/*,application/pdf,.pdf" multiple hidden><span class="muted" style="font-size:.85rem;align-self:center">PDF da app gov.pt ou fotos do documento (cartão: frente e verso; papel: a página do código QR e a dos dados)</span></div>
-      <div class="msg" id="duaMsg" role="status"></div>
-      <div class="row"><button type="button" class="btn ghost" id="addFuel">+ Carro a combustível</button><button type="button" class="btn ghost" id="addHyb">+ Híbrido plug-in</button><button type="button" class="btn ghost" id="addEv">+ Carro elétrico</button><button type="button" class="btn ghost" id="addMota">+ Mota</button></div>
-      <p class="muted" style="margin:0" id="profPlano" hidden><span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span> até 3 carros · <span class="premtag fam" title="Funcionalidade do plano Família — grátis durante os testes">👪 Família</span> até 5 carros, partilhados com a família. Durante os testes pode juntar os que quiser.</p>
-    </section>
+    <div class="tabcols" data-tab="carros">
+      <div class="col">
+        <section class="card" data-tab="carros">
+          <h2>Perfis <button type="button" class="ajuda" data-ajuda="perfis" data-titulo="Perfis dos carros" aria-label="Ajuda: Perfis dos carros">?</button></h2>
+          <p>Um perfil por carro.</p>
+          <template id="ajuda-perfis"><p>Um perfil por carro. O perfil ativo escolhe o combustível ou as fichas, os cartões de desconto e calcula quanto custa atestar ou carregar. Mude de perfil no topo de qualquer página.</p><p><b>Juntar a partir do DUA:</b> escolha o PDF do Certificado de Matrícula (app gov.pt / Automóvel Online) ou fotografe o Documento Único: o site preenche a matrícula, a data da 1.ª matrícula, a marca, o modelo e o combustível. O documento é lido só no seu dispositivo e não é guardado; nome e morada são ignorados.</p><p>Híbrido sem ficha (que não se liga à corrente)? Escolha "Carro a combustível".</p><p><b>Transferir:</b> em Editar, "🔄 Transferir" passa o carro, com o histórico, para outra conta (ex.: vendeu-o).</p><p><span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span> até 3 carros · <span class="premtag fam" title="Funcionalidade do plano Família — grátis durante os testes">👪 Família</span> até 5 carros, partilhados com a família. Durante os testes pode juntar os que quiser.</p><p class="muted">Dados dos elétricos: <a href="https://open-ev-data.github.io" target="_blank" rel="noopener">OpenEV Data</a> (<a href="https://cdla.dev/permissive-2-0/" target="_blank" rel="noopener">CDLA-Permissive-2.0</a>).</p></template>
+          <div id="transfBox" class="list"></div>
+          <div class="msg" id="transfMsg" role="status"></div>
+          <div id="profiles" class="list"></div>
+          <div class="row"><label class="btn ghost" for="carroFile" title="Juntar um carro a partir de um ficheiro exportado (💾 Exportar em Editar)">📂 Importar carro</label><input type="file" id="carroFile" accept=".json,application/json" hidden><label class="btn" for="duaFile" title="PDF do Certificado de Matrícula (app gov.pt) ou fotografia do Documento Único">📄 Juntar a partir do DUA</label><input type="file" id="duaFile" accept="image/*,application/pdf,.pdf" multiple hidden><span class="muted" style="font-size:.85rem;align-self:center">PDF da app gov.pt ou fotos do documento (cartão: frente e verso; papel: a página do código QR e a dos dados)</span></div>
+          <div class="msg" id="duaMsg" role="status"></div>
+          <div class="row"><button type="button" class="btn ghost" id="addFuel">+ Carro a combustível</button><button type="button" class="btn ghost" id="addHyb">+ Híbrido plug-in</button><button type="button" class="btn ghost" id="addEv">+ Carro elétrico</button><button type="button" class="btn ghost" id="addMota">+ Mota</button></div>
+          <p class="muted" style="margin:0" id="profPlano" hidden><span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span> até 3 carros · <span class="premtag fam" title="Funcionalidade do plano Família — grátis durante os testes">👪 Família</span> até 5 carros, partilhados com a família. Durante os testes pode juntar os que quiser.</p>
+        </section>
 
-    <section class="card" id="familia" data-tab="conta">
-      <h2>Família <span class="premtag fam" title="Funcionalidade do plano Família — grátis durante os testes">👪 Família</span> <button type="button" class="ajuda" data-ajuda="familia" data-titulo="Família" aria-label="Ajuda: Família">?</button></h2>
-      <p>Partilhe carros com quem vive consigo.</p>
-      <template id="ajuda-familia"><p>Cada pessoa entra com a sua própria conta. Quem cria a família é o <b>Master</b>; os convidados são <b>membros</b>.</p><ul><li><b>Convidar:</b> escreva o email da pessoa; ela recebe um email e aceita na conta dela (com o email confirmado).</li><li><b>Carros:</b> escolha que carros cada membro vê. Os abastecimentos que ele regista ficam no histórico do carro, com "Registado por …". Só o Master muda os dados do carro.</li><li><b>Cartões comuns:</b> entram nos cartões dos membros; cada um pode tirá-los ou juntar outros.</li><li><b>Sair:</b> um membro pode sair quando quiser, ou pedir para sair levando os carros que lhe foram atribuídos (o Master autoriza; o carro e o histórico passam para a conta dele).</li></ul><p>Os perfis, favoritos, alertas e lembretes de cada pessoa continuam só dela. Plano Família: o Master e 2 membros (durante os testes, até 10).</p></template>
-      <div id="famConvites" class="list"></div>
-      <div id="famBox" class="list"></div>
-      <div class="msg" id="famMsg" role="status"></div>
-    </section>
-
-    <section class="card" id="lembretes" data-tab="carros">
-      <h2>Lembretes dos carros <button type="button" class="ajuda" data-ajuda="lembretes" data-titulo="Lembretes dos carros" aria-label="Ajuda: Lembretes dos carros">?</button></h2>
-      <p>Revisão, inspeção, IUC e seguro — preencha em Editar → "Manutenção e documentos".</p>
-      <template id="ajuda-lembretes"><p>Preencha em cada perfil (Editar → "Manutenção e documentos"); os quilómetros vêm dos seus abastecimentos.</p><ul><li><b>Revisão:</b> a cada X km e/ou meses; avisa a 1500 km ou 30 dias.</li><li><b>Inspeção:</b> pela data da 1.ª matrícula (ligeiros de passageiros: aos 4, 6 e 8 anos, depois todos os anos); avisa 90, 30 e 7 dias antes.</li><li><b>IUC:</b> no mês da matrícula até 2026; a partir de 2027, em abril (e julho/outubro, conforme o total).</li><li><b>Seguro:</b> avisa 45 e 7 dias antes da renovação.</li></ul><p>Quando falta pouco aparece um <strong style="color:var(--bad)">!</strong> no botão da conta e recebe um aviso por email e/ou notificação (como em "Avisos").</p><p><b>📅 O meu calendário:</b> junta as próximas datas (com alarme uma semana antes) ao Google Calendar, iPhone ou Outlook como um calendário à parte, que se atualiza sozinho. Cada pessoa tem o seu link secreto e escolhe que carros entram (os seus e, numa família, os que o Master lhe atribuiu). Se partilhar o link por engano, use "Gerar novo link".</p></template>
-      <div id="lembList" class="list"></div>
-      <div class="chk" id="lembTipos" style="flex-wrap:wrap;gap:6px 16px">
-        <label><input type="checkbox" data-lt="revisao"> Revisão</label><label><input type="checkbox" data-lt="inspecao"> Inspeção</label><label><input type="checkbox" data-lt="iuc"> IUC</label><label><input type="checkbox" data-lt="seguro"> Seguro</label>
+        <section class="card" id="lembretes" data-tab="carros">
+          <h2>Lembretes dos carros <button type="button" class="ajuda" data-ajuda="lembretes" data-titulo="Lembretes dos carros" aria-label="Ajuda: Lembretes dos carros">?</button></h2>
+          <p>Revisão, inspeção, IUC e seguro — preencha em Editar → "Manutenção e documentos".</p>
+          <template id="ajuda-lembretes"><p>Preencha em cada perfil (Editar → "Manutenção e documentos"); os quilómetros vêm dos seus abastecimentos.</p><ul><li><b>Revisão:</b> a cada X km e/ou meses; avisa a 1500 km ou 30 dias.</li><li><b>Inspeção:</b> pela data da 1.ª matrícula (ligeiros de passageiros: aos 4, 6 e 8 anos, depois todos os anos); avisa 90, 30 e 7 dias antes.</li><li><b>IUC:</b> no mês da matrícula até 2026; a partir de 2027, em abril (e julho/outubro, conforme o total).</li><li><b>Seguro:</b> avisa 45 e 7 dias antes da renovação.</li></ul><p>Quando falta pouco aparece um <strong style="color:var(--bad)">!</strong> no botão da conta e recebe um aviso por email e/ou notificação (como em "Avisos").</p><p><b>📅 O meu calendário:</b> carregue em "Ligar o meu calendário" e escolha a app que usa (Google Calendar, Calendário da Apple ou Outlook). As datas aparecem como um calendário à parte, com aviso uma semana antes, e atualizam-se sozinhas. Cada pessoa tem o seu link secreto e escolhe que carros entram (os seus e, numa família, os que o Master lhe atribuiu). Se partilhar o link por engano, use "Gerar novo link".</p></template>
+          <div id="lembList" class="list"></div>
+          <div class="chk" id="lembTipos" style="flex-wrap:wrap;gap:6px 16px">
+            <label><input type="checkbox" data-lt="revisao"> Revisão</label><label><input type="checkbox" data-lt="inspecao"> Inspeção</label><label><input type="checkbox" data-lt="iuc"> IUC</label><label><input type="checkbox" data-lt="seguro"> Seguro</label>
+          </div>
+          <div class="calbox" id="calBox"></div>
+        </section>
       </div>
-      <div class="calbox" id="calBox"></div>
-    </section>
+      <div class="col">
+        <section class="card" id="manutencoes" data-tab="carros">
+          <h2>🛠️ Manutenções <button type="button" class="ajuda" data-ajuda="manutencoes" data-titulo="Registo de manutenções" aria-label="Ajuda: Registo de manutenções">?</button></h2>
+          <template id="ajuda-manutencoes"><p>Registe o que faz a cada carro: data, tipo, o que foi feito, quilómetros e custo. Depois filtre por carro, tipo e ano e veja quanto gastou.</p><ul><li><b>Reinicia o contador da revisão:</b> marque numa revisão completa (vem marcado no tipo "Revisão / óleo"); fica como última revisão e o lembrete conta a partir daí. Trocar pneus ou uma reparação não mexe no contador.</li><li>Os km vêm preenchidos com a estimativa dos seus abastecimentos; corrija se for preciso.</li><li>O registo vai no ficheiro do carro (💾 Exportar) e passa com o carro numa transferência.</li></ul><p><b>Comprou e montou noutro dia?</b> A data é a da compra (conta para os gastos). Em "Montagem" escolha "Noutro dia" (data e km da montagem) ou "Ainda não montei": fica em "⏳ Por montar" até tocar em "Montei hoje".</p></template>
+          <details id="mnAdd"><summary class="btn ghost sm" style="display:inline-block">+ Registar manutenção</summary>
+            <div class="grid2" style="margin-top:10px">
+              <label class="f">Carro<select id="mnCarro"></select></label>
+              <label class="f">Tipo<select id="mnTipo"></select></label>
+              <label class="f">Data (compra ou serviço)<input type="date" id="mnData"></label>
+              <label class="f">Montagem<select id="mnMont"><option value="">No mesmo dia</option><option value="outro">Noutro dia</option><option value="nao">Ainda não montei</option></select></label>
+              <label class="f" id="mnMontDataL" hidden>Data da montagem<input type="date" id="mnMontData"></label>
+              <label class="f" id="mnKmL">Quilómetros (na montagem)<input type="number" id="mnKm" min="0" step="1" placeholder="ex.: 90000"></label>
+              <label class="f">O que foi feito<input type="text" id="mnDesc" maxlength="120" placeholder="ex.: óleo e filtros"></label>
+              <label class="f">Custo (€)<input type="number" id="mnCusto" min="0" step="0.01" placeholder="ex.: 180"></label>
+            </div>
+            <label class="chk"><input type="checkbox" id="mnReset"> Reinicia o contador da revisão</label>
+            <div class="row"><button type="button" class="btn sm" id="mnGravar">Gravar</button><button type="button" class="btn ghost sm" id="mnCancelar" hidden>Cancelar</button><span class="msg" id="mnMsg"></span></div>
+          </details>
+          <div class="mnok" id="mnOk" role="status" hidden></div>
+          <div id="mnPorMontar"></div>
+          <div class="mnfil"><select id="mnFCarro" aria-label="Carro"></select><select id="mnFTipo" aria-label="Tipo"></select><select id="mnFAno" aria-label="Ano"></select></div>
+          <div id="mnResumo"></div>
+          <div id="mnList"></div>
+        </section>
 
-    <section class="card" id="manutencoes" data-tab="carros">
-      <h2>🛠️ Manutenções <button type="button" class="ajuda" data-ajuda="manutencoes" data-titulo="Registo de manutenções" aria-label="Ajuda: Registo de manutenções">?</button></h2>
-      <template id="ajuda-manutencoes"><p>Registe o que faz a cada carro: data, tipo, o que foi feito, quilómetros e custo. Depois filtre por carro, tipo e ano e veja quanto gastou.</p><ul><li><b>Reinicia o contador da revisão:</b> marque numa revisão completa (vem marcado no tipo "Revisão / óleo"); fica como última revisão e o lembrete conta a partir daí. Trocar pneus ou uma reparação não mexe no contador.</li><li>Os km vêm preenchidos com a estimativa dos seus abastecimentos; corrija se for preciso.</li><li>O registo vai no ficheiro do carro (💾 Exportar) e passa com o carro numa transferência.</li></ul><p><b>Comprou e montou noutro dia?</b> A data é a da compra (conta para os gastos). Em "Montagem" escolha "Noutro dia" (data e km da montagem) ou "Ainda não montei": fica em "⏳ Por montar" até tocar em "Montei hoje".</p></template>
-      <details id="mnAdd"><summary class="btn ghost sm" style="display:inline-block">+ Registar manutenção</summary>
-        <div class="grid2" style="margin-top:10px">
-          <label class="f">Carro<select id="mnCarro"></select></label>
-          <label class="f">Tipo<select id="mnTipo"></select></label>
-          <label class="f">Data (compra ou serviço)<input type="date" id="mnData"></label>
-          <label class="f">Montagem<select id="mnMont"><option value="">No mesmo dia</option><option value="outro">Noutro dia</option><option value="nao">Ainda não montei</option></select></label>
-          <label class="f" id="mnMontDataL" hidden>Data da montagem<input type="date" id="mnMontData"></label>
-          <label class="f" id="mnKmL">Quilómetros (na montagem)<input type="number" id="mnKm" min="0" step="1" placeholder="ex.: 90000"></label>
-          <label class="f">O que foi feito<input type="text" id="mnDesc" maxlength="120" placeholder="ex.: óleo e filtros"></label>
-          <label class="f">Custo (€)<input type="number" id="mnCusto" min="0" step="0.01" placeholder="ex.: 180"></label>
-        </div>
-        <label class="chk"><input type="checkbox" id="mnReset"> Reinicia o contador da revisão</label>
-        <div class="row"><button type="button" class="btn sm" id="mnGravar">Gravar</button><button type="button" class="btn ghost sm" id="mnCancelar" hidden>Cancelar</button><span class="msg" id="mnMsg"></span></div>
-      </details>
-      <div class="mnok" id="mnOk" role="status" hidden></div>
-      <div id="mnPorMontar"></div>
-      <div class="mnfil"><select id="mnFCarro" aria-label="Carro"></select><select id="mnFTipo" aria-label="Tipo"></select><select id="mnFAno" aria-label="Ano"></select></div>
-      <div id="mnResumo"></div>
-      <div id="mnList"></div>
-    </section>
+        <a class="card" data-tab="carros" href="abastecimentos.html" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:12px"><span style="font-size:1.6rem">🧾</span><span style="flex:1"><strong style="font-size:1.05rem">Os meus abastecimentos</strong><br><span class="muted">Fotografe o talão e os quilómetros: consumos, gastos e se pagou o preço certo.</span></span><span style="color:var(--accent);font-weight:700">→</span></a>
+      </div>
+    </div>
 
-    <a class="card" data-tab="conta" href="ajuda.html" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:12px"><span style="font-size:1.6rem">❓</span><span style="flex:1"><strong style="font-size:1.05rem">Ajuda</strong><br><span class="muted">Manual de todas as funcionalidades do site.</span></span><span style="color:var(--accent);font-weight:700">→</span></a>
+    <div class="tabcols" data-tab="alertas">
+      <div class="col">
+        <section class="card" id="alertas" data-tab="alertas">
+          <h2>Alertas de preço <button type="button" class="ajuda" data-ajuda="alertas" data-titulo="Alertas de preço" aria-label="Ajuda: Alertas de preço">?</button></h2>
+          <p>Crie alertas na ficha de cada posto. <span class="muted">Grátis: até 2 · <span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span> ilimitados.</span></p>
+          <template id="ajuda-alertas"><p>Na ficha de um posto, "Avisar-me quando baixar de…". Quando o preço baixar até ao valor do alerta, recebe um aviso (por email e/ou notificação, como em "Avisos"). Volta a avisar se descer mais, ou depois de o preço subir outra vez acima do alerta.</p><p>Grátis: até 2 alertas · <span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span> alertas ilimitados (durante os testes, sem limite).</p></template>
+          <div id="alerts" class="list"></div>
+        </section>
+      </div>
+      <div class="col">
+        <section class="card" id="avisos" data-tab="alertas">
+          <h2>Avisos <button type="button" class="ajuda" data-ajuda="avisos" data-titulo="Avisos" aria-label="Ajuda: Avisos">?</button></h2>
+          <template id="ajuda-avisos"><p>Como quer ser avisado dos alertas de preço, lembretes, previsão da semana, convites e respostas aos seus pedidos. Os avisos são verificados a cada 30 minutos.</p><p>As notificações no dispositivo não tocam de noite: das 22h às 8h (sábado, domingo e feriados até às 10h) ficam guardadas e chegam juntas de manhã. Os emails seguem na hora.</p><p>No iPhone, as notificações só funcionam com o site instalado no ecrã principal.</p><p><b>Partilhar o preço dos talões:</b> quando a DGEG não tem o preço do posto atualizado, o site partilha só o posto, o combustível, o preço e o dia (sem nada que o identifique), e avisa sempre antes de gravar.</p></template>
+          <label class="chk"><input type="checkbox" id="emailAlerts"> <span>Por email <span class="muted" id="avEmail"></span></span></label>
+          <label class="chk"><input type="checkbox" id="prevAviso"> <span>Previsão de preços da semana seguinte (às sextas)</span></label>
+          <label class="chk"><input type="checkbox" id="campAviso"> <span>Campanhas dos meus cartões: quando começam ou estão a acabar</span></label>
+          <label class="chk"><input type="checkbox" id="partPrecos"> <span>Partilhar anonimamente o preço dos meus talões quando a DGEG não está atualizada</span></label>
+          <div class="row"><button type="button" class="btn ghost" id="pushBtn">Ativar notificações neste dispositivo</button></div>
+          <p class="muted" id="pushMsg" style="margin:0"></p>
+        </section>
+      </div>
+    </div>
 
-    <a class="card" data-tab="carros" href="abastecimentos.html" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:12px"><span style="font-size:1.6rem">🧾</span><span style="flex:1"><strong style="font-size:1.05rem">Os meus abastecimentos</strong><br><span class="muted">Fotografe o talão e os quilómetros: consumos, gastos e se pagou o preço certo.</span></span><span style="color:var(--accent);font-weight:700">→</span></a>
+    <div class="tabcols" data-tab="favoritos">
+      <div class="col">
+        <section class="card" data-tab="favoritos">
+          <h2>Postos favoritos</h2>
+          <p>Marque um posto com ☆ na lista para o guardar aqui.</p>
+          <p id="favHead" class="muted" style="margin:0"></p>
+          <div id="favs" class="list"></div>
+        </section>
+      </div>
+      <div class="col">
+        <section class="card" data-tab="favoritos">
+          <h2>Casa e trabalho</h2>
+          <p>Para usar como ponto de partida do percurso. Defina cada um quando lá estiver, com a localização do telemóvel.</p>
+          <div id="places" class="list"></div>
+          <div class="msg" id="placeMsg" role="status"></div>
+        </section>
+      </div>
+    </div>
 
-    <section class="card" data-tab="favoritos">
-      <h2>Postos favoritos</h2>
-      <p>Marque um posto com ☆ na lista para o guardar aqui.</p>
-      <p id="favHead" class="muted" style="margin:0"></p>
-      <div id="favs" class="list"></div>
-    </section>
+    <div class="tabcols" data-tab="conta">
+      <div class="col">
+        <section class="card" id="familia" data-tab="conta">
+          <h2>Família <span class="premtag fam" title="Funcionalidade do plano Família — grátis durante os testes">👪 Família</span> <button type="button" class="ajuda" data-ajuda="familia" data-titulo="Família" aria-label="Ajuda: Família">?</button></h2>
+          <p>Partilhe carros com quem vive consigo.</p>
+          <template id="ajuda-familia"><p>Cada pessoa entra com a sua própria conta. Quem cria a família é o <b>Master</b>; os convidados são <b>membros</b>.</p><ul><li><b>Convidar:</b> escreva o email da pessoa; ela recebe um email e aceita na conta dela (com o email confirmado).</li><li><b>Carros:</b> escolha que carros cada membro vê. Os abastecimentos que ele regista ficam no histórico do carro, com "Registado por …". Só o Master muda os dados do carro.</li><li><b>Cartões comuns:</b> entram nos cartões dos membros; cada um pode tirá-los ou juntar outros.</li><li><b>Sair:</b> um membro pode sair quando quiser, ou pedir para sair levando os carros que lhe foram atribuídos (o Master autoriza; o carro e o histórico passam para a conta dele).</li></ul><p>Os perfis, favoritos, alertas e lembretes de cada pessoa continuam só dela. Plano Família: o Master e 2 membros (durante os testes, até 10).</p></template>
+          <div id="famConvites" class="list"></div>
+          <div id="famBox" class="list"></div>
+          <div class="msg" id="famMsg" role="status"></div>
+        </section>
 
-    <section class="card" data-tab="favoritos">
-      <h2>Casa e trabalho</h2>
-      <p>Para usar como ponto de partida do percurso. Defina cada um quando lá estiver, com a localização do telemóvel.</p>
-      <div id="places" class="list"></div>
-      <div class="msg" id="placeMsg" role="status"></div>
-    </section>
+        <a class="card" data-tab="conta" href="ajuda.html" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:12px"><span style="font-size:1.6rem">❓</span><span style="flex:1"><strong style="font-size:1.05rem">Ajuda</strong><br><span class="muted">Manual de todas as funcionalidades do site.</span></span><span style="color:var(--accent);font-weight:700">→</span></a>
+      </div>
+      <div class="col">
+        <section class="card" id="ideas" data-tab="conta">
+          <h2>Pedir uma funcionalidade</h2>
+          <p>Diga-nos o que gostava que o site fizesse, ou o que está mal.</p>
+          <label class="f"><span class="sr">O seu pedido</span><textarea id="reqText" maxlength="2000" placeholder="Por exemplo: gostava de ver os postos com lavagem automática…"></textarea></label>
+          <div class="row"><button type="button" class="btn" id="reqBtn">Enviar pedido</button><span class="muted" id="reqCount">0 / 2000</span></div>
+          <div class="msg" id="reqMsg" role="status"></div>
+          <div id="myReqs" class="list"></div>
+        </section>
 
-    <section class="card" id="alertas" data-tab="alertas">
-      <h2>Alertas de preço <button type="button" class="ajuda" data-ajuda="alertas" data-titulo="Alertas de preço" aria-label="Ajuda: Alertas de preço">?</button></h2>
-      <p>Crie alertas na ficha de cada posto. <span class="muted">Grátis: até 2 · <span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span> ilimitados.</span></p>
-      <template id="ajuda-alertas"><p>Na ficha de um posto, "Avisar-me quando baixar de…". Quando o preço baixar até ao valor do alerta, recebe um aviso (por email e/ou notificação, como em "Avisos"). Volta a avisar se descer mais, ou depois de o preço subir outra vez acima do alerta.</p><p>Grátis: até 2 alertas · <span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span> alertas ilimitados (durante os testes, sem limite).</p></template>
-      <div id="alerts" class="list"></div>
-    </section>
-
-    <section class="card" id="avisos" data-tab="alertas">
-      <h2>Avisos <button type="button" class="ajuda" data-ajuda="avisos" data-titulo="Avisos" aria-label="Ajuda: Avisos">?</button></h2>
-      <template id="ajuda-avisos"><p>Como quer ser avisado dos alertas de preço, lembretes, previsão da semana, convites e respostas aos seus pedidos. Os avisos são verificados a cada 30 minutos.</p><p>As notificações no dispositivo não tocam de noite: das 22h às 8h (sábado, domingo e feriados até às 10h) ficam guardadas e chegam juntas de manhã. Os emails seguem na hora.</p><p>No iPhone, as notificações só funcionam com o site instalado no ecrã principal.</p><p><b>Partilhar o preço dos talões:</b> quando a DGEG não tem o preço do posto atualizado, o site partilha só o posto, o combustível, o preço e o dia (sem nada que o identifique), e avisa sempre antes de gravar.</p></template>
-      <label class="chk"><input type="checkbox" id="emailAlerts"> <span>Por email <span class="muted" id="avEmail"></span></span></label>
-      <label class="chk"><input type="checkbox" id="prevAviso"> <span>Previsão de preços da semana seguinte (às sextas)</span></label>
-      <label class="chk"><input type="checkbox" id="campAviso"> <span>Campanhas dos meus cartões: quando começam ou estão a acabar</span></label>
-      <label class="chk"><input type="checkbox" id="partPrecos"> <span>Partilhar anonimamente o preço dos meus talões quando a DGEG não está atualizada</span></label>
-      <div class="row"><button type="button" class="btn ghost" id="pushBtn">Ativar notificações neste dispositivo</button></div>
-      <p class="muted" id="pushMsg" style="margin:0"></p>
-    </section>
-
-    <section class="card" id="ideas" data-tab="conta">
-      <h2>Pedir uma funcionalidade</h2>
-      <p>Diga-nos o que gostava que o site fizesse, ou o que está mal.</p>
-      <label class="f"><span class="sr">O seu pedido</span><textarea id="reqText" maxlength="2000" placeholder="Por exemplo: gostava de ver os postos com lavagem automática…"></textarea></label>
-      <div class="row"><button type="button" class="btn" id="reqBtn">Enviar pedido</button><span class="muted" id="reqCount">0 / 2000</span></div>
-      <div class="msg" id="reqMsg" role="status"></div>
-      <div id="myReqs" class="list"></div>
-    </section>
-
-    <section class="card" data-tab="conta">
-      <h2>Os meus dados</h2>
-      <p>Pode descarregar tudo o que guardamos sobre si, ou apagar a conta e os dados de vez.</p>
-      <div class="row"><button type="button" class="btn ghost" id="exportBtn">Descarregar os meus dados</button><button type="button" class="btn danger" id="delBtn">Apagar a minha conta</button><a href="privacidade.html">Política de privacidade</a><a href="admin.html" id="adminLink" hidden>Administração</a></div>
-      <div id="delConfirm" hidden class="prof"><strong>Apagar a conta de vez?</strong><span class="muted">Os perfis, favoritos, alertas e pedidos são apagados e não podem ser recuperados.</span><div class="row"><button type="button" class="btn danger" id="delYes">Sim, apagar tudo</button><button type="button" class="btn ghost" id="delNo">Cancelar</button></div></div>
-      <div class="msg" id="dataMsg" role="status"></div>
-    </section>
+        <section class="card" data-tab="conta">
+          <h2>Os meus dados</h2>
+          <p>Pode descarregar tudo o que guardamos sobre si, ou apagar a conta e os dados de vez.</p>
+          <div class="row"><button type="button" class="btn ghost" id="exportBtn">Descarregar os meus dados</button><button type="button" class="btn danger" id="delBtn">Apagar a minha conta</button><a href="privacidade.html">Política de privacidade</a><a href="admin.html" id="adminLink" hidden>Administração</a></div>
+          <div id="delConfirm" hidden class="prof"><strong>Apagar a conta de vez?</strong><span class="muted">Os perfis, favoritos, alertas e pedidos são apagados e não podem ser recuperados.</span><div class="row"><button type="button" class="btn danger" id="delYes">Sim, apagar tudo</button><button type="button" class="btn ghost" id="delNo">Cancelar</button></div></div>
+          <div class="msg" id="dataMsg" role="status"></div>
+        </section>
+      </div>
+    </div>
   <nav class="tabbar" id="tabbar" aria-label="Partes da conta">
       <button type="button" data-tabbtn="carros"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14M6 17v2M18 17v2M4 13l2-6h12l2 6v4H4z M7.5 14h.01M16.5 14h.01"/></svg>Carros</button>
       <button type="button" data-tabbtn="alertas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>Alertas</button>
@@ -752,22 +790,32 @@ function calMsg(t){const m=$("calMsg");if(!m)return;m.textContent=t;clearTimeout
 function renderCal(l){
   const d=A.data,c=d.calendario,b=$("calBox"),url=A.calURL(),temDatas=l.some(x=>x.quando);
   if(!c||!c.token||!url){
-    b.innerHTML=`<h3>📅 O meu calendário ${A.plano("premium")}</h3><p class="muted">Junte estas datas ao Google Calendar, iPhone ou Outlook como um calendário à parte, que <b>se atualiza sozinho</b> quando as datas mudam. O link é só seu.</p>
-      <div class="row"><button type="button" class="btn" id="calOn">📅 Criar o meu calendário</button><button type="button" class="btn ghost" id="calDl"${temDatas?"":" disabled"}>Descarregar ficheiro (.ics)</button></div>`;
+    b.innerHTML=`<h3>📅 O meu calendário ${A.plano("premium")}</h3><p class="calsub">Veja a revisão, inspeção, IUC e seguro no calendário do seu telemóvel ou computador (Google, iPhone ou Outlook), com aviso uma semana antes. Se uma data mudar aqui, <b>muda sozinha</b> no calendário.</p>
+      <div class="row"><button type="button" class="btn" id="calOn">📅 Ligar o meu calendário</button></div>`;
   }else{
     const fora=new Set(c.fora||[]),ps=d.perfis||[];
     const web=url.replace(/^https:/,"webcal:"),goo="https://calendar.google.com/calendar/render?cid="+encodeURIComponent(web);
-    b.innerHTML=`<h3>📅 O meu calendário ${A.plano("premium")} <span class="calon">ligado</span></h3>
-      ${ps.length>1?`<p class="muted" style="margin:.2rem 0">Carros neste calendário:</p><div class="chk calcarros">${ps.map(p=>`<label><input type="checkbox" data-calc="${esc(p.id)}"${fora.has(p.id)?"":" checked"}> ${esc(p.nome||"Carro")}${p.partilhado?` <span class="muted">· de ${esc(p.donoNome||"Master")}</span>`:""}</label>`).join("")}</div>`:""}
-      <div class="row calbtns"><a class="btn" href="${esc(goo)}" target="_blank" rel="noopener">Adicionar ao Google Calendar</a><a class="btn" href="${esc(web)}">iPhone / Outlook</a><button type="button" class="btn ghost" id="calCopy">📋 Copiar link</button></div>
-      <p class="muted calnota">Atualiza-se sozinho: o iPhone costuma ver as alterações em poucas horas; o Google Calendar pode demorar até um dia. Não partilhe o link: quem o tiver vê as datas (sem a matrícula).</p>
-      <details class="calmais"><summary>Mais opções</summary><div class="row"><button type="button" class="btn ghost" id="calNovo">🔄 Gerar novo link</button><button type="button" class="btn ghost" id="calOff">Desligar calendário</button><button type="button" class="btn ghost" id="calDl"${temDatas?"":" disabled"}>Descarregar ficheiro (.ics)</button></div>
-        <p class="muted">"Gerar novo link" corta o acesso ao link antigo (se o partilhou por engano); depois adicione o novo no calendário e apague o antigo.</p></details>`;
+    b.innerHTML=`<h3>📅 O meu calendário ${A.plano("premium")} <span class="calon">● ligado</span></h3>
+      <p class="calsub">As datas dos lembretes aparecem no calendário do seu telemóvel ou computador e <b>atualizam-se sozinhas</b>.</p>
+      ${ps.length>1?`<p class="calpasso">Carros incluídos</p><div class="calcarros">${ps.map(p=>`<label class="calcar"><input type="checkbox" data-calc="${esc(p.id)}"${fora.has(p.id)?"":" checked"}> ${esc(p.nome||"Carro")}${p.partilhado?` <span class="muted">· de ${esc(p.donoNome||"Master")}</span>`:""}</label>`).join("")}</div>`:""}
+      <p class="calpasso">Onde o quer ver? Escolha a app de calendário que usa:</p>
+      <div class="calapps">
+        <a class="calapp" href="${esc(goo)}" target="_blank" rel="noopener"><span class="calico">🗓️</span><span><b>Google Calendar</b><small>Android ou computador</small></span></a>
+        <a class="calapp" href="${esc(web)}"><span class="calico">🍎</span><span><b>Calendário da Apple</b><small>iPhone, iPad ou Mac</small></span></a>
+        <a class="calapp" href="${esc(web)}"><span class="calico">📧</span><span><b>Outlook</b><small>Windows ou telemóvel</small></span></a>
+      </div>
+      <p class="calnota">Usa outra app? <button type="button" class="linkbtn" id="calCopy">📋 Copie o link</button> e cole-o na opção "Adicionar calendário a partir de URL" (ou "Subscrever").</p>
+      <p class="calnota">🔒 O link é só seu e não mostra a matrícula. As alterações chegam ao iPhone em poucas horas; no Google podem demorar até um dia.</p>
+      <details class="calmais"><summary>Mais opções</summary>
+        <div class="calop"><button type="button" class="btn ghost" id="calNovo">🔄 Gerar novo link</button><span class="muted">Se partilhou o link por engano: o antigo deixa de funcionar. Depois adicione o novo e apague o antigo do seu calendário.</span></div>
+        <div class="calop"><button type="button" class="btn ghost" id="calDl"${temDatas?"":" disabled"}>⬇️ Descarregar ficheiro (.ics)</button><span class="muted">Uma cópia das datas de hoje, que não se atualiza.</span></div>
+        <div class="calop"><button type="button" class="btn ghost danger" id="calOff">Desligar calendário</button><span class="muted">O link deixa de funcionar e o calendário fica vazio nas suas apps.</span></div>
+      </details>`;
     A.calPublicar();
   }
   b.insertAdjacentHTML("beforeend",`<p class="msg ok" id="calMsg" aria-live="polite"></p>`);
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
-  on("calOn",async()=>{$("calOn").disabled=true;try{await A.calAtivar();calMsg("Calendário criado. Escolha onde o quer adicionar.")}catch(e){console.error(e);calMsg("Não foi possível criar o calendário.")}});
+  on("calOn",async()=>{$("calOn").disabled=true;try{await A.calAtivar();calMsg("Calendário ligado. Agora escolha a app de calendário que usa.")}catch(e){console.error(e);calMsg("Não foi possível criar o calendário.")}});
   on("calNovo",async()=>{if(!confirm("Gerar um link novo? O link antigo deixa de funcionar e terá de adicionar o novo no seu calendário."))return;await A.calAtivar();calMsg("Link novo criado. Adicione-o outra vez e apague o calendário antigo.")});
   on("calOff",async()=>{if(!confirm("Desligar o calendário? O link deixa de funcionar e o calendário fica vazio nas suas apps."))return;await A.calDesligar()});
   on("calCopy",async()=>{try{await navigator.clipboard.writeText(url);calMsg("Link copiado.")}catch(e){prompt("Copie o link:",url)}});
