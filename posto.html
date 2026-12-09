@@ -105,6 +105,14 @@ td:first-child{min-width:9ch}
 small.mut{color:var(--muted);font-family:var(--body);font-size:.75rem;display:block}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 @media (max-width:760px){.grid{grid-template-columns:1fr}}
+.erse{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px}
+.erseh{margin-bottom:8px}.ersel{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.ersef{display:grid;gap:6px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.ersen{display:flex;align-items:center;gap:8px}.ersev{display:flex;gap:18px}.ersev span{display:grid;font-variant-numeric:tabular-nums;font-weight:700;font-size:1.05rem}
+.ersev small{font-weight:500;font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.ersed{justify-self:start;font-size:.85rem;font-weight:700;border-radius:999px;padding:2px 10px;border:1px solid var(--line)}
+.ersed.abaixo{color:var(--good,#1d7a46);border-color:currentColor}.ersed.acima{color:var(--bad,#b3261e);border-color:currentColor}
+.ersenota{margin:8px 0 0;font-size:.8rem}
 dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0}
 dt{color:var(--muted)} dd{margin:0;font-weight:500}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -268,9 +276,13 @@ async function main(){
           || `<tr><td colspan="6">Este posto não tem preços publicados.</td></tr>`}</tbody>
       </table></div>
       ${(()=>{if(!ERSE)return"";const dd=x=>x.split("-").reverse().slice(0,2).join("/");
-        const l=[[3201,ERSE.gasolina95,"gasolina 95 simples"],[2101,ERSE.gasoleo,"gasóleo simples"]].map(([n,ref,t])=>{const c=fuels.find(x=>FUEL_ID[x.name]===n);if(!c)return"";const d=(c.price-ref)*100;
-          return `${t}: referência ${eur(ref)}, este posto <b class="${d>0.05?"dearer":"cheaper"}">${Math.abs(d)<0.05?"igual":(d>0?"+":"−")+Math.abs(d).toFixed(1).replace(".",",")+" cênt."}</b>`}).filter(Boolean);
-        return l.length?`<p class="mut" style="margin:10px 0 0">📊 <a href="${esc(ERSE.fonte)}" target="_blank" rel="noopener">Preço Eficiente da ERSE</a> (semana de ${dd(ERSE.de)} a ${dd(ERSE.ate)}), no preço da bomba: ${l.join(" · ")}.<br>É uma referência calculada pela ERSE com as cotações internacionais, os custos e os impostos; não é um preço máximo nem recomendado.</p>`:""})()}
+        const l=[[3201,ERSE.gasolina95,"Gasolina 95 simples"],[2101,ERSE.gasoleo,"Gasóleo simples"]].map(([n,ref,t])=>{const c=fuels.find(x=>FUEL_ID[x.name]===n);if(!c||!ref)return"";const d=(c.price-ref)*100,ig=Math.abs(d)<0.05;
+          return `<div class="ersef"><div class="ersen">${fuelBadge(c.name,22)}<b>${esc(t)}</b></div>
+            <div class="ersev"><span><small>Este posto</small>${eur(c.price)}</span><span><small>Referência ERSE</small>${eur(ref)}</span></div>
+            <span class="ersed ${ig?"":d>0?"acima":"abaixo"}">${ig?"= igual à referência":(d>0?"▲ ":"▼ ")+Math.abs(d).toFixed(1).replace(".",",")+" cênt. "+(d>0?"acima":"abaixo")}</span></div>`}).filter(Boolean);
+        return l.length?`<div class="erse"><div class="erseh">📊 <b>Preço Eficiente da ERSE</b> <span class="mut">· semana de ${dd(ERSE.de)} a ${dd(ERSE.ate)} · preço na bomba</span></div>
+          <div class="ersel">${l.join("")}</div>
+          <p class="mut ersenota">Referência calculada pela ERSE com as cotações internacionais, os custos e os impostos; não é um preço máximo nem recomendado. <a href="${esc(ERSE.fonte)}" target="_blank" rel="noopener">Fonte: ERSE</a></p></div>`:""})()}
       ${(()=>{
         /* O seu desconto, explicado por combustível (os que têm as mesmas regras ficam juntos) */
         const g=new Map();fuels.forEach(c=>{const a=Discounts.apply(p.Marca,c.name,c.price,id);if(!a.regras.length)return;const k=a.regras.map(r=>r.id).join();if(!g.has(k))g.set(k,{a,names:[]});g.get(k).names.push(c.name)});
