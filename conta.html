@@ -480,8 +480,8 @@ function manutCampos(p){
       ${p.tipo!=="eletrico"?inp("iucValor","IUC por ano (€)","number",'min="0" step="0.01" placeholder="se não souber, o site estima"')
         +inp("cilindrada","Cilindrada (cm³)","number",'min="50" max="9000" step="1" placeholder="DUA: P.1"')
         +(mota(p)?"":inp("co2","CO₂ (g/km)","number",'min="0" max="600" step="1" placeholder="DUA: V.7"'))
-        +inp("dataMatriculaPT","Matrícula em Portugal (só importados)","date",'title="Num carro ou mota importado, o IUC paga-se no mês da matrícula portuguesa (até 2026)"'):""}</div>
-    ${p.tipo!=="eletrico"?`<p class="muted" data-iucest style="margin:0;font-size:.85rem">${iucEstTxt(p)}</p><p class="muted" style="margin:0;font-size:.85rem">Importado? Indique a data da matrícula portuguesa: até 2026 o IUC paga-se nesse mês. A data da 1.ª matrícula (no estrangeiro) continua a contar para a inspeção e para o valor do IUC.</p>`:""}
+        +(hojeISO()<"2027-01-01"?inp("dataMatriculaPT","Matrícula em Portugal (só importados)","date",'title="Num carro ou mota importado, o IUC paga-se no mês da matrícula portuguesa (até 2026)"'):""):""}</div>
+    ${p.tipo!=="eletrico"?`<p class="muted" data-iucest style="margin:0;font-size:.85rem">${iucEstTxt(p)}</p>${hojeISO()<"2027-01-01"?`<p class="muted" style="margin:0;font-size:.85rem">Importado? Indique a data da matrícula portuguesa: até 2026 o IUC paga-se nesse mês (a partir de 2027 as datas são iguais para todos e este campo desaparece).</p>`:""}`:""}
   </section>`;
 }
 /* ---------- Juntar ou preencher um carro a partir do DUA (dua.js); o documento é lido só aqui e não é guardado ---------- */
