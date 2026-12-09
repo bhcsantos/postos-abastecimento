@@ -40,6 +40,7 @@ Lista do que ficou combinado para mais tarde.
       - Email Routing para o Gmail do site (ou criar um Gmail com o nome escolhido);
       - mudar o nome, o logótipo e os ícones no site;
       - mudar o nome e o logótipo nos emails: `NOME` e o cabeçalho em `scripts/email_html.py`, e o remetente ("Postos de Abastecimento <…>") e os rodapés em `scripts/notificacoes.py` e `scripts/faturas_email.py`;
+      - mudar o nome do calendário dos lembretes ("O meu calendário"): `CAL_NOME` em `lembretes.js` (hoje "Lembretes dos carros"; ex.: "<Nome> · Carros") e o `PRODID` do `.ics`. O Google Calendar guarda o nome que tinha quando o calendário foi adicionado: quem já o tiver fica com o antigo (pode mudá-lo nas definições do calendário ou voltar a adicioná-lo);
       - acrescentar o domínio aos *Authorized domains* do Firebase.
 
     Ao mudar de endereço, os utilizadores têm de voltar a entrar e voltar a ligar as notificações.
