@@ -1,11 +1,14 @@
 {
- "semanaInicio": "2026-12-07",
- "semanaFim": "2026-12-13",
- "gasoleo": 0.015,
- "gasolina": 0.04,
- "fonte": "Estimativa do setor publicada às sextas-feiras (ACP e imprensa), recolhida do Ativos.pt",
- "url": "https://www.ativos.pt/combustiveis/precos-proxima-semana",
- "obtido": "2026-12-07T08:54+00:00",
+ "semanaInicio": "2026-12-14",
+ "semanaFim": "2026-12-20",
+ "gasolina": 0.008,
+ "dias": 4,
+ "gasoleo": -0.079,
+ "ate": "2026-12-10",
+ "provisoria": true,
+ "url": "https://www.ense-epe.pt/precos-de-referencia/",
+ "obtido": "2026-12-10T18:13+00:00",
+ "fonte": "Cálculo do site com o preço de referência diário da ENSE (4 de 5 dias úteis)",
  "historico": [
   {
    "semanaInicio": "2026-11-23",
