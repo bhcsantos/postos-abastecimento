@@ -1,15 +1,15 @@
 {
- "verificado": "2026-12-09",
+ "verificado": "2026-12-10",
  "paginasVerificadas": false,
- "terminaEmBreve": [],
- "terminouRecentemente": [
+ "terminaEmBreve": [
   {
-   "id": "auchan-clube-20-dez-2026",
-   "titulo": "Gasolineiras Auchan — 20 cênt./litro em saldo Clube Auchan",
-   "fim": "2026-12-02",
-   "fonte": "https://www.auchan.pt/pt/campanhas-e-passatempos/"
+   "id": "ab-aniversario-11-dez-2026",
+   "titulo": "Alves Bandeira — aniversário dos postos (11/12)",
+   "fim": "2026-12-11",
+   "fonte": "https://pontosab.pt/"
   }
  ],
+ "terminouRecentemente": [],
  "paginasQueMudaram": [],
  "paginasSemAcesso": [],
  "hashes": {
