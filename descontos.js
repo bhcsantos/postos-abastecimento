@@ -18,6 +18,30 @@
 
   const D={
     data:null, prefs:read(), onchange:null,
+    /* Litros que cabem no depósito do veículo escolhido (perfil ativo). Descontos com mínimo (ex.: 40 € ou 20 litros)
+       que não cabem num depósito cheio não contam; se só cabem quase cheio, ficam com um aviso (avisos). */
+    tanque:null,
+    setTanque(l){l=+l>0?+l:null;this.tanque=l},
+    /* Litros mínimos para um desconto valer, a este preço (minLitros, minEuros, ou o 1.º escalão de escaloes) */
+    minimo(r,price){const e=r.escaloes&&r.escaloes.length?r.escaloes[0][0]:0;return Math.max(r.minLitros||0,e,r.minEuros&&price>0?r.minEuros/price:0)},
+    /* A regra tal como vale com um depósito de L litros: null se não cabe; com escalões (ex.: vale de 1 €, 3 € ou 5 € aos 20, 30 ou 40 L),
+       o melhor escalão que cabe, em cênt./litro */
+    _cabe(r,price,L){
+      if(!L)return r;
+      if(this.minimo(r,price)>L+1e-9)return null;
+      if(r.escaloes&&r.escaloes.length){let b=null;for(const [l,v] of r.escaloes)if(l<=L){const pl=v/l;if(!b||pl>b.pl)b={l,pl}}
+        return b?{...r,saldo:b.pl,_min:b.l}:null}
+      return r;
+    },
+    /* Avisos para descontos que só valem com o depósito quase cheio (mínimo ≥ 70% do depósito) */
+    _avisos(rs,price,L){
+      if(!L)return[];
+      return rs.map(r=>{const m=this.minimo(r,price); /* com escalões, conta o 1.º (com menos litros há um vale mais pequeno) */return m>0&&m>=0.7*L?{regra:r,litros:m,euros:r.minEuros||null}:null}).filter(Boolean);
+    },
+    avisoTxt(a){
+      return(a.avisos||[]).map(x=>{const l=String(Math.ceil(x.litros)).replace(".",",");
+        return `<span class="daviso">⚠️ ${esc(x.regra.titulo)}: precisa de abastecer pelo menos ${l} L${x.euros?` (${x.euros} €)`:""} e o depósito leva ${String(this.tanque).replace(".",",")} L. Se não for encher quase o depósito, não tem este desconto.</span>`}).join("");
+    },
     async load(){this.injectCss();try{const r=await fetch("data/descontos.json",{cache:"no-cache"});if(r.ok)this.data=await r.json()}catch(e){}return this.data},
     save(){try{localStorage.setItem(KEY,JSON.stringify(this.prefs))}catch(e){}this.onchange&&this.onchange();this.renderButton()},
     setPrefs(p){this.prefs={programas:(p.programas||[]).map(x=>OLD[x]||x),condicoes:[]};try{localStorage.setItem(KEY,JSON.stringify(this.prefs))}catch(e){}this.onchange&&this.onchange();this.renderButton()},
@@ -62,12 +86,13 @@
     apply(brand,fuel,price,id){
       if(!this.data)return this._apply(brand,fuel,price,id);
       this._memo("","",()=>0); // prepara a memória (postos com campanhas próprias)
-      return this._memo("a",[this.prefs.programas.join(","),brand,fuel,price,this._idk(id)].join("|"),()=>this._apply(brand,fuel,price,id));
+      return this._memo("a",[this.prefs.programas.join(","),brand,fuel,price,this._idk(id),this.tanque||""].join("|"),()=>this._apply(brand,fuel,price,id));
     },
     _apply(brand,fuel,price,id){
       const b=norm(brand), ft=fuelType(fuel||"");
       let rs=this.rules().filter(r=>!r.carregamento&&(!r.postos||id==null||r.postos.includes(+id))&&(r.marcas||[]).map(norm).includes(b)&&(!r.tipos||r.tipos.includes(ft))&&(!r.combustiveis||r.combustiveis.map(canon).includes(canon(fuel))));
-      if(!rs.length)return{price,final:price,efetivo:price,direto:0,saldo:0,regras:[]};
+      const L=this.tanque;rs=rs.map(r=>this._cabe(r,price,L)).filter(Boolean);
+      if(!rs.length)return{price,final:price,efetivo:price,direto:0,saldo:0,regras:[],avisos:[]};
       /* Cashback em percentagem (ex.: 5% ao pagar com MB WAY): passa a cêntimos por litro com o preço deste posto */
       rs=rs.map(r=>r.percSaldo?{...r,saldo:(r.saldo||0)+price*r.percSaldo}:r);
       const cum=rs.filter(r=>r.cumulativo);
@@ -80,7 +105,7 @@
       const alternativas=nc.slice(1).filter(same);
       const use=[...(best?[best]:[]),...cum];
       const direto=use.reduce((a,r)=>a+(r.direto||0),0), saldo=use.reduce((a,r)=>a+(r.saldo||0),0);
-      return{price,final:price-direto,efetivo:price-direto-saldo,direto,saldo,regras:use,alternativas};
+      return{price,final:price-direto,efetivo:price-direto-saldo,direto,saldo,regras:use,alternativas,avisos:this._avisos(use,price,L)};
     },
     /* Faz contas com outros cartões (e outro dia), sem gravar nada */
     simular(progs,dia,fn){const op=this.prefs,od=this._dia;this.prefs={programas:progs,condicoes:[]};this._dia=dia||null;try{return fn()}finally{this.prefs=op;this._dia=od}},
@@ -88,7 +113,7 @@
     perfeito(brand,fuel,price,id){
       if(!this.data)return null;
       this._memo("","",()=>0);
-      return this._memo("p",[brand,fuel,price,this._idk(id)].join("|"),()=>this._perfeito(brand,fuel,price,id));
+      return this._memo("p",[brand,fuel,price,this._idk(id),this.tanque||""].join("|"),()=>this._perfeito(brand,fuel,price,id));
     },
     _perfeito(brand,fuel,price,id){
       const b=norm(brand), ft=fuelType(fuel||""), t=today();
@@ -121,6 +146,7 @@
       for(const r of this.data.descontos.filter(serve)){
         const falta=(r.requer||[]).filter(x=>!has.has(x));
         const dia=this.hoje(r)?null:this.proximoDia(r);
+        if(!ev&&this.tanque&&this.minimo(r,price)>this.tanque+1e-9)continue; // não cabe no depósito do veículo escolhido
         if(!falta.length){if(dia)outrosDias.push(r);continue}
         if((r.exclui||[]).some(x=>has.has(x)))continue;
         const key=[...falta].sort().join("+")+"|"+(dia?r.quando:"");
@@ -161,7 +187,7 @@
     },
     /* Explicação completa: o que é preciso, como usar, limites e fonte */
     explain(a){
-      return a.regras.map(r=>`<div class="dexp"><div><strong>${esc(r.titulo)}</strong>${r.estado&&r.estado!=="confirmado"?` <span class="dst warn">a confirmar</span>`:""}${r.diasSemana||r.diaMes?` <span class="dst">só ${esc(r.quando||"hoje")}</span>`:""}</div>
+      return(a.avisos&&a.avisos.length?`<div class="dexp">${this.avisoTxt(a)}</div>`:"")+a.regras.map(r=>`<div class="dexp"><div><strong>${esc(r.titulo)}</strong>${r.estado&&r.estado!=="confirmado"?` <span class="dst warn">a confirmar</span>`:""}${r.diasSemana||r.diaMes?` <span class="dst">só ${esc(r.quando||"hoje")}</span>`:""}</div>
         <div>${esc(r.condicoes||"")}</div>
         ${r.carregamento?"":""}<div><b>O que precisa:</b> ${(r.requer||[]).map(id=>esc(this.prog(id)?.nome||id)).join(" + ")}${(r.exclui||[]).length?` (sem ${(r.exclui||[]).filter(id=>this.prog(id)).map(id=>esc(this.prog(id).nome)).join(" nem ")})`.replace(/\(sem \)/,""):""}.</div>
         ${r.comoUsar?`<div><b>Como usar:</b> ${esc(r.comoUsar)}</div>`:""}
@@ -295,6 +321,9 @@ details.dbest[open]>summary{margin-bottom:6px}
 .dmi a{color:var(--accent);font-size:.8rem}
 .dexp a{color:var(--accent)}
 .dlim{color:var(--muted);font-size:.8rem}
+.daviso{display:block;color:#b45f00;font-size:.82rem;font-weight:600}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .daviso{color:#ffb454}}
+:root[data-theme="dark"] .daviso{color:#ffb454}
 .dst{font-size:.7rem;border-radius:999px;padding:1px 8px;background:var(--accent-soft);color:var(--accent)}.dst.warn{background:#d97a00;color:#fff}
 .dlgact{display:flex;gap:8px}
 details.discd{margin:0 12px 8px 82px;font-size:.84rem}

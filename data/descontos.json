@@ -5780,6 +5780,20 @@
     "https://www.bp.com/pt_pt/portugal/home/campanhas/campanha-litro-a-litro.html",
     "https://www.bp.com/content/dam/bp/country-sites/pt_pt/portugal/home/products-and-services/campanhas/litro-a-litro/Termos%20e%20Condi%C3%A7%C3%B5es_campanha%20Litro%20a%20Litro%20Q4%202026.pdf",
     "https://www.pingodoce.pt/parcerias/desconto-poupa-mais-bp/"
+   ],
+   "escaloes": [
+    [
+     20,
+     1
+    ],
+    [
+     30,
+     3
+    ],
+    [
+     40,
+     5
+    ]
    ]
   },
   {
@@ -5817,6 +5831,20 @@
     "https://www.bp.com/pt_pt/portugal/home/campanhas/campanha-litro-a-litro.html",
     "https://www.bp.com/content/dam/bp/country-sites/pt_pt/portugal/home/products-and-services/campanhas/litro-a-litro/Termos%20e%20Condi%C3%A7%C3%B5es_campanha%20Litro%20a%20Litro%20Q4%202026.pdf",
     "https://www.pingodoce.pt/parcerias/desconto-poupa-mais-bp/"
+   ],
+   "escaloes": [
+    [
+     20,
+     2
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     40,
+     6
+    ]
    ]
   },
   {
@@ -5855,6 +5883,20 @@
     "https://www.bp.com/pt_pt/portugal/home/campanhas/campanha-litro-a-litro.html",
     "https://www.bp.com/content/dam/bp/country-sites/pt_pt/portugal/home/products-and-services/campanhas/litro-a-litro/Termos%20e%20Condi%C3%A7%C3%B5es_campanha%20Litro%20a%20Litro%20Q4%202026.pdf",
     "https://www.pingodoce.pt/parcerias/desconto-poupa-mais-bp/"
+   ],
+   "escaloes": [
+    [
+     20,
+     1
+    ],
+    [
+     30,
+     3
+    ],
+    [
+     40,
+     5
+    ]
    ]
   },
   {
@@ -5894,6 +5936,20 @@
     "https://www.bp.com/pt_pt/portugal/home/campanhas/campanha-litro-a-litro.html",
     "https://www.bp.com/content/dam/bp/country-sites/pt_pt/portugal/home/products-and-services/campanhas/litro-a-litro/Termos%20e%20Condi%C3%A7%C3%B5es_campanha%20Litro%20a%20Litro%20Q4%202026.pdf",
     "https://www.pingodoce.pt/parcerias/desconto-poupa-mais-bp/"
+   ],
+   "escaloes": [
+    [
+     20,
+     2
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     40,
+     6
+    ]
    ]
   },
   {
@@ -6443,7 +6499,8 @@
     "https://pontosab.pt/",
     "https://www.alvesbandeira.pt/pt/pontos-ab/",
     "https://www.alvesbandeira.pt/pt/perguntas-frequentes/"
-   ]
+   ],
+   "minEuros": 40
   },
   {
    "marcas": [
@@ -7054,7 +7111,8 @@
    "verificado": "2026-11-27",
    "estado": "confirmado",
    "nota": "Condições confirmadas numa captura da campanha na app MB WAY enviada pelo dono do site (27/11/2026).",
-   "fim": "2026-11-30"
+   "fim": "2026-11-30",
+   "minEuros": 30
   },
   {
    "id": "petroprix-black-2026",

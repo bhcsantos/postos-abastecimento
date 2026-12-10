@@ -105,6 +105,8 @@ const A = {
       if (conta.length) { if (JSON.stringify([...conta].sort()) !== JSON.stringify([...local].sort())) Discounts.setPrefs({ programas: conta }) }
       else if (local.length) this.saveDiscounts(local);
     }
+    /* depósito do veículo escolhido: descontos com mínimo (ex.: 40 €) que não cabem não contam */
+    if (window.Discounts && Discounts.setTanque) Discounts.setTanque(p && p.tipo !== "eletrico" ? p.deposito : null);
     if (typeof window.onProfile === "function") window.onProfile(p);
   },
 

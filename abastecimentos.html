@@ -549,7 +549,10 @@ function esperado(v){
     /* dia passado sem histórico: o preço de hoje não serve para comparar (nem para a poupança) */
     else{const f=editId&&fills.find(x=>x.id===editId);return{id:s.id,nome:s.n,marca:s.b,distrito:s.dist||"",semPreco:true,semHistorico:h===null,antigo:f&&f.esperado||null}}}
   if(s.price==null||!isFinite(s.price)||s.price<=0){const f=editId&&fills.find(x=>x.id===editId);return{id:s.id,nome:s.n,marca:s.b,semPreco:true,antigo:f&&f.esperado||null}}
+  /* os descontos com mínimo (ex.: 40 €) contam com os litros deste abastecimento, não com o depósito */
+  const t0=window.Discounts&&Discounts.tanque;if(window.Discounts&&v.litros)Discounts.setTanque(v.litros);
   const a=window.Discounts&&Discounts.data?Discounts.apply(s.b,FN[v.fuel],s.price,s.id):{final:s.price,efetivo:s.price,regras:[]};
+  if(window.Discounts)Discounts.setTanque(t0);
   return{id:s.id,nome:s.n,marca:s.b,distrito:s.dist||"",doDia:s.doDia||null,precoBomba:s.price,precoComDesc:+a.final.toFixed(3),custoReal:+a.efetivo.toFixed(3),descontos:a.regras.map(r=>r.titulo)};
 }
 function validar(){
@@ -617,7 +620,8 @@ async function reparar(){
     try{const sh=await fetch(`data/historico/${String(f.posto.id%64).padStart(2,"0")}.json`).then(r=>r.ok?r.json():null);
       const serie=sh&&sh[f.posto.id]&&sh[f.posto.id][f.combustivel];if(!serie||!serie.length)continue;
       let pr=null;for(const [d,v] of serie){if(d<=f.data)pr=v;else break}if(pr==null)pr=serie[0][1];
-      const a=Discounts.apply(f.posto.marca,FN[f.combustivel],pr,f.posto.id);
+      const t0=Discounts.tanque;if(f.litros)Discounts.setTanque(f.litros);
+      const a=Discounts.apply(f.posto.marca,FN[f.combustivel],pr,f.posto.id);Discounts.setTanque(t0);
       const esp={precoBomba:pr,precoComDesc:+a.final.toFixed(3),custoReal:+a.efetivo.toFixed(3)};
       await A.updateFill(f.id,{esperado:esp});f.esperado=esp;mudou=true;
     }catch(e){}
