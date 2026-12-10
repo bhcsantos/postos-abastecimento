@@ -270,6 +270,7 @@ const A = {
   /* Carros que o Master atribuiu a este membro: entram na lista de perfis (só nesta sessão; não se gravam na conta do membro) */
   juntarPartilhados() {
     const d = this.data, u = this.user, f = this.fam;
+    if (!d || !u) return; // a sessão mudou (saída ou troca de conta) enquanto a família carregava
     const meus = (d.perfis || []).filter(p => !p.partilhado);
     const prog = [...new Set(meus.flatMap(p => (p.descontos && p.descontos.programas) || []))];
     const part = this.famPapel === "membro" ? Object.entries(f.carros || {}).filter(([id, l]) => l.includes(u.uid) && f.perfis && f.perfis[id])
@@ -468,6 +469,8 @@ const A = {
   async sendSample(x) { if (!this.user) throw { code: "auth/required" }; return addDoc(collection(db, "amostras"), { ...x, uid: this.user.uid, criado: serverTimestamp() }) },
   async listSamples() { const s = await getDocs(query(collection(db, "amostras"), orderBy("criado", "desc"))); return s.docs.map(d => ({ id: d.id, ...d.data() })) },
   async deleteSample(id) { return deleteDoc(doc(db, "amostras", id)) },
+  /* Leitura corrigida: apaga já o ficheiro e marca; o servidor avisa quem o enviou (email e notificação) e apaga o resto */
+  async fixSample(id) { return updateDoc(doc(db, "amostras", id), { estado: "corrigido", dados: "", corrigidoEm: serverTimestamp() }) },
   /* preço lido de um talão, partilhado sem nome (só o posto, o combustível, o preço e o dia); o servidor junta-os em data/precos-vistos.json */
   async sharePrice(x) { if (!this.user) return; return addDoc(collection(db, "precosVistos"), { posto: +x.posto, combustivel: +x.combustivel, preco: +x.preco, data: String(x.data), uid: this.user.uid, criado: serverTimestamp() }) },
   /* Administrador: muda o estado e, se houver texto, acrescenta uma mensagem à conversa do pedido */

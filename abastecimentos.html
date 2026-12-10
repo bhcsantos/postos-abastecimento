@@ -442,8 +442,10 @@ async function enviarAmostra(){
       cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",0.7));tipo="image/jpeg";cv.width=cv.height=1}finally{URL.revokeObjectURL(url)}}
     if(blob.size>650000){m.className="msg err";m.textContent="O ficheiro é grande demais para enviar (máximo 650 KB).";$("amSim").disabled=false;return}
     const b64=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=ko;r.readAsDataURL(blob)});
-    await A.sendSample({nome:(f.name||"talao").slice(0,80),tipo,dados:b64,texto:String(texto||"").slice(0,5000),marca:marca||"",tamanho:blob.size});
-    amostra=null;$("amostra").innerHTML=`<span class="ok">✓ Enviado. Obrigado! O ficheiro vai ser usado só para melhorar a leitura de talões e apagado depois.</span>`;
+    /* fica também como pedido (com número e estado) em "Os meus pedidos"; o aviso de "corrigido" chega por aí */
+    let pedido=null;try{const r=await A.sendRequest(`📷 Talão${marca?" da "+marca:""} que o site não conseguiu ler bem, enviado para melhorar a leitura.`,"abastecimentos.html");pedido=r&&r.id||null}catch(e){}
+    await A.sendSample({nome:(f.name||"talao").slice(0,80),tipo,dados:b64,texto:String(texto||"").slice(0,5000),marca:marca||"",tamanho:blob.size,...(pedido?{pedido}:{})});
+    amostra=null;$("amostra").innerHTML=`<span class="ok">✓ Enviado. Obrigado! O ficheiro vai ser usado só para melhorar a leitura de talões e apagado depois. Fica em <a href="conta.html#ideas">A minha conta → Os meus pedidos</a>: quando a leitura estiver corrigida, avisamos (por email e notificação) para tentar outra vez.</span>`;
   }catch(e){m.className="msg err";m.textContent="Não foi possível enviar: "+A.msg(e);$("amSim").disabled=false}
 }
 async function porKm(f){if(!f)return;const st=$("sKm");

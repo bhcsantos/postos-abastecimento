@@ -560,7 +560,25 @@ def main():
     # 4) talões/faturas enviados para melhorar a leitura
     for d in db.collection("amostras").stream():
         x = d.to_dict()
+        # leitura corrigida pelo administrador: avisar quem enviou e apagar o que resta (o ficheiro já foi apagado)
+        if x.get("estado") == "corrigido":
+            uid = x.get("uid")
+            if uid:
+                u = users.get(uid) or {}
+                t = "Já conseguimos ler o seu talão"
+                corpo = (f"Obrigado por ter enviado o talão{(' da ' + x['marca']) if x.get('marca') else ''} que o site não conseguiu ler. "
+                         "A leitura já foi melhorada: pode tentar outra vez em Abastecimentos → Registar (fotografia ou ficheiro do talão).\n\n"
+                         "O ficheiro que enviou já foi apagado.")
+                if u.get("emailAlertas", True) is not False:
+                    mail.enviar(email_de(uid), t, corpo, SITE + "abastecimentos.html")
+                push.enviar(uid, u, t, "A leitura já foi melhorada: pode tentar outra vez.", SITE + "abastecimentos.html")
+            if not DRY: d.reference.delete()
+            print("Talão corrigido: quem o enviou foi avisado")
+            continue
         if x.get("notificado"): continue
+        if x.get("pedido"):  # o pedido associado já avisa os administradores (ponto 3)
+            if not DRY: d.reference.update({"notificado": True})
+            continue
         for aid in admins:
             t = f"Talão por ler enviado ({x.get('marca') or 'marca desconhecida'})"
             mail.enviar(email_de(aid), "Postos: " + t, f"Ficheiro: {x.get('nome')} ({round((x.get('tamanho') or 0)/1024)} KB). Veja-o e apague-o na página de administração.", SITE + "admin.html")

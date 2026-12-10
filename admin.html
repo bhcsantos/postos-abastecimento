@@ -143,9 +143,10 @@ async function renderAmostras(){
   let l=[];try{l=await A.listSamples()}catch(e){return}
   $("amostrasBox").hidden=false;
   $("amostras").innerHTML=l.length?l.map(x=>`<div class="card" data-am="${esc(x.id)}" style="gap:6px">
-    <div class="row" style="justify-content:space-between"><strong>${esc(x.marca||"Marca desconhecida")} · ${esc(x.nome||"")}</strong><span class="muted">${x.criado?new Date(x.criado.seconds*1000).toLocaleString("pt-PT"):""} · ${Math.round((x.tamanho||0)/1024)} KB</span></div>
+    <div class="row" style="justify-content:space-between"><strong>${esc(x.marca||"Marca desconhecida")} · ${esc(x.nome||"")}${x.pedido?` <span class="muted">(pedido${(all.find(y=>y.id===x.pedido)||{}).numero?" #"+all.find(y=>y.id===x.pedido).numero:""})</span>`:""}</strong><span class="muted">${x.criado?new Date(x.criado.seconds*1000).toLocaleString("pt-PT"):""} · ${Math.round((x.tamanho||0)/1024)} KB</span></div>
     ${x.texto?`<details><summary>Texto que o site conseguiu tirar</summary><pre style="white-space:pre-wrap;font-size:.8rem;margin:6px 0 0">${esc(x.texto)}</pre></details>`:""}
-    <div class="row"><button type="button" class="btn" data-amclaude="${esc(x.id)}">Enviar para o Claude</button><a class="btn ghost" download="${esc(x.nome||"talao")}" href="data:${esc(x.tipo)};base64,${x.dados}">Descarregar</a><button type="button" class="btn ghost" data-amdel="${esc(x.id)}">Apagar</button><span class="msg" data-ammsg></span></div></div>`).join(""):`<p class="muted">Não há ficheiros enviados.</p>`;
+    ${x.estado==="corrigido"?`<div class="row"><span class="muted">✅ Corrigido. O ficheiro já foi apagado; quem o enviou vai ser avisado na próxima verificação (até 30 minutos).</span></div></div>`
+    :`<div class="row"><button type="button" class="btn" data-amclaude="${esc(x.id)}">Enviar para o Claude</button><a class="btn ghost" download="${esc(x.nome||"talao")}" href="data:${esc(x.tipo)};base64,${x.dados}">Descarregar</a><button type="button" class="btn ghost" data-amfix="${esc(x.id)}" title="Apaga o ficheiro e avisa quem o enviou que já pode tentar outra vez">✅ Corrigido — avisar</button><button type="button" class="btn ghost" data-amdel="${esc(x.id)}">Apagar</button><span class="msg" data-ammsg></span></div></div>`}`).join(""):`<p class="muted">Não há ficheiros enviados.</p>`;
   /* Enviar para o Claude: no telemóvel abre a partilha (escolher a app do Claude) com o ficheiro e o pedido já escrito;
      no computador descarrega o ficheiro e copia o pedido para colar na conversa */
   $("amostras").querySelectorAll("[data-amclaude]").forEach(b=>b.onclick=async()=>{
@@ -162,6 +163,14 @@ async function renderAmostras(){
     try{await navigator.clipboard.writeText(pedido);m.textContent="Ficheiro descarregado e pedido copiado: abra o Claude, anexe o ficheiro e cole o pedido."}
     catch(e){window.prompt("Copie este pedido e cole-o no Claude, com o ficheiro descarregado:",pedido)}
   });
+  /* Corrigido: com pedido associado, fecha o pedido como "feito" com a resposta (os avisos dos pedidos tratam do resto) e apaga o ficheiro;
+     sem pedido (envios antigos), marca a amostra e o servidor avisa */
+  $("amostras").querySelectorAll("[data-amfix]").forEach(b=>b.onclick=async()=>{if(!confirm("Marcar como corrigido? O ficheiro é apagado já e quem o enviou recebe um aviso a dizer que pode tentar ler o talão outra vez."))return;
+    const x=l.find(y=>y.id===b.dataset.amfix);
+    const MSG="A leitura deste talão já foi melhorada: pode tentar outra vez em Abastecimentos → Registar (fotografia ou ficheiro do talão). Obrigado por o ter enviado! O ficheiro já foi apagado.";
+    try{if(x.pedido){await A.setRequestState(x.pedido,"feito",MSG);await A.deleteSample(x.id);
+        const p=all.find(y=>y.id===x.pedido);if(p){p.estado="feito";p.mensagens=[...(p.mensagens||[]),{de:"admin",texto:MSG,em:Date.now()}];p.respostaUser=false;render()}}
+      else await A.fixSample(x.id);renderAmostras()}catch(e){alert(A.msg(e))}});
   $("amostras").querySelectorAll("[data-amdel]").forEach(b=>b.onclick=async()=>{if(!confirm("Apagar este ficheiro de vez?"))return;try{await A.deleteSample(b.dataset.amdel);renderAmostras()}catch(e){alert(A.msg(e))}});
 }
 async function renderRecl(){
