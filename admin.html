@@ -75,6 +75,10 @@ a{color:var(--accent)}
 .cw{display:block;font-size:.72rem;color:var(--muted)}
 .unew{font-size:.75rem;color:var(--good,#3c9);font-weight:600}
 .pnum{font-family:var(--mono);background:var(--accent);color:var(--surface);border-radius:6px;padding:1px 7px;margin-right:4px}
+.tal{display:grid;gap:8px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg)}
+.card>.tal{border:0;padding:0;background:none}
+details.outra>summary{cursor:pointer}
+details.outra[open]{display:grid;gap:12px}
 </style>
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="mobile.css">
@@ -87,7 +91,7 @@ a{color:var(--accent)}
   <div id="list" class="list"></div>
   <section class="card" id="amostrasBox" hidden>
     <h2>Talões e faturas que o site não conseguiu ler</h2>
-    <p class="muted" style="margin:0">Enviados pelos utilizadores, com autorização, para melhorar a leitura. Descarregue, use para afinar a leitura e apague. Podem conter dados pessoais (NIF, nome, morada).</p>
+    <p class="muted" style="margin:0">Envios antigos, sem pedido associado (os novos aparecem dentro do pedido, acima). Enviados pelos utilizadores, com autorização, para melhorar a leitura. Descarregue, use para afinar a leitura e apague. Podem conter dados pessoais (NIF, nome, morada).</p>
     <div id="amostras" class="list"></div>
   </section>
   <section class="card" id="reclBox" hidden>
@@ -122,10 +126,12 @@ function render(){
   $("list").innerHTML=l.length?l.map(x=>`<div class="card" data-id="${esc(x.id)}">
     <div class="row" style="justify-content:space-between"><strong>${x.numero?`<span class="pnum">#${x.numero}</span> `:""}${esc(x.nome||"Sem nome")}</strong><span class="muted">${x.criado?new Date(x.criado.seconds*1000).toLocaleString("pt-PT"):""}${x.pagina?` · a partir de ${esc(x.pagina)}`:""}</span></div>
     <p style="margin:0;white-space:pre-wrap">${esc(x.texto)}</p>${x.respostaUser?`<span class="unew">O utilizador respondeu</span>`:""}
+    ${doPedido(x)?amBloco(doPedido(x)):""}
     ${conv(x)}
+    ${doPedido(x)?`<details class="outra"><summary class="muted">Responder de outra forma (estado e mensagem)</summary>`:""}
     <label class="f">Estado<select data-k="estado">${Object.entries(EST).map(([v,n])=>`<option value="${v}" ${x.estado===v?"selected":""}>${n}</option>`).join("")}</select></label>
     <label class="f">Nova mensagem ao utilizador <span class="muted">(opcional; as anteriores ficam guardadas)</span><textarea data-k="msg" rows="2" maxlength="2000" style="min-height:70px"></textarea></label>
-    <div class="row"><button type="button" class="btn" data-save>Guardar</button><button type="button" class="btn ghost" data-copy>Copiar para o Claude</button>${x.arquivadoAdmin||FINAL.includes(x.estado)?`<button type="button" class="btn ghost" data-arq>${x.arquivadoAdmin?"Desarquivar":"Arquivar"}</button>`:""}<span class="msg" data-msg></span></div></div>`).join(""):`<p class="muted">${f==="arq"?"Não há pedidos arquivados.":`Não há pedidos${f?" neste estado":""}.`}</p>`;
+    <div class="row"><button type="button" class="btn" data-save>Guardar</button><button type="button" class="btn ghost" data-copy>Copiar para o Claude</button>${x.arquivadoAdmin||FINAL.includes(x.estado)?`<button type="button" class="btn ghost" data-arq>${x.arquivadoAdmin?"Desarquivar":"Arquivar"}</button>`:""}<span class="msg" data-msg></span></div>${doPedido(x)?`</details>`:""}</div>`).join(""):`<p class="muted">${f==="arq"?"Não há pedidos arquivados.":`Não há pedidos${f?" neste estado":""}.`}</p>`;
   /* Copia o pedido (número, estado, data e texto, sem nome nem email) para colar numa conversa com o Claude */
   $("list").querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{const c=b.closest(".card"),x=all.find(y=>y.id===c.dataset.id);if(!x)return;
     const t=`Pedido de funcionalidade ${x.numero?"#"+x.numero:"(sem número)"} — estado: ${EST[x.estado]||x.estado}${x.criado?" — enviado a "+new Date(x.criado.seconds*1000).toLocaleDateString("pt-PT"):""}${x.pagina?" — a partir de "+x.pagina:""}\n\n${x.texto}${A.conversa(x).map(y=>`\n\n${y.de==="admin"?"Resposta já dada":"O utilizador respondeu"}: ${y.texto}`).join("")}`;
@@ -139,18 +145,28 @@ $("fState").onchange=render;
 /* Arquivar só esconde do lado do administrador; volta a aparecer se o utilizador responder */
 $("list").addEventListener("click",async ev=>{const b=ev.target.closest("[data-arq]");if(!b)return;const c=b.closest(".card"),x=all.find(y=>y.id===c.dataset.id);
   try{await A.archiveRequest(x.id,"admin",!x.arquivadoAdmin);x.arquivadoAdmin=!x.arquivadoAdmin;render()}catch(e){c.querySelector("[data-msg]").textContent=A.msg(e)}});
+/* Talões/faturas por ler. Os que têm pedido aparecem dentro do pedido; a secção de baixo fica só para os envios antigos, sem pedido */
+let AM=[];
+const amBloco=x=>`<div class="tal" data-am="${esc(x.id)}">
+    <div class="row" style="justify-content:space-between"><span>📎 <strong>${esc(x.nome||"talão")}</strong> <span class="muted">${esc(x.marca||"marca desconhecida")} · ${Math.round((x.tamanho||0)/1024)} KB</span></span>${x.pedido?"":`<span class="muted">${x.criado?new Date(x.criado.seconds*1000).toLocaleString("pt-PT"):""}</span>`}</div>
+    ${x.texto?`<details><summary class="muted">Texto que o site conseguiu tirar</summary><pre style="white-space:pre-wrap;font-size:.8rem;margin:6px 0 0">${esc(x.texto)}</pre></details>`:""}
+    ${x.estado==="corrigido"?`<span class="muted">✅ Corrigido. O ficheiro já foi apagado; quem o enviou vai ser avisado na próxima verificação (até 30 minutos).</span>`
+    :`<div class="row"><button type="button" class="btn" data-amclaude="${esc(x.id)}">Enviar para o Claude</button><a class="btn ghost" download="${esc(x.nome||"talao")}" href="data:${esc(x.tipo)};base64,${x.dados}">Descarregar</a><button type="button" class="btn" data-amfix="${esc(x.id)}" title="Apaga o ficheiro e avisa quem o enviou que já pode tentar outra vez">✅ Corrigido — avisar</button><button type="button" class="btn ghost" data-amdel="${esc(x.id)}">Apagar ficheiro</button><span class="msg" data-ammsg></span></div>`}</div>`;
+const doPedido=x=>AM.find(a=>a.pedido===x.id);
 async function renderAmostras(){
-  let l=[];try{l=await A.listSamples()}catch(e){return}
-  $("amostrasBox").hidden=false;
-  $("amostras").innerHTML=l.length?l.map(x=>`<div class="card" data-am="${esc(x.id)}" style="gap:6px">
-    <div class="row" style="justify-content:space-between"><strong>${esc(x.marca||"Marca desconhecida")} · ${esc(x.nome||"")}${x.pedido?` <span class="muted">(pedido${(all.find(y=>y.id===x.pedido)||{}).numero?" #"+all.find(y=>y.id===x.pedido).numero:""})</span>`:""}</strong><span class="muted">${x.criado?new Date(x.criado.seconds*1000).toLocaleString("pt-PT"):""} · ${Math.round((x.tamanho||0)/1024)} KB</span></div>
-    ${x.texto?`<details><summary>Texto que o site conseguiu tirar</summary><pre style="white-space:pre-wrap;font-size:.8rem;margin:6px 0 0">${esc(x.texto)}</pre></details>`:""}
-    ${x.estado==="corrigido"?`<div class="row"><span class="muted">✅ Corrigido. O ficheiro já foi apagado; quem o enviou vai ser avisado na próxima verificação (até 30 minutos).</span></div></div>`
-    :`<div class="row"><button type="button" class="btn" data-amclaude="${esc(x.id)}">Enviar para o Claude</button><a class="btn ghost" download="${esc(x.nome||"talao")}" href="data:${esc(x.tipo)};base64,${x.dados}">Descarregar</a><button type="button" class="btn ghost" data-amfix="${esc(x.id)}" title="Apaga o ficheiro e avisa quem o enviou que já pode tentar outra vez">✅ Corrigido — avisar</button><button type="button" class="btn ghost" data-amdel="${esc(x.id)}">Apagar</button><span class="msg" data-ammsg></span></div></div>`}`).join(""):`<p class="muted">Não há ficheiros enviados.</p>`;
-  /* Enviar para o Claude: no telemóvel abre a partilha (escolher a app do Claude) com o ficheiro e o pedido já escrito;
-     no computador descarrega o ficheiro e copia o pedido para colar na conversa */
-  $("amostras").querySelectorAll("[data-amclaude]").forEach(b=>b.onclick=async()=>{
-    const x=l.find(y=>y.id===b.dataset.amclaude),m=b.parentElement.querySelector("[data-ammsg]");
+  try{AM=await A.listSamples()}catch(e){return}
+  const soltos=AM.filter(x=>!x.pedido||!all.some(p=>p.id===x.pedido));
+  $("amostrasBox").hidden=!soltos.length;
+  $("amostras").innerHTML=soltos.map(x=>`<div class="card" style="gap:6px">${amBloco(x)}</div>`).join("");
+  render();
+}
+/* Enviar para o Claude: no telemóvel abre a partilha (escolher a app do Claude) com o ficheiro e o pedido já escrito;
+   no computador descarrega o ficheiro e copia o pedido para colar na conversa */
+document.addEventListener("click",async ev=>{
+  const b=ev.target.closest("[data-amclaude],[data-amfix],[data-amdel]");if(!b)return;
+  const x=AM.find(y=>y.id===(b.dataset.amclaude||b.dataset.amfix||b.dataset.amdel));if(!x)return;
+  const m=b.parentElement.querySelector("[data-ammsg]");
+  if(b.dataset.amclaude){
     const quando=x.criado?new Date(x.criado.seconds*1000).toLocaleDateString("pt-PT"):"";
     const pedido=`Talão/fatura que o site Postos de Abastecimento (repositório bhcsantos/postos-abastecimento) não conseguiu ler bem — marca: ${x.marca||"desconhecida"}, enviado a ${quando}. O ficheiro vai em anexo.\n\nTexto que a leitura do site tirou:\n\n${x.texto||"(nenhum)"}\n\nMelhora a leitura deste formato em abastecimentos.html (lerTalao) e em scripts/faturas_email.py (ler_talao). Não guardes o ficheiro nem dados pessoais (NIF, nome, morada, cartão, matrícula) no repositório.`;
     const bin=Uint8Array.from(atob(x.dados),c=>c.charCodeAt(0)),f=new File([bin],x.nome||"talao",{type:x.tipo||"image/jpeg"});
@@ -162,17 +178,20 @@ async function renderAmostras(){
     const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
     try{await navigator.clipboard.writeText(pedido);m.textContent="Ficheiro descarregado e pedido copiado: abra o Claude, anexe o ficheiro e cole o pedido."}
     catch(e){window.prompt("Copie este pedido e cole-o no Claude, com o ficheiro descarregado:",pedido)}
-  });
-  /* Corrigido: com pedido associado, fecha o pedido como "feito" com a resposta (os avisos dos pedidos tratam do resto) e apaga o ficheiro;
+    return}
+  /* Corrigido: com pedido, fecha-o como "feito" com a resposta (os avisos dos pedidos tratam do resto) e apaga o ficheiro;
      sem pedido (envios antigos), marca a amostra e o servidor avisa */
-  $("amostras").querySelectorAll("[data-amfix]").forEach(b=>b.onclick=async()=>{if(!confirm("Marcar como corrigido? O ficheiro é apagado já e quem o enviou recebe um aviso a dizer que pode tentar ler o talão outra vez."))return;
-    const x=l.find(y=>y.id===b.dataset.amfix);
+  if(b.dataset.amfix){
+    if(!confirm("Marcar como corrigido? O ficheiro é apagado já e quem o enviou recebe um aviso a dizer que pode tentar ler o talão outra vez."))return;
     const MSG="A leitura deste talão já foi melhorada: pode tentar outra vez em Abastecimentos → Registar (fotografia ou ficheiro do talão). Obrigado por o ter enviado! O ficheiro já foi apagado.";
-    try{if(x.pedido){await A.setRequestState(x.pedido,"feito",MSG);await A.deleteSample(x.id);
-        const p=all.find(y=>y.id===x.pedido);if(p){p.estado="feito";p.mensagens=[...(p.mensagens||[]),{de:"admin",texto:MSG,em:Date.now()}];p.respostaUser=false;render()}}
-      else await A.fixSample(x.id);renderAmostras()}catch(e){alert(A.msg(e))}});
-  $("amostras").querySelectorAll("[data-amdel]").forEach(b=>b.onclick=async()=>{if(!confirm("Apagar este ficheiro de vez?"))return;try{await A.deleteSample(b.dataset.amdel);renderAmostras()}catch(e){alert(A.msg(e))}});
-}
+    try{const p=x.pedido&&all.find(y=>y.id===x.pedido);
+      if(p){await A.setRequestState(p.id,"feito",MSG);await A.deleteSample(x.id);p.estado="feito";p.mensagens=[...(p.mensagens||[]),{de:"admin",texto:MSG,em:Date.now()}];p.respostaUser=false}
+      else await A.fixSample(x.id);
+      renderAmostras()}catch(e){alert(A.msg(e))}
+    return}
+  if(!confirm("Apagar este ficheiro de vez (sem avisar quem o enviou)?"))return;
+  try{await A.deleteSample(x.id);renderAmostras()}catch(e){alert(A.msg(e))}
+});
 async function renderRecl(){
   let l=[];try{l=await A.listClaims()}catch(e){return}
   $("reclBox").hidden=false;
