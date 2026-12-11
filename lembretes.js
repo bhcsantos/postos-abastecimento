@@ -56,8 +56,8 @@ function revisao(p,hoje){
   const nivel=passou?"urgente":(falta!=null&&falta<=1500)||(dQ!=null&&dQ<=30)?"breve":"info";
   let texto;
   if(passou)texto=falta!=null&&falta<=0?`Passou do limite há cerca de ${km(-falta)} km.`:`Passou da data limite (${dm(limData)}).`;
-  else texto=[falta!=null?`faltam cerca de ${km(falta)} km`:"",quando?`até ${dataKm&&quando===dataKm?"≈ "+mesAno(quando):dm(quando)}`:""].filter(Boolean).join(", ").replace(/^./,c=>c.toUpperCase())+".";
-  if(falta==null&&m.revKm)texto+=" Registe abastecimentos com os km para o site estimar quando chega aos "+km(limKm||m.revKm)+" km.";
+  else{texto=[falta!=null?`faltam cerca de ${km(falta)} km`:"",quando?`até ${dataKm&&quando===dataKm?"≈ "+mesAno(quando):dm(quando)}`:""].filter(Boolean).join(", ").replace(/^./,c=>c.toUpperCase());if(texto)texto+="."}
+  if(falta==null&&m.revKm)texto=(texto?texto+" ":"")+"Registe abastecimentos com os km para o site estimar quando chega aos "+km(limKm||m.revKm)+" km.";
   const etapa=passou?"passou":(dQ!=null?etapaDe("revisao",dQ):null)||(falta!=null&&falta<=1500?"km":null);
   return{tipo:"revisao",nome,nivel,quando,titulo:"Revisão",texto,antecedencia:antec("revisao"),
     chave:etapa?`rev|${p.id}|${m.revUltData||m.revUltKm}|${etapa}`:null,

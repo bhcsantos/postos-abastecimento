@@ -163,6 +163,9 @@ dialog.dlg::backdrop{background:rgba(10,16,26,.55)}
 @media (max-width:480px){.gm{padding-left:12px}}
 .more{font:inherit;font-weight:600;border:1px dashed var(--line);background:transparent;color:var(--accent);border-radius:8px;padding:10px;cursor:pointer}
 .empty{color:var(--muted);padding:20px;text-align:center;border:1px dashed var(--line);border-radius:8px}
+.bemv{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--accent-soft);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-weight:600}
+.bemv a{color:var(--accent)}
+.bemv button{border:0;background:none;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:2px 6px}
 .foot{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;padding-top:8px;border-top:1px solid var(--line);font-size:.88rem}
 .foot a{color:var(--accent);text-decoration:none;font-weight:600}
 .foot a:hover{text-decoration:underline}
@@ -222,6 +225,10 @@ dialog.dlg::backdrop{background:rgba(10,16,26,.55)}
     </div>
     <p class="note">Fonte: <a href="https://precoscombustiveis.dgeg.gov.pt/" target="_blank" rel="noopener">DGEG, Preços dos Combustíveis</a> (Portugal continental). <span id="srcinfo">A carregar preços…</span> Os preços mudam; confirme no posto.</p>
   </header>
+  <div id="bemvindo" class="bemv" hidden><span>👋 Novo por aqui? <a href="sobre.html">Veja em 1 minuto o que o site faz →</a></span><button type="button" aria-label="Fechar" id="bemvX">✕</button></div>
+  <script>/* faixa da primeira visita: some ao fechar ou ao abrir a apresentação, e não volta */
+  (()=>{let v=null;try{v=localStorage.getItem("pp-bemvindo")}catch(e){}if(v)return;const b=document.getElementById("bemvindo");b.hidden=false;
+    const ok=()=>{try{localStorage.setItem("pp-bemvindo","1")}catch(e){}};document.getElementById("bemvX").onclick=()=>{ok();b.hidden=true};b.querySelector("a").onclick=ok})();</script>
   <div id="prevBanner" class="prevban" hidden role="status"></div>
 
   <section class="controls" aria-label="Filtros">
@@ -263,7 +270,7 @@ dialog.dlg::backdrop{background:rgba(10,16,26,.55)}
     </div>
   </div>
 
-  <footer class="foot"><a href="ajuda.html">Ajuda</a><a href="conta.html#ideas">Pedir uma funcionalidade</a><a href="conta.html">A minha conta</a><a href="privacidade.html">Privacidade</a></footer>
+  <footer class="foot"><a href="sobre.html">O que é este site?</a><a href="ajuda.html">Ajuda</a><a href="conta.html#ideas">Pedir uma funcionalidade</a><a href="conta.html">A minha conta</a><a href="privacidade.html">Privacidade</a></footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>

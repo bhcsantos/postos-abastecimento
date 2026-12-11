@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f4fa8">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Postos de Abastecimento · O preço real do combustível, com os seus cartões</title>
+<meta name="description" content="Todos os postos de Portugal continental com os preços oficiais da DGEG. Junte os seus cartões de desconto e veja o que paga de facto, registe os abastecimentos com uma foto do talão e receba lembretes da inspeção, IUC, seguro e revisão.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="O preço real do combustível, já com os seus cartões">
+<meta property="og:description" content="Preços oficiais da DGEG em todos os postos, com os seus descontos, talões numa foto e lembretes do carro. Grátis e sem publicidade.">
+<meta property="og:locale" content="pt_PT">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Inter:wght@500;600&display=swap">
+<style>
+/* Página de apresentação: o que o site faz, com capturas reais (claras ou escuras, conforme o tema do sistema) */
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --fg:#14202e; --muted:#5b6878; --line:#d9dfe7;
+  --accent:#1f4fa8; --accent-soft:#e3ebf8; --good:#1d7a46;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1520; --surface:#172030; --fg:#e7edf5; --muted:#9aa8b9; --line:#2a3647;
+  --accent:#7fa8ec; --accent-soft:#1f2e48; --good:#5cc98a; color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1080px;margin:0 auto;padding-block:18px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+nav.tabs{display:inline-flex;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 3px rgba(20,32,46,.08);max-width:100%;justify-self:start}
+nav.tabs a{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:9px;text-decoration:none;color:var(--fg);font-weight:600;white-space:nowrap}
+nav.tabs a:hover{background:var(--accent-soft)}
+nav.tabs svg{width:20px;height:20px}
+@media (max-width:520px){nav.tabs a{padding:10px 10px;font-size:.92rem}}
+h1{font-family:var(--display);font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0;text-wrap:balance}
+h1 span{color:var(--accent)}
+h2{font-family:var(--display);font-size:clamp(1.6rem,4vw,2.1rem);line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}
+.lead{font-size:1.12rem;color:var(--muted);max-width:52ch}
+.btn{font:inherit;font-weight:600;border-radius:10px;padding:12px 20px;border:1px solid var(--accent);background:var(--accent);color:var(--surface);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:hover{filter:brightness(1.08)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hero{display:grid;gap:24px;align-items:center}
+.hero .txt{display:grid;gap:16px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;font-size:.88rem;color:var(--muted)}
+.pills span{border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--surface)}
+/* "telemóvel": a captura com cantos e sombra; altura limitada para as capturas compridas */
+.shot{justify-self:center;width:min(100%,340px);border-radius:22px;border:1px solid var(--line);background:var(--surface);box-shadow:0 18px 40px rgba(20,32,46,.18);overflow:hidden}
+.shot img{display:block;width:100%;height:auto}
+.shot.cut{max-height:460px}
+.feat{display:grid;gap:20px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}
+.feat .txt{display:grid;gap:10px}
+.feat .ic{font-size:2rem;line-height:1}
+.feat ul{margin:0;padding-left:20px;display:grid;gap:4px;color:var(--muted)}
+.feat .shot{box-shadow:0 10px 26px rgba(20,32,46,.14)}
+.more{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.mini{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:4px;align-content:start}
+.mini b{font-size:1.02rem}
+.mini span{color:var(--muted);font-size:.92rem}
+.trust{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));font-size:.95rem}
+.trust div{display:flex;gap:10px;align-items:flex-start}
+.trust a{color:var(--accent)}
+.trust div::before{content:"✓";color:var(--good);font-weight:700}
+.fim{text-align:center;display:grid;gap:14px;justify-items:center;padding:12px 0}
+.prem{font-size:.75rem;background:#f5c542;color:#3a2a00;border-radius:999px;padding:1px 8px;font-weight:700;white-space:nowrap}
+footer{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;padding-top:10px;border-top:1px solid var(--line);font-size:.9rem}
+footer a{color:var(--accent);text-decoration:none;font-weight:600}
+@media (min-width:860px){
+  .hero{grid-template-columns:1.15fr .85fr}
+  .feat{grid-template-columns:1fr 340px;padding:28px 32px}
+  .feat.alt{grid-template-columns:340px 1fr}
+  .feat.alt .shot{order:-1}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="tabs" aria-label="Secções"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12"/><path d="M7 7h4v4H7z"/><path d="M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>Combustíveis</a><a href="carregadores.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>Carregadores</a></nav>
+
+  <section class="hero">
+    <div class="txt">
+      <h1>O preço <span>real</span> do combustível, já com os seus cartões</h1>
+      <p class="lead">Todos os postos de Portugal continental com os preços oficiais da DGEG. Junte os cartões de desconto que tem e veja quanto paga de facto, perto de si ou no caminho.</p>
+      <div class="row"><a class="btn" href="./">⛽ Ver postos perto de mim</a><a class="btn ghost" href="conta.html">Criar conta grátis</a></div>
+      <div class="pills"><span>Grátis</span><span>Sem publicidade</span><span>Funciona no telemóvel e no computador</span></div>
+    </div>
+    <picture class="shot"><source srcset="img/sobre/mapa-dark.webp" media="(prefers-color-scheme: dark)"><img src="img/sobre/mapa-light.webp" width="696" height="880" alt="Mapa do Porto com os postos de abastecimento coloridos pelo preço"></picture>
+  </section>
+
+  <section class="feat">
+    <div class="txt">
+      <div class="ic" aria-hidden="true">💳</div>
+      <h2>O que paga de facto, com os seus descontos</h2>
+      <p>Diga que cartões e apps tem (Repsol, Galp e Continente, bp, Lidl Plus, Pontos AB, clubes de futebol, ordens profissionais, seguradoras… são mais de 50). Em cada posto, o site escolhe a melhor combinação e explica o que tem de fazer para a ter.</p>
+      <ul><li>Preço na bomba, o que paga e o custo real com o saldo que recebe.</li><li>Quanto fica atestar o seu carro, contando a viagem até ao posto.</li><li>Campanhas de certos dias e de certos postos, só quando valem.</li></ul>
+    </div>
+    <picture class="shot cut"><source srcset="img/sobre/lista-dark.webp" media="(prefers-color-scheme: dark)"><img src="img/sobre/lista-light.webp" width="720" height="1124" loading="lazy" alt="Posto na lista com o preço na bomba, o que paga e a explicação do desconto"></picture>
+  </section>
+
+  <section class="feat alt">
+    <div class="txt">
+      <div class="ic" aria-hidden="true">🏆</div>
+      <h2>O melhor preço possível na sua zona</h2>
+      <p>E se tivesse todos os cartões? O site mostra o posto mais barato da zona do mapa nesse caso, os cartões de que precisa e quais já tem. Com um toque, junta-os aos seus.</p>
+    </div>
+    <picture class="shot"><source srcset="img/sobre/melhor-dark.webp" media="(prefers-color-scheme: dark)"><img src="img/sobre/melhor-light.webp" width="716" height="1022" loading="lazy" alt="Caixa Melhor possível com o posto, o preço e os cartões necessários"></picture>
+  </section>
+
+  <section class="feat">
+    <div class="txt">
+      <div class="ic" aria-hidden="true">📷</div>
+      <h2>O talão numa fotografia</h2>
+      <p>Fotografe o talão e o conta-quilómetros: o site lê os litros, o preço, o total, o posto e os km, e preenche o registo por si. Também aceita a fatura em PDF.</p>
+      <ul><li>Consumo real e custo por 100 km.</li><li>Gastos por mês e quanto poupou com os cartões.</li><li>Avisa se pagou mais do que devia naquele posto.</li></ul>
+    </div>
+    <picture class="shot"><source srcset="img/sobre/talao-dark.webp" media="(prefers-color-scheme: dark)"><img src="img/sobre/talao-light.webp" width="720" height="664" loading="lazy" alt="Registar abastecimento: fotografar o talão e o conta-quilómetros"></picture>
+  </section>
+
+  <section class="feat alt">
+    <div class="txt">
+      <div class="ic" aria-hidden="true">📊</div>
+      <h2>Quanto gasta e quanto poupa</h2>
+      <p>Com os abastecimentos registados, vê num relance quanto gastou, quantos litros pôs, o preço médio e o consumo do carro, por mês e desde o início.</p>
+    </div>
+    <picture class="shot"><source srcset="img/sobre/resumo-dark.webp" media="(prefers-color-scheme: dark)"><img src="img/sobre/resumo-light.webp" width="720" height="654" loading="lazy" alt="Resumo dos abastecimentos com a poupança com os cartões"></picture>
+  </section>
+
+  <section class="feat">
+    <div class="txt">
+      <div class="ic" aria-hidden="true">🔔</div>
+      <h2>Lembretes do carro</h2>
+      <p>Inspeção, IUC (já com as novas datas a partir de 2027), seguro e revisão. Escolha com que antecedência quer ser avisado, por email ou notificação no telemóvel.</p>
+      <ul><li>Leia o DUA numa foto e o site preenche os dados do carro.</li><li>As datas também no seu calendário (Google, iPhone ou Outlook) <span class="prem">⭐ Premium</span>.</li></ul>
+    </div>
+    <picture class="shot cut"><source srcset="img/sobre/lembretes-dark.webp" media="(prefers-color-scheme: dark)"><img src="img/sobre/lembretes-light.webp" width="720" height="1090" loading="lazy" alt="Lembretes do seguro, da inspeção, do IUC e da revisão"></picture>
+  </section>
+
+  <section style="display:grid;gap:14px">
+    <h2>E ainda</h2>
+    <div class="more">
+      <div class="mini"><b>📉 Alertas de preço</b><span>Avisamos quando o combustível baixar de um valor no posto que escolher.</span></div>
+      <div class="mini"><b>🗺️ O meu percurso</b><span>Escolha os postos onde quer parar e abra o percurso no Google Maps, a partir de casa, do trabalho ou de onde está.</span></div>
+      <div class="mini"><b>📈 Previsão da semana</b><span>Se o gasóleo e a gasolina vão subir ou descer na segunda-feira.</span></div>
+      <div class="mini"><b>👨‍👩‍👧 Família</b><span>Partilhe os carros com quem os conduz: cada um regista os seus abastecimentos.</span></div>
+      <div class="mini"><b>⭐ Favoritos</b><span>Os seus postos de sempre, com o preço de hoje logo à vista.</span></div>
+      <div class="mini"><b>📱 Como uma app</b><span>Instale no ecrã inicial do telemóvel, sem passar pela loja.</span></div>
+    </div>
+  </section>
+
+  <section class="trust" aria-label="Porque pode confiar">
+    <div>Preços oficiais, comunicados pelos postos à DGEG.</div>
+    <div>Descontos confirmados nas páginas oficiais de cada campanha, com a fonte.</div>
+    <div>Sem publicidade e sem venda de dados.</div>
+    <div><span>As fotos dos talões não ficam guardadas (<a href="privacidade.html">privacidade</a>).</span></div>
+  </section>
+
+  <section class="fim">
+    <h2>Experimente agora</h2>
+    <p class="lead">Não precisa de conta para ver os preços. Crie-a quando quiser guardar os cartões, os carros e os abastecimentos.</p>
+    <div class="row" style="justify-content:center"><a class="btn" href="./">⛽ Ver postos perto de mim</a><a class="btn ghost" href="ajuda.html">Ver a ajuda</a></div>
+  </section>
+
+  <footer><a href="./">Combustíveis</a><a href="ajuda.html">Ajuda</a><a href="conta.html">A minha conta</a><a href="privacidade.html">Privacidade</a></footer>
+</div>
+<script>try{localStorage.setItem("pp-bemvindo","1")}catch(e){}</script>
+<script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>
