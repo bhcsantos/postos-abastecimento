@@ -35,6 +35,13 @@ Lista do que ficou combinado para mais tarde.
     - Proposta do dono a 12/12/2026: **BombaMais** (.pt e .com livres a 12/12/2026). A ter em conta: já existe a app "Bomba" (preços de combustível em Portugal e Espanha, com dados da DGEG), que é um concorrente direto, e o "Poupa Mais" da bp/Pingo Doce; "bomba" fala só de combustível (ponto 38).
     - Outras com .pt e .com livres a 05/12/2026: PoupasAqui, AquiSePoupa, AquiPoupas (existe a loja "Aqui Poupa", aquipoupa.pt), EuPoupoKm, EuPoupoMais, PoupoEu, EuAbasteço, EuPoupoLitros, TanqueCheio, TanqueBarato.
     - Outras com .pt livre a 04/12/2026: KmLeve, KmFácil, MaisKm, CadaCêntimo, PoupaVia, ParagemCerta, CadaGota, GotaCerta, GotaConta, PoupaVolt, ContaGota.
+    - Mais sugestões (14/12/2026; só se viu se o domínio tem servidor, falta procurar marcas e apps):
+      - Preferidos, servem também para elétricos (.pt e .com livres): ValeODesvio, QueCompensa, CompensaAqui, AtalhoCerto, DesvioCerto, OAtalho, PéLeveBom (já há quem use PéLeve).
+      - Poupar por km (.pt e .com livres): KmBarato, CustoKm, PoupaPorKm, PoupaQuilómetro, PoupaNaEstrada, RodaPoupa, BoaRodagem, RotaBarata, RotaPoupa, ViaBarata, MapaPoupa, PoupaMapa.
+      - Onde parar (.pt e .com livres): OndeAbasteço, OndeParo, CadaParagem, ParagemBarata, BaratoEPerto.
+      - Só combustível: LitroCerto, AtestaBarato, OndeEncher (.pt e .com livres); AtestaCerto, CadaLitro (só .pt).
+      - Só .pt livre: KmCerto, Rodagem, GastaMenos, MenosGasto, Descontómetro, PoupaTrocos, PertoEBarato, ParaAqui, VaiAli.
+      - Ocupados (.pt e .com): Compensa, Poupómetro, Ponteiro, PreçoCerto, Pisca, Trocos, OndeCompensa, PéLeve.
     - Nota: "tanque" fala só de combustível; ter em conta quando os carregadores elétricos voltarem (ponto 38).
     - Postos de parte (ocupados ou em uso): PoupaGota (equipa da Shell Eco-Marathon), PostoCerto (comparador de outra pessoa), EuPoupo (supermercado online), PoupaMais (cartão do Pingo Doce), Poupaqui (lojas e comparador de tarifas), EuPoupei (.pt ocupado).
     - Passos, quando o nome estiver escolhido:
