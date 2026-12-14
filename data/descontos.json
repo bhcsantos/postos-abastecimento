@@ -840,6 +840,19 @@
     "disa"
    ],
    "fonte": "https://cdn.sanity.io/files/vhzx0u3q/production/c2ee425add3e67c2d48b8b7050c4bf3dd5cedd9f.pdf"
+  },
+  {
+   "id": "universo",
+   "nome": "Cartão de crédito Universo (Sonae)",
+   "grupo": "Meios de pagamento",
+   "pesquisa": [
+    "universo",
+    "cartao universo",
+    "sonae",
+    "continente",
+    "credito"
+   ],
+   "fonte": "https://www.galp.com/pt/casa/node/1925"
   }
  ],
  "descontos": [
@@ -5780,6 +5793,36 @@
     "https://feed.continente.pt/parceria-galp-continente/termos-e-condicoes",
     "https://www.galp.com/pt/casa/node/1925",
     "https://www.distritonline.pt/11826-galp-descontos-cartao-continente/"
+   ]
+  },
+  {
+   "id": "continente-cupao-luz-universo",
+   "titulo": "Cupão Cartão Continente (Plano Galp Continente, a pagar com o cartão Universo)",
+   "marcas": [
+    "GALP"
+   ],
+   "tipos": [
+    "gasolina",
+    "gasoleo"
+   ],
+   "requer": [
+    "continente-cupao-luz",
+    "universo"
+   ],
+   "exclui": [],
+   "direto": 0,
+   "saldo": 0.18,
+   "saldoOnde": "saldo Cartão Continente",
+   "cumulativo": false,
+   "condicoes": "Quem tem o Plano Galp Continente (eletricidade Galp) e paga o abastecimento com o cartão de crédito Universo tem 18 cênt./litro em vez de 14, acumulados em saldo no Cartão Continente. O cupão vem das compras de 30 € ou mais no Continente (25 € no Continente Bom Dia e Modelo da Madeira).",
+   "comoUsar": "Abasteça num posto Galp aderente, apresente o cupão e o Cartão Continente (ou a app Mundo Galp) e pague com o cartão de crédito Universo.",
+   "limite": "Só quando tem um cupão ativo (depende das compras no Continente); um cupão por abastecimento, sem mínimo de litros. O desconto conta até 60 litros por abastecimento. O saldo pode pagar abastecimentos na Galp até 50 €, exceto gasóleo agrícola e de aquecimento. Não se aplica ao Plano COMBINA (o site conta o melhor dos dois). Não vale com Galp Frota, Galp Frota Business, Galp+ nem Via Verde, nem no terminal exterior.",
+   "fonte": "https://www.galp.com/pt/casa/node/1925",
+   "verificado": "2026-12-14",
+   "estado": "confirmado",
+   "nota": "Página da Galp sobre o Plano Galp Continente (vista a 14/12/2026): \"Ao pagar o abastecimento com o cartão Universo (TAEG 15.6%) o desconto sobe dos 14 cent/l para os 18 cênt/l\". A página só fala disto para quem tem o plano; para os outros clientes não está confirmado, por isso não está incluído.",
+   "fontes": [
+    "https://www.galp.com/pt/casa/node/1925"
    ]
   },
   {
