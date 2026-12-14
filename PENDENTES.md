@@ -41,6 +41,7 @@ Lista do que ficou combinado para mais tarde.
       - Onde parar (.pt e .com livres): OndeAbasteço, OndeParo, CadaParagem, ParagemBarata, BaratoEPerto.
       - Só combustível: LitroCerto, AtestaBarato, OndeEncher (.pt e .com livres); AtestaCerto, CadaLitro (só .pt).
       - Só .pt livre: KmCerto, Rodagem, GastaMenos, MenosGasto, Descontómetro, PoupaTrocos, PertoEBarato, ParaAqui, VaiAli.
+      - Proposta do dono a 14/12/2026: **EncheMais** (.pt e .com livres; sem app ou marca com este nome). A ter em conta: "encher" fala só de combustível (ponto 38); já existe o site "Mais Gasolina" (concorrente) e o "Poupa Mais" da bp/Pingo Doce.
       - Ocupados (.pt e .com): Compensa, Poupómetro, Ponteiro, PreçoCerto, Pisca, Trocos, OndeCompensa, PéLeve.
     - Nota: "tanque" fala só de combustível; ter em conta quando os carregadores elétricos voltarem (ponto 38).
     - Postos de parte (ocupados ou em uso): PoupaGota (equipa da Shell Eco-Marathon), PostoCerto (comparador de outra pessoa), EuPoupo (supermercado online), PoupaMais (cartão do Pingo Doce), Poupaqui (lojas e comparador de tarifas), EuPoupei (.pt ocupado).
