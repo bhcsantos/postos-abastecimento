@@ -618,7 +618,7 @@
   },
   {
    "id": "continente-cupao-luz",
-   "nome": "Cartão Continente + eletricidade Galp — cupão de combustível (compras de 30 € ou mais)",
+   "nome": "Cartão Continente + eletricidade Galp (Plano Galp Continente) — cupão de combustível (compras de 30 € ou mais)",
    "grupo": "Galp",
    "marca": "GALP",
    "exclusivo": "continente-cupao",
@@ -628,7 +628,8 @@
     "cupao",
     "galp",
     "eletricidade",
-    "luz"
+    "luz",
+    "plano galp continente"
    ],
    "fonte": "https://cartaocontinente.pt/ParceiroDetalhe.aspx?InsigniaId=2"
   },
@@ -5742,7 +5743,8 @@
     "https://feed.continente.pt/parceria-galp-continente",
     "https://cartaocontinente.pt/ParceiroDetalhe.aspx?InsigniaId=2",
     "https://www.galp.com/pt/pt/particulares/estrada/galp-continente",
-    "https://feed.continente.pt/parceria-galp-continente/termos-e-condicoes"
+    "https://feed.continente.pt/parceria-galp-continente/termos-e-condicoes",
+    "https://www.galp.com/pt/casa/node/1925"
    ]
   },
   {
@@ -5763,19 +5765,21 @@
    "saldo": 0.14,
    "saldoOnde": "saldo Cartão Continente",
    "cumulativo": false,
-   "condicoes": "Cupão de 14 cênt./litro (cliente de eletricidade Galp) recebido em compras de 30 € ou mais no Continente ou Continente Modelo, com o Cartão Continente. Nas lojas Continente Bom Dia e Modelo da Madeira: compras de 25 € a 40 € dão um cupão de 8 cênt./l e acima de 40 € de 10 cênt./l. Usado num posto Galp aderente (continente e Madeira; não nos Açores), o desconto acumula em saldo no Cartão Continente.",
+   "condicoes": "Cupão de 14 cênt./litro (cliente de eletricidade Galp, Plano Galp Continente) recebido em compras de 30 € ou mais no Continente ou Continente Modelo, com o Cartão Continente. Nas lojas Continente Bom Dia e Modelo da Madeira: compras de 25 € a 40 € dão um cupão de 8 cênt./l e acima de 40 € de 10 cênt./l. Usado num posto Galp aderente (continente e Madeira; não nos Açores), o desconto acumula em saldo no Cartão Continente.",
    "comoUsar": "Faça compras de 30 € ou mais no Continente com o Cartão Continente; depois abasteça num posto Galp aderente e apresente o cupão (ou o Cartão Continente com o cupão ativo).",
    "limite": "Só quando tem um cupão ativo (depende das compras no Continente); um cupão por abastecimento, sem mínimo de litros. O desconto conta até 60 litros por abastecimento. O saldo pode pagar abastecimentos na Galp até 50 €, exceto gasóleo agrícola e de aquecimento. Não se aplica ao Plano COMBINA (o site conta o melhor dos dois). Não vale com Galp Frota, Galp Frota Business, Galp+ nem Via Verde, nem no terminal exterior.",
    "fonte": "https://cartaocontinente.pt/ParceiroDetalhe.aspx?InsigniaId=2",
    "origem": "Página do Cartão Continente (cópia em PDF enviada pelo dono do site, 25/11/2026)",
-   "verificado": "2026-11-26",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
-   "nota": "A Galp confirma que não se aplica a quem tem o Plano COMBINA. As condições foram confirmadas a 14/12/2026 na página da parceria Galp-Continente e nos termos; os 14 cênt./l para clientes de eletricidade Galp não aparecem lá e só estão na página do Cartão Continente, que não abre a leituras automáticas.",
+   "nota": "A Galp confirma que não se aplica a quem tem o Plano COMBINA. Os 14 cênt./l para quem tem o Plano Galp Continente (eletricidade Galp) foram confirmados a 14/12/2026 na página da Galp (\"Ao aderir a este plano, beneficia de 14 cênt/l de desconto na Galp\"; os outros clientes têm 10 cênt./l) e numa notícia de 25/11/2026 que cita o portal do Cartão Continente. Pagando com o cartão de crédito Universo, a Galp indica que sobe para 18 cênt./l (não incluído).",
    "fontes": [
     "https://feed.continente.pt/parceria-galp-continente",
     "https://cartaocontinente.pt/ParceiroDetalhe.aspx?InsigniaId=2",
     "https://www.galp.com/pt/pt/particulares/estrada/galp-continente",
-    "https://feed.continente.pt/parceria-galp-continente/termos-e-condicoes"
+    "https://feed.continente.pt/parceria-galp-continente/termos-e-condicoes",
+    "https://www.galp.com/pt/casa/node/1925",
+    "https://www.distritonline.pt/11826-galp-descontos-cartao-continente/"
    ]
   },
   {
