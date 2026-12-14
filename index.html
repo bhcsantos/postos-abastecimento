@@ -167,7 +167,7 @@ dialog.dlg::backdrop{background:rgba(10,16,26,.55)}
 .bemv a{color:var(--accent)}
 .bemv button{border:0;background:none;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:2px 6px}
 .modoz{display:flex;gap:4px;padding:3px;background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-top:8px;max-width:100%}
-.modoz button{flex:1 1 0;min-width:0;font:inherit;font-size:.86rem;font-weight:600;padding:7px 10px;border:0;border-radius:7px;background:none;color:var(--muted);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modoz button{flex:1 1 0;min-width:0;font:inherit;font-size:.86rem;font-weight:600;padding:7px 10px;border:0;border-radius:7px;background:none;color:var(--muted);cursor:pointer;line-height:1.2}
 .modoz button[aria-checked="true"]{background:var(--accent);color:var(--surface)}
 .foot{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;padding-top:8px;border-top:1px solid var(--line);font-size:.88rem}
 .foot a{color:var(--accent);text-decoration:none;font-weight:600}
@@ -242,8 +242,8 @@ dialog.dlg::backdrop{background:rgba(10,16,26,.55)}
     </div>
     <div class="filters" id="filters"></div>
     <div class="modoz" id="modoZona" role="radiogroup" aria-label="Que postos mostrar" hidden>
-      <button type="button" role="radio" data-modo="mapa">🗺️ Todos os do mapa</button>
-      <button type="button" role="radio" data-modo="zona">📍 Só <span id="modoNome">a zona escolhida</span></button>
+      <button type="button" role="radio" data-modo="mapa">🗺️ Todo o mapa</button>
+      <button type="button" role="radio" data-modo="zona">📍 Só a seleção</button>
     </div>
   </section>
 
@@ -506,7 +506,7 @@ function nomeZona(){const l=[...activeLoc],c=[...activeConc];
   if(l.length){const nm=k=>{const s=data.find(x=>norm(x.locn)===k);return s?s.locn:k};return l.length<=2?l.map(nm).join(" e "):`${l.length} localidades`}
   if(c.length)return c.length<=2?c.join(" e "):`${c.length} concelhos`;
   return distName()?"o distrito "+(DPREP[distName()]||"de")+" "+distName():"a zona escolhida"}
-function renderModo(){const b=$("modoZona");b.hidden=!temZona();if(b.hidden)return;$("modoNome").textContent=nomeZona();
+function renderModo(){const b=$("modoZona");b.hidden=!temZona();if(b.hidden)return;b.title="Só os postos de "+nomeZona().replace(/^o /,"");
   b.querySelectorAll("[data-modo]").forEach(x=>x.setAttribute("aria-checked",String(x.dataset.modo===modoZona)))}
 $("modoZona").onclick=e=>{const x=e.target.closest("[data-modo]");if(!x||x.dataset.modo===modoZona)return;modoZona=x.dataset.modo;store.set("pp-modozona",modoZona);renderModo();buildBrands();if(modoZona==="zona")fitArea();shown=50;drawPins();renderList()};
 function areaChanged(){renderModo();store.set("pp-conc",[...activeConc]);buildAreas();updateTitle();buildBrands();fitArea();shown=50;drawPins();renderList()}
@@ -588,7 +588,7 @@ function renderList(){
       ${has?`<details class="discd"><summary>Como obter este desconto</summary>${Discounts.explain(dc)}</details>`:""}
       <div class="gm"><a class="enter" href="posto.html?id=${s.id}">Entrar no posto →</a><button type="button" class="favbtn${window.Account?.isFav("fuel",s.id)?" on":""}" data-fav="${s.id}">${window.Account?.isFav("fuel",s.id)?"★ Favorito":"☆ Favorito"}</button><a href="${gmView(s)}" target="_blank" rel="noopener" class="gmview">Ver no Google Maps ↗</a><a href="${gmGo(s)}" target="_blank" rel="noopener">Navegar até aqui ↗</a></div></div>`}).join("")
     +(vis.length>shown?`<button type="button" class="more" id="more">Mostrar mais ${Math.min(50,vis.length-shown)} de ${vis.length-shown} postos</button>`:"")
-    :`<div class="empty">${data.length?(modoZona==="zona"&&temZona()?"Não há postos com estes filtros na zona escolhida e visível no mapa. Escolha “Todos os do mapa”, afaste o mapa, retire uma marca ou mude a pesquisa.":"Não há postos com estes filtros nesta zona do mapa. Afaste o mapa, retire uma marca ou mude a pesquisa."):`A DGEG não respondeu a tempo. <button type="button" class="more" onclick="load(true)">Tentar de novo</button>`}</div>`;
+    :`<div class="empty">${data.length?(modoZona==="zona"&&temZona()?"Não há postos com estes filtros na zona escolhida e visível no mapa. Escolha “Todo o mapa”, afaste o mapa, retire uma marca ou mude a pesquisa.":"Não há postos com estes filtros nesta zona do mapa. Afaste o mapa, retire uma marca ou mude a pesquisa."):`A DGEG não respondeu a tempo. <button type="button" class="more" onclick="load(true)">Tentar de novo</button>`}</div>`;
   renderPerfeito(vis,D);renderErse(vis,D);
   document.querySelectorAll(".st").forEach(el=>{const s=data.find(x=>x.id===+el.dataset.id);el.onclick=()=>toggle(s)});
   document.querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>{const s=data.find(x=>x.id===+b.dataset.fav);if(!s)return;if(!window.Account){location.href="conta.html";return}Account.toggleFav({k:"fuel",id:s.id,t:s.n,sub:[s.b,s.a,s.loc].filter(Boolean).join(" · "),lat:s.lat,lng:s.lon})});
