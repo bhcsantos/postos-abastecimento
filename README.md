@@ -22,6 +22,8 @@ Site para encontrar e comparar postos de abastecimento em Portugal continental, 
 
 ## Ficheiros
 
+**Regras para o Claude** (como publicar, testar e o que não mexer): `CLAUDE.md`.
+
 **Nome do site:** está só em `marca.json`. Para o mudar, edite esse ficheiro e corra `python scripts/marca.py` (aplica nas páginas e no manifesto; os emails leem-no sozinhos).
 
 
