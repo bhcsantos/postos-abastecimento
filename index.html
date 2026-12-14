@@ -166,6 +166,9 @@ dialog.dlg::backdrop{background:rgba(10,16,26,.55)}
 .bemv{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--accent-soft);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-weight:600}
 .bemv a{color:var(--accent)}
 .bemv button{border:0;background:none;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:2px 6px}
+.modoz{display:flex;gap:4px;padding:3px;background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-top:8px;max-width:100%}
+.modoz button{flex:1 1 0;min-width:0;font:inherit;font-size:.86rem;font-weight:600;padding:7px 10px;border:0;border-radius:7px;background:none;color:var(--muted);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modoz button[aria-checked="true"]{background:var(--accent);color:var(--surface)}
 .foot{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;padding-top:8px;border-top:1px solid var(--line);font-size:.88rem}
 .foot a{color:var(--accent);text-decoration:none;font-weight:600}
 .foot a:hover{text-decoration:underline}
@@ -238,6 +241,10 @@ dialog.dlg::backdrop{background:rgba(10,16,26,.55)}
       <button type="button" class="discbtn" id="discBtn" aria-pressed="false"></button>
     </div>
     <div class="filters" id="filters"></div>
+    <div class="modoz" id="modoZona" role="radiogroup" aria-label="Que postos mostrar" hidden>
+      <button type="button" role="radio" data-modo="mapa">🗺️ Todos os do mapa</button>
+      <button type="button" role="radio" data-modo="zona">📍 Só <span id="modoNome">a zona escolhida</span></button>
+    </div>
   </section>
 
   <div class="main">
@@ -336,6 +343,8 @@ const gmView=s=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComp
 const gmGo=s=>`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}&travelmode=driving`;
 
 let scope=store.get("pp-scope","pt");
+/* "mapa": o mapa mostra todos os postos e a lista segue a zona visível; "zona": só os postos da zona escolhida (distrito, concelhos, localidades) */
+let modoZona=store.get("pp-modozona","mapa");
 let activeConc=new Set(store.get("pp-conc",[])), activeLoc=new Set();
 if(scope==="c192"){scope="d13";activeConc=new Set(["Porto"])}
 if(!SCOPES.some(x=>x[0]===scope))scope="pt";
@@ -447,7 +456,7 @@ function show(fit){
   $("loading").hidden=true;
   const muns=new Set(data.map(s=>s.mun));
   for(const c of [...activeConc]) if(!muns.has(c)) activeConc.delete(c);
-  buildAreas(); updateTitle(); buildBrands();
+  buildAreas(); updateTitle(); buildBrands(); renderModo();
   if(fit)fitArea();
   drawPins(); renderList();
 }
@@ -492,7 +501,15 @@ function updateTitle(){
   else if(cs.length>3)h=`Postos em <span>${cs.length} concelhos</span>`;
   $("h1").innerHTML=h;
 }
-function areaChanged(){store.set("pp-conc",[...activeConc]);buildAreas();updateTitle();buildBrands();fitArea();shown=50;drawPins();renderList()}
+const temZona=()=>scope!=="pt"||activeConc.size>0;
+function nomeZona(){const l=[...activeLoc],c=[...activeConc];
+  if(l.length){const nm=k=>{const s=data.find(x=>norm(x.locn)===k);return s?s.locn:k};return l.length<=2?l.map(nm).join(" e "):`${l.length} localidades`}
+  if(c.length)return c.length<=2?c.join(" e "):`${c.length} concelhos`;
+  return distName()?"o distrito "+(DPREP[distName()]||"de")+" "+distName():"a zona escolhida"}
+function renderModo(){const b=$("modoZona");b.hidden=!temZona();if(b.hidden)return;$("modoNome").textContent=nomeZona();
+  b.querySelectorAll("[data-modo]").forEach(x=>x.setAttribute("aria-checked",String(x.dataset.modo===modoZona)))}
+$("modoZona").onclick=e=>{const x=e.target.closest("[data-modo]");if(!x||x.dataset.modo===modoZona)return;modoZona=x.dataset.modo;store.set("pp-modozona",modoZona);renderModo();buildBrands();if(modoZona==="zona")fitArea();shown=50;drawPins();renderList()};
+function areaChanged(){renderModo();store.set("pp-conc",[...activeConc]);buildAreas();updateTitle();buildBrands();fitArea();shown=50;drawPins();renderList()}
 function buildAreas(){
   if(scope==="pt"){ddConc.setHidden(true);ddLoc.setHidden(true);return}
   const cc={};data.filter(inDist).forEach(s=>{if(s.mun)cc[s.mun]=(cc[s.mun]||0)+1});
@@ -517,7 +534,8 @@ function buildBrands(){
 function matches(s){
   const q=$("q").value.trim().toLowerCase();
   if(q&&!(s.n+" "+s.a+" "+s.cp+" "+s.loc+" "+s.b).toLowerCase().includes(q))return false;
-  return!activeBrands.size||activeBrands.has(s.b);
+  if(activeBrands.size&&!activeBrands.has(s.b))return false;
+  return modoZona!=="zona"||!temZona()||inArea(s);
 }
 const isSel=id=>Route.has("fuel",id);
 function drawPins(){
@@ -553,7 +571,7 @@ function renderList(){
   const bestT=vis.filter(s=>!D.get(s.id).velho&&CT.get(s.id)).reduce((m,s)=>Math.min(m,CT.get(s.id).total),Infinity);
   vis.sort((a,b)=>isSel(b.id)-isSel(a.id)); // selecionados primeiro, pela ordem atual
   const name=fuelIds.map(f=>FUEL_NAME[f]).join(" ou ");
-  $("count").textContent=vis.length?`${vis.length} ${vis.length===1?"posto":"postos"} com ${name} nesta zona do mapa (${all.length} no total), ${me&&sortBy==="dist"?"do mais perto para o mais longe":sortBy==="total"&&bestT<Infinity?"pelo custo total de um abastecimento contando a viagem (ida e volta) até ao posto":Discounts.active()?"ordenados pelo custo real (com os seus descontos), do mais baixo para o mais alto":"do mais barato para o mais caro"}`:"";
+  $("count").textContent=vis.length?`${vis.length} ${vis.length===1?"posto":"postos"} com ${name} ${modoZona==="zona"&&temZona()?`em ${nomeZona().replace(/^o distrito/,"no distrito")}${vis.length<all.length?`, nesta zona do mapa (${all.length} no total)`:""}`:`nesta zona do mapa (${all.length} no total)`}, ${me&&sortBy==="dist"?"do mais perto para o mais longe":sortBy==="total"&&bestT<Infinity?"pelo custo total de um abastecimento contando a viagem (ida e volta) até ao posto":Discounts.active()?"ordenados pelo custo real (com os seus descontos), do mais baixo para o mais alto":"do mais barato para o mais caro"}`:"";
   $("items").innerHTML=vis.length?vis.slice(0,shown).map(s=>{
     const dc=D.get(s.id), velho=dc.velho, diff=dc.efetivo-best, on=isSel(s.id), has=dc.regras.length>0;
     return `<div class="item${on?" on":""}"><button type="button" class="st" data-id="${s.id}" aria-pressed="${on}">
@@ -570,7 +588,7 @@ function renderList(){
       ${has?`<details class="discd"><summary>Como obter este desconto</summary>${Discounts.explain(dc)}</details>`:""}
       <div class="gm"><a class="enter" href="posto.html?id=${s.id}">Entrar no posto →</a><button type="button" class="favbtn${window.Account?.isFav("fuel",s.id)?" on":""}" data-fav="${s.id}">${window.Account?.isFav("fuel",s.id)?"★ Favorito":"☆ Favorito"}</button><a href="${gmView(s)}" target="_blank" rel="noopener" class="gmview">Ver no Google Maps ↗</a><a href="${gmGo(s)}" target="_blank" rel="noopener">Navegar até aqui ↗</a></div></div>`}).join("")
     +(vis.length>shown?`<button type="button" class="more" id="more">Mostrar mais ${Math.min(50,vis.length-shown)} de ${vis.length-shown} postos</button>`:"")
-    :`<div class="empty">${data.length?"Não há postos com estes filtros nesta zona do mapa. Afaste o mapa, retire uma marca ou mude a pesquisa.":`A DGEG não respondeu a tempo. <button type="button" class="more" onclick="load(true)">Tentar de novo</button>`}</div>`;
+    :`<div class="empty">${data.length?(modoZona==="zona"&&temZona()?"Não há postos com estes filtros na zona escolhida e visível no mapa. Escolha “Todos os do mapa”, afaste o mapa, retire uma marca ou mude a pesquisa.":"Não há postos com estes filtros nesta zona do mapa. Afaste o mapa, retire uma marca ou mude a pesquisa."):`A DGEG não respondeu a tempo. <button type="button" class="more" onclick="load(true)">Tentar de novo</button>`}</div>`;
   renderPerfeito(vis,D);renderErse(vis,D);
   document.querySelectorAll(".st").forEach(el=>{const s=data.find(x=>x.id===+el.dataset.id);el.onclick=()=>toggle(s)});
   document.querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>{const s=data.find(x=>x.id===+b.dataset.fav);if(!s)return;if(!window.Account){location.href="conta.html";return}Account.toggleFav({k:"fuel",id:s.id,t:s.n,sub:[s.b,s.a,s.loc].filter(Boolean).join(" · "),lat:s.lat,lng:s.lon})});
