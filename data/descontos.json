@@ -7086,6 +7086,80 @@
    "estado": "confirmado"
   },
   {
+   "id": "moeve-ganhe6-simples",
+   "titulo": "Moeve — Ganhe 6€ (vale de 5 € nos simples)",
+   "combustiveis": [
+    "Gasóleo simples",
+    "Gasolina 95 simples",
+    "GPL Auto"
+   ],
+   "marcas": [
+    "MOEVE"
+   ],
+   "requer": [],
+   "exclui": [],
+   "direto": 0,
+   "cumulativo": false,
+   "inicio": "2026-12-14",
+   "fim": "2027-01-31",
+   "fonte": "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/ganhe-6-bases-legais.pdf",
+   "fontes": [
+    "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/ganhe-6-bases-legais.pdf",
+    "https://pt.moeveglobal.com/pt/promocoes/ganhe6"
+   ],
+   "verificado": "2026-12-14",
+   "estado": "confirmado",
+   "saldo": 0.2,
+   "saldoOnde": "vale para o próximo abastecimento Moeve",
+   "escaloes": [
+    [
+     25,
+     5
+    ]
+   ],
+   "condicoes": "De 14/12/2026 a 31/01/2027, nos postos Moeve e Cepsa aderentes: abastecimentos de 25 litros ou mais de combustível simples (gasolina, gasóleo ou GPL) dão um vale de 5 € para um próximo abastecimento de 25 litros ou mais. Não precisa de cartão nem da app. O valor por litro mostrado aqui (20 cênt.) é para um abastecimento de 25 litros; com mais litros é menos por litro. Não acumula com os outros descontos do posto.",
+   "comoUsar": "Abasteça 25 litros ou mais num posto Moeve ou Cepsa aderente e guarde o vale. Use-o num próximo abastecimento de 25 litros ou mais, até 14/02/2027. Pode pagar com qualquer meio aceite no posto, incluindo o saldo Gow, exceto cartões profissionais.",
+   "nota": "Regulamento (bases legais) da promoção \"Ganhe 6€\", lido a 14/12/2026. O regulamento diz que é incompatível com os \"restantes descontos vigentes no ponto de venda\"; por isso o site não a soma ao saldo Gow. O GPL entra nos combustíveis simples porque o regulamento inclui o GPL e só a gama Max/Óptima tem vale de 6 €.",
+   "limite": "Mínimo de 25 litros, tanto para ganhar o vale como para o usar. Não se juntam dois vales no mesmo abastecimento. Vales emitidos até 31/01/2027 e descontados até 14/02/2027. Não vale com cartões de pagamento profissionais (StarRessa ou de terceiros) nem com cartões Táxi ou Coletivos. A Moeve pode terminar a campanha sem aviso."
+  },
+  {
+   "id": "moeve-ganhe6-max",
+   "titulo": "Moeve — Ganhe 6€ (vale de 6 € na gama Max/Óptima)",
+   "combustiveis": [
+    "Gasóleo especial",
+    "Gasolina 95 especial",
+    "Gasolina 98 especial"
+   ],
+   "marcas": [
+    "MOEVE"
+   ],
+   "requer": [],
+   "exclui": [],
+   "direto": 0,
+   "cumulativo": false,
+   "inicio": "2026-12-14",
+   "fim": "2027-01-31",
+   "fonte": "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/ganhe-6-bases-legais.pdf",
+   "fontes": [
+    "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/ganhe-6-bases-legais.pdf",
+    "https://pt.moeveglobal.com/pt/promocoes/ganhe6"
+   ],
+   "verificado": "2026-12-14",
+   "estado": "confirmado",
+   "saldo": 0.24,
+   "saldoOnde": "vale para o próximo abastecimento Moeve Max/Óptima",
+   "escaloes": [
+    [
+     25,
+     6
+    ]
+   ],
+   "condicoes": "De 14/12/2026 a 31/01/2027, nos postos Moeve e Cepsa aderentes: abastecimentos de 25 litros ou mais de Moeve Max ou Cepsa Óptima dão um vale de 6 € para um próximo abastecimento de 25 litros ou mais, também de Moeve Max ou Cepsa Óptima. Não precisa de cartão nem da app. O valor por litro mostrado aqui (24 cênt.) é para um abastecimento de 25 litros; com mais litros é menos por litro. Não acumula com os outros descontos do posto.",
+   "comoUsar": "Abasteça 25 litros ou mais de Moeve Max ou Cepsa Óptima num posto aderente e guarde o vale. Use-o num próximo abastecimento de 25 litros ou mais de Max/Óptima, até 14/02/2027. Pode pagar com qualquer meio aceite no posto, incluindo o saldo Gow, exceto cartões profissionais.",
+   "nota": "Regulamento (bases legais) da promoção \"Ganhe 6€\", lido a 14/12/2026. O regulamento diz que é incompatível com os \"restantes descontos vigentes no ponto de venda\"; por isso o site não a soma ao saldo Gow.",
+   "limite": "Mínimo de 25 litros, tanto para ganhar o vale como para o usar. Não se juntam dois vales no mesmo abastecimento. Vales emitidos até 31/01/2027 e descontados até 14/02/2027. Não vale com cartões de pagamento profissionais (StarRessa ou de terceiros) nem com cartões Táxi ou Coletivos. A Moeve pode terminar a campanha sem aviso."
+  },
+  {
    "id": "mbway-bp",
    "titulo": "MB WAY UP! — cashback na bp",
    "marcas": [

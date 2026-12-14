@@ -189,7 +189,7 @@
     explain(a){
       return(a.avisos&&a.avisos.length?`<div class="dexp">${this.avisoTxt(a)}</div>`:"")+a.regras.map(r=>`<div class="dexp"><div><strong>${esc(r.titulo)}</strong>${r.estado&&r.estado!=="confirmado"?` <span class="dst warn">a confirmar</span>`:""}${r.diasSemana||r.diaMes?` <span class="dst">só ${esc(r.quando||"hoje")}</span>`:""}</div>
         <div>${esc(r.condicoes||"")}</div>
-        ${r.carregamento?"":""}<div><b>O que precisa:</b> ${(r.requer||[]).map(id=>esc(this.prog(id)?.nome||id)).join(" + ")}${(r.exclui||[]).length?` (sem ${(r.exclui||[]).filter(id=>this.prog(id)).map(id=>esc(this.prog(id).nome)).join(" nem ")})`.replace(/\(sem \)/,""):""}.</div>
+        ${r.carregamento?"":""}<div><b>O que precisa:</b> ${(r.requer||[]).length?(r.requer||[]).map(id=>esc(this.prog(id)?.nome||id)).join(" + "):"nenhum cartão (aberta a todos os clientes)"}${(r.exclui||[]).length?` (sem ${(r.exclui||[]).filter(id=>this.prog(id)).map(id=>esc(this.prog(id).nome)).join(" nem ")})`.replace(/\(sem \)/,""):""}.</div>
         ${r.comoUsar?`<div><b>Como usar:</b> ${esc(r.comoUsar)}</div>`:""}
         ${r.limite?`<div class="dlim">${esc(r.limite)}</div>`:""}
         ${r.nota?`<div class="dlim">${esc(r.nota)}</div>`:""}
