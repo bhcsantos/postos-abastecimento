@@ -132,7 +132,7 @@ def main():
         textos = json.load(open(TEXTOS, encoding="utf-8")) if mesma_forma else {}
     except FileNotFoundError:
         textos = {}
-    mudou, falhou = [], []
+    mudou, falhou, manuais = [], [], []
     if tudo:
         urls = {}
         for r in d["descontos"]:
@@ -143,6 +143,13 @@ def main():
             if p.get("fonte", "").startswith("http"):
                 urls.setdefault(p["fonte"], []).append(p["nome"])
         novos, novos_txt = {}, {}
+        # páginas que bloqueiam leituras automáticas (data/descontos.json → "fontesSemVerificacao"):
+        # não se abrem; as que têm substituta ficam por conta dela, as outras vão para a lista "ver à mão"
+        sem = {x["url"]: x for x in d.get("fontesSemVerificacao", [])}
+        for u in [u for u in urls if u in sem]:
+            if not sem[u].get("substituta"):
+                manuais.append({"url": u, "motivo": sem[u].get("motivo", ""), "campanhas": sorted(set(urls[u]))[:5]})
+            del urls[u]
         for u, quem in sorted(urls.items()):
             try:
                 h, fr = texto(u)
@@ -167,7 +174,7 @@ def main():
             json.dump(textos, f, ensure_ascii=False, indent=1, sort_keys=True)
 
     res = {"verificado": t.isoformat(), "paginasVerificadas": tudo, "terminaEmBreve": termina,
-           "terminouRecentemente": terminou, "paginasQueMudaram": mudou, "paginasSemAcesso": falhou,
+           "terminouRecentemente": terminou, "paginasQueMudaram": mudou, "paginasSemAcesso": falhou, "paginasVerAMao": manuais,
            "hashes": hashes,
            "comparacao": COMPARACAO if tudo else antes.get("comparacao"), "ultimaVerificacaoPaginas": t.isoformat() if tudo else antes.get("ultimaVerificacaoPaginas")}
     with open(OUT, "w", encoding="utf-8") as f:
@@ -192,6 +199,10 @@ def main():
     if novas_falhas:
         partes.append("**Páginas que deixaram de abrir** (podem ter mudado de endereço ou bloquear acessos automáticos):\n" + "\n".join(
             f"- {x['url']} — {x['erro']}" for x in novas_falhas))
+    if manuais and t.day <= 7:  # na primeira verificação de páginas de cada mês
+        partes.append("**Ver à mão** (estas páginas bloqueiam leituras automáticas, mas abrem no navegador; "
+                      "confirmar os valores e, se algo mudou, dizer ao Claude):\n" + "\n".join(
+            f"- {x['url']} ({', '.join(x['campanhas'])})" for x in manuais))
     print("\n\n".join(partes) or "Nada a rever.")
     if not partes or not os.environ.get("GH_TOKEN"):
         return

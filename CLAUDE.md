@@ -49,3 +49,4 @@ Mapa dos ficheiros: `README.md`. O que está decidido e por fazer: `PENDENTES.md
 - Valores em €/litro: `direto` (na hora) e `saldo` (para depois). `cumulativo: false` → o site escolhe o melhor.
 - `requer` não aceita "ou": para vários cartões, uma cópia da regra por cartão.
 - O verificador diário (`scripts/verifica_descontos.py`) só compara as frases sobre combustível de cada página e abre ou comenta um aviso no GitHub com a etiqueta `descontos`.
+- Páginas que bloqueiam leituras automáticas vão para `fontesSemVerificacao` em `data/descontos.json`: com `substituta` (outra fonte que abre) o verificador ignora-as; sem ela entram na lista "ver à mão", que o aviso mostra no início de cada mês.

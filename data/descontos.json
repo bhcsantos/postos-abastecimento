@@ -7723,5 +7723,67 @@
    "marca": "Cartão Continente (Galp)",
    "url": "https://cartaocontinente.pt/ParceiroDetalhe.aspx?InsigniaId=2"
   }
+ ],
+ "fontesSemVerificacao": [
+  {
+   "url": "https://cartaocontinente.pt/ParceiroDetalhe.aspx?InsigniaId=2",
+   "motivo": "bloqueia leituras automáticas (anti-robô)",
+   "substituta": "https://www.galp.com/pt/pt/particulares/estrada/galp-continente"
+  },
+  {
+   "url": "https://feed.continente.pt/parceria-galp-continente",
+   "motivo": "bloqueia leituras automáticas (anti-robô)",
+   "substituta": "https://www.galp.com/pt/pt/particulares/estrada/galp-continente"
+  },
+  {
+   "url": "https://feed.continente.pt/parceria-galp-continente/termos-e-condicoes",
+   "motivo": "bloqueia leituras automáticas (anti-robô)",
+   "substituta": "https://www.galp.com/pt/pt/particulares/estrada/galp-continente"
+  },
+  {
+   "url": "https://feed.continente.pt/parceria-galp-continente/campanha",
+   "motivo": "bloqueia leituras automáticas (anti-robô)",
+   "substituta": "https://www.galp.com/pt/pt/particulares/estrada/galp-continente"
+  },
+  {
+   "url": "https://www.creditoagricola.pt/ajuda/para-a-minha-empresa/parcerias-e-protocolos/alves-bandeira",
+   "motivo": "bloqueia leituras automáticas (anti-robô)",
+   "substituta": "https://www.alvesbandeira.pt/pt/parcerias/"
+  },
+  {
+   "url": "https://www.deco.proteste.pt/moeve/",
+   "motivo": "pede login",
+   "substituta": "https://pt.moeveglobal.com/pt/promocoes/descontos-moeve-deco-proteste-combustivel-eletrico"
+  },
+  {
+   "url": "https://www.deco.proteste.pt/moeve/termos-e-condicoes",
+   "motivo": "bloqueia leituras automáticas (anti-robô)",
+   "substituta": "https://pt.moeveglobal.com/pt/promocoes/descontos-moeve-deco-proteste-combustivel-eletrico"
+  },
+  {
+   "url": "https://www.fcporto.pt/pt/noticias/20220208-pt-beneficios-para-socios-do-fc-porto-junto-dos-parceiros",
+   "motivo": "bloqueia leituras automáticas (anti-robô)",
+   "substituta": "https://www.repsol.pt/particulares/parceiros/desporto/porto/"
+  },
+  {
+   "url": "https://www.acp.pt/assistencia/descontos-e-poupanca/descontos-em-destaque/descontos-na-bp",
+   "motivo": "bloqueia leituras automáticas (anti-robô)"
+  },
+  {
+   "url": "https://www.bp.com/pt_pt/portugal/home/campanhas/campanha-litro-a-litro.html",
+   "motivo": "bloqueia leituras automáticas (anti-robô)"
+  },
+  {
+   "url": "https://www.bp.com/content/dam/bp/country-sites/pt_pt/portugal/home/products-and-services/campanhas/litro-a-litro/Termos%20e%20Condi%C3%A7%C3%B5es_campanha%20Litro%20a%20Litro%20Q4%202026.pdf",
+   "motivo": "bloqueia leituras automáticas (anti-robô)"
+  },
+  {
+   "url": "https://www.bp.com/pt_pt/portugal/home/campanhas/feitas-as-contas--a-bp-compensa.html",
+   "motivo": "bloqueia leituras automáticas (anti-robô)"
+  },
+  {
+   "url": "https://www.bp.com/pt_pt/portugal/home/produtos-e-servicos/solucoes-particulares/parcerias-e-descontos.html",
+   "motivo": "bloqueia leituras automáticas (anti-robô)"
+  }
  ]
 }

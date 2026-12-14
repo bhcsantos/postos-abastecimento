@@ -36,6 +36,13 @@ for r in d["descontos"]:
         if v is not None and not (isinstance(v, (int, float)) and 0 <= v < 1):
             erros.append(f"{i}: '{campo}' fora do normal ({v} €/litro)")
 
+todas = {u for r in d["descontos"] for u in [r.get("fonte")] + list(r.get("fontes") or []) if u} | {p.get("fonte") for p in d["programas"] if p.get("fonte")}
+for x in d.get("fontesSemVerificacao", []):
+    if x.get("url") not in todas: erros.append(f"fontesSemVerificacao: {x.get('url')} não é fonte de nenhuma regra")
+    s = x.get("substituta")
+    if s and s not in todas: erros.append(f"fontesSemVerificacao: a substituta {s} não é fonte de nenhuma regra")
+    if s and s in {y["url"] for y in d["fontesSemVerificacao"]}: erros.append(f"fontesSemVerificacao: a substituta {s} também está bloqueada")
+
 if erros:
     print("\n".join(erros)); print(f"\n{len(erros)} problema(s) nos dados."); sys.exit(1)
 print(f"Dados válidos: {len(d['programas'])} programas, {len(d['descontos'])} regras de desconto.")
