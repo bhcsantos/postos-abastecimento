@@ -5636,17 +5636,18 @@
    "saldo": 0.1,
    "saldoOnde": "saldo Cartão Continente",
    "cumulativo": false,
-   "condicoes": "Cupão de 10 cênt./litro recebido em compras de 30 € ou mais no Continente ou Continente Modelo (25 € no Continente Bom Dia), com o Cartão Continente. Usado num posto Galp aderente, o desconto acumula em saldo no Cartão Continente.",
+   "condicoes": "Cupão de 10 cênt./litro recebido em compras de 30 € ou mais no Continente ou Continente Modelo (25 € no Continente Bom Dia e no Continente da Madeira), com o Cartão Continente. Usado num posto Galp aderente, o desconto acumula em saldo no Cartão Continente.",
    "comoUsar": "Faça compras de 30 € ou mais no Continente com o Cartão Continente; depois abasteça num posto Galp aderente e apresente o cupão (ou o Cartão Continente com o cupão ativo).",
-   "limite": "Só quando tem um cupão ativo (depende das compras no Continente). O saldo pode pagar abastecimentos na Galp até 50 €, exceto gasóleo agrícola e de aquecimento. Não confirmado se acumula com o Plano COMBINA; aqui conta-se o melhor dos dois.",
+   "limite": "Só quando tem um cupão ativo (depende das compras no Continente). O saldo pode pagar abastecimentos na Galp até 50 €, exceto gasóleo agrícola e de aquecimento. O saldo acumula até 60 litros por abastecimento. Não se aplica ao Plano COMBINA (o site conta o melhor dos dois). Não vale com Galp Frota, Galp Frota Business, Galp+ nem Via Verde, nem no terminal exterior.",
    "fonte": "https://cartaocontinente.pt/ParceiroDetalhe.aspx?InsigniaId=2",
    "origem": "Página do Cartão Continente (cópia em PDF enviada pelo dono do site, 25/11/2026)",
    "verificado": "2026-11-26",
    "estado": "confirmado",
-   "nota": "A Galp confirma que não se aplica a quem tem o Plano COMBINA.",
+   "nota": "A Galp confirma que não se aplica a quem tem o Plano COMBINA. Condições (60 L, 50 €, exclusões) confirmadas a 14/12/2026 nos termos do Continente e na página da Galp; o valor do cupão (10 ou 14 cênt./l) não aparece em nenhuma das duas e só está na página do Cartão Continente, que não abre a leituras automáticas.",
    "fontes": [
     "https://cartaocontinente.pt/ParceiroDetalhe.aspx?InsigniaId=2",
-    "https://www.galp.com/pt/pt/particulares/estrada/galp-continente"
+    "https://www.galp.com/pt/pt/particulares/estrada/galp-continente",
+    "https://feed.continente.pt/parceria-galp-continente/termos-e-condicoes"
    ]
   },
   {
@@ -5667,17 +5668,18 @@
    "saldo": 0.14,
    "saldoOnde": "saldo Cartão Continente",
    "cumulativo": false,
-   "condicoes": "Cupão de 14 cênt./litro (cliente de eletricidade Galp) recebido em compras de 30 € ou mais no Continente ou Continente Modelo (25 € no Continente Bom Dia), com o Cartão Continente. Usado num posto Galp aderente, o desconto acumula em saldo no Cartão Continente.",
+   "condicoes": "Cupão de 14 cênt./litro (cliente de eletricidade Galp) recebido em compras de 30 € ou mais no Continente ou Continente Modelo (25 € no Continente Bom Dia e no Continente da Madeira), com o Cartão Continente. Usado num posto Galp aderente, o desconto acumula em saldo no Cartão Continente.",
    "comoUsar": "Faça compras de 30 € ou mais no Continente com o Cartão Continente; depois abasteça num posto Galp aderente e apresente o cupão (ou o Cartão Continente com o cupão ativo).",
-   "limite": "Só quando tem um cupão ativo (depende das compras no Continente). O saldo pode pagar abastecimentos na Galp até 50 €, exceto gasóleo agrícola e de aquecimento. Não confirmado se acumula com o Plano COMBINA; aqui conta-se o melhor dos dois.",
+   "limite": "Só quando tem um cupão ativo (depende das compras no Continente). O saldo pode pagar abastecimentos na Galp até 50 €, exceto gasóleo agrícola e de aquecimento. O saldo acumula até 60 litros por abastecimento. Não se aplica ao Plano COMBINA (o site conta o melhor dos dois). Não vale com Galp Frota, Galp Frota Business, Galp+ nem Via Verde, nem no terminal exterior.",
    "fonte": "https://cartaocontinente.pt/ParceiroDetalhe.aspx?InsigniaId=2",
    "origem": "Página do Cartão Continente (cópia em PDF enviada pelo dono do site, 25/11/2026)",
    "verificado": "2026-11-26",
    "estado": "confirmado",
-   "nota": "A Galp confirma que não se aplica a quem tem o Plano COMBINA.",
+   "nota": "A Galp confirma que não se aplica a quem tem o Plano COMBINA. Condições (60 L, 50 €, exclusões) confirmadas a 14/12/2026 nos termos do Continente e na página da Galp; o valor do cupão (10 ou 14 cênt./l) não aparece em nenhuma das duas e só está na página do Cartão Continente, que não abre a leituras automáticas.",
    "fontes": [
     "https://cartaocontinente.pt/ParceiroDetalhe.aspx?InsigniaId=2",
-    "https://www.galp.com/pt/pt/particulares/estrada/galp-continente"
+    "https://www.galp.com/pt/pt/particulares/estrada/galp-continente",
+    "https://feed.continente.pt/parceria-galp-continente/termos-e-condicoes"
    ]
   },
   {
