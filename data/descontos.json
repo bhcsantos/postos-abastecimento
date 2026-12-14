@@ -1630,7 +1630,7 @@
    "cumulativo": false,
    "condicoes": "10 cênt./litro no total: 5 cênt. de desconto imediato do parceiro e 5 cênt. em saldo My Repsol.",
    "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
-   "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
+   "limite": "Desconto imediato Interpass: até 3 abastecimentos por dia, 200 € por dia e 800 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
@@ -1639,7 +1639,7 @@
    ],
    "verificado": "2026-12-14",
    "estado": "confirmado",
-   "nota": "Interpass: 5 cênt./l de desconto imediato nos combustíveis simples; o restante em saldo My Repsol.",
+   "nota": "Interpass: 5 cênt./l de desconto imediato nos combustíveis simples; o restante em saldo My Repsol. Limites: a Interpass indica 200 €/dia e 800 €/mês e a Repsol 300 €/dia e 1200 €/mês para os parceiros em geral; por decisão do dono do site (14/12/2026), o site mostra os mais baixos.",
    "combustiveis": [
     "Gasóleo simples",
     "Gasolina 95 simples"
@@ -1667,7 +1667,7 @@
    "cumulativo": false,
    "condicoes": "10 cênt./litro no total: 6 cênt. de desconto imediato do parceiro e 4 cênt. em saldo My Repsol.",
    "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
-   "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
+   "limite": "Desconto imediato Interpass: até 3 abastecimentos por dia, 200 € por dia e 800 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
@@ -1676,7 +1676,7 @@
    ],
    "verificado": "2026-12-14",
    "estado": "confirmado",
-   "nota": "Interpass: 6 cênt./l de desconto imediato nos combustíveis Neotech, Autogás e AdBlue; o restante em saldo My Repsol.",
+   "nota": "Interpass: 6 cênt./l de desconto imediato nos combustíveis Neotech, Autogás e AdBlue; o restante em saldo My Repsol. Limites: a Interpass indica 200 €/dia e 800 €/mês e a Repsol 300 €/dia e 1200 €/mês para os parceiros em geral; por decisão do dono do site (14/12/2026), o site mostra os mais baixos.",
    "combustiveis": [
     "Gasóleo especial",
     "Gasolina 95 especial",
@@ -1706,7 +1706,7 @@
    "cumulativo": false,
    "condicoes": "15 cênt./litro no total: 5 cênt. de desconto imediato do parceiro e 10 cênt. em saldo My Repsol.",
    "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
-   "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
+   "limite": "Desconto imediato Interpass: até 3 abastecimentos por dia, 200 € por dia e 800 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
@@ -1715,7 +1715,7 @@
    ],
    "verificado": "2026-12-14",
    "estado": "confirmado",
-   "nota": "Interpass: 5 cênt./l de desconto imediato nos combustíveis simples; o restante em saldo My Repsol.",
+   "nota": "Interpass: 5 cênt./l de desconto imediato nos combustíveis simples; o restante em saldo My Repsol. Limites: a Interpass indica 200 €/dia e 800 €/mês e a Repsol 300 €/dia e 1200 €/mês para os parceiros em geral; por decisão do dono do site (14/12/2026), o site mostra os mais baixos.",
    "combustiveis": [
     "Gasóleo simples",
     "Gasolina 95 simples"
@@ -1743,7 +1743,7 @@
    "cumulativo": false,
    "condicoes": "15 cênt./litro no total: 6 cênt. de desconto imediato do parceiro e 9 cênt. em saldo My Repsol.",
    "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
-   "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
+   "limite": "Desconto imediato Interpass: até 3 abastecimentos por dia, 200 € por dia e 800 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
@@ -1752,7 +1752,7 @@
    ],
    "verificado": "2026-12-14",
    "estado": "confirmado",
-   "nota": "Interpass: 6 cênt./l de desconto imediato nos combustíveis Neotech, Autogás e AdBlue; o restante em saldo My Repsol.",
+   "nota": "Interpass: 6 cênt./l de desconto imediato nos combustíveis Neotech, Autogás e AdBlue; o restante em saldo My Repsol. Limites: a Interpass indica 200 €/dia e 800 €/mês e a Repsol 300 €/dia e 1200 €/mês para os parceiros em geral; por decisão do dono do site (14/12/2026), o site mostra os mais baixos.",
    "combustiveis": [
     "Gasóleo especial",
     "Gasolina 95 especial",
@@ -1782,7 +1782,7 @@
    "cumulativo": false,
    "condicoes": "20 cênt./litro no total: 5 cênt. de desconto imediato do parceiro e 15 cênt. em saldo My Repsol.",
    "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
-   "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
+   "limite": "Desconto imediato Interpass: até 3 abastecimentos por dia, 200 € por dia e 800 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
@@ -1791,7 +1791,7 @@
    ],
    "verificado": "2026-12-14",
    "estado": "confirmado",
-   "nota": "Interpass: 5 cênt./l de desconto imediato nos combustíveis simples; o restante em saldo My Repsol.",
+   "nota": "Interpass: 5 cênt./l de desconto imediato nos combustíveis simples; o restante em saldo My Repsol. Limites: a Interpass indica 200 €/dia e 800 €/mês e a Repsol 300 €/dia e 1200 €/mês para os parceiros em geral; por decisão do dono do site (14/12/2026), o site mostra os mais baixos.",
    "combustiveis": [
     "Gasóleo simples",
     "Gasolina 95 simples"
@@ -1819,7 +1819,7 @@
    "cumulativo": false,
    "condicoes": "20 cênt./litro no total: 6 cênt. de desconto imediato do parceiro e 14 cênt. em saldo My Repsol.",
    "comoUsar": "Associe o cartão de parceiro na App My Repsol (Perfil › Cartão My Repsol e parceiros › Associar cartão de parceiro) e mostre o QR Code da app ao pagar.",
-   "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
+   "limite": "Desconto imediato Interpass: até 3 abastecimentos por dia, 200 € por dia e 800 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
@@ -1828,7 +1828,7 @@
    ],
    "verificado": "2026-12-14",
    "estado": "confirmado",
-   "nota": "Interpass: 6 cênt./l de desconto imediato nos combustíveis Neotech, Autogás e AdBlue; o restante em saldo My Repsol.",
+   "nota": "Interpass: 6 cênt./l de desconto imediato nos combustíveis Neotech, Autogás e AdBlue; o restante em saldo My Repsol. Limites: a Interpass indica 200 €/dia e 800 €/mês e a Repsol 300 €/dia e 1200 €/mês para os parceiros em geral; por decisão do dono do site (14/12/2026), o site mostra os mais baixos.",
    "combustiveis": [
     "Gasóleo especial",
     "Gasolina 95 especial",
@@ -7100,18 +7100,18 @@
    "percSaldo": 0.02,
    "saldoOnde": "saldo MB WAY UP!",
    "cumulativo": true,
-   "condicoes": "2% de cashback em todas as compras de 30 € ou mais pagas com MB WAY (app MB WAY ou app do banco) nos postos bp aderentes, até 30/11/2026 às 20:00.",
+   "condicoes": "2% de cashback em todas as compras de 30 € ou mais pagas com MB WAY (app MB WAY ou app do banco) nos postos bp aderentes, até 31/12/2026 às 20:00.",
    "comoUsar": "Pague com MB WAY por QR Code, NFC ou MB WAY pulse (outras formas não contam). Até 2 horas depois recebe um voucher na app MB WAY UP!; tem 30 dias para o redimir. O valor fica pendente 15 dias e depois pode ser transferido para um cartão associado ao MB WAY.",
-   "limite": "Mínimo de 30 € por compra. Termina a 30/11/2026 às 20:00.",
+   "limite": "Mínimo de 30 € por compra. Termina a 31/12/2026 às 20:00.",
    "fonte": "https://www.mbway.pt/mb-way-up/cashback-e-desafios/",
    "fontes": [
     "https://www.mbway.pt/mb-way-up/cashback-e-desafios/",
     "https://www.mbway.pt/mais-do-que-descontos-na-bp-o-mb-way-da-te-dinheiro-de-volta/"
    ],
-   "verificado": "2026-11-27",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
-   "nota": "Condições confirmadas numa captura da campanha na app MB WAY enviada pelo dono do site (27/11/2026).",
-   "fim": "2026-11-30",
+   "nota": "Condições confirmadas numa captura da campanha na app MB WAY enviada pelo dono do site (27/11/2026; prolongamento até 31/12/2026 confirmado noutra captura a 14/12/2026). A lista de parceiros do site MB WAY UP! mostra 5%, mas a campanha na app indica 2%; o site usa os 2%.",
+   "fim": "2026-12-31",
    "minEuros": 30
   },
   {
@@ -7387,7 +7387,7 @@
    "cumulativo": false,
    "condicoes": "5 cênt./litro de desconto imediato com o cartão Interpass Repsol, mesmo sem a App My Repsol.",
    "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
-   "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
+   "limite": "Desconto imediato Interpass: até 3 abastecimentos por dia, 200 € por dia e 800 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
    "verificado": "2026-12-14",
    "estado": "confirmado",
@@ -7400,7 +7400,7 @@
     "Gasóleo simples",
     "Gasolina 95 simples"
    ],
-   "nota": "",
+   "nota": "Limites: a Interpass indica 200 €/dia e 800 €/mês e a Repsol 300 €/dia e 1200 €/mês para os parceiros em geral; por decisão do dono do site (14/12/2026), o site mostra os mais baixos.",
    "fim": "2026-12-31"
   },
   {
@@ -7426,7 +7426,7 @@
    "cumulativo": false,
    "condicoes": "6 cênt./litro de desconto imediato com o cartão Interpass Repsol, mesmo sem a App My Repsol.",
    "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
-   "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
+   "limite": "Desconto imediato Interpass: até 3 abastecimentos por dia, 200 € por dia e 800 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
    "verificado": "2026-12-14",
    "estado": "confirmado",
@@ -7441,7 +7441,7 @@
     "Gasolina 98 especial",
     "GPL Auto"
    ],
-   "nota": "",
+   "nota": "Limites: a Interpass indica 200 €/dia e 800 €/mês e a Repsol 300 €/dia e 1200 €/mês para os parceiros em geral; por decisão do dono do site (14/12/2026), o site mostra os mais baixos.",
    "fim": "2026-12-31"
   },
   {
