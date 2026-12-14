@@ -32,8 +32,10 @@ import base64, hashlib, json, os, re, smtplib, subprocess, sys, time, urllib.req
 from datetime import date, datetime, timedelta, timezone
 from email.message import EmailMessage
 import email_html
+from marca import MARCA
 
-SITE = "https://bhcsantos.github.io/postos-abastecimento/"
+SITE = MARCA["site"]
+NOME, CURTO = MARCA["nome"], MARCA["nomeCurto"]
 
 
 def data_pt(t):
@@ -77,9 +79,9 @@ class Correio:
             self.smtp = smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30)
             self.smtp.login(self.user, self.pw)
         m = EmailMessage()
-        m["From"] = f"Postos de Abastecimento <{self.user}>"
+        m["From"] = f"{NOME} <{self.user}>"
         m["To"], m["Subject"] = para, assunto
-        rod = rodape or f"Recebe este email porque o pediu em Postos de Abastecimento. Para deixar de receber, desligue a opção em A minha conta: {SITE}conta.html"
+        rod = rodape or f"Recebe este email porque o pediu em {NOME}. Para deixar de receber, desligue a opção em A minha conta: {SITE}conta.html"
         extra = ("\n\n" + "\n".join(f"{x[0]}: {x[1]}" for x in linhas)) if linhas else ""
         topo = (f"{destaque.get('rotulo')}: {destaque.get('valor')}" + (f" ({destaque['sub']})" if destaque.get("sub") else "") + "\n\n") if destaque else ""
         m.set_content(topo + texto + extra + f"\n\n{url}\n\n—\n" + rod)
@@ -526,7 +528,7 @@ def main():
         if not x.get("notificadoAdmin"):
             for aid in admins:
                 t = f"Pedido novo{(' #' + str(x['numero'])) if x.get('numero') else ''} de {x.get('nome') or 'um utilizador'}"
-                mail.enviar(email_de(aid), "Postos: " + t, (x.get("texto") or "") + f"\n\nPágina: {x.get('pagina') or '—'}", SITE + "admin.html")
+                mail.enviar(email_de(aid), CURTO + ": " + t, (x.get("texto") or "") + f"\n\nPágina: {x.get('pagina') or '—'}", SITE + "admin.html")
                 push.enviar(aid, users.get(aid), t, (x.get("texto") or "")[:120], SITE + "admin.html")
             upd["notificadoAdmin"] = True
         msgs = x.get("mensagens") or []
@@ -537,7 +539,7 @@ def main():
         if len(do_user) > (x.get("avisadasUser") or 0):
             for aid in admins:
                 t = f"Resposta ao pedido{num} de {x.get('nome') or 'um utilizador'}"
-                mail.enviar(email_de(aid), "Postos: " + t, do_user[-1].get("texto") or "", SITE + "admin.html")
+                mail.enviar(email_de(aid), CURTO + ": " + t, do_user[-1].get("texto") or "", SITE + "admin.html")
                 push.enviar(aid, users.get(aid), t, (do_user[-1].get("texto") or "")[:120], SITE + "admin.html")
             upd["avisadasUser"] = len(do_user)
         # mudança de estado ou mensagem nova do administrador: avisar quem pediu
@@ -551,7 +553,7 @@ def main():
                 t = f"Nova resposta ao seu pedido{num}"
             corpo = f"Pedido: {(x.get('texto') or '')[:300]}" + (f"\n\nResposta: {ultima}" if ultima else "") + "\n\nPode responder na página da sua conta."
             if u.get("emailAlertas", True) is not False:
-                mail.enviar(email_de(x["uid"]), "Postos: " + t, corpo, SITE + "conta.html#ideas")
+                mail.enviar(email_de(x["uid"]), CURTO + ": " + t, corpo, SITE + "conta.html#ideas")
             push.enviar(x["uid"], u, t, ultima or (x.get("texto") or "")[:120], SITE + "conta.html#ideas")
             upd["avisadoEstado"] = marca
         if upd and not DRY:
@@ -581,7 +583,7 @@ def main():
             continue
         for aid in admins:
             t = f"Talão por ler enviado ({x.get('marca') or 'marca desconhecida'})"
-            mail.enviar(email_de(aid), "Postos: " + t, f"Ficheiro: {x.get('nome')} ({round((x.get('tamanho') or 0)/1024)} KB). Veja-o e apague-o na página de administração.", SITE + "admin.html")
+            mail.enviar(email_de(aid), CURTO + ": " + t, f"Ficheiro: {x.get('nome')} ({round((x.get('tamanho') or 0)/1024)} KB). Veja-o e apague-o na página de administração.", SITE + "admin.html")
             push.enviar(aid, users.get(aid), t, x.get("nome") or "", SITE + "admin.html")
         if not DRY: d.reference.update({"notificado": True})
 
@@ -664,8 +666,8 @@ def main():
             m = x.get("master"); por_master[m] = por_master.get(m, 0) + 1
             if por_master[m] > 5: continue
             quem = x.get("nomeMaster") or "Um utilizador"
-            ok = mail.enviar(x["email"], f"{quem} convidou-o para a família no site Postos de Abastecimento",
-                f"{quem} quer partilhar consigo um ou mais carros no site Postos de Abastecimento: vê os carros que lhe forem "
+            ok = mail.enviar(x["email"], f"{quem} convidou-o para a família no site {NOME}",
+                f"{quem} quer partilhar consigo um ou mais carros no site {NOME}: vê os carros que lhe forem "
                 f"atribuídos e regista os abastecimentos deles (consumos, gastos, lembretes).\n\n"
                 f"Para aceitar, entre no site com este email ({x['email']}) e vá a A minha conta → Família. "
                 f"Se não conhece quem o convidou, ignore este email.", SITE + "conta.html#familia",
@@ -693,7 +695,7 @@ def main():
             if t.get("avisado"): continue
             if t.get("estado") == "proposto":
                 ok = mail.enviar(t.get("email"), f"{t.get('nomeDe') or 'Alguém'} quer passar-lhe o carro {carro}",
-                    f"{t.get('nomeDe') or 'Um utilizador'} quer passar o carro {carro}, com o histórico de abastecimentos, para a sua conta no site Postos de Abastecimento.\n\n"
+                    f"{t.get('nomeDe') or 'Um utilizador'} quer passar o carro {carro}, com o histórico de abastecimentos, para a sua conta no site {NOME}.\n\n"
                     f"Para aceitar, entre no site com este email ({t.get('email')}) e vá a A minha conta → Perfis. Se não conhece quem enviou, ignore este email.",
                     SITE + "conta.html", rodape="Recebe este email porque alguém indicou este endereço para lhe passar um carro.")
             else:
@@ -712,7 +714,7 @@ def main():
             if r.get("estado") == "novo" and not r.get("avisado"):
                 for aid in admins:
                     t = f"Reclamação da matrícula {mat}"
-                    mail.enviar(email_de(aid), "Postos: " + t, f"{r.get('nome') or 'Um utilizador'} ({r.get('email') or ''}) diz que comprou o carro {mat}, que está noutra conta."
+                    mail.enviar(email_de(aid), CURTO + ": " + t, f"{r.get('nome') or 'Um utilizador'} ({r.get('email') or ''}) diz que comprou o carro {mat}, que está noutra conta."
                         + (" Juntou o documento." if r.get("foto") else " Não juntou o documento.") + " Decida na página de administração.", SITE + "admin.html")
                     push.enviar(aid, users.get(aid), t, r.get("nome") or "", SITE + "admin.html")
                 if not DRY: d.reference.update({"avisado": True})

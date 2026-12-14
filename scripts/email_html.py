@@ -5,8 +5,9 @@ Feito com tabelas e estilos em linha (o que o Gmail, o Outlook e as apps de tele
 Cores claras com contraste alto: no modo escuro, o Gmail e o Outlook invertem-nas sozinhos.
 """
 import html, re
+from marca import MARCA
 
-NOME = "Postos de Abastecimento"
+NOME = MARCA["nome"]
 AZUL, TEXTO, SUAVE, LINHA, FUNDO = "#1f4fa8", "#14202e", "#5b6878", "#d9dfe7", "#f3f5f8"
 VERDE, VERMELHO = "#1d7a46", "#b3261e"
 

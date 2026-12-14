@@ -1,7 +1,7 @@
 """Faturas enviadas por email: lê a caixa do Gmail do site, cria abastecimentos "pendentes" e responde ao utilizador.
 
 O utilizador reencaminha a fatura (PDF, foto, ou o próprio email da fatura) para <GMAIL_USER com +faturas>,
-por exemplo tanquecerto+faturas@gmail.com, a partir do email da sua conta no site. Pode escrever os km no
+por exemplo o emailFaturas de marca.json, a partir do email da sua conta no site. Pode escrever os km no
 corpo do email ("km 123456"). Este script (GitHub Actions, junto com os avisos):
 
   1. procura no Gmail os emails enviados para o endereço +faturas;
@@ -20,9 +20,11 @@ from datetime import datetime, timedelta, timezone
 from email.header import decode_header, make_header
 from email.message import EmailMessage
 import email_html
+from marca import MARCA
 from email.utils import parseaddr
 
-SITE = "https://bhcsantos.github.io/postos-abastecimento/"
+SITE = MARCA["site"]
+NOME = MARCA["nome"]
 DGEG = "https://precoscombustiveis.dgeg.gov.pt/api/PrecoComb/PesquisarPostos"
 FUELS = {2101: "Gasóleo simples", 2105: "Gasóleo especial", 3201: "Gasolina 95 simples",
          3205: "Gasolina 95 especial", 3405: "Gasolina 98 especial", 1120: "GPL Auto"}
@@ -309,8 +311,8 @@ def main():
 
     def responder(para, assunto, texto):
         m = EmailMessage()
-        m["From"], m["To"], m["Subject"] = f"Postos de Abastecimento <{user}>", para, assunto
-        rod = "Resposta automática do site Postos de Abastecimento. O anexo não foi guardado."
+        m["From"], m["To"], m["Subject"] = f"{NOME} <{user}>", para, assunto
+        rod = f"Resposta automática do site {NOME}. O anexo não foi guardado."
         m.set_content(texto + f"\n\nVer e confirmar: {SITE}abastecimentos.html\n\n—\n" + rod)
         m.add_alternative(email_html.montar(assunto, texto, SITE + "abastecimentos.html", SITE, rod), subtype="html")
         if DRY:
@@ -326,7 +328,7 @@ def main():
         try:
             u = auth.get_user_by_email(remetente)
         except Exception:
-            responder(remetente, "Não encontrei a sua conta", f"Recebemos o email \"{assunto}\", mas não há nenhuma conta no site Postos de Abastecimento com o endereço {remetente}.\nReencaminhe a fatura a partir do email com que entra no site, ou crie uma conta em {SITE}conta.html.")
+            responder(remetente, "Não encontrei a sua conta", f"Recebemos o email \"{assunto}\", mas não há nenhuma conta no site {NOME} com o endereço {remetente}.\nReencaminhe a fatura a partir do email com que entra no site, ou crie uma conta em {SITE}conta.html.")
             if not DRY: im.store(num, "+X-GM-LABELS", "\\Trash")
             continue
         corpo, anexos = corpo_e_anexos(msg)

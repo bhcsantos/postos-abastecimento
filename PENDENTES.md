@@ -39,8 +39,9 @@ Lista do que ficou combinado para mais tarde.
     - Passos, quando o nome estiver escolhido:
       - comprar o domínio (.com no Cloudflare ou Namecheap; .pt no OVHcloud ou PTServidor) e apontar o DNS (Cloudflare) para o GitHub Pages;
       - Email Routing para o Gmail do site (ou criar um Gmail com o nome escolhido);
-      - mudar o nome, o logótipo e os ícones no site;
-      - mudar o nome e o logótipo nos emails: `NOME` e o cabeçalho em `scripts/email_html.py`, e o remetente ("Postos de Abastecimento <…>") e os rodapés em `scripts/notificacoes.py` e `scripts/faturas_email.py`;
+      - **o nome está num só sítio: `marca.json`** (nome, nome curto da app, email das faturas, endereço do site). Mudar lá e correr `python scripts/marca.py`: troca o nome nos títulos de todas as páginas, no manifesto da app, nos textos da ajuda e no `.ics`; os emails do servidor (remetente, rodapés, assuntos "Postos: …") leem `marca.json` sozinhos. Os testes falham se `marca.json` mudar sem ser aplicado;
+      - mudar o logótipo e os ícones no site (`icons/`) e o cabeçalho dos emails em `scripts/email_html.py`;
+      - com domínio novo: acrescentá-lo a `PERMITIDOS` em `worker/mobie-proxy.js` e `cloudflare/mapas.js` (e voltar a publicar os workers);
       - mudar o nome do calendário dos lembretes ("O meu calendário"): `CAL_NOME` em `lembretes.js` (hoje "Lembretes dos carros"; ex.: "<Nome> · Carros") e o `PRODID` do `.ics`. O Google Calendar guarda o nome que tinha quando o calendário foi adicionado: quem já o tiver fica com o antigo (pode mudá-lo nas definições do calendário ou voltar a adicioná-lo);
       - acrescentar o domínio aos *Authorized domains* do Firebase.
 

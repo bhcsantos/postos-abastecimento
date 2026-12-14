@@ -1,0 +1,7 @@
+{
+ "_leia": "Nome do site num só sítio. Depois de mudar, corra: python scripts/marca.py (aplica nas páginas). Os emails do servidor leem este ficheiro sozinhos.",
+ "nome": "Postos de Abastecimento",
+ "nomeCurto": "Postos",
+ "emailFaturas": "tanquecerto+faturas@gmail.com",
+ "site": "https://bhcsantos.github.io/postos-abastecimento/"
+}

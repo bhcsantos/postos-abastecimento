@@ -22,6 +22,9 @@ Site para encontrar e comparar postos de abastecimento em Portugal continental, 
 
 ## Ficheiros
 
+**Nome do site:** está só em `marca.json`. Para o mudar, edite esse ficheiro e corra `python scripts/marca.py` (aplica nas páginas e no manifesto; os emails leem-no sozinhos).
+
+
 | Ficheiro | Para que serve |
 | --- | --- |
 | `index.html` | Página principal: mapa, filtros, lista e seleção. Inclui uma cópia dos preços do concelho do Porto (25/11/2026), usada só quando a DGEG não responde. |

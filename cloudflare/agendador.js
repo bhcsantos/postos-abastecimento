@@ -1,4 +1,4 @@
-// Agendador do site "Postos de Abastecimento" (Cloudflare Worker, plano gratuito).
+// Agendador do site (Cloudflare Worker, plano gratuito).
 //
 // Os agendamentos do GitHub Actions atrasam-se ou são saltados quando os servidores do GitHub
 // estão carregados. Este Worker corre a cada 15 minutos (Cron Trigger "*/15 * * * *") e manda o
@@ -47,7 +47,7 @@ export default {
   },
   // O endereço público do Worker não dispara nada: só mostra o que faria agora.
   async fetch() {
-    return new Response(`Agendador do site Postos de Abastecimento.\nAgora correria: ${tarefas(new Date()).join(", ")}\n`,
+    return new Response(`Agendador do site.\nAgora correria: ${tarefas(new Date()).join(", ")}\n`,
       { headers: { "content-type": "text/plain; charset=utf-8" } });
   },
 };

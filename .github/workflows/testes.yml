@@ -23,6 +23,8 @@ jobs:
           python-version: "3.12"
       - name: Dados (JSON válido, descontos coerentes)
         run: python tests/dados.py
+      - name: Nome do site (marca.json aplicado)
+        run: python scripts/marca.py --verificar
       - name: Scripts Python compilam
         run: python -m py_compile scripts/*.py
       - uses: actions/setup-node@v4
