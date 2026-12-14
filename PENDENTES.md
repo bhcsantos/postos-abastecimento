@@ -23,6 +23,7 @@ Lista do que ficou combinado para mais tarde.
 
 ## Descontos por confirmar ou acrescentar
 
+42. **ACP na bp a partir de 01/01/2027: a bp e o ACP dizem coisas diferentes (14/12/2026).** A página do ACP (secção "Depois da campanha") diz 6 cênt. também no bp Ultimate nos dias úteis e 15 cênt. no dia 15 também nos simples; a página "Parcerias e Descontos" da bp diz 9 cênt. no Ultimate e o dia 15 só no Ultimate. O site segue a bp. Rever as duas páginas no início de janeiro e, se continuarem diferentes, perguntar ao ACP (215 915 915) ou num posto.
 13. **Outras marcas,** quando houver ligações: Prio, Intermarché, Shell, Auchan (carregamentos), Pingo Doce (postos próprios), etc. Já feitas: Moeve, Petroprix e Shell (V-Power Weekend). Prio: sem descontos por litro para particulares (só cartão de frota para empresas e o "Amigo Chama Amigo" de 3 € na app). Intermarché: o site bloqueia a leitura automática; as campanhas conhecidas são pontuais (10 € no Cartão Poupança por 50 € abastecidos, com poucos dias de aviso). Para acrescentar, o dono do site envia capturas da página.
 
 ## Para o dono do site testar ou confirmar
