@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-12-07",
+ "atualizado": "2026-12-14",
  "grupos": [
   "Repsol",
   "Galp",
@@ -944,7 +944,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://cartaomundo.ageas.pt/offer-details.action?o=177519"
    ],
-   "verificado": "2026-12-07",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "nota": "Divisão confirmada na página do Cartão Mundo Ageas: 6 cênt./l de desconto imediato e o restante em saldo My Repsol.",
    "fim": "2026-12-31"
@@ -977,7 +977,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://cartaomundo.ageas.pt/offer-details.action?o=177519"
    ],
-   "verificado": "2026-12-07",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "nota": "Divisão confirmada na página do Cartão Mundo Ageas: 6 cênt./l de desconto imediato e o restante em saldo My Repsol.",
    "fim": "2026-12-31"
@@ -1010,7 +1010,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://cartaomundo.ageas.pt/offer-details.action?o=177519"
    ],
-   "verificado": "2026-12-07",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "nota": "Divisão confirmada na página do Cartão Mundo Ageas: 6 cênt./l de desconto imediato e o restante em saldo My Repsol.",
    "fim": "2026-12-31"
@@ -1043,9 +1043,9 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.segurodirecto.pt/vantagens/parcerias/repsol/"
    ],
-   "verificado": "2026-12-07",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
-   "nota": "Divisão igual à dos outros parceiros Repsol (6 cênt./l na hora + o restante em saldo My Repsol), por decisão do dono do site: a página do Seguro Directo não abre a partir daqui.",
+   "nota": "Divisão igual à dos outros parceiros Repsol (6 cênt./l na hora + o restante em saldo My Repsol), por decisão do dono do site. A página da Repsol confirma 20 cênt./l \"em desconto imediato e em saldo My Repsol\" e oferta válida até 31/12/2026; a página do Seguro Directo (vista a 14/12/2026) só fala dos carregamentos elétricos e não indica a divisão.",
    "fim": "2026-12-31"
   },
   {
@@ -1076,9 +1076,9 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.segurodirecto.pt/vantagens/parcerias/repsol/"
    ],
-   "verificado": "2026-12-07",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
-   "nota": "Divisão igual à dos outros parceiros Repsol (6 cênt./l na hora + o restante em saldo My Repsol), por decisão do dono do site: a página do Seguro Directo não abre a partir daqui.",
+   "nota": "Divisão igual à dos outros parceiros Repsol (6 cênt./l na hora + o restante em saldo My Repsol), por decisão do dono do site. A página da Repsol confirma 20 cênt./l \"em desconto imediato e em saldo My Repsol\" e oferta válida até 31/12/2026; a página do Seguro Directo (vista a 14/12/2026) só fala dos carregamentos elétricos e não indica a divisão.",
    "fim": "2026-12-31"
   },
   {
@@ -1109,9 +1109,9 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.segurodirecto.pt/vantagens/parcerias/repsol/"
    ],
-   "verificado": "2026-12-07",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
-   "nota": "Divisão igual à dos outros parceiros Repsol (6 cênt./l na hora + o restante em saldo My Repsol), por decisão do dono do site: a página do Seguro Directo não abre a partir daqui.",
+   "nota": "Divisão igual à dos outros parceiros Repsol (6 cênt./l na hora + o restante em saldo My Repsol), por decisão do dono do site. A página da Repsol confirma 20 cênt./l \"em desconto imediato e em saldo My Repsol\" e oferta válida até 31/12/2026; a página do Seguro Directo (vista a 14/12/2026) só fala dos carregamentos elétricos e não indica a divisão.",
    "fim": "2026-12-31"
   },
   {
@@ -1142,7 +1142,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.santander.pt/descontos/repsol/combustiveis"
    ],
-   "verificado": "2026-12-07",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "nota": "Divisão confirmada pelo Santander: até 6 cênt./l de desconto imediato ao pagar com um cartão Santander, e o restante em saldo My Repsol.",
    "fimProvavel": "2026-12-31",
@@ -1177,7 +1177,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.santander.pt/descontos/repsol/combustiveis"
    ],
-   "verificado": "2026-12-07",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "nota": "Divisão confirmada pelo Santander: até 6 cênt./l de desconto imediato ao pagar com um cartão Santander, e o restante em saldo My Repsol.",
    "fimProvavel": "2026-12-31",
@@ -1212,7 +1212,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.santander.pt/descontos/repsol/combustiveis"
    ],
-   "verificado": "2026-12-07",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "nota": "Divisão confirmada pelo Santander: até 6 cênt./l de desconto imediato ao pagar com um cartão Santander, e o restante em saldo My Repsol.",
    "fimProvavel": "2026-12-31",
@@ -1637,7 +1637,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.interpass.pt/combustiveis"
    ],
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "nota": "Interpass: 5 cênt./l de desconto imediato nos combustíveis simples; o restante em saldo My Repsol.",
    "combustiveis": [
@@ -1674,7 +1674,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.interpass.pt/combustiveis"
    ],
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "nota": "Interpass: 6 cênt./l de desconto imediato nos combustíveis Neotech, Autogás e AdBlue; o restante em saldo My Repsol.",
    "combustiveis": [
@@ -1713,7 +1713,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.interpass.pt/combustiveis"
    ],
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "nota": "Interpass: 5 cênt./l de desconto imediato nos combustíveis simples; o restante em saldo My Repsol.",
    "combustiveis": [
@@ -1750,7 +1750,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.interpass.pt/combustiveis"
    ],
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "nota": "Interpass: 6 cênt./l de desconto imediato nos combustíveis Neotech, Autogás e AdBlue; o restante em saldo My Repsol.",
    "combustiveis": [
@@ -1789,7 +1789,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.interpass.pt/combustiveis"
    ],
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "nota": "Interpass: 5 cênt./l de desconto imediato nos combustíveis simples; o restante em saldo My Repsol.",
    "combustiveis": [
@@ -1826,7 +1826,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.interpass.pt/combustiveis"
    ],
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "nota": "Interpass: 6 cênt./l de desconto imediato nos combustíveis Neotech, Autogás e AdBlue; o restante em saldo My Repsol.",
    "combustiveis": [
@@ -1865,7 +1865,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.slbenfica.pt/pt-pt/socios/mais-vantagens/parceiros/repsol"
    ],
-   "verificado": "2026-12-07",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "nota": "O Benfica indica 6 cênt./l de desconto direto para sócios (5 cênt. para adeptos) e o restante em saldo My Repsol; sócios aderentes ao Mais Vantagens têm ainda 2 cênt./l no Repsol Neotech (não incluído).",
    "fimProvavel": "2026-12-31",
@@ -1900,7 +1900,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.slbenfica.pt/pt-pt/socios/mais-vantagens/parceiros/repsol"
    ],
-   "verificado": "2026-12-07",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "nota": "O Benfica indica 6 cênt./l de desconto direto para sócios (5 cênt. para adeptos) e o restante em saldo My Repsol; sócios aderentes ao Mais Vantagens têm ainda 2 cênt./l no Repsol Neotech (não incluído).",
    "fimProvavel": "2026-12-31",
@@ -1935,7 +1935,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.slbenfica.pt/pt-pt/socios/mais-vantagens/parceiros/repsol"
    ],
-   "verificado": "2026-12-07",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "nota": "O Benfica indica 6 cênt./l de desconto direto para sócios (5 cênt. para adeptos) e o restante em saldo My Repsol; sócios aderentes ao Mais Vantagens têm ainda 2 cênt./l no Repsol Neotech (não incluído).",
    "fimProvavel": "2026-12-31",
@@ -1970,7 +1970,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.fcporto.pt/pt/noticias/20220208-pt-beneficios-para-socios-do-fc-porto-junto-dos-parceiros"
    ],
-   "verificado": "2026-12-07",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "nota": "O FC Porto indica 6 cênt./l de desconto para sócios; o restante é saldo My Repsol (formato igual aos outros parceiros).",
    "fimProvavel": "2026-12-31",
@@ -2005,7 +2005,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.fcporto.pt/pt/noticias/20220208-pt-beneficios-para-socios-do-fc-porto-junto-dos-parceiros"
    ],
-   "verificado": "2026-12-07",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "nota": "O FC Porto indica 6 cênt./l de desconto para sócios; o restante é saldo My Repsol (formato igual aos outros parceiros).",
    "fimProvavel": "2026-12-31",
@@ -2040,7 +2040,7 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.fcporto.pt/pt/noticias/20220208-pt-beneficios-para-socios-do-fc-porto-junto-dos-parceiros"
    ],
-   "verificado": "2026-12-07",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "nota": "O FC Porto indica 6 cênt./l de desconto para sócios; o restante é saldo My Repsol (formato igual aos outros parceiros).",
    "fimProvavel": "2026-12-31",
@@ -5557,7 +5557,7 @@
     "https://www.galp.com/pt/energias/pt/combina",
     "https://www.galp.com/pt/energias/system/files/2026-05/combina-termos-e-condicoes.pdf"
    ],
-   "verificado": "2026-11-25",
+   "verificado": "2026-12-14",
    "estado": "confirmado"
   },
   {
@@ -5586,7 +5586,7 @@
     "https://www.galp.com/pt/energias/pt/combina",
     "https://www.galp.com/pt/energias/system/files/2026-05/combina-termos-e-condicoes.pdf"
    ],
-   "verificado": "2026-11-25",
+   "verificado": "2026-12-14",
    "estado": "confirmado"
   },
   {
@@ -5615,7 +5615,7 @@
     "https://www.galp.com/pt/energias/pt/combina",
     "https://www.galp.com/pt/energias/system/files/2026-05/combina-termos-e-condicoes.pdf"
    ],
-   "verificado": "2026-11-25",
+   "verificado": "2026-12-14",
    "estado": "confirmado"
   },
   {
@@ -5708,7 +5708,7 @@
     "https://www.galp.com/pt/pt/particulares/estrada/app-mundogalp",
     "https://www.galp.com/pt/pt/particulares/estrada/galp-continente"
    ],
-   "verificado": "2026-12-07",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "nota": "Termos e condições na página da campanha do Continente (vista a 03/12/2026). O fim é 17/01/2027 porque os cupões recebidos até 27/12 valem 21 dias.",
    "fim": "2027-01-17"
@@ -5741,7 +5741,7 @@
     "https://www.galp.com/pt/pt/particulares/estrada/app-mundogalp",
     "https://www.galp.com/pt/pt/particulares/estrada/galp-continente"
    ],
-   "verificado": "2026-12-07",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "nota": "Termos e condições na página da campanha do Continente (vista a 03/12/2026). O fim é 17/01/2027 porque os cupões recebidos até 27/12 valem 21 dias. Os termos não preveem valor diferente para clientes de eletricidade Galp: recebem o mesmo cupão de 25 cênt./litro (melhor que o habitual de 14).",
    "fim": "2027-01-17"
@@ -5758,7 +5758,7 @@
    "direto": 0,
    "saldo": 0.125,
    "cumulativo": true,
-   "verificado": "2026-12-05",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "id": "bp-litro-simples-bp-premierplus",
    "titulo": "Campanha bp Litro a Litro",
@@ -5808,7 +5808,7 @@
    "direto": 0,
    "saldo": 0.15,
    "cumulativo": true,
-   "verificado": "2026-12-05",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "id": "bp-litro-ultimate-bp-premierplus",
    "titulo": "Campanha bp Litro a Litro (bp Ultimate)",
@@ -5861,7 +5861,7 @@
    "direto": 0,
    "saldo": 0.125,
    "cumulativo": true,
-   "verificado": "2026-12-05",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "id": "bp-litro-simples-bp-poupamais",
    "titulo": "Campanha bp Litro a Litro",
@@ -5913,7 +5913,7 @@
    "direto": 0,
    "saldo": 0.15,
    "cumulativo": true,
-   "verificado": "2026-12-05",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "id": "bp-litro-ultimate-bp-poupamais",
    "titulo": "Campanha bp Litro a Litro (bp Ultimate)",
@@ -6313,7 +6313,7 @@
    "direto": 0.13,
    "saldo": 0,
    "cumulativo": false,
-   "verificado": "2026-12-05",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "id": "bp-acp-fds-natal",
    "titulo": "Cartão ACP na bp — Super Natal (fim de semana)",
@@ -6342,7 +6342,7 @@
    "exclui": [],
    "saldo": 0,
    "cumulativo": false,
-   "verificado": "2026-12-05",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "requer": [
     "bp-acp"
@@ -6380,7 +6380,7 @@
    "exclui": [],
    "saldo": 0,
    "cumulativo": false,
-   "verificado": "2026-12-05",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "requer": [
     "bp-acp"
@@ -7171,7 +7171,7 @@
    "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/ageas/",
-   "verificado": "2026-12-07",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/ageas/",
@@ -7206,7 +7206,7 @@
    "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/santander/",
-   "verificado": "2026-12-07",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/santander/",
@@ -7243,7 +7243,7 @@
    "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/desporto/benfica/",
-   "verificado": "2026-12-07",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/desporto/benfica/",
@@ -7280,7 +7280,7 @@
    "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/desporto/porto/",
-   "verificado": "2026-12-07",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/desporto/porto/",
@@ -7354,14 +7354,14 @@
    "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/",
-   "verificado": "2026-12-07",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/",
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.segurodirecto.pt/vantagens/parcerias/repsol/"
    ],
-   "nota": "Divisão igual à dos outros parceiros Repsol (6 cênt./l na hora + o restante em saldo My Repsol), por decisão do dono do site: a página do Seguro Directo não abre a partir daqui.",
+   "nota": "Divisão igual à dos outros parceiros Repsol (6 cênt./l na hora + o restante em saldo My Repsol), por decisão do dono do site. A página da Repsol confirma 20 cênt./l \"em desconto imediato e em saldo My Repsol\" e oferta válida até 31/12/2026; a página do Seguro Directo (vista a 14/12/2026) só fala dos carregamentos elétricos e não indica a divisão.",
    "fim": "2026-12-31"
   },
   {
@@ -7389,7 +7389,7 @@
    "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
@@ -7428,7 +7428,7 @@
    "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
-   "verificado": "2026-12-03",
+   "verificado": "2026-12-14",
    "estado": "confirmado",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
