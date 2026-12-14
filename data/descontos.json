@@ -589,6 +589,19 @@
    "fonte": "https://www.galp.com/pt/energias/pt/combina"
   },
   {
+   "id": "continente-cartao",
+   "nome": "Cartão Continente (sem cupão)",
+   "grupo": "Galp",
+   "marca": "GALP",
+   "pesquisa": [
+    "continente",
+    "cartao continente",
+    "galp",
+    "evologic"
+   ],
+   "fonte": "https://feed.continente.pt/parceria-galp-continente"
+  },
+  {
    "id": "continente-cupao",
    "nome": "Cartão Continente — cupão de combustível (compras de 30 € ou mais)",
    "grupo": "Galp",
@@ -5617,6 +5630,87 @@
    ],
    "verificado": "2026-12-14",
    "estado": "confirmado"
+  },
+  {
+   "id": "continente-evologic",
+   "titulo": "Cartão Continente — Evologic sem cupão",
+   "marcas": [
+    "GALP"
+   ],
+   "combustiveis": [
+    "Gasóleo especial",
+    "Gasolina 95 especial",
+    "Gasolina 98 especial"
+   ],
+   "requer": [
+    "continente-cartao"
+   ],
+   "exclui": [],
+   "direto": 0,
+   "saldo": 0.03,
+   "saldoOnde": "saldo Cartão Continente",
+   "cumulativo": false,
+   "condicoes": "Ao mostrar o Cartão Continente na Galp em abastecimentos de Evologic (os combustíveis aditivados da Galp), tem pelo menos 3 cênt./litro, mesmo sem cupão, acumulados em saldo Cartão Continente. Com um cupão ativo vale o cupão (o site escolhe o melhor dos dois).",
+   "comoUsar": "Mostre o Cartão Continente (ou a app Mundo Galp com o cartão associado) ao pagar num posto Galp aderente.",
+   "limite": "Até 60 litros por abastecimento. Continente e Madeira (não nos Açores). Não vale com Galp Frota, Galp Frota Business, Ticket Car nem Via Verde. A Galp pode suspender a oferta a um cartão com mais de 20 abastecimentos por mês no mesmo posto ou 50 em toda a rede.",
+   "fonte": "https://feed.continente.pt/parceria-galp-continente",
+   "verificado": "2026-12-14",
+   "estado": "confirmado",
+   "nota": "Página da parceria Galp-Continente (pergunta \"Posso obter um desconto mesmo sem ter um cupão?\"). Não diz se acumula com o cupão nem se exclui o Plano COMBINA; o site assume que não acumula com o cupão."
+  },
+  {
+   "id": "continente-evologic-cupao",
+   "titulo": "Cartão Continente — Evologic sem cupão",
+   "marcas": [
+    "GALP"
+   ],
+   "combustiveis": [
+    "Gasóleo especial",
+    "Gasolina 95 especial",
+    "Gasolina 98 especial"
+   ],
+   "requer": [
+    "continente-cupao"
+   ],
+   "exclui": [],
+   "direto": 0,
+   "saldo": 0.03,
+   "saldoOnde": "saldo Cartão Continente",
+   "cumulativo": false,
+   "condicoes": "Ao mostrar o Cartão Continente na Galp em abastecimentos de Evologic (os combustíveis aditivados da Galp), tem pelo menos 3 cênt./litro, mesmo sem cupão, acumulados em saldo Cartão Continente. Com um cupão ativo vale o cupão (o site escolhe o melhor dos dois).",
+   "comoUsar": "Mostre o Cartão Continente (ou a app Mundo Galp com o cartão associado) ao pagar num posto Galp aderente.",
+   "limite": "Até 60 litros por abastecimento. Continente e Madeira (não nos Açores). Não vale com Galp Frota, Galp Frota Business, Ticket Car nem Via Verde. A Galp pode suspender a oferta a um cartão com mais de 20 abastecimentos por mês no mesmo posto ou 50 em toda a rede.",
+   "fonte": "https://feed.continente.pt/parceria-galp-continente",
+   "verificado": "2026-12-14",
+   "estado": "confirmado",
+   "nota": "Página da parceria Galp-Continente (pergunta \"Posso obter um desconto mesmo sem ter um cupão?\"). Não diz se acumula com o cupão nem se exclui o Plano COMBINA; o site assume que não acumula com o cupão."
+  },
+  {
+   "id": "continente-evologic-cupao-luz",
+   "titulo": "Cartão Continente — Evologic sem cupão",
+   "marcas": [
+    "GALP"
+   ],
+   "combustiveis": [
+    "Gasóleo especial",
+    "Gasolina 95 especial",
+    "Gasolina 98 especial"
+   ],
+   "requer": [
+    "continente-cupao-luz"
+   ],
+   "exclui": [],
+   "direto": 0,
+   "saldo": 0.03,
+   "saldoOnde": "saldo Cartão Continente",
+   "cumulativo": false,
+   "condicoes": "Ao mostrar o Cartão Continente na Galp em abastecimentos de Evologic (os combustíveis aditivados da Galp), tem pelo menos 3 cênt./litro, mesmo sem cupão, acumulados em saldo Cartão Continente. Com um cupão ativo vale o cupão (o site escolhe o melhor dos dois).",
+   "comoUsar": "Mostre o Cartão Continente (ou a app Mundo Galp com o cartão associado) ao pagar num posto Galp aderente.",
+   "limite": "Até 60 litros por abastecimento. Continente e Madeira (não nos Açores). Não vale com Galp Frota, Galp Frota Business, Ticket Car nem Via Verde. A Galp pode suspender a oferta a um cartão com mais de 20 abastecimentos por mês no mesmo posto ou 50 em toda a rede.",
+   "fonte": "https://feed.continente.pt/parceria-galp-continente",
+   "verificado": "2026-12-14",
+   "estado": "confirmado",
+   "nota": "Página da parceria Galp-Continente (pergunta \"Posso obter um desconto mesmo sem ter um cupão?\"). Não diz se acumula com o cupão nem se exclui o Plano COMBINA; o site assume que não acumula com o cupão."
   },
   {
    "id": "continente-cupao",
