@@ -42,6 +42,11 @@ nav.tabs a.logo{padding:6px 14px 6px 8px;gap:8px;font-weight:800;font-size:1.05r
 nav.tabs a.logo:hover{background:none}
 nav.tabs a.logo img{width:30px;height:30px;border-radius:7px;flex:none}
 @media (max-width:600px){nav.tabs a.logo{padding:4px 8px 4px 4px}nav.tabs a.logo .logo-n{display:none}}
+/* Cores do logótipo (versão A): azul forte no separador ativo, dourado nos botões principais e no sublinhado do título */
+nav.tabs a[aria-current="page"]{background:linear-gradient(#2a63cf,#17398a);color:#fff}
+.acctbtn:not(.me),.mjump,#instOk{background:linear-gradient(#ffd04a,#f0a818)!important;color:#17398a!important;border-color:#e09a10!important;font-weight:700}
+h1 span{background:linear-gradient(transparent 62%,#ffd04a99 62%)}
+@media (prefers-color-scheme:dark){h1 span{background:linear-gradient(transparent 74%,#ffd04a66 74%)}}
 nav.tabs svg{width:20px;height:20px}
 @media (max-width:520px){nav.tabs a{padding:10px 10px;font-size:.92rem}}
 h1{font-family:var(--display);font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0;text-wrap:balance}
