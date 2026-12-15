@@ -12,7 +12,7 @@
 Não mudam com o nome (são identificadores, não texto para as pessoas): o projeto Firebase, o nome do
 repositório, o formato de exportação "postos-abastecimento/carro" e a semente das chaves das notificações.
 """
-import json, os, sys
+import json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FICH = os.path.join(ROOT, "marca.json")
@@ -60,6 +60,15 @@ def verificar():
     for p in PAGINAS:
         if p != "README.md" and p.endswith(".html") and antiga["nome"] not in _ler(p):
             erros.append(f"{p}: o título não tem o nome do site ({antiga['nome']})")
+    # o nome escreve-se sempre igual (ex.: "EncheMais", nunca "Enchemais" nem "Enche Mais"); em minúsculas só
+    # dentro de endereços (enchemais.pt, nome@…, @enchemais.pt)
+    partes = re.findall(r"[A-ZÀ-Ý][a-zà-ÿ]*|[a-zà-ÿ]+", antiga["nome"])
+    padrao = re.compile(r"(?i)(?<![\w./@-])" + r"[\s-]?".join(map(re.escape, partes)) + r"(?![\w.@])")
+    for p in PAGINAS + ["manifest.webmanifest"]:
+        for n, linha in enumerate(_ler(p).splitlines(), 1):
+            for m in padrao.finditer(linha):
+                if m.group(0) != antiga["nome"]:
+                    erros.append(f"{p}:{n}: \"{m.group(0)}\" — escreve-se \"{antiga['nome']}\"")
     if erros:
         print("\n".join(erros)); sys.exit(1)
     print("Marca OK:", antiga["nome"])

@@ -36,6 +36,7 @@ Mapa dos ficheiros: `README.md`. O que está decidido e por fazer: `PENDENTES.md
 
 ## Não fazer
 - Não mudar: o projeto Firebase (`bhcsantos-postos-abastecimento`), o nome do repositório, o formato de exportação `postos-abastecimento/carro` e a semente das chaves VAPID em `scripts/notificacoes.py`.
+- O nome do site escreve-se sempre **EncheMais** (E e M maiúsculos, junto). Minúsculas só em endereços: `enchemais.pt`, emails, redes sociais.
 - Nome do site: só em `marca.json` (aplicar com `python scripts/marca.py`). Não escolher nem aplicar um nome novo sem o dono pedir (ponto 37).
 - Não guardar talões, faturas nem DUA sem consentimento; apagar cópias de teste. Não pôr dados pessoais (nome, NIF, morada, matrícula) no repositório.
 - Não mexer diretamente nos dados do Firestore do dono: dar-lhe ficheiros para importar.
