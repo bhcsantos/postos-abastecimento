@@ -19,7 +19,7 @@
 //                                 pode listar) e devolve-o como calendário. Cache 5 min.
 
 const ORIGEM = "https://data.mobie.pt";
-const PERMITIDOS = ["https://bhcsantos.github.io"];
+const PERMITIDOS = ["https://bhcsantos.github.io", "https://enchemais.pt", "https://www.enchemais.pt"];
 const ROTAS = [
   { re: /^\/stations$/, alvo: () => "/data/stations.json", ttl: 3600 },
   { re: /^\/status$/, alvo: () => "/api/v1/stations/status", ttl: 60 },

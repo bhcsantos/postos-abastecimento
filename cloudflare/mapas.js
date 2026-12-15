@@ -4,7 +4,7 @@
 //
 // Ligação ao R2: em Settings → Bindings → R2 bucket, nome da variável MAPAS, bucket postos-mapas.
 
-const PERMITIDOS = ["https://bhcsantos.github.io"];
+const PERMITIDOS = ["https://bhcsantos.github.io", "https://enchemais.pt", "https://www.enchemais.pt"];
 const FICHEIRO = "portugal.pmtiles";
 
 // Versão do ficheiro (ETag), guardada 10 minutos: entra na chave da cache, para que um mapa novo
