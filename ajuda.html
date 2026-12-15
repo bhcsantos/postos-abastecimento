@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1f4fa8">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>Ajuda · Postos de Abastecimento</title>
+<title>Ajuda · EncheMais</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Inter:wght@500;600&display=swap">
 <style>
 /* Layout: coluna única de cartões — entrar/registar, ou perfis, favoritos, locais, alertas, pedidos e privacidade */
@@ -144,7 +144,7 @@ a{color:var(--accent)}
 <body>
 <div class="wrap">
   <nav class="tabs" aria-label="Secções"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12"/><path d="M7 7h4v4H7z"/><path d="M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>Combustíveis</a><a href="carregadores.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Carregadores<span class="tl-x"> elétricos</span></span></a></nav>
-  <header><h1>Ajuda</h1><p class="sub">Manual de todas as funcionalidades do site Postos de Abastecimento.</p></header>
+  <header><h1>Ajuda</h1><p class="sub">Manual de todas as funcionalidades do site EncheMais.</p></header>
   <input type="search" class="search" id="q" placeholder="Procurar na ajuda: ex. talão, desconto, alerta, percurso…" aria-label="Procurar na ajuda">
   <div class="man">
     <nav class="toc" aria-label="Índice"><strong>Índice</strong>
@@ -156,6 +156,7 @@ a{color:var(--accent)}
     <div class="doc" id="doc">
 
 <section class="card" id="inicio"><h2>🚀 Começar</h2>
+<p><b>Novo nome:</b> o site chama-se agora <b>EncheMais</b> (antes "Postos de Abastecimento"). O endereço, a conta e os seus dados continuam iguais.</p>
 <p>O site mostra os <b>preços dos combustíveis</b> de todos os postos de Portugal continental, publicados pela DGEG. A secção dos <b>carregadores elétricos</b> está em construção. Com os seus <b>cartões de desconto</b>, mostra o preço que vai realmente pagar em cada posto.</p>
 <ol><li>Escolha a <b>zona</b> (todo o país ou um distrito) e o <b>combustível</b>.</li><li>Acrescente os seus <b>cartões de desconto</b> em <span class="ui">Cartões</span> (topo da página).</li><li>Veja a lista ordenada do mais barato para o mais caro, ou ligue a <b>localização</b> para ver os mais perto.</li><li>Opcional: <a href="conta.html">crie uma conta</a> para guardar carros, favoritos, alertas e registar abastecimentos em todos os seus dispositivos.</li></ol>
 <p>Para uma visita rápida, com imagens, veja <a href="sobre.html">o que o site faz</a>. Na primeira visita, o mapa mostra uma faixa com esse atalho; feche-a no ✕ e não volta a aparecer.</p>
@@ -268,7 +269,8 @@ a{color:var(--accent)}
 <ul><li><b>Família:</b> cada pessoa tem o seu calendário. O Master escolhe entre todos os seus carros; um membro vê os seus e os que o Master lhe atribuiu (e o calendário acompanha as alterações que o Master fizer).</li>
 <li><b>Só seu:</b> o link é secreto e não leva a matrícula, só o nome do carro. Se o partilhar por engano, em "Mais opções" carregue em <b>🔄 Gerar novo link</b>: o antigo deixa de funcionar.</li>
 <li><b>Quando atualiza:</b> o site revê os calendários a cada 30 minutos. O iPhone costuma ver as alterações em poucas horas; o Google Calendar pode demorar até um dia (é o Google que decide).</li>
-<li>Prefere um ficheiro? Em "Mais opções" há <b>Descarregar ficheiro (.ics)</b>, mas esse não se atualiza.</li></ul>
+<li>Prefere um ficheiro? Em "Mais opções" há <b>Descarregar ficheiro (.ics)</b>, mas esse não se atualiza.</li>
+<li><b>Nome do calendário:</b> aparece como <b>EncheMais · Carros</b>. Quem o ligou antes vê o nome antigo ("Lembretes dos carros"), porque o calendário guarda o nome que tinha quando foi adicionado; pode mudá-lo nas definições do calendário ou voltar a ligá-lo.</li></ul>
 <p><b>Estimativa do IUC:</b> se não indicar o valor do IUC, o site estima-o pelas tabelas do Código do IUC (valores em vigor em 2026), com a data da 1.ª matrícula, a cilindrada, o combustível e, nos carros matriculados desde julho de 2007, o CO₂ (tudo no DUA: campos B, P.1 e V.7; o leitor de DUA preenche-os). Nos carros importados da UE conta a 1.ª matrícula europeia. Funciona para ligeiros de passageiros (categorias A e B, com o adicional do gasóleo) e motas (categoria E); os elétricos estão isentos. É uma estimativa: o valor certo está no Portal das Finanças.</p>
 <p><b>Registo de manutenções:</b> em <a href="conta.html#manutencoes">A minha conta → 🛠️ Manutenções</a> (ou em Editar → "🛠️ Registar manutenção"), registe a data, o tipo (revisão / óleo, pneus, reparação, inspeção, acessórios, assinaturas, equipamento, impostos (IUC), peças e consumíveis, seguro, outros) (o ano mais recente mostra os 5 últimos registos, com "Ver mais"; os outros anos ficam fechados e abrem ao tocar no ano; cada registo ocupa duas linhas; toque nele para ver o texto todo e os botões ✏️ Editar e 🗑️ Apagar). Cada carro tem as suas contas: a lista, o resumo e o "Por montar" mostram só o carro escolhido (escolher outro carro ali muda também o carro ativo do site). <b>Material comprado e montado mais tarde:</b> a data é a da compra (conta para os gastos) e, em "Montagem", escolha "Noutro dia" para indicar quando e com quantos km foi montado, ou "Ainda não montei". O que está por montar aparece em "⏳ Por montar" (fechado, com o número de itens; toque para abrir), com o botão <span class="ui">Montei hoje</span> (preenche a data de hoje e os km estimados). O contador da revisão conta a partir da montagem, o que foi feito, os km e o custo. Uma revisão completa pode reiniciar o contador da revisão (a opção vem marcada no tipo "Revisão / óleo"); pneus ou reparações não mexem no contador. Filtre por carro, tipo e ano para ver o total gasto, por tipo, por ano e por 1000 km.</p>
 <p class="tip">Registar um <b>Seguro</b> pode atualizar a renovação no perfil (data do registo + 1 ano e o valor pago); registar o <b>IUC</b> marca esse pagamento como feito (o lembrete deixa de aparecer) e pode pôr o valor pago como IUC anual do carro, em vez da estimativa pelas tabelas oficiais. Se registar o IUC nas manutenções, o site também avisa quando um prazo passa sem pagamento registado ("IUC por pagar?", até 90 dias depois).</p>

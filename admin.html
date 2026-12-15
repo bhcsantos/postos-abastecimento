@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1f4fa8">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>Administração · Postos de Abastecimento</title>
+<title>Administração · EncheMais</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Inter:wght@500;600&display=swap">
 <style>
 /* Layout: coluna única de cartões — entrar/registar, ou perfis, favoritos, locais, alertas, pedidos e privacidade */
@@ -168,7 +168,7 @@ document.addEventListener("click",async ev=>{
   const m=b.parentElement.querySelector("[data-ammsg]");
   if(b.dataset.amclaude){
     const quando=x.criado?new Date(x.criado.seconds*1000).toLocaleDateString("pt-PT"):"";
-    const pedido=`Talão/fatura que o site Postos de Abastecimento (repositório bhcsantos/postos-abastecimento) não conseguiu ler bem — marca: ${x.marca||"desconhecida"}, enviado a ${quando}. O ficheiro vai em anexo.\n\nTexto que a leitura do site tirou:\n\n${x.texto||"(nenhum)"}\n\nMelhora a leitura deste formato em abastecimentos.html (lerTalao) e em scripts/faturas_email.py (ler_talao). Não guardes o ficheiro nem dados pessoais (NIF, nome, morada, cartão, matrícula) no repositório.`;
+    const pedido=`Talão/fatura que o site EncheMais (repositório bhcsantos/postos-abastecimento) não conseguiu ler bem — marca: ${x.marca||"desconhecida"}, enviado a ${quando}. O ficheiro vai em anexo.\n\nTexto que a leitura do site tirou:\n\n${x.texto||"(nenhum)"}\n\nMelhora a leitura deste formato em abastecimentos.html (lerTalao) e em scripts/faturas_email.py (ler_talao). Não guardes o ficheiro nem dados pessoais (NIF, nome, morada, cartão, matrícula) no repositório.`;
     const bin=Uint8Array.from(atob(x.dados),c=>c.charCodeAt(0)),f=new File([bin],x.nome||"talao",{type:x.tipo||"image/jpeg"});
     if(navigator.canShare&&navigator.canShare({files:[f]})){
       try{await navigator.clipboard.writeText(pedido)}catch(e){}

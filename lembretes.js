@@ -210,10 +210,10 @@ function ics(lista,o={}){
       `DTSTART;VALUE=DATE:${d}`,`DTEND;VALUE=DATE:${fim}`,`SUMMARY:${esc(x.titulo+(x.nome?" — "+x.nome:""))}`,`DESCRIPTION:${esc(x.texto)}`,
       "TRANSP:TRANSPARENT",...(x.antecedencia||[7]).flatMap(a=>["BEGIN:VALARM",`TRIGGER:-P${a}D`,"ACTION:DISPLAY",`DESCRIPTION:${esc(x.titulo+(x.nome?" — "+x.nome:""))}`,"END:VALARM"]),"END:VEVENT"].join("\r\n")});
   const cab=o.nome?[`X-WR-CALNAME:${esc(o.nome)}`,"X-WR-TIMEZONE:Europe/Lisbon","REFRESH-INTERVAL;VALUE=DURATION:PT6H","X-PUBLISHED-TTL:PT6H"]:[];
-  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Postos de Abastecimento//Lembretes//PT","CALSCALE:GREGORIAN","METHOD:PUBLISH",...cab,...ev,"END:VCALENDAR"].join("\r\n");
+  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//EncheMais//Lembretes//PT","CALSCALE:GREGORIAN","METHOD:PUBLISH",...cab,...ev,"END:VCALENDAR"].join("\r\n");
 }
 /* O calendário subscrito de uma conta: os carros escolhidos (fora = ids deixados de fora) e os tipos de lembrete ligados */
-const CAL_NOME="Lembretes dos carros";
+const CAL_NOME="EncheMais · Carros";
 function calendario(perfis,o={}){
   const fora=new Set(o.fora||[]),t=o.tipos||{};
   const l=calcular((perfis||[]).filter(p=>!fora.has(p.id)),o.hoje,{antecedencia:t.antecedencia}).filter(x=>t[x.tipo]!==false);

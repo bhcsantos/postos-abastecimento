@@ -1,6 +1,6 @@
 {
- "name": "Postos de Abastecimento",
- "short_name": "Postos",
+ "name": "EncheMais",
+ "short_name": "EncheMais",
  "description": "Preços de combustíveis da DGEG e carregadores elétricos da MOBI.E, com mapa, descontos e percurso.",
  "lang": "pt-PT",
  "start_url": "./",

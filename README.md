@@ -1,4 +1,4 @@
-# Postos de Abastecimento
+# EncheMais
 
 Site para encontrar e comparar postos de abastecimento em Portugal continental, com os preços publicados pela DGEG, e carregadores elétricos da rede MOBI.E com o estado em direto.
 

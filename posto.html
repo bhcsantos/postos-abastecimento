@@ -8,7 +8,7 @@
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Posto · Postos de Abastecimento</title>
+<title>Posto · EncheMais</title>
 <meta name="description" content="Combustíveis, preços, horário e serviços de um posto de abastecimento, com dados da DGEG.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Inter:wght@500;600&display=swap">
@@ -232,7 +232,7 @@ async function main(){
   await Promise.race([Promise.all([vistosP,erseP]),new Promise(r=>setTimeout(r,3000))]);
   const p=P;
   const m=p.Morada||{}, lat=+m.Latitude, lon=+m.Longitude;
-  document.title=`${p.Nome} · Postos de Abastecimento`;
+  document.title=`${p.Nome} · EncheMais`;
   const h=p.HorarioPosto||{};
   const always=["DiasUteis","Sabado","Domingo","Feriado"].every(k=>/24 horas/i.test(h[k]||""));
   const fuels=(p.Combustiveis||[]).map(c=>({name:c.TipoCombustivel,price:num(c.Preco),date:c.DataAtualizacao})).filter(c=>isFinite(c.price))
