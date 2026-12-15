@@ -296,9 +296,12 @@ def main():
     im = imaplib.IMAP4_SSL("imap.gmail.com")
     im.login(user, pw)
     im.select("INBOX")
-    typ, data = im.search(None, "X-GM-RAW", f'"to:{alias}"')
+    # Também os que chegam pelo endereço do domínio (faturas@…), que o Cloudflare reencaminha para o alias
+    dominio = "faturas@" + MARCA["site"].split("//", 1)[-1].strip("/")
+    procura = " OR ".join(f"{c}:{e}" for e in (alias, dominio) for c in ("to", "deliveredto"))
+    typ, data = im.search(None, "X-GM-RAW", f'"{procura}"')
     ids = data[0].split() if typ == "OK" else []
-    print(f"{len(ids)} email(s) para {alias}")
+    print(f"{len(ids)} email(s) para {alias} ou {dominio}")
     if not ids:
         im.logout(); return
     import firebase_admin
