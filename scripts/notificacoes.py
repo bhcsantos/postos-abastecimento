@@ -18,8 +18,9 @@ Avisos:
 
 Segredos do GitHub (Settings → Secrets and variables → Actions):
   FIREBASE_SERVICE_ACCOUNT  JSON da conta de serviço do Firebase (acesso à base de dados e às contas)
-  GMAIL_USER                endereço Gmail que envia (ex.: o do dono do site)
+  GMAIL_USER                endereço Gmail do site (lê as faturas; envia se não houver Brevo)
   GMAIL_APP_PASSWORD        palavra-passe de aplicação do Google (não é a palavra-passe normal)
+  BREVO_SMTP_USER/KEY       (opcional) login e chave SMTP do Brevo: os emails saem de avisos@ do domínio (ver envio.py)
 
 As chaves VAPID das notificações push são derivadas da chave privada da conta de serviço (não é preciso
 outro segredo); a chave pública fica em data/push.json para o site a usar ao pedir autorização.
@@ -33,6 +34,7 @@ from datetime import date, datetime, timedelta, timezone
 from email.message import EmailMessage
 import email_html
 from marca import MARCA
+from envio import Envio
 
 SITE = MARCA["site"]
 NOME, CURTO = MARCA["nome"], MARCA["nomeCurto"]
@@ -68,18 +70,14 @@ def vapid(sa):
 # ---------- envio ----------
 class Correio:
     def __init__(self):
-        self.user, self.pw, self.smtp, self.n = os.environ.get("GMAIL_USER"), os.environ.get("GMAIL_APP_PASSWORD"), None, 0
+        self.envio, self.n = Envio("avisos"), 0
 
     def enviar(self, para, assunto, texto, url=SITE, rodape=None, botao=None, destaque=None, linhas=None, titulo=None):
-        if not para or not self.user or not self.pw:
+        if not para or not self.envio.ok:
             return False
         if DRY:
             print(f"[email] {para}: {assunto}\n{texto}\n"); return True
-        if self.smtp is None:
-            self.smtp = smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30)
-            self.smtp.login(self.user, self.pw)
         m = EmailMessage()
-        m["From"] = f"{NOME} <{self.user}>"
         m["To"], m["Subject"] = para, assunto
         rod = rodape or f"Recebe este email porque o pediu em {NOME}. Para deixar de receber, desligue a opção em A minha conta: {SITE}conta.html"
         extra = ("\n\n" + "\n".join(f"{x[0]}: {x[1]}" for x in linhas)) if linhas else ""
@@ -87,14 +85,12 @@ class Correio:
         m.set_content(topo + texto + extra + f"\n\n{url}\n\n—\n" + rod)
         m.add_alternative(email_html.montar(assunto, texto, url, SITE, rod, botao, destaque, linhas, titulo), subtype="html")
         try:
-            self.smtp.send_message(m); self.n += 1; return True
+            self.envio.enviar(m); self.n += 1; return True
         except Exception as e:
             print("Falhou o email para", para, e); return False
 
     def fechar(self):
-        if self.smtp:
-            try: self.smtp.quit()
-            except Exception: pass
+        self.envio.fechar()
 
 
 class Push:

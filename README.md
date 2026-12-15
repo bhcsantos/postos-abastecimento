@@ -56,6 +56,7 @@ Site para encontrar e comparar postos de abastecimento em Portugal continental, 
 | `scripts/ler-talao.js` | Corre o `talao.js` no servidor (Node) para as faturas recebidas por email. Recebe várias leituras da mesma foto e fica com a mais coerente. |
 | `scripts/lembretes-cli.js` | Corre o `lembretes.js` no servidor para os avisos de lembretes por email e push (uma vez por dia, de manhã). |
 | `scripts/notificacoes.py`, `.github/workflows/notificacoes.yml`, `data/push.json` | Avisos por email (Gmail) e notificações push, a cada 30 minutos: alertas de preço, previsão da semana (às sextas, para quem a pediu) e pedidos de funcionalidades (aos administradores quando chega um novo; a quem pediu quando o estado muda). Precisa dos segredos do GitHub `FIREBASE_SERVICE_ACCOUNT`, `GMAIL_USER` e `GMAIL_APP_PASSWORD`. As chaves VAPID das notificações push são derivadas da conta de serviço; a pública fica em `data/push.json`. |
+| `scripts/envio.py` | Envio dos emails do site: pelo Brevo, de `avisos@`/`faturas@` do domínio (com resposta para `ola@`), quando há os segredos `BREVO_SMTP_USER` e `BREVO_SMTP_KEY`; senão, ou se o Brevo falhar, pelo Gmail. |
 | `PENDENTES.md` | Lista do que ficou combinado para mais tarde (sai da lista quando fica feito). |
 | `.nojekyll` | Faz o GitHub Pages publicar os ficheiros tal como estão. |
 

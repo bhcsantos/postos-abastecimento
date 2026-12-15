@@ -13,7 +13,7 @@ corpo do email ("km 123456"). Este script (GitHub Actions, junto com os avisos):
   6. responde ao remetente com o que leu e o que falta confirmar;
   7. manda o email para o lixo. Os ficheiros não são guardados em lado nenhum.
 
-Segredos: os mesmos dos avisos (FIREBASE_SERVICE_ACCOUNT, GMAIL_USER, GMAIL_APP_PASSWORD).
+Segredos: os mesmos dos avisos (FIREBASE_SERVICE_ACCOUNT, GMAIL_USER, GMAIL_APP_PASSWORD; e BREVO_SMTP_USER/KEY para as respostas saírem de faturas@ do domínio).
 """
 import email, imaplib, io, json, os, re, shutil, smtplib, subprocess, sys, unicodedata, urllib.request
 from datetime import datetime, timedelta, timezone
@@ -21,6 +21,7 @@ from email.header import decode_header, make_header
 from email.message import EmailMessage
 import email_html
 from marca import MARCA
+from envio import Envio
 from email.utils import parseaddr
 
 SITE = MARCA["site"]
@@ -309,19 +310,18 @@ def main():
     if not firebase_admin._apps:
         firebase_admin.initialize_app(credentials.Certificate(json.loads(sa_txt)))
     db = firestore.client()
-    smtp = smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30)
-    smtp.login(user, pw)
+    envio = Envio("faturas")
 
     def responder(para, assunto, texto):
         m = EmailMessage()
-        m["From"], m["To"], m["Subject"] = f"{NOME} <{user}>", para, assunto
+        m["To"], m["Subject"] = para, assunto
         rod = f"Resposta automática do site {NOME}. O anexo não foi guardado."
         m.set_content(texto + f"\n\nVer e confirmar: {SITE}abastecimentos.html\n\n—\n" + rod)
         m.add_alternative(email_html.montar(assunto, texto, SITE + "abastecimentos.html", SITE, rod), subtype="html")
         if DRY:
             print("[resposta]", para, assunto, "\n", texto)
         else:
-            smtp.send_message(m)
+            envio.enviar(m)
 
     for num in ids:
         typ, md = im.fetch(num, "(RFC822)")
@@ -421,7 +421,7 @@ def main():
                    else "Lemos a fatura que reencaminhou e criámos um abastecimento pendente:\n\n") + "\n\n".join(blocos) + "\n\nAbra a app para confirmar ou corrigir.")
         if not DRY:
             im.store(num, "+X-GM-LABELS", "\\Trash")
-    smtp.quit()
+    envio.fechar()
     im.logout()
 
 
