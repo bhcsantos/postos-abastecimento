@@ -1,6 +1,6 @@
 /* Guarda as páginas do site para abrirem depressa e funcionarem sem rede (os preços precisam de rede).
    Páginas e scripts: primeiro a rede, com a cópia guardada como reserva. Bibliotecas e ícones: primeiro a cópia. */
-const VERSAO="v175"
+const VERSAO="v176"
 const BASE=["./","index.html","carregadores.html","posto.html","conta.html","abastecimentos.html","ajuda.html","sobre.html","privacidade.html","route.js","descontos.js","talao.js","lembretes.js","dua.js","account.js","previsao.js","mapa.js","dropdown.js","mobile.css","mobile.js","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSAO).then(c=>c.addAll(BASE)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSAO).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -14,7 +14,9 @@ self.addEventListener("fetch",e=>{
     return;
   }
   /* cache:"no-cache": pergunta sempre ao servidor se há versão nova (o GitHub Pages deixa os ficheiros 10 min na cache do navegador) */
-  e.respondWith(fetch(e.request.url,{cache:"no-cache",credentials:"same-origin"}).then(res=>{if(res.ok){const c=res.clone();caches.open(VERSAO).then(x=>x.put(e.request,c))}return res}).catch(()=>caches.match(e.request).then(r=>r||caches.match("./"))));
+  /* Se o servidor mandar para outro endereço (ex.: mudança para enchemais.pt), deixa o navegador seguir o redirecionamento:
+     devolver a resposta já redirecionada a uma navegação dá erro. */
+  e.respondWith(fetch(e.request.url,{cache:"no-cache",credentials:"same-origin"}).then(res=>{if(res.redirected)return Response.redirect(res.url,302);if(res.ok){const c=res.clone();caches.open(VERSAO).then(x=>x.put(e.request,c))}return res}).catch(()=>caches.match(e.request).then(r=>r||caches.match("./"))));
 });
 /* Notificações push (alertas de preço, previsão da semana, pedidos): enviadas pelo GitHub Actions (scripts/notificacoes.py) */
 self.addEventListener("push",e=>{let d={};try{d=e.data.json()}catch(x){d={body:e.data?e.data.text():""}}
