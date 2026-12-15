@@ -2,7 +2,7 @@
 
 Site para encontrar e comparar postos de abastecimento em Portugal continental, com os preços publicados pela DGEG, e carregadores elétricos da rede MOBI.E com o estado em direto.
 
-**Site:** https://bhcsantos.github.io/postos-abastecimento/
+**Site:** https://enchemais.pt/ (o endereço antigo, bhcsantos.github.io/postos-abastecimento, reencaminha para aqui; o domínio está no ficheiro `CNAME`)
 
 ## O que faz
 

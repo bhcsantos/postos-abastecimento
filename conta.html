@@ -602,7 +602,7 @@ async function relatorioPDF(p,{custos=true,lista=true}={}){
     tab(["Data","Km","Litros",...(custos?["€/L","Total (€)"]:[]),"Posto"],an.l.map(f=>[dt(f.data),nkm(f.km),f.litros!=null?(+f.litros).toFixed(2).replace(".",","):"—",...(custos?[f.precoLitro?(+f.precoLitro).toFixed(3).replace(".",","):"—",f.total!=null?(+f.total).toFixed(2).replace(".",","):"—"]:[]),(f.posto?(f.posto.nome&&f.posto.marca&&f.posto.nome.toLowerCase().startsWith(f.posto.marca.toLowerCase())?f.posto.nome:[f.posto.marca,f.posto.nome].filter(Boolean).join(" · ")):"")]),
       {columnStyles:{1:{halign:"right"},2:{halign:"right"},3:{halign:"right"},4:{halign:"right"}}})}
   /* rodapé */
-  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(140);doc.text(`${p.nome||""}${p.matricula?" · "+p.matricula:""} · página ${i} de ${n}`,M,290);doc.text("bhcsantos.github.io/postos-abastecimento",W-M,290,{align:"right"})}
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(140);doc.text(`${p.nome||""}${p.matricula?" · "+p.matricula:""} · página ${i} de ${n}`,M,290);doc.text("enchemais.pt",W-M,290,{align:"right"})}
   doc.save(`relatorio-${(p.nome||"carro").normalize("NFD").replace(/[^\w]+/g,"-").replace(/^-|-$/g,"").toLowerCase()}-${hojeISO()}.pdf`);
 }
 $("carroFile").onchange=async()=>{
