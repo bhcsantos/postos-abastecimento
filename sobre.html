@@ -83,6 +83,7 @@ p{margin:0}
 .fim{text-align:center;display:grid;gap:14px;justify-items:center;padding:12px 0}
 .prem{font-size:.75rem;background:#f5c542;color:#3a2a00;border-radius:999px;padding:1px 8px;font-weight:700;white-space:nowrap}
 footer{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;padding-top:10px;border-top:1px solid var(--line);font-size:.9rem}
+.contactos{flex-basis:100%;margin:4px 0 0;text-align:center;font-size:.85rem;color:var(--muted);line-height:1.7}.contactos a{font-weight:600}.contactos span{white-space:nowrap}
 footer a{color:var(--accent);text-decoration:none;font-weight:600}
 @media (min-width:860px){
   .hero{grid-template-columns:1.15fr .85fr}
@@ -179,7 +180,7 @@ footer a{color:var(--accent);text-decoration:none;font-weight:600}
     <div class="row" style="justify-content:center"><a class="btn" href="./">⛽ Ver postos perto de mim</a><a class="btn ghost" href="ajuda.html">Ver a ajuda</a></div>
   </section>
 
-  <footer><a href="./">Combustíveis</a><a href="ajuda.html">Ajuda</a><a href="conta.html">A minha conta</a><a href="privacidade.html">Privacidade</a></footer>
+  <footer><a href="./">Combustíveis</a><a href="ajuda.html">Ajuda</a><a href="conta.html">A minha conta</a><a href="privacidade.html">Privacidade</a><p class="contactos">✉️ <b>Contactos:</b> <span><a href="mailto:ola@enchemais.pt">ola@enchemais.pt</a> (geral)</span> · <span><a href="mailto:ajuda@enchemais.pt">ajuda@enchemais.pt</a> (dúvidas e problemas)</span> · <span><a href="mailto:faturas@enchemais.pt">faturas@enchemais.pt</a> (reencaminhar faturas)</span> · <span><a href="mailto:privacidade@enchemais.pt">privacidade@enchemais.pt</a> (dados pessoais)</span> · <span><a href="mailto:parcerias@enchemais.pt">parcerias@enchemais.pt</a> (postos, marcas e imprensa)</span></p></footer>
 </div>
 <script>try{localStorage.setItem("pp-bemvindo","1")}catch(e){}</script>
 <script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>

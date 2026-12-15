@@ -22,7 +22,7 @@ MARCA = json.load(open(FICH, encoding="utf-8"))
 # Ficheiros com o nome escrito (o texto que as pessoas veem). O manifesto trata-se à parte.
 PAGINAS = ["index.html", "carregadores.html", "posto.html", "conta.html", "abastecimentos.html", "ajuda.html",
            "sobre.html", "privacidade.html", "admin.html", "sw.js", "lembretes.js", "README.md"]
-CAMPOS = ["nome", "emailFaturas"]  # trocados como texto; "nomeCurto" e "site" só se usam no manifesto e no servidor
+CAMPOS = ["nome", "emailFaturas", "emailContacto"]  # trocados como texto; "nomeCurto" e "site" só se usam no manifesto e no servidor
 
 
 def _ler(p):

@@ -2,6 +2,7 @@
  "_leia": "Nome do site num só sítio. Depois de mudar, corra: python scripts/marca.py (aplica nas páginas). Os emails do servidor leem este ficheiro sozinhos.",
  "nome": "EncheMais",
  "nomeCurto": "EncheMais",
- "emailFaturas": "enchemais.pt+faturas@gmail.com",
- "site": "https://enchemais.pt/"
+ "emailFaturas": "faturas@enchemais.pt",
+ "site": "https://enchemais.pt/",
+ "emailContacto": "ola@enchemais.pt"
 }
