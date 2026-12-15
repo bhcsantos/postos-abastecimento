@@ -82,7 +82,7 @@ def montar(assunto, texto, url, site, rodape, botao=None, destaque=None, linhas=
 <div style="display:none;max-height:0;overflow:hidden">{html.escape((texto or "").strip().split(chr(10))[0][:140])}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{FUNDO}"><tr><td align="center" style="padding:20px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid {LINHA};border-radius:12px;overflow:hidden">
-<tr><td style="background:{AZUL};padding:14px 22px;font-size:16px;font-weight:700;color:#ffffff">⛽ {NOME}</td></tr>
+<tr><td style="background:{AZUL};padding:14px 22px;font-size:16px;font-weight:700;color:#ffffff"><img src="{site.rstrip("/")}/icons/icon-192.png" width="26" height="26" alt="" style="vertical-align:middle;margin-right:8px;border:0">{NOME}</td></tr>
 <tr><td style="padding:22px 22px 18px">
 <h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;color:{TEXTO}">{html.escape(titulo or assunto)}</h1>
 {corpo}

@@ -10,6 +10,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>EncheMais · Preços dos combustíveis em direto</title>
 <meta name="description" content="Postos de abastecimento do Porto e de Portugal continental com preços da DGEG em direto, mapa e ligações ao Google Maps.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="EncheMais">
+<meta property="og:title" content="EncheMais · Preços dos combustíveis em direto">
+<meta property="og:description" content="Todos os postos de Portugal continental com os preços da DGEG, já com os seus cartões de desconto.">
+<meta property="og:locale" content="pt_PT">
+<meta property="og:image" content="https://enchemais.pt/icons/partilha.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="EncheMais: o preço real do combustível, já com os seus cartões de desconto">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Inter:wght@500;600&display=swap">
@@ -220,7 +230,7 @@ dialog.dlg::backdrop{background:rgba(10,16,26,.55)}
 </head>
 <body>
 <div class="wrap">
-  <nav class="tabs" aria-label="Secções"><a href="./" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12"/><path d="M7 7h4v4H7z"/><path d="M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>Combustíveis</a><a href="carregadores.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Carregadores<span class="tl-x"> elétricos</span></span></a></nav>
+  <nav class="tabs" aria-label="Secções"><a class="logo" href="./" aria-label="EncheMais: página inicial"><img src="icons/logo.svg" alt="" width="30" height="30"><span class="logo-n">EncheMais</span></a><a href="./" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12"/><path d="M7 7h4v4H7z"/><path d="M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>Combustíveis</a><a href="carregadores.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Carregadores<span class="tl-x"> elétricos</span></span></a></nav>
   <header>
     <div>
       <h1 id="h1">Postos de <span>Portugal</span></h1>
@@ -228,6 +238,23 @@ dialog.dlg::backdrop{background:rgba(10,16,26,.55)}
     </div>
     <p class="note">Fonte: <a href="https://precoscombustiveis.dgeg.gov.pt/" target="_blank" rel="noopener">DGEG, Preços dos Combustíveis</a> (Portugal continental). <span id="srcinfo">A carregar preços…</span> Os preços mudam; confirme no posto.</p>
   </header>
+  <div id="instalar" class="bemv" hidden><span id="instTxt"></span><span style="display:flex;align-items:center;gap:4px"><button type="button" class="btn" id="instOk" hidden style="padding:6px 14px;font-weight:700;background:var(--accent);color:var(--surface);border-radius:8px;font-size:.95rem">Instalar</button><button type="button" aria-label="Fechar" id="instX">✕</button></span></div>
+  <script>
+  /* Convite para instalar a app: só depois da 1.ª visita, fora da app já instalada, e não volta durante 30 dias depois de fechado */
+  (()=>{const ls=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, gr=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+    if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)return;
+    const vis=(+ls("pp-visitas")||0)+1;gr("pp-visitas",String(vis));
+    if(vis<2||(!ls("pp-bemvindo")&&vis<4))return; // 1.ª visita: só o "Novo por aqui?"
+    if(Date.now()-(+ls("pp-instalar-fechado")||0)<30*864e5)return;
+    const b=document.getElementById("instalar"),t=document.getElementById("instTxt"),ok=document.getElementById("instOk");
+    document.getElementById("instX").onclick=()=>{gr("pp-instalar-fechado",String(Date.now()));b.hidden=true};
+    addEventListener("appinstalled",()=>{b.hidden=true});
+    const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+    if(ios){t.innerHTML="📱 Instale a app: toque em <b>Partilhar</b> <span aria-hidden=\"true\">⬆</span> e depois em <b>Adicionar ao ecrã principal</b>.";b.hidden=false;return}
+    addEventListener("beforeinstallprompt",e=>{e.preventDefault();
+      t.textContent="📱 Instale o EncheMais: abre como uma app e pode receber avisos.";ok.hidden=false;b.hidden=false;
+      ok.onclick=async()=>{e.prompt();const r=await e.userChoice.catch(()=>null);b.hidden=true;if(!r||r.outcome!=="accepted")gr("pp-instalar-fechado",String(Date.now()))}});
+  })();</script>
   <div id="bemvindo" class="bemv" hidden><span>👋 Novo por aqui? <a href="sobre.html">Veja em 1 minuto o que o site faz →</a></span><button type="button" aria-label="Fechar" id="bemvX">✕</button></div>
   <script>/* faixa da primeira visita: some ao fechar ou ao abrir a apresentação, e não volta */
   (()=>{let v=null;try{v=localStorage.getItem("pp-bemvindo")}catch(e){}if(v)return;const b=document.getElementById("bemvindo");b.hidden=false;

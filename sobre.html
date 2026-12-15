@@ -13,6 +13,11 @@
 <meta property="og:title" content="O preço real do combustível, já com os seus cartões">
 <meta property="og:description" content="Preços oficiais da DGEG em todos os postos, com os seus descontos, talões numa foto e lembretes do carro. Grátis e sem publicidade.">
 <meta property="og:locale" content="pt_PT">
+<meta property="og:image" content="https://enchemais.pt/icons/partilha.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="EncheMais: o preço real do combustível, já com os seus cartões de desconto">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Inter:wght@500;600&display=swap">
 <style>
 /* Página de apresentação: o que o site faz, com capturas reais (claras ou escuras, conforme o tema do sistema) */
@@ -32,6 +37,11 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-
 nav.tabs{display:inline-flex;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 3px rgba(20,32,46,.08);max-width:100%;justify-self:start}
 nav.tabs a{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:9px;text-decoration:none;color:var(--fg);font-weight:600;white-space:nowrap}
 nav.tabs a:hover{background:var(--accent-soft)}
+/* Logótipo no início da barra de separadores (no telemóvel só o ícone, para não ocupar espaço) */
+nav.tabs a.logo{padding:6px 14px 6px 8px;gap:8px;font-weight:800;font-size:1.05rem;letter-spacing:-.2px;color:var(--fg);border-right:1px solid var(--line);border-radius:9px 0 0 9px;flex:none}
+nav.tabs a.logo:hover{background:none}
+nav.tabs a.logo img{width:30px;height:30px;border-radius:7px;flex:none}
+@media (max-width:600px){nav.tabs a.logo{padding:4px 8px 4px 4px}nav.tabs a.logo .logo-n{display:none}}
 nav.tabs svg{width:20px;height:20px}
 @media (max-width:520px){nav.tabs a{padding:10px 10px;font-size:.92rem}}
 h1{font-family:var(--display);font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0;text-wrap:balance}
@@ -79,7 +89,7 @@ footer a{color:var(--accent);text-decoration:none;font-weight:600}
 </head>
 <body>
 <div class="wrap">
-  <nav class="tabs" aria-label="Secções"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12"/><path d="M7 7h4v4H7z"/><path d="M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>Combustíveis</a><a href="carregadores.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>Carregadores</a></nav>
+  <nav class="tabs" aria-label="Secções"><a class="logo" href="./" aria-label="EncheMais: página inicial"><img src="icons/logo.svg" alt="" width="30" height="30"><span class="logo-n">EncheMais</span></a><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12"/><path d="M7 7h4v4H7z"/><path d="M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>Combustíveis</a><a href="carregadores.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>Carregadores</a></nav>
 
   <section class="hero">
     <div class="txt">

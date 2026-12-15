@@ -1,5 +1,10 @@
 /* Ajustes para telemóvel, partilhados por todas as páginas.
    Objetivo: o mapa e a lista aparecem cedo, cada posto ocupa menos altura e os botões são fáceis de tocar. */
+/* Logótipo no início da barra de separadores (no telemóvel só o ícone, para não ocupar espaço) */
+nav.tabs a.logo{padding:6px 14px 6px 8px;gap:8px;font-weight:800;font-size:1.05rem;letter-spacing:-.2px;color:var(--fg);border-right:1px solid var(--line);border-radius:9px 0 0 9px;flex:none}
+nav.tabs a.logo:hover{background:none}
+nav.tabs a.logo img{width:30px;height:30px;border-radius:7px;flex:none}
+@media (max-width:600px){nav.tabs a.logo{padding:4px 8px 4px 4px}nav.tabs a.logo .logo-n{display:none}}
 .tl-x{display:inline}
 .tl-m{display:none}
 .mjump{display:none}
