@@ -41,7 +41,9 @@ class Envio:
         if self.smtp is None:
             raise RuntimeError("sem forma de enviar emails (faltam segredos)")
         del m["From"], m["Reply-To"]
-        m["From"] = f"{MARCA['nome']} <{self.de}>"
+        # pelo domínio: "EncheMais | Avisos <avisos@…>" (como nos remetentes do Brevo); pelo Gmail: "EncheMais <…>"
+        nome = f"{MARCA['nome']} | {self.conta.capitalize()}" if self.responder_para else MARCA["nome"]
+        m["From"] = f"{nome} <{self.de}>"
         if self.responder_para:
             m["Reply-To"] = self.responder_para
         self.smtp.send_message(m)
