@@ -360,6 +360,14 @@ def main():
         r_todo = ler_talao(textos, qr)
         texto = textos[r_todo.pop("_variante", 0) if len(textos) > 1 else 0]
         r_todo.pop("_nota", None)
+        if not r_todo.get("itens") and not any(r_todo.get(k) for k in ("litros", "total", "preco", "marca")):
+            # nada de uma fatura (nem litros, nem total, nem preço, nem marca): não cria um abastecimento vazio
+            print(f"Sem fatura legível: {assunto!r}")
+            responder(remetente, "Não encontrei nenhuma fatura",
+                      f"Recebemos o email \"{assunto}\", mas não encontrámos nele uma fatura de combustível (litros, total ou posto), por isso não registámos nada.\n"
+                      "Reencaminhe o email da fatura com o PDF ou a foto em anexo, ou com a fatura no texto do email.")
+            if not DRY: im.store(num, "+X-GM-LABELS", "\\Trash")
+            continue
         km = ler_km(corpo)
         ud = db.collection("users").document(u.uid).get().to_dict() or {}
         perfis = ud.get("perfis") or []
