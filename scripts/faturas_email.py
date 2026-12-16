@@ -22,6 +22,7 @@ from email.message import EmailMessage
 import email_html
 from marca import MARCA
 from envio import Envio
+from notificacoes import Push, vapid
 from email.utils import parseaddr
 
 SITE = MARCA["site"]
@@ -373,6 +374,7 @@ def main():
         firebase_admin.initialize_app(credentials.Certificate(json.loads(sa_txt)))
     db = firestore.client()
     envio = Envio("faturas")
+    push = Push(vapid(json.loads(sa_txt))[0], db)
 
     def responder(para, assunto, texto):
         m = EmailMessage()
@@ -444,7 +446,7 @@ def main():
         # talão com vários abastecimentos: um pendente por cada (podem ser de carros diferentes)
         partes = [dict(r_todo, litros=x["litros"], preco=x["preco"], total=x["total"], desconto=x["desconto"],
                        saldo=x["saldo"], fuel=x["fuel"] or r_todo.get("fuel")) for x in r_todo["itens"]] if r_todo.get("itens") else [r_todo]
-        blocos = []
+        blocos, resumo = [], []
         def ult_km(p):
             return max([f.get("km") or 0 for f in fills if f.get("perfil") == p.get("id") and not f.get("pendente")] or [0])
         # km da foto para escolher o carro: um número logo a seguir ao último registo de algum carro
@@ -492,11 +494,20 @@ def main():
                       f"Combustível: {FUELS.get(fid, '')}", f"Litros: {r['litros']:.2f}" if r.get("litros") else "Litros: por ler",
                       f"Preço por litro: {eur(r['preco'], 3)}" if r.get("preco") else "Preço por litro: por ler",
                       f"Total: {eur(r['total'])}" if r.get("total") else "Total: por ler", (f"Quilómetros: {km:,}".replace(",", " ") if km else f"Quilómetros: {km_foto:,} (lidos da foto)".replace(",", " ") if km_foto else "Quilómetros: por indicar")]
+            resumo.append(" · ".join(x for x in [posto["marca"] + " " + posto["nome"] if posto else r.get("marca"),
+                                                    f"{r['litros']:.2f} L".replace(".", ",") if r.get("litros") else None,
+                                                    eur(r["total"]) if r.get("total") else None] if x))
             blocos.append("\n".join(linhas) + ("\n\nA verificar:\n- " + "\n- ".join(avisos) if avisos else "\n\nTudo parece certo."))
         varios = len(partes) > 1
         responder(remetente, f"Abastecimentos recebidos (confirme)" if varios else f"Abastecimento recebido ({'confirme' if avisos else 'por confirmar'})",
                   ("Lemos a fatura que reencaminhou. Tinha " + str(len(partes)) + " abastecimentos e criámos um pendente para cada:\n\n" if varios
                    else "Lemos a fatura que reencaminhou e criámos um abastecimento pendente:\n\n") + "\n\n".join(blocos) + "\n\nAbra a app para confirmar ou corrigir.")
+        # notificação no telemóvel/computador (se a pessoa as ativou); de noite fica para a manhã, como os outros avisos
+        try:
+            push.enviar(u.uid, ud, f"{len(partes)} abastecimentos por confirmar" if varios else "Abastecimento por confirmar",
+                        (" | ".join(resumo) or "Recebemos a sua fatura") + ". Toque para confirmar.", SITE + "abastecimentos.html")
+        except Exception as e:
+            print("Push da fatura falhou:", e)
         if not DRY:
             im.store(num, "+X-GM-LABELS", "\\Trash")
     envio.fechar()
