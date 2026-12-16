@@ -5,6 +5,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword,
   signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, signOut, deleteUser, updateProfile,
   setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import "./planos.js"; // window.Planos: contas dos planos e extras
 import { getFirestore, doc, getDoc, setDoc, deleteDoc, addDoc, collection, serverTimestamp, query, where,
   getDocs, orderBy, updateDoc, runTransaction, arrayUnion, arrayRemove, deleteField, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -77,7 +78,7 @@ const A = {
       }
       this.error = null;
     } catch (e) { this.error = msg(e); console.error(e) }
-    if (this.data) { this.aplicarTransferencias(); await this.loadFamilia(); await this.loadTransferencias(); await this.loadReclamacoes() }
+    if (this.data) { this.aplicarTransferencias(); await this.loadPlano(); await this.loadFamilia(); await this.loadTransferencias(); await this.loadReclamacoes() }
     this.emit();
     if (this.data) this.reservarMatriculas();
   },
@@ -500,6 +501,21 @@ const A = {
   },
   async isAdmin() { if (!this.user) return false; try { return (await getDoc(doc(db, "admins", this.user.uid))).exists() } catch (e) { return false } },
   msg,
+  /* ---------- Planos: documento planos/{email} (só os administradores escrevem; o dono lê, com o email confirmado) ---------- */
+  async loadPlano() {
+    this.planoDoc = null; const u = this.user;
+    if (!u || !u.email || !u.emailVerified) return;
+    try { const s = await getDoc(doc(db, "planos", u.email.toLowerCase())); this.planoDoc = s.exists() ? s.data() : null } catch (e) { }
+  },
+  meuPlano() { return Planos.estado(this.planoDoc) },
+  async listarPlanos() { return (await getDocs(collection(db, "planos"))).docs.map(d => ({ id: d.id, ...d.data() })) },
+  async gravarPlano(email, nome, itens) {
+    email = String(email || "").trim().toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw { message: "O email não parece válido." };
+    const ref = doc(db, "planos", email);
+    if (!itens.length) return deleteDoc(ref);
+    return setDoc(ref, { email, nome: nome || "", itens, atualizado: Date.now() });
+  },
   /* Etiqueta das funcionalidades pagas (por agora só informativa: tudo grátis durante os testes) */
   plano(t) { return t === "familia" ? `<span class="premtag fam" title="Funcionalidade do plano Família — grátis durante os testes">👪 Família</span>` : `<span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span>` },
 

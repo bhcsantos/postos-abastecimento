@@ -348,6 +348,12 @@ body.comtabs{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 
     <div class="tabcols" data-tab="conta">
       <div class="col">
+        <section class="card" id="plano" data-tab="conta">
+          <h2>O meu plano <button type="button" class="ajuda" data-ajuda="plano" data-titulo="O meu plano" aria-label="Ajuda: O meu plano">?</button></h2>
+          <template id="ajuda-plano"><p><b>Grátis:</b> 1 carro e até 2 alertas de preço. <span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span>: até 3 carros e alertas ilimitados. <span class="premtag fam" title="Funcionalidade do plano Família — grátis durante os testes">👪 Família</span>: até 5 carros, o Master e 2 membros.</p><p><b>Extras</b> (só com um plano pago): <b>🚗 carro extra</b> dá mais 1 carro; <b>👤 pessoa extra</b> (só na Família) dá mais 1 membro e mais 1 carro.</p><p>O plano fica ligado ao email da conta e só aparece com o email confirmado. Os membros de uma família usam o plano do Master.</p><p>Durante os testes tudo é grátis e os limites ainda não se aplicam.</p></template>
+          <div id="planoBox" class="list"></div>
+        </section>
+
         <section class="card" id="familia" data-tab="conta">
           <h2>Família <span class="premtag fam" title="Funcionalidade do plano Família — grátis durante os testes">👪 Família</span> <button type="button" class="ajuda" data-ajuda="familia" data-titulo="Família" aria-label="Ajuda: Família">?</button></h2>
           <p>Partilhe carros com quem vive consigo.</p>
@@ -745,6 +751,16 @@ function renderTransf(){
     if(t.estado==="pedido"&&!confirm(`Autorizar? O carro ${t.nomeCarro} e o histórico passam para a conta de ${t.nomePor||"esse membro"}, e ele sai da família.`))return;
     await A.aceitarTransferencia(t);tMsg("Aceite. A mudança fica feita nos próximos 30 minutos.",true)}catch(e){tMsg(A.msg(e))}});
   $("transfBox").querySelectorAll("[data-tn]").forEach(x=>x.onclick=async()=>{try{tMsg("");await A.recusarTransferencia(by(x.dataset.tn))}catch(e){tMsg(A.msg(e))}});
+}
+/* ---------- O meu plano (planos.js; documento planos/{email}, só os administradores o mudam) ---------- */
+function renderPlano(){
+  const u=A.user;if(!u||!window.Planos)return;
+  const fd=ms=>new Date(ms).toLocaleDateString("pt-PT"),e=A.meuPlano(),fam=A.famPapel==="membro"&&A.fam;
+  let h;
+  if(!u.emailVerified)h=`<span class="t">Confirme o email da conta para ver o seu plano. <span class="muted">Durante os testes tudo é grátis.</span></span>`;
+  else if(e.plano==="gratis")h=`<span class="t"><strong>Grátis</strong>${fam?` · usa o plano da família de <strong>${esc(fam.nomeMaster||"Master")}</strong>`:""}<br><span class="muted">Durante os testes tudo é grátis e pode usar as funcionalidades ⭐ Premium e 👪 Família.</span></span>`;
+  else h=`<span class="t"><strong>${Planos.NOMES[e.plano]}</strong> ${e.fim==null?"sem data de fim":"até "+fd(e.fim)}${e.origem==="oferta"?" · 🎁 oferecido":""}<br><span class="muted">Até ${e.limites.carros} carros${e.limites.membros?` e ${e.limites.membros} membros na família`:""}, alertas ilimitados.${e.extras.carros?` Inclui ${e.extras.carros} ${e.extras.carros===1?"carro extra":"carros extra"}.`:""}${e.extras.pessoas&&e.plano==="familia"?` Inclui ${e.extras.pessoas} ${e.extras.pessoas===1?"pessoa extra":"pessoas extra"}.`:""}</span></span>`;
+  $("planoBox").innerHTML=`<div class="li">${h}</div>`;
 }
 /* ---------- Família (account.js: familias/{master}, convites) ---------- */
 function famMsg(t,ok){$("famMsg").className="msg"+(ok?" ok":" err");$("famMsg").textContent=t||""}
@@ -1277,7 +1293,7 @@ A.on(async a=>{
   $("who").textContent=`${a.user.displayName?a.user.displayName+" · ":""}${a.user.email||""}${a.user.emailVerified||a.user.providerData.some(p=>p.providerId==="google.com")?"":" · email por confirmar"}`;
   $("dataErr").textContent=a.error||"";
   if(!a.data)return;
-  renderProfiles();renderFavs();renderPlaces();renderAlerts();renderLembretes();renderManut();renderFamilia();renderTransf();
+  renderPlano();renderProfiles();renderFavs();renderPlaces();renderAlerts();renderLembretes();renderManut();renderFamilia();renderTransf();
 });
 A.ready.then(async()=>{if(A.user){renderReqs();$("adminLink").hidden=!(await A.isAdmin())}});
 {const h=location.hash.slice(1),el=h&&document.getElementById(h);if(el&&el.closest("section[data-tab]"))A.ready.then(()=>setTimeout(()=>irPara(el,{block:"start"}),300))}
