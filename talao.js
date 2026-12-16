@@ -40,11 +40,21 @@ function lerTalao(t,qr){
   if(!r.litros)for(const l of T.split("\n")){const ns=(l.match(/(?<![\d,])\d{1,4},\d{1,3}(?![\d,])/g)||[]).map(nr);let hit=null;
     for(let i=0;i<ns.length&&!hit;i++)for(let j=i+1;j<ns.length&&!hit;j++)for(let k=j+1;k<ns.length;k++)if(ns[j]>0.7&&ns[j]<3.5&&ns[i]>1&&Math.abs(ns[i]*ns[j]-ns[k])<=0.02){hit=[ns[i],ns[j]];break}
     if(hit){r.litros=hit[0];if(!r.preco||Math.abs(r.preco-hit[1])>0.0005)r.preco=hit[1];r.coerente=true;r.fuelLinha=fuelLinha(l);break}}
+  /* foto mal lida: quantidade ilegível, mas o preço (3 casas) e o valor da linha batem com total + desconto + saldo → litros = valor ÷ preço.
+     Se a linha do desconto vier ilegível, aceita o número da linha seguinte quando valor − esse número − saldo = total. */
+  if(!r.litros&&r.total){const LT=T.split("\n"),sal=r.saldo||0;
+    for(let i=0;i<LT.length&&!r.litros;i++){const l=LT[i],ps=(l.match(/(?<![\d,])\d,\d{3}(?![\d,])/g)||[]).map(nr).filter(p=>p>0.7&&p<3.5);if(!ps.length)continue;
+      const dn=r.desconto?null:((LT[i+1]||"").match(/(?<![\d,])\d{1,2},\d{2}(?![\d,])/g)||[]).map(nr).pop();
+      for(const v of (l.match(/(?<![\d,])\d{1,3},\d{2}0?(?![\d,])/g)||[]).map(nr)){
+        const d=Math.abs(v-(r.total+(r.desconto||0)+sal))<=0.03?(r.desconto||0):dn&&Math.abs(v-(r.total+dn+sal))<=0.03?dn:null;
+        const p=ps[ps.length-1],q=+(v/p).toFixed(2);
+        if(d!==null&&q>=1&&q<=150&&!/TOTAL|IVA/.test(l)&&(fuelLinha(l)||(dn&&d===dn))){r.litros=q;r.preco=p;r.coerente=true;r.fuelLinha=fuelLinha(l);if(d)r.desconto=d;break}}}}
   if(!r.total){const c=[...T.matchAll(/(?<![\d,.])(\d{1,4},\d{2})(?![\d,])/g)].map(x=>nr(x[1])).filter(v=>v>2&&v<500);
     if(c.length){const n=new Map();c.forEach(v=>n.set(v,(n.get(v)||0)+1));const rep=[...n].filter(([,k])=>k>=2).sort((a,b)=>b[1]-a[1]||b[0]-a[0]);r.total=rep.length?rep[0][0]:Math.max(...c)}}
   m=T.match(/\b(\d{2})[-\/.](\d{2})[-\/.](\d{4}|\d{2})\b/)||T.match(/\b(\d{4})[-\/.](\d{2})[-\/.](\d{2})\b/);
   if(m){let y,mo,d;if(m[1].length===4){y=m[1];mo=m[2];d=m[3]}else{d=m[1];mo=m[2];y=m[3].length===2?"20"+m[3]:m[3]}
-    if(+mo>=1&&+mo<=12&&+d>=1&&+d<=31&&+y>=2020)r.data=`${y}-${mo}-${d}`}
+    const ya=new Date().getFullYear()+1;if(+y>ya&&+("2"+y.slice(1))>=2020&&+("2"+y.slice(1))<=ya)y="2"+y.slice(1); // "7026" mal lido → 2026
+    if(+mo>=1&&+mo<=12&&+d>=1&&+d<=31&&+y>=2020&&+y<=ya)r.data=`${y}-${mo}-${d}`}
   if(qr?.data)r.data=qr.data;
   const TF=T.split("\n").filter(l=>!/CO2|ENERGIA|SCE\/L|RENOV|F[OÓ]SSIL/.test(l)).join("\n");
   const adit=/ADIT|ULTIMATE|V-?POWER|NEOTECH|EVOLOGIC|\bMAX\b|OPTIMA|[ÓO]PTIMA|ACTIVE|ESPECIAL|PREMIUM|\bPRE[MN]\b|[0-9OS]PRE[MN]\b|PLUS/.test(TF);
