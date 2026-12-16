@@ -1,7 +1,14 @@
 {
- "verificado": "2026-12-14",
- "paginasVerificadas": true,
- "terminaEmBreve": [
+ "verificado": "2026-12-16",
+ "paginasVerificadas": false,
+ "terminaEmBreve": [],
+ "terminouRecentemente": [
+  {
+   "id": "ab-aniversario-11-dez-2026",
+   "titulo": "Alves Bandeira — aniversário dos postos (11/12)",
+   "fim": "2026-12-11",
+   "fonte": "https://pontosab.pt/"
+  },
   {
    "id": "ab-aniversario-15-dez-2026",
    "titulo": "Alves Bandeira — aniversário dos postos (15/12)",
@@ -9,16 +16,9 @@
    "fonte": "https://pontosab.pt/"
   }
  ],
- "terminouRecentemente": [
-  {
-   "id": "ab-aniversario-11-dez-2026",
-   "titulo": "Alves Bandeira — aniversário dos postos (11/12)",
-   "fim": "2026-12-11",
-   "fonte": "https://pontosab.pt/"
-  }
- ],
  "paginasQueMudaram": [],
  "paginasSemAcesso": [],
+ "paginasVerAMao": [],
  "hashes": {
   "https://cartaomundo.ageas.pt/offer-details.action?o=177519": "784c35b2707c308090db62954752f851360906fc344deeaab0a0ab75a901b4f2",
   "https://cdn.sanity.io/files/vhzx0u3q/production/c2ee425add3e67c2d48b8b7050c4bf3dd5cedd9f.pdf": "d01c178f8bb4206f4eba7c27b78f33fb07344fedc975fd23a4b61876a2177ddd",
@@ -98,56 +98,5 @@
   "https://www.vodafone.pt/energia-vodafone-repsol.html": "8846de04bb25699fb09cf607df823ec2ec7320da230cd42d11fd5a391c858104"
  },
  "comparacao": "frases-combustivel",
- "ultimaVerificacaoPaginas": "2026-12-14",
- "paginasVerAMao": [
-  {
-   "url": "https://www.acp.pt/assistencia/descontos-e-poupanca/descontos-em-destaque/descontos-na-bp",
-   "motivo": "bloqueia leituras automáticas (anti-robô)",
-   "campanhas": [
-    "Cartão ACP na bp (dia 15, bp Ultimate)",
-    "Cartão ACP na bp (dias úteis)",
-    "Cartão ACP na bp (dias úteis, bp Ultimate)",
-    "Cartão ACP na bp (fim de semana)",
-    "Cartão ACP na bp — Super Natal (dia 15)"
-   ]
-  },
-  {
-   "url": "https://www.bp.com/content/dam/bp/country-sites/pt_pt/portugal/home/products-and-services/campanhas/litro-a-litro/Termos%20e%20Condi%C3%A7%C3%B5es_campanha%20Litro%20a%20Litro%20Q4%202026.pdf",
-   "motivo": "bloqueia leituras automáticas (anti-robô)",
-   "campanhas": [
-    "Campanha bp Litro a Litro",
-    "Campanha bp Litro a Litro (bp Ultimate)"
-   ]
-  },
-  {
-   "url": "https://www.bp.com/pt_pt/portugal/home/campanhas/campanha-litro-a-litro.html",
-   "motivo": "bloqueia leituras automáticas (anti-robô)",
-   "campanhas": [
-    "Campanha bp Litro a Litro",
-    "Campanha bp Litro a Litro (bp Ultimate)"
-   ]
-  },
-  {
-   "url": "https://www.bp.com/pt_pt/portugal/home/campanhas/feitas-as-contas--a-bp-compensa.html",
-   "motivo": "bloqueia leituras automáticas (anti-robô)",
-   "campanhas": [
-    "BP — cartão BP premierplus",
-    "BP — cartão Poupa Mais (Pingo Doce)",
-    "Desconto na fatura EDP Comercial",
-    "Desconto na fatura EDP Comercial (Pack EDP)",
-    "EDP Comercial associada ao cartão Poupa Mais"
-   ]
-  },
-  {
-   "url": "https://www.bp.com/pt_pt/portugal/home/produtos-e-servicos/solucoes-particulares/parcerias-e-descontos.html",
-   "motivo": "bloqueia leituras automáticas (anti-robô)",
-   "campanhas": [
-    "BP — cartão ACP (sócio ACP)",
-    "BP — cartão BP Bonus (grupos e associações)",
-    "Cartão ACP na bp (dia 15, bp Ultimate)",
-    "Cartão ACP na bp (dias úteis)",
-    "Cartão ACP na bp (dias úteis, bp Ultimate)"
-   ]
-  }
- ]
+ "ultimaVerificacaoPaginas": "2026-12-14"
 }
