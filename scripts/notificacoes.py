@@ -68,6 +68,19 @@ def vapid(sa):
 
 
 # ---------- envio ----------
+# Tipos de aviso que cada pessoa escolhe em A minha conta → Avisos (users/{uid}.avisos = {tipo: {email, push}}).
+TIPOS_AVISO = ("alertas", "lembretes", "previsao", "campanhas", "faturas", "pedidos")
+
+
+def quer(u, tipo, canal):
+    """A pessoa quer este tipo de aviso por este meio ("email" ou "push")? Sem escolha gravada: o email segue
+    o interruptor antigo (emailAlertas) e as notificações vão para quem as ativou num dispositivo."""
+    u = u or {}
+    v = ((u.get("avisos") or {}).get(tipo) or {}).get(canal)
+    if v is not None:
+        return v is not False
+    return u.get("emailAlertas", True) is not False if canal == "email" else True
+
 class Correio:
     def __init__(self):
         self.envio, self.n = Envio("avisos"), 0
@@ -533,7 +546,7 @@ def main():
                     corpo = f"O preço baixou para {eur(v)} (o seu alerta era {eur(lim)})."
                     url = f"{SITE}posto.html?id={pid}"
                     env = False
-                    if u.get("emailAlertas", True) is not False:
+                    if quer(u, "alertas", "email"):
                         dif = round((lim - v) * 100, 1)
                         env |= mail.enviar(email_de(uid), "Alerta de preço: " + titulo,
                             f"O preço baixou para {eur(v)}, abaixo do seu alerta de {eur(lim)}.", url,
@@ -541,7 +554,7 @@ def main():
                                       "sub": f"O seu alerta: {eur(lim)}" + (f" · {str(dif).replace('.', ',')} cênt. abaixo" if dif > 0 else "")},
                             titulo=f"O preço baixou em {a.get('nome') or p.get('Nome')}",
                             linhas=[("Posto", p.get("Nome") or "—"), ("Marca", p.get("Marca") or "—"), ("Atualizado na DGEG", data_pt(c.get("DataAtualizacao")))])
-                    env |= push.enviar(uid, u, "Alerta de preço", f"{titulo} (alerta: {eur(lim)})", url)
+                    if quer(u, "alertas", "push"): env |= push.enviar(uid, u, "Alerta de preço", f"{titulo} (alerta: {eur(lim)})", url)
                     if env:
                         a["avisado"] = {"preco": v, "data": agora().strftime("%Y-%m-%d %H:%M")}; mudou = True
             elif av:
@@ -563,12 +576,12 @@ def main():
             corpo = f"Gasóleo: {txt(prev['gasoleo'])}\nGasolina: {txt(prev['gasolina'])}"
             for uid, u in users.items():
                 if not u.get("previsao"): continue
-                if u.get("emailAlertas", True) is not False:
+                if quer(u, "previsao", "email"):
                     cor = lambda x: email_html.VERDE if x < -0.0005 else (email_html.VERMELHO if x > 0.0005 else email_html.SUAVE)
                     seta = lambda x: ("▼ " if x < -0.0005 else "▲ " if x > 0.0005 else "") + txt(x)
                     mail.enviar(email_de(uid), f"Preços na próxima semana ({ini} a {fim})", "Estimativa do setor para a próxima semana (não oficial).",
                                 linhas=[("Gasóleo", seta(prev["gasoleo"]), cor(prev["gasoleo"])), ("Gasolina", seta(prev["gasolina"]), cor(prev["gasolina"]))])
-                push.enviar(uid, u, f"Próxima semana ({ini} a {fim})", corpo.replace("\n", " · "), SITE)
+                if quer(u, "previsao", "push"): push.enviar(uid, u, f"Próxima semana ({ini} a {fim})", corpo.replace("\n", " · "), SITE)
             if not DRY:
                 sistema.set({"previsaoEnviada": prev["semanaInicio"]}, merge=True)
 
@@ -603,9 +616,9 @@ def main():
             if do_admin and x.get("avisadoEstado", "").split("|")[0] == x.get("estado"):
                 t = f"Nova resposta ao seu pedido{num}"
             corpo = f"Pedido: {(x.get('texto') or '')[:300]}" + (f"\n\nResposta: {ultima}" if ultima else "") + "\n\nPode responder na página da sua conta."
-            if u.get("emailAlertas", True) is not False:
+            if quer(u, "pedidos", "email"):
                 mail.enviar(email_de(x["uid"]), CURTO + ": " + t, corpo, SITE + "conta.html#ideas")
-            push.enviar(x["uid"], u, t, ultima or (x.get("texto") or "")[:120], SITE + "conta.html#ideas")
+            if quer(u, "pedidos", "push"): push.enviar(x["uid"], u, t, ultima or (x.get("texto") or "")[:120], SITE + "conta.html#ideas")
             upd["avisadoEstado"] = marca
         if upd and not DRY:
             ref.update(upd)
@@ -622,9 +635,9 @@ def main():
                 corpo = (f"Obrigado por ter enviado o talão{(' da ' + x['marca']) if x.get('marca') else ''} que o site não conseguiu ler. "
                          "A leitura já foi melhorada: pode tentar outra vez em Abastecimentos → Registar (fotografia ou ficheiro do talão).\n\n"
                          "O ficheiro que enviou já foi apagado.")
-                if u.get("emailAlertas", True) is not False:
+                if quer(u, "pedidos", "email"):
                     mail.enviar(email_de(uid), t, corpo, SITE + "abastecimentos.html")
-                push.enviar(uid, u, t, "A leitura já foi melhorada: pode tentar outra vez.", SITE + "abastecimentos.html")
+                if quer(u, "pedidos", "push"): push.enviar(uid, u, t, "A leitura já foi melhorada: pode tentar outra vez.", SITE + "abastecimentos.html")
             if not DRY: d.reference.delete()
             print("Talão corrigido: quem o enviou foi avisado")
             continue
@@ -659,9 +672,9 @@ def main():
                 linhas += [f"Último dia amanhã ({ddmm(r['fim'])}): {r['titulo']}" for r in f if r in c]
                 t = "Campanha dos seus cartões" if len(linhas) == 1 else f"{len(linhas)} campanhas dos seus cartões"
                 corpo = "\n".join(linhas)
-                if u.get("emailAlertas", True) is not False:
+                if quer(u, "campanhas", "email"):
                     mail.enviar(email_de(uid), t, corpo + "\n\nVeja as condições de cada campanha em Cartões, no topo da página do site.\nPode desligar estes avisos na sua conta.", SITE)
-                push.enviar(uid, u, t, " · ".join(linhas)[:200], SITE)
+                if quer(u, "campanhas", "push"): push.enviar(uid, u, t, " · ".join(linhas)[:200], SITE)
                 n_av += 1
             print(f"Campanhas: {len(comecaram)} começaram, {len(acabam)} acabam amanhã; {n_av} utilizador(es) avisado(s)")
             if not DRY:
@@ -685,9 +698,9 @@ def main():
                 if not novos: continue
                 t = novos[0]["titulo"] + (f" e mais {len(novos) - 1}" if len(novos) > 1 else "") + " — lembrete do seu carro"
                 corpo = "\n\n".join(a["texto"] for a in novos)
-                if u.get("emailAlertas", True) is not False:
+                if quer(u, "lembretes", "email"):
                     mail.enviar(email_de(uid), t, corpo + "\n\nVeja as próximas datas e mude os dados do carro em A minha conta.\nPode desligar cada tipo de lembrete na sua conta.", SITE + "conta.html#lembretes")
-                push.enviar(uid, u, t, " · ".join(a["texto"] for a in novos)[:200], SITE + "conta.html#lembretes")
+                if quer(u, "lembretes", "push"): push.enviar(uid, u, t, " · ".join(a["texto"] for a in novos)[:200], SITE + "conta.html#lembretes")
                 n_l += 1
                 if not DRY:
                     # guarda as chaves (as de datas que já passaram deixam de ser precisas: fica só o último ano)

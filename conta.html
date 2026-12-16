@@ -143,6 +143,7 @@ textarea{min-height:110px;resize:vertical}
 .fdet .stale{color:#b35c00}
 @media (prefers-color-scheme:dark){.favd.old .fv{color:#f0a35a}}
 .fuels{border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:grid;gap:4px;margin:0}.fuels legend{padding:0 4px}.chk{display:flex;flex-wrap:nowrap;gap:8px;align-items:flex-start;font-weight:400}.chk input{width:18px;height:18px;flex:none;margin-top:2px}.chk>span{flex:1;min-width:0}
+.avtab{width:100%;border-collapse:collapse;margin:0 0 10px}.avtab th,.avtab td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:center;font-weight:400}.avtab th:first-child,.avtab td:first-child{text-align:left}.avtab th{font-size:.85rem;color:var(--muted,#667)}.avtab td:not(:first-child){width:44px}.avtab td[title]{font-size:.8rem;color:var(--muted,#667)}.avtab input{width:20px;height:20px}
 .fsec{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:10px 0 2px;font-family:var(--body)}
 .ftab{border-collapse:collapse;font-size:.86rem;width:100%;max-width:420px}
 .ftab th{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;font-weight:600;padding:2px 6px 2px 0}
@@ -316,10 +317,9 @@ body.comtabs{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
       <div class="col">
         <section class="card" id="avisos" data-tab="alertas">
           <h2>Avisos <button type="button" class="ajuda" data-ajuda="avisos" data-titulo="Avisos" aria-label="Ajuda: Avisos">?</button></h2>
-          <template id="ajuda-avisos"><p>Como quer ser avisado dos alertas de preço, lembretes, previsão da semana, convites e respostas aos seus pedidos. Os avisos são verificados a cada 30 minutos.</p><p>As notificações no dispositivo não tocam de noite: das 22h às 8h (sábado, domingo e feriados até às 10h) ficam guardadas e chegam juntas de manhã. Os emails seguem na hora.</p><p>No iPhone, as notificações só funcionam com o site instalado no ecrã principal.</p><p><b>Partilhar o preço dos talões:</b> quando a DGEG não tem o preço do posto atualizado, o site partilha só o posto, o combustível, o preço e o dia (sem nada que o identifique), e avisa sempre antes de gravar.</p></template>
-          <label class="chk"><input type="checkbox" id="emailAlerts"> <span>Por email <span class="muted" id="avEmail"></span></span></label>
-          <label class="chk"><input type="checkbox" id="prevAviso"> <span>Previsão de preços da semana seguinte (às sextas)</span></label>
-          <label class="chk"><input type="checkbox" id="campAviso"> <span>Campanhas dos meus cartões: quando começam ou estão a acabar</span></label>
+          <template id="ajuda-avisos"><p>Escolha, para cada tipo de aviso, se o recebe por email (📧), por notificação (🔔), pelos dois ou por nenhum. Os avisos são verificados a cada 30 minutos.</p><p>As notificações no dispositivo não tocam de noite: das 22h às 8h (sábado, domingo e feriados até às 10h) ficam guardadas e chegam juntas de manhã. Os emails seguem na hora.</p><p>No iPhone, as notificações só funcionam com o site instalado no ecrã principal.</p><p><b>Partilhar o preço dos talões:</b> quando a DGEG não tem o preço do posto atualizado, o site partilha só o posto, o combustível, o preço e o dia (sem nada que o identifique), e avisa sempre antes de gravar.</p></template>
+          <p class="muted" style="margin:.2rem 0 .4rem">Escolha como quer cada tipo de aviso: <b>📧 por email</b><span id="avEmail"></span> e/ou <b>🔔 notificação</b> nos dispositivos onde as ativou (botão em baixo).</p>
+          <table class="avtab" id="avTab"><thead><tr><th>Tipo de aviso</th><th title="Por email">📧</th><th title="Notificação">🔔</th></tr></thead><tbody></tbody></table>
           <label class="chk"><input type="checkbox" id="partPrecos"> <span>Partilhar anonimamente o preço dos meus talões quando a DGEG não está atualizada</span></label>
           <div class="row"><button type="button" class="btn ghost" id="pushBtn">Ativar notificações neste dispositivo</button></div>
           <p class="muted" id="pushMsg" style="margin:0"></p>
@@ -1215,16 +1215,26 @@ function renderAlerts(){
   const e3=v=>Number(v).toFixed(3).replace(".",",")+" €",dtav=d=>{const[x,h]=String(d||"").split(" ");return x.split("-").reverse().join("/")+(h?" às "+h:"")};
   $("alerts").innerHTML=a.length?a.map((x,i)=>`<div class="li alrow"><span class="t"><a href="posto.html?id=${esc(x.posto)}"><strong>${esc(x.nome||"Posto")}</strong></a><br><span class="alfuel">${esc(x.combustivel)}</span> abaixo de <strong>${e3(x.limite)}</strong><br><span class="muted">${x.avisado?`🔔 Avisado ${esc(dtav(x.avisado.data))} (a ${e3(x.avisado.preco)}); volta a avisar se descer mais.`:"À espera de que o preço baixe. Verificado a cada 30 minutos."}</span></span><button type="button" class="btn ghost sm" data-rma="${i}">Apagar</button></div>`).join(""):`<p class="muted">Ainda não tem alertas. Abra a ficha de um posto e use "Avisar-me quando o preço baixar".</p>`;
   $("alerts").querySelectorAll("[data-rma]").forEach(b=>b.onclick=()=>{const x=a[+b.dataset.rma];if(!confirm(`Apagar o alerta de ${x.combustivel} em ${x.nome||"este posto"}?`))return;const l=[...a];l.splice(+b.dataset.rma,1);A.save({alertas:l},true);A.emit()});
-  $("emailAlerts").checked=A.data?.emailAlertas!==false;
-  $("prevAviso").checked=!!A.data?.previsao;
-  $("campAviso").checked=!!A.data?.avisoCampanhas;
+  renderAvisos();
   $("partPrecos").checked=A.data?.partilharPrecos!==false;
   $("avEmail").textContent=A.user?.email?` (${A.user.email})`:"";
   renderPush();
 }
-$("emailAlerts").onchange=()=>A.save({emailAlertas:$("emailAlerts").checked},true);
-$("prevAviso").onchange=()=>A.save({previsao:$("prevAviso").checked},true);
-$("campAviso").onchange=()=>A.save({avisoCampanhas:$("campAviso").checked},true);
+/* ---------- Avisos por tipo: users/{uid}.avisos = {tipo: {email, push}} (o servidor lê o mesmo em scripts/notificacoes.py, quer()) ---------- */
+const AVISOS=[["alertas","Alertas de preço"],["lembretes","Lembretes dos carros (inspeção, IUC, seguro, revisão…)"],["previsao","Previsão de preços da semana seguinte (às sextas)"],
+  ["campanhas","Campanhas dos meus cartões: quando começam ou estão a acabar"],["faturas","Faturas por email: abastecimento por confirmar"],["pedidos","Respostas aos meus pedidos e talões enviados"]];
+function avVal(t,c){const v=A.data?.avisos?.[t]?.[c];if(v!=null)return v!==false;
+  if(t==="previsao"&&!A.data?.previsao)return false;if(t==="campanhas"&&!A.data?.avisoCampanhas)return false;
+  if(t==="faturas"&&c==="email")return true;return c==="email"?A.data?.emailAlertas!==false:true}
+function renderAvisos(){
+  $("avTab").tBodies[0].innerHTML=AVISOS.map(([t,n])=>`<tr><td>${n}</td>${["email","push"].map(c=>t==="faturas"&&c==="email"
+    ?`<td title="A resposta ao seu email segue sempre">sempre</td>`
+    :`<td><input type="checkbox" data-av="${t}" data-c="${c}" aria-label="${n}: ${c==="email"?"por email":"notificação"}"${avVal(t,c)?" checked":""}></td>`).join("")}</tr>`).join("");
+  $("avTab").querySelectorAll("[data-av]").forEach(x=>x.onchange=()=>{const t=x.dataset.av,av={...(A.data.avisos||{})};
+    av[t]={email:avVal(t,"email"),push:avVal(t,"push"),[x.dataset.c]:x.checked};const patch={avisos:av};
+    if(t==="previsao")patch.previsao=av[t].email||av[t].push;if(t==="campanhas")patch.avisoCampanhas=av[t].email||av[t].push;
+    A.save(patch,true)});
+}
 $("partPrecos").onchange=()=>A.save({partilharPrecos:$("partPrecos").checked},true);
 /* ---------- Notificações push neste dispositivo ---------- */
 const b64u=s=>{const p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(b,c=>c.charCodeAt(0))};

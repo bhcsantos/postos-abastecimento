@@ -22,6 +22,8 @@ Lista do que ficou combinado para mais tarde.
 
    Técnico: os limites têm de ser garantidos nas regras do Firestore (não só na página), com o estado da subscrição gravado por um serviço do lado do servidor (Worker da Cloudflare ou GitHub Actions) a partir dos avisos do serviço de pagamentos.
 
+43. **App na Google Play (próximo passo, pedido a 16/12/2026).** Objetivo: notificações separadas por tipo nas definições do Android (como no WhatsApp), o que uma app web não consegue. Passos: conta de programador Google (25 $, uma vez; o dono cria); empacotar o site (TWA) e, para os canais de notificação, código Android próprio com o envio pelo Firebase Cloud Messaging. Já feito no site (v188): escolha por tipo de aviso, por email e/ou notificação, em A minha conta → Avisos (`users/{uid}.avisos`; servidor: `quer()` em `scripts/notificacoes.py`).
+
 ## Descontos por confirmar ou acrescentar
 
 42. **ACP na bp a partir de 01/01/2027: a bp e o ACP dizem coisas diferentes (14/12/2026).** A página do ACP (secção "Depois da campanha") diz 6 cênt. também no bp Ultimate nos dias úteis e 15 cênt. no dia 15 também nos simples; a página "Parcerias e Descontos" da bp diz 9 cênt. no Ultimate e o dia 15 só no Ultimate. O site segue a bp. Rever as duas páginas no início de janeiro e, se continuarem diferentes, perguntar ao ACP (215 915 915) ou num posto.
