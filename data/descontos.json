@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-12-14",
+ "atualizado": "2026-12-16",
  "grupos": [
   "Repsol",
   "Galp",
@@ -6640,7 +6640,7 @@
    "direto": 0.12,
    "saldo": 0,
    "cumulativo": false,
-   "verificado": "2026-12-07",
+   "verificado": "2026-12-16",
    "estado": "confirmado",
    "id": "ab-quarta",
    "titulo": "Pontos AB à quarta-feira",
@@ -6660,7 +6660,8 @@
     "https://www.alvesbandeira.pt/pt/pontos-ab/",
     "https://www.alvesbandeira.pt/pt/perguntas-frequentes/"
    ],
-   "minEuros": 40
+   "minEuros": 40,
+   "nota": "Confirmado de novo a 16/12/2026 numa captura da página pontosab.pt enviada pelo dono."
   },
   {
    "marcas": [
@@ -6674,7 +6675,7 @@
    "direto": 0.06,
    "saldo": 0,
    "cumulativo": false,
-   "verificado": "2026-12-07",
+   "verificado": "2026-12-16",
    "estado": "confirmado",
    "id": "ab-fds",
    "titulo": "Pontos AB ao fim de semana",
@@ -6694,7 +6695,8 @@
     "https://pontosab.pt/",
     "https://www.alvesbandeira.pt/pt/pontos-ab/",
     "https://www.alvesbandeira.pt/pt/perguntas-frequentes/"
-   ]
+   ],
+   "nota": "Confirmado de novo a 16/12/2026 numa captura da página pontosab.pt enviada pelo dono."
   },
   {
    "id": "ab-credito-agricola",
@@ -6723,9 +6725,9 @@
     "https://pontosab.pt/",
     "https://www.alvesbandeira.pt/pt/parcerias/"
    ],
-   "verificado": "2026-12-14",
+   "verificado": "2026-12-16",
    "estado": "confirmado",
-   "nota": "O Crédito Agrícola explica que o desconto de até 12 cênt./l são 6 cênt. imediatos mais 6 cênt. acumuláveis nas campanhas em vigor da Alves Bandeira. Por isso só chega aos 12 cênt./l quando há campanha Pontos AB (fim de semana; à quarta-feira a campanha já dá 12 sozinha).",
+   "nota": "O Crédito Agrícola explica que o desconto de até 12 cênt./l são 6 cênt. imediatos mais 6 cênt. acumuláveis nas campanhas em vigor da Alves Bandeira. Por isso só chega aos 12 cênt./l quando há campanha Pontos AB (fim de semana; à quarta-feira a campanha já dá 12 sozinha). A página pontosab.pt (16/12/2026) anuncia \"todos os dias, até 12 cênt./litro com o cartão Crédito Agrícola\", acumulável com outras campanhas até ao limite de 12 cênt./l: é a mesma conta (6 do cartão + campanhas).",
    "diasSemana": [
     0,
     6
@@ -6757,9 +6759,9 @@
     "https://www.creditoagricola.pt/ajuda/para-a-minha-empresa/parcerias-e-protocolos/alves-bandeira",
     "https://www.alvesbandeira.pt/pt/parcerias/"
    ],
-   "verificado": "2026-12-14",
+   "verificado": "2026-12-16",
    "estado": "confirmado",
-   "nota": "Confirmado na página do Crédito Agrícola: 6 cênt./l de desconto imediato, automático, com qualquer cartão de pagamento CA."
+   "nota": "Confirmado na página do Crédito Agrícola: 6 cênt./l de desconto imediato, automático, com qualquer cartão de pagamento CA. Confirmado de novo a 16/12/2026 numa captura da página pontosab.pt enviada pelo dono."
   },
   {
    "marcas": [
@@ -6926,9 +6928,9 @@
    "fontes": [
     "https://pontosab.pt/"
    ],
-   "verificado": "2026-12-07",
+   "verificado": "2026-12-16",
    "estado": "confirmado",
-   "nota": "Campanha \"Em dias especiais\" da página Pontos AB (postos que fazem anos em dezembro). A página não diz se é preciso o cartão Pontos AB; por decisão do dono do site (07/12/2026), o site assume que sim e avisa para perguntar no posto."
+   "nota": "Campanha \"Em dias especiais\" da página Pontos AB (postos que fazem anos em dezembro). A página não diz se é preciso o cartão Pontos AB; por decisão do dono do site (07/12/2026), o site assume que sim e avisa para perguntar no posto. Confirmado de novo a 16/12/2026 numa captura da página pontosab.pt enviada pelo dono."
   },
   {
    "id": "ab-aniversario-22-dez-2026",
@@ -6960,9 +6962,9 @@
    "fontes": [
     "https://pontosab.pt/"
    ],
-   "verificado": "2026-12-07",
+   "verificado": "2026-12-16",
    "estado": "confirmado",
-   "nota": "Campanha \"Em dias especiais\" da página Pontos AB (postos que fazem anos em dezembro). A página não diz se é preciso o cartão Pontos AB; por decisão do dono do site (07/12/2026), o site assume que sim e avisa para perguntar no posto. \"Almeirim\" é o posto ALVES BANDEIRA Almeirim (DGEG 93122)."
+   "nota": "Campanha \"Em dias especiais\" da página Pontos AB (postos que fazem anos em dezembro). A página não diz se é preciso o cartão Pontos AB; por decisão do dono do site (07/12/2026), o site assume que sim e avisa para perguntar no posto. \"Almeirim\" é o posto ALVES BANDEIRA Almeirim (DGEG 93122). Confirmado de novo a 16/12/2026 numa captura da página pontosab.pt enviada pelo dono."
   },
   {
    "id": "ab-aniversario-29-dez-2026",
@@ -6993,9 +6995,9 @@
    "fontes": [
     "https://pontosab.pt/"
    ],
-   "verificado": "2026-12-07",
+   "verificado": "2026-12-16",
    "estado": "confirmado",
-   "nota": "Campanha \"Em dias especiais\" da página Pontos AB (postos que fazem anos em dezembro). A página não diz se é preciso o cartão Pontos AB; por decisão do dono do site (07/12/2026), o site assume que sim e avisa para perguntar no posto. A página também indica os postos de Bombarral e Murteira, mas ficam de fora até aparecerem na lista de postos da DGEG."
+   "nota": "Campanha \"Em dias especiais\" da página Pontos AB (postos que fazem anos em dezembro). A página não diz se é preciso o cartão Pontos AB; por decisão do dono do site (07/12/2026), o site assume que sim e avisa para perguntar no posto. A página também indica os postos de Bombarral e Murteira, mas ficam de fora até aparecerem na lista de postos da DGEG (ainda não estavam a 16/12/2026). Confirmado de novo a 16/12/2026 numa captura da página pontosab.pt enviada pelo dono."
   },
   {
    "id": "moeve-gow-simples",
