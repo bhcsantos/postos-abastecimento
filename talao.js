@@ -48,7 +48,7 @@ function lerTalao(t,qr){
       for(const v of (l.match(/(?<![\d,])\d{1,3},\d{2}0?(?![\d,])/g)||[]).map(nr)){
         const d=Math.abs(v-(r.total+(r.desconto||0)+sal))<=0.03?(r.desconto||0):dn&&Math.abs(v-(r.total+dn+sal))<=0.03?dn:null;
         const p=ps[ps.length-1],q=+(v/p).toFixed(2);
-        if(d!==null&&q>=1&&q<=150&&!/TOTAL|IVA/.test(l)&&(fuelLinha(l)||(dn&&d===dn))){r.litros=q;r.preco=p;r.coerente=true;r.fuelLinha=fuelLinha(l);if(d)r.desconto=d;break}}}}
+        if(d!==null&&q>=1&&q<=150&&!/TOTAL|IVA/.test(l)&&(fuelLinha(l)||(dn&&d===dn))){r.litros=q;r.preco=p;r.coerente=true;r.porValor=true;r.fuelLinha=fuelLinha(l);if(d)r.desconto=d;break}}}}
   if(!r.total){const c=[...T.matchAll(/(?<![\d,.])(\d{1,4},\d{2})(?![\d,])/g)].map(x=>nr(x[1])).filter(v=>v>2&&v<500);
     if(c.length){const n=new Map();c.forEach(v=>n.set(v,(n.get(v)||0)+1));const rep=[...n].filter(([,k])=>k>=2).sort((a,b)=>b[1]-a[1]||b[0]-a[0]);r.total=rep.length?rep[0][0]:Math.max(...c)}}
   m=T.match(/\b(\d{2})[-\/.](\d{2})[-\/.](\d{4}|\d{2})\b/)||T.match(/\b(\d{4})[-\/.](\d{2})[-\/.](\d{2})\b/);
@@ -61,8 +61,8 @@ function lerTalao(t,qr){
   if(r.fuelLinha)r.fuel=r.fuelLinha;
   else if(/GPL|AUTOG[AÁ]S/.test(TF))r.fuel=1120;
   else if(/GAS[OÓ]LEO|DIESEL|\bGASOIL/.test(TF))r.fuel=adit?2105:2101;
-  else if(/EFITE[CO]\s?9[8B]|\b98\b/.test(TF)&&/GASOLINA|SP\s?98|S\/CHUMBO|SEM\s*CHUMBO|EFITE[CO]/.test(TF))r.fuel=3405;
-  else if(/GASOLINA|SP\s?95|S\/CHUMBO|SEM\s*CHUMBO|\b95\b|EFITE[CO]/.test(TF))r.fuel=adit?3205:3201;
+  else if(/EF[A-Z1]TE[CO]\s?9[8B]|\b98\b/.test(TF)&&/GASOLINA|SP\s?98|S\/CHUMBO|SEM\s*CHUMBO|EF[A-Z1]TE[CO]/.test(TF))r.fuel=3405;
+  else if(/GASOLINA|SP\s?95|S\/CHUMBO|SEM\s*CHUMBO|\b95\b|EF[A-Z1]TE[CO]/.test(TF))r.fuel=adit?3205:3201;
   delete r.fuelLinha;
   /* completa o que falta: litros × preço = total */
   /* marca escrita no talão (para escolher o posto certo na lista dos mais próximos) */
@@ -92,7 +92,7 @@ function lerTalao(t,qr){
    o saldo usado (ex.: My Repsol) é repartido pelos artigos na proporção do valor. */
 function fuelLinha(l){const adit=/ADIT|ULTIMATE|V-?POWER|NEOTECH|EVOLOGIC|\bMAX\b|[ÓO]PTIMA|ACTIVE|ESPECIAL|PRE[MN]\b|PREM|PLUS/.test(l);
   if(/GPL|AUTOG[AÁ]S/.test(l))return 1120;if(/GAS[OÓ]LEO|DIESEL|GASOIL/.test(l))return adit?2105:2101;
-  if(/(?<![\d,])98(?![\d,])|EFITE[CO]\s?[9O][8B]/.test(l))return 3405;if(/(?<![\d,])95(?![\d,])|GASOLINA|CHUMBO|EFITE[CO]\s?[9O][5S]/.test(l))return adit?3205:3201;return null}
+  if(/(?<![\d,])98(?![\d,])|EF[A-Z1]TE[CO]\s?[9O][8B]/.test(l))return 3405;if(/(?<![\d,])95(?![\d,])|GASOLINA|CHUMBO|EF[A-Z1]TE[CO]\s?[9O][5S]/.test(l))return adit?3205:3201;return null}
 function itensTalao(T,r){
   const LN=T.split("\n"),it=[];let cur=null,fim=false;
   for(let i=0;i<LN.length;i++){const l=LN[i];
