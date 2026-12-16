@@ -291,7 +291,9 @@ async function main(){
         const pref=Object.keys(FUEL_ID).find(n=>FUEL_ID[n]===+store.get("pp-fuel",0)&&fuels.some(c=>c.name===n));
         const f=fuels.find(c=>c.name===pref)||fuels.find(c=>/gas[óo]leo simples/i.test(c.name))||fuels[0];
         const more=f?Discounts.renderMais(p.Marca,f.name,f.price,false,id):"";
-        return mine+(more?`<details class="discd" style="margin:10px 0 0" open><summary>Como poupar mais neste posto (${esc(f.name)})</summary>${more}</details>`:"");
+        const vant=Discounts.renderVantagens(p.Marca,id);
+        return mine+(more?`<details class="discd" style="margin:10px 0 0" open><summary>Como poupar mais neste posto (${esc(f.name)})</summary>${more}</details>`:"")
+          +(vant?`<details class="discd" style="margin:10px 0 0"><summary>Outras vantagens neste posto (sem desconto no preço)</summary>${vant}</details>`:"");
       })()}
       <p class="note" style="margin:10px 0 0"><button type="button" class="discbtn" id="discBtn" style="margin-bottom:8px"></button><br>A média e a posição comparam com os postos do mesmo concelho que vendem esse combustível (1.º = o mais barato).</p>
     </section>

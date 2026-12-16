@@ -775,6 +775,20 @@
    "fonte": "https://www.planicare.pt/partnerships/desconto-alves-bandeira"
   },
   {
+   "id": "ab-ponto-fresco",
+   "nome": "Alves Bandeira — cartão Ponto Fresco (supermercados Amanhecer-Ponto Fresco)",
+   "grupo": "Alves Bandeira",
+   "marca": "ALVES BANDEIRA",
+   "pesquisa": [
+    "alves bandeira",
+    "ponto fresco",
+    "amanhecer",
+    "supermercado",
+    "pontos ab"
+   ],
+   "fonte": "https://pontosab.pt/"
+  },
+  {
    "id": "moeve-gow",
    "nome": "Moeve — programa Moeve Gow (app ou cartão)",
    "grupo": "Moeve",
@@ -6828,6 +6842,41 @@
     "https://www.alvesbandeira.pt/pt/parcerias/"
    ],
    "nota": "Condições da página da parceria na Planicare (\"6 cênt./litro, acumulável com outras campanhas até 12 cênt./litro\")."
+  },
+  {
+   "id": "ab-vale-ponto-fresco",
+   "titulo": "Alves Bandeira — vale de 5 € Amanhecer-Ponto Fresco",
+   "informativo": true,
+   "vantagem": "vale de 5 € para o supermercado",
+   "marcas": [
+    "ALVES BANDEIRA"
+   ],
+   "requer": [
+    "ab-ponto-fresco"
+   ],
+   "exclui": [],
+   "direto": 0,
+   "saldo": 0,
+   "cumulativo": false,
+   "inicio": "2025-02-03",
+   "fim": "2026-12-31",
+   "postos": [
+    68687,
+    68674,
+    68672,
+    68675,
+    67281
+   ],
+   "condicoes": "Ao abastecer 40 € ou mais num destes postos Alves Bandeira (Amoreira da Gândara, Anadia, Oliveira do Bairro, Palhaça, Vilarinho do Bairro), recebe no talão um código de 5 € de desconto nos supermercados Amanhecer-Ponto Fresco, em compras de 50 € ou mais. Não é desconto no combustível, por isso o site não o conta no preço.",
+   "comoUsar": "Mostre o cartão Ponto Fresco (associado ao programa Pontos AB) ao pagar o combustível; o código sai no talão. Use-o no supermercado Amanhecer-Ponto Fresco até 31/01/2027.",
+   "limite": "Abastecimento de 40 € ou mais. Compras de 50 € ou mais no supermercado. O código não se junta a outros códigos nem a outras campanhas ou promoções do supermercado. Só até 31/12/2026.",
+   "fonte": "https://pontosab.pt/",
+   "fontes": [
+    "https://pontosab.pt/"
+   ],
+   "verificado": "2026-12-16",
+   "estado": "confirmado",
+   "nota": "Captura da página pontosab.pt enviada pelo dono a 16/12/2026. A página indica também o posto \"Oliveira do Bairro - Revendedor\", que não se encontra na lista da DGEG; fica de fora."
   },
   {
    "id": "ab-aniversario-11-dez-2026",

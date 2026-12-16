@@ -59,7 +59,8 @@
     rules(){
       if(!this.data)return[];
       const has=new Set(this.prefs.programas), t=today();
-      return this.data.descontos.filter(r=>(r.requer||[]).every(x=>has.has(x))&&!(r.exclui||[]).some(x=>has.has(x))&&(!r.fim||r.fim>=t)&&(!r.inicio||r.inicio<=t)&&this.hoje(r));
+      /* informativo: vantagem sem valor por litro (ex.: vale para o supermercado); nunca entra nas contas dos preços */
+      return this.data.descontos.filter(r=>!r.informativo&&(r.requer||[]).every(x=>has.has(x))&&!(r.exclui||[]).some(x=>has.has(x))&&(!r.fim||r.fim>=t)&&(!r.inicio||r.inicio<=t)&&this.hoje(r));
     },
     /* Descontos só em certos dias: diasSemana [0=domingo … 6=sábado] e/ou diaMes (ex.: 15) */
     hoje(r,d=this._dia||new Date()){
@@ -74,7 +75,7 @@
     _memo(nome,chave,fn){
       const dia=new Date().toDateString();
       if(this._m?.data!==this.data||this._m.dia!==dia){
-        const ps=new Set();for(const r of this.data?.descontos||[])for(const x of r.postos||[])ps.add(+x);
+        const ps=new Set();for(const r of this.data?.descontos||[])if(!r.informativo)for(const x of r.postos||[])ps.add(+x);
         this._m={data:this.data,dia,postos:ps,c:new Map()};
       }
       const k=nome+"|"+(this._dia?this._dia.toDateString():"")+"|"+chave;let v=this._m.c.get(k);
@@ -117,7 +118,7 @@
     },
     _perfeito(brand,fuel,price,id){
       const b=norm(brand), ft=fuelType(fuel||""), t=today();
-      const rs=this.data.descontos.filter(r=>!r.carregamento&&(!r.postos||id==null||r.postos.includes(+id))&&(r.marcas||[]).map(norm).includes(b)&&(!r.tipos||r.tipos.includes(ft))&&(!r.combustiveis||r.combustiveis.map(canon).includes(canon(fuel)))&&(!r.fim||r.fim>=t)&&(!r.inicio||r.inicio<=t)&&this.hoje(r));
+      const rs=this.data.descontos.filter(r=>!r.carregamento&&!r.informativo&&(!r.postos||id==null||r.postos.includes(+id))&&(r.marcas||[]).map(norm).includes(b)&&(!r.tipos||r.tipos.includes(ft))&&(!r.combustiveis||r.combustiveis.map(canon).includes(canon(fuel)))&&(!r.fim||r.fim>=t)&&(!r.inicio||r.inicio<=t)&&this.hoje(r));
       if(!rs.length)return null;
       const calc=p=>this.simular(p,null,()=>this.apply(brand,fuel,price,id));
       let best=null;
@@ -139,7 +140,7 @@
     mais(brand,fuel,price,ev,id){
       if(!this.data)return{extra:[],outrosDias:[]};
       const b=norm(brand), ft=ev?null:fuelType(fuel||""), t=today();
-      const serve=r=>!!r.carregamento===!!ev&&(!r.postos||id==null||r.postos.includes(+id))&&(r.marcas||[]).map(norm).includes(b)&&(ev||((!r.tipos||r.tipos.includes(ft))&&(!r.combustiveis||r.combustiveis.map(canon).includes(canon(fuel)))))&&(!r.fim||r.fim>=t)&&(!r.inicio||r.inicio<=t);
+      const serve=r=>!r.informativo&&!!r.carregamento===!!ev&&(!r.postos||id==null||r.postos.includes(+id))&&(r.marcas||[]).map(norm).includes(b)&&(ev||((!r.tipos||r.tipos.includes(ft))&&(!r.combustiveis||r.combustiveis.map(canon).includes(canon(fuel)))))&&(!r.fim||r.fim>=t)&&(!r.inicio||r.inicio<=t);
       const val=a=>ev?(a.perc||0):(a.direto+a.saldo);
       const calc=(progs,dia)=>this.simular(progs,dia,()=>ev?this.applyEv(brand,1):this.apply(brand,fuel,price,id));
       const meus=this.prefs.programas, has=new Set(meus), extra=new Map(), outrosDias=[];
@@ -164,6 +165,22 @@
         +(m.outrosDias.length?`<div class="dmh">Os seus descontos noutros dias</div>${m.outrosDias.map(r=>`<div class="dmi"><div><strong>${esc(r.titulo)}</strong> <span class="dst">só ${esc(r.quando||"noutros dias")}</span></div><div>${own(r)}</div></div>`).join("")}`:"")
         +(m.extra.length?`<div class="dmh">${this.prefs.programas.length?"Como poupar mais aqui":"Descontos que pode ter aqui"}</div><p class="dlim" style="margin:0">O que ganharia, por cima do que já tem, se acrescentasse:</p>${m.extra.map(x=>`<div class="dmi"><div><strong class="dgain">${fmt(x.ganho)}</strong>${x.quando?` <span class="dst">só ${esc(x.quando)}</span>`:""} com ${x.ids.map(id=>`<b>${esc(this.prog(id)?.nome||id)}</b>`).join(" + ")}</div><div class="dlim">${esc(x.regra.condicoes||"")}</div><div><button type="button" class="dadd" data-dadd="${esc(x.ids.join(","))}">Já tenho, acrescentar</button>${x.regra.fonte?` <a href="${esc(x.regra.fonte)}" target="_blank" rel="noopener">Ver a campanha ↗</a>`:""}</div></div>`).join("")}`:"")
         +`</div>`;
+    },
+    /* Outras vantagens neste posto (regras "informativo", ex.: vale para o supermercado): só se mostram, não mudam preços.
+       Aparecem a todos, com o cartão que é preciso; com o cartão já escolhido, diz "já tem". */
+    renderVantagens(brand,id){
+      if(!this.data)return"";
+      const b=norm(brand), t=today();
+      const rs=this.data.descontos.filter(r=>r.informativo&&(!r.postos||(id!=null&&r.postos.includes(+id)))&&(r.marcas||[]).map(norm).includes(b)&&(!r.fim||r.fim>=t)&&(!r.inicio||r.inicio<=t)&&this.hoje(r));
+      if(!rs.length)return"";
+      return rs.map(r=>{const req=r.requer||[], tem=req.length&&req.every(x=>this.has(x));
+        return `<div class="dexp"><div><strong>${esc(r.titulo)}</strong>${r.vantagem?` · ${esc(r.vantagem)}`:""}${r.fim?` <span class="dlim">até ${esc(r.fim.split("-").reverse().join("/"))}</span>`:""}</div>
+        <div>${esc(r.condicoes||"")}</div>
+        <div><b>O que precisa:</b> ${req.length?req.map(x=>esc(this.prog(x)?.nome||x)).join(" + "):"nenhum cartão"}${tem?" (já tem)":""}.</div>
+        ${r.comoUsar?`<div><b>Como usar:</b> ${esc(r.comoUsar)}</div>`:""}
+        ${r.limite?`<div class="dlim">${esc(r.limite)}</div>`:""}
+        <div class="dlim">Só informativo: não muda os preços nem as contas do site.</div>
+        ${r.fonte?`<div><a href="${esc(r.fonte)}" target="_blank" rel="noopener">Ver a campanha ↗</a>${r.verificado?` · verificado a ${esc(r.verificado)}`:""}</div>`:""}</div>`}).join("");
     },
     /* Carregamentos elétricos: percentagem devolvida em saldo no operador (ex.: Repsol) */
     applyEv(operator,cost){
@@ -241,6 +258,7 @@
     item(p){const on=this.has(p.id);return `<div class="ditemw"><button type="button" class="ditem${on?" on":""}" ${on?`data-rm="${esc(p.id)}"`:`data-add="${esc(p.id)}"`}><span>${esc(p.nome)}</span><span class="dact">${on?"✓ Tenho · retirar":"+ Adicionar"}</span></button>${this.offerBox(p)}</div>`},
     /* Valor de uma regra em texto: "12,5 cênt./l em vale bp", "5% em cashback MB WAY", "10% em saldo (carregamentos)" */
     valor(r){
+      if(r.informativo)return esc(r.vantagem||"vantagem sem valor por litro");
       if(r.carregamento)return `${Math.round((r.percSaldo||0)*100)}% em ${esc(r.saldoOnde||"saldo")} nos carregamentos`;
       return [r.direto?`${cent(r.direto)}/l na hora`:"",r.saldo?`${cent(r.saldo)}/l em ${esc(r.saldoOnde||"saldo")}`:"",r.percSaldo?`${Math.round(r.percSaldo*100)}% em ${esc(r.saldoOnde||"saldo")}`:""].filter(Boolean).join(" + ")||"vantagem sem valor fixo";
     },
