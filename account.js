@@ -61,7 +61,7 @@ const A = {
   isAdminPage: false,
 
   async loadUser(u) {
-    this.user = u; this.loaded = true;
+    this.user = u; this.loaded = true; this._admin = false; this._novosT = 0;
     if (!u) { this.data = null; this.emit(); return }
     try {
       const ref = doc(db, "users", u.uid), snap = await getDoc(ref);
@@ -492,6 +492,7 @@ const A = {
     if (!this.user || this._novosUid === this.user.uid && Date.now() - (this._novosT || 0) < 5 * 60e3) return;
     this._novosUid = this.user.uid; this._novosT = Date.now();
     if (!(await this.isAdmin())) return;
+    if (!this._admin) { this._admin = true; this.renderBadge() } // botão ⚙️ da administração no topo
     try {
       /* novos + pedidos em que o utilizador respondeu e ainda não houve resposta */
       const [a, b] = await Promise.all([getDocs(query(collection(db, "pedidos"), where("estado", "==", "novo"))), getDocs(query(collection(db, "pedidos"), where("respostaUser", "==", true)))]);
@@ -554,6 +555,7 @@ const A = {
     const perfis = this.data?.perfis || [];
     box.innerHTML = `${perfis.length > 1 ? `<label class="acctprof"><span class="sr">Perfil</span><select id="acctProf">${perfis.map(x => `<option value="${esc(x.id)}" ${p && x.id === p.id ? "selected" : ""}>${x.veiculo === "mota" ? "🏍️ " : x.tipo === "eletrico" ? "⚡ " : x.tipo === "hibrido" ? "⛽⚡ " : "⛽ "}${esc(x.nome)}${x.matricula ? " · " + esc(x.matricula) : ""}</option>`).join("")}</select></label>` : ""}
       ${this._novos ? `<a class="acctbtn novos" href="admin.html" title="${this._novos} ${this._novos === 1 ? "pedido novo" : "pedidos novos"} de funcionalidades" aria-label="${this._novos} ${this._novos === 1 ? "pedido novo" : "pedidos novos"}">📥<span class="nb">${this._novos}</span></a>` : ""}
+      ${this._admin && !this._novos && !/admin\.html$/.test(location.pathname) ? `<a class="acctbtn adm" href="admin.html" title="Administração: pedidos, planos e receita" aria-label="Administração">⚙️</a>` : ""}
       <a class="acctbtn fills" href="abastecimentos.html" title="Registar um abastecimento (foto do talão)" aria-label="Os meus abastecimentos">🧾</a>
       <a class="acctbtn me" href="conta.html" title="A minha conta"><span class="av">${esc(ini)}</span><span class="nm">${esc((u.displayName || u.email || "").split(" ")[0])}</span></a>`;
     this.checkNovos(); this.marcaLembretes();
@@ -576,7 +578,7 @@ css.textContent = `.topbar{display:flex;flex-wrap:wrap;align-items:center;justif
 /* PC: separadores e conta numa só linha; em páginas estreitas, os separadores encurtam ("Carregadores") e o perfil encolhe */
 @media (min-width:601px){.topbar{flex-wrap:nowrap;container-type:inline-size}.topbar>nav.tabs{flex:none}.topright{flex:1 1 auto;min-width:0;flex-wrap:nowrap}.acct{min-width:0}.acctprof{min-width:0;flex:0 1 auto;display:flex}.acctprof select{max-width:100%;min-width:0;text-overflow:ellipsis}.topright .acctbtn,.topright .discbtn{flex:none}}
 @container (max-width:980px){.topbar .tl-x{display:none}}
-.acctbtn.fills{padding:6px 10px;font-size:1.1rem}
+.acctbtn.fills,.acctbtn.adm{padding:6px 10px;font-size:1.1rem}
 .acctbtn.novos{position:relative;padding:6px 12px;gap:6px;border-color:#c0392b}
 .acctbtn.novos .nb{background:#c0392b;color:#fff;border-radius:999px;font-size:.78rem;font-weight:700;min-width:20px;height:20px;display:grid;place-items:center;padding:0 6px}
 .premtag{display:inline-flex;align-items:center;gap:3px;font-size:.72rem;font-weight:700;line-height:1.5;border-radius:999px;padding:0 8px;background:#fff4d6;color:#7a5a00;border:1px solid #e8c45a;vertical-align:middle;white-space:nowrap;cursor:help;font-style:normal}

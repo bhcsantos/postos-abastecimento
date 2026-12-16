@@ -248,6 +248,61 @@ def eur(v):
 # Só é pedido quando não é possível confirmar que o email veio mesmo do endereço da conta (ver faturas_email.py).
 LETRAS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
 
+# ---------- planos: aviso antes de uma oferta acabar (as contas são as de planos.js) ----------
+NOMES_PLANO = {"premium": "⭐ Premium", "familia": "👪 Família", "carro": "🚗 carro extra", "pessoa": "👤 pessoa extra"}
+DIA_MS = 86400000
+
+
+def _ativo(it, t):
+    return (it.get("inicio") or 0) <= t and (it.get("fim") is None or it["fim"] > t)
+
+
+def _fim_encadeado(itens, tipo, t):
+    """Fim do plano seguindo os itens encadeados (como em planos.js); None = sem fim. Devolve também o último item."""
+    cur, ultimo, mudou = t, None, True
+    while mudou:
+        mudou = False
+        for it in itens:
+            if it.get("tipo") != tipo or (it.get("inicio") or 0) > cur or (it.get("fim") is not None and it["fim"] <= cur):
+                continue
+            if it.get("fim") is None:
+                return None, it
+            cur, ultimo, mudou = it["fim"], it, True
+    return cur, ultimo
+
+
+def avisos_planos(docs, t, ja):
+    """Ofertas a acabar: aviso 7 dias e 1 dia antes. docs = documentos planos/{email}; ja = {email: chaves já enviadas}.
+    Só avisa quando o fim vem de uma oferta (os pagamentos terão a renovação do serviço de pagamentos).
+    Devolve [(email, chaves novas, fim em ms, nome do que acaba, plano que fica)]."""
+    out = []
+    for d in docs:
+        email, itens = d.get("email"), d.get("itens") or []
+        if not email: continue
+        at = [it for it in itens if _ativo(it, t)]
+        plano = "familia" if any(i.get("tipo") == "familia" for i in at) else "premium" if any(i.get("tipo") == "premium" for i in at) else None
+        fins = []
+        if plano:
+            fim, ult = _fim_encadeado(itens, plano, t)
+            if fim is not None and ult and ult.get("origem") != "pago":
+                fica = "premium" if plano == "familia" and any(i.get("tipo") == "premium" and _ativo(i, fim) for i in itens) else None
+                fins.append((plano + "|" + str(fim), fim, "plano " + NOMES_PLANO[plano], fica))
+        for it in at:  # extras oferecidos
+            if it.get("tipo") in ("carro", "pessoa") and it.get("origem") != "pago" and it.get("fim") is not None:
+                q = int(it.get("qtd") or 1)
+                nome = (f"{q} carro extra" if q == 1 else f"{q} carros extra") if it["tipo"] == "carro" else (f"{q} pessoa extra" if q == 1 else f"{q} pessoas extra")
+                fins.append((it["tipo"] + "|" + str(it.get("id")), it["fim"], nome, None))
+        for chave, fim, nome, fica in fins:
+            dias = (fim - t) / DIA_MS
+            if dias > 7: continue
+            janela = "1" if dias <= 1 else "7"
+            k = janela + "|" + chave
+            if k in ja.get(email, set()) or (janela == "7" and "1|" + chave in ja.get(email, set())): continue
+            novas = [k] + (["7|" + chave] if janela == "1" else [])
+            out.append((email, novas, fim, nome, fica))
+    return out
+
+
 def transferir(db, t, tid):
     """Passa um carro (perfil) e o histórico de abastecimentos de uma conta para outra. Devolve (ok, motivo).
     Os carros recebidos vão para users/{para}.recebidos (a página junta-os aos perfis) e o id antigo fica em
@@ -644,6 +699,40 @@ def main():
                 sistema.set({"lembretesDia": hoje_l}, merge=True)
         except Exception as e:
             print("Lembretes: erro", e)
+
+    # 7a) planos: aviso por email 7 dias e 1 dia antes de uma oferta acabar (uma vez por dia, a partir das 10h em Lisboa).
+    #     Cada aviso sai uma só vez (coleção planosAvisos/{email}, só o servidor a lê). Os administradores recebem um resumo.
+    if agl.hour >= 10 and sis.get("planosDia") != hoje_l:
+        try:
+            docs = [d.to_dict() for d in db.collection("planos").stream()]
+            ja = {d.id: set((d.to_dict() or {}).get("chaves") or []) for d in db.collection("planosAvisos").stream()}
+            t_ms = int(agora().timestamp() * 1000)
+            resumo = []
+            for email, novas, fim, nome, fica in avisos_planos(docs, t_ms, ja):
+                quando = datetime.fromtimestamp(fim / 1000, timezone.utc).astimezone(agl.tzinfo).strftime("%d/%m/%Y")
+                depois = (f"Depois continua com o plano {NOMES_PLANO[fica]}." if fica else
+                          "Depois a conta volta ao plano Grátis." if nome.startswith("plano ") else
+                          "Depois os limites voltam aos do seu plano.")
+                corpo = (f"A oferta que lhe fizemos ({nome}) acaba a {quando}. {depois}\n\n"
+                         "Os seus carros, abastecimentos e definições ficam todos guardados. "
+                         "Durante os testes do site continua a poder usar todas as funcionalidades.\n\n"
+                         f"Veja o seu plano em A minha conta.")
+                ok = mail.enviar(email, f"A sua oferta ({nome}) acaba a {quando}", corpo, SITE + "conta.html#plano",
+                                 rodape=f"Recebe este email porque tem uma oferta no site {NOME}.")
+                if ok and not DRY:
+                    ref = db.collection("planosAvisos").document(email)
+                    ref.set({"chaves": sorted(ja.get(email, set()) | set(novas))})
+                    ja.setdefault(email, set()).update(novas)
+                resumo.append(f"{email}: {nome} acaba a {quando}")
+            if resumo:
+                for aid in [d.id for d in db.collection("admins").stream()]:
+                    mail.enviar(email_de(aid), f"{CURTO}: {len(resumo)} oferta(s) a acabar", "Avisámos estas contas:\n\n" + "\n".join(resumo) +
+                                "\n\nPode prolongar em Administração → Planos e receita.", SITE + "admin.html#planosBox")
+            print(f"Planos: {len(docs)} conta(s) com plano; {len(resumo)} aviso(s) de oferta a acabar")
+            if not DRY:
+                sistema.set({"planosDia": hoje_l}, merge=True)
+        except Exception as e:
+            print("Planos: erro", e)
 
     # 7b) calendários subscritos (link secreto por conta, servido pelo Worker em /cal/<token>.ics):
     #     carros da própria conta e, para um membro da família, os que o Master lhe atribuiu; cada pessoa

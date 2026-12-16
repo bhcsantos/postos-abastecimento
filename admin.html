@@ -254,7 +254,9 @@ let PL=[];
 const eur=v=>(Math.round(v*100)/100).toLocaleString("pt-PT",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
 const fd=ms=>ms==null?"sem fim":new Date(ms).toLocaleDateString("pt-PT");
 const ORIG={oferta:"🎁 oferta",pago:"💶 pago"};
-async function carregarPlanos(){try{PL=await A.listarPlanos()}catch(e){$("plLista").innerHTML=`<p class="msg err">${esc(A.msg(e))}</p>`;return}$("planosBox").hidden=false;renderPlanos()}
+async function carregarPlanos(){$("planosBox").hidden=false;
+  try{PL=await A.listarPlanos()}catch(e){$("plLista").innerHTML=`<p class="msg err">${e?.code==="permission-denied"?"Sem acesso aos planos: falta publicar as regras novas do Firestore (copiar o ficheiro firestore.rules para Firebase → Firestore Database → Regras → Publicar) e recarregar esta página.":esc(A.msg(e))}</p>`;return}
+  renderPlanos()}
 function renderPlanos(){
   const t=Date.now(),R=Planos.receita(PL,t);
   const n=o=>o.pago+o.oferta;
@@ -320,8 +322,8 @@ $("plLista").addEventListener("click",async ev=>{const b=ev.target.closest("butt
 A.ready.then(async()=>{
   if(!A.user){$("sub").innerHTML='Precisa de <a href="conta.html?voltar=admin.html">entrar</a> primeiro.';return}
   if(!(await A.isAdmin())){$("sub").textContent="A sua conta ainda não é administradora.";$("howto").hidden=false;$("myUid").textContent=A.user.uid;return}
-  try{all=await A.allRequests();$("sub").textContent=`${all.length} ${all.length===1?"pedido":"pedidos"}, do mais recente para o mais antigo.`;$("filters").hidden=false;render();renderAmostras();renderRecl()}catch(e){$("sub").textContent=A.msg(e)}
   $("atalhos").hidden=false;carregarPlanos().then(plForm);
+  try{all=await A.allRequests();$("sub").textContent=`${all.length} ${all.length===1?"pedido":"pedidos"}, do mais recente para o mais antigo.`;$("filters").hidden=false;render();renderAmostras();renderRecl()}catch(e){$("sub").textContent=A.msg(e)}
 });
 </script>
 </body>
