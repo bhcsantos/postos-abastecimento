@@ -2,7 +2,7 @@
 
 O utilizador reencaminha a fatura (PDF, foto, ou o próprio email da fatura) para <GMAIL_USER com +faturas>,
 por exemplo o emailFaturas de marca.json, a partir do email da sua conta no site. Pode escrever os km no
-corpo do email ("km 123456"). Este script (GitHub Actions, junto com os avisos):
+corpo do email ("km 123456") ou juntar uma foto do conta-quilómetros. Este script (GitHub Actions, junto com os avisos):
 
   1. procura no Gmail os emails enviados para o endereço +faturas;
   2. identifica a conta pelo remetente;
@@ -67,6 +67,68 @@ def ler_km(corpo):
         return None
     v = int(re.sub(r"[ .]", "", m.group(1)))
     return v if 100 <= v <= 2_000_000 else None
+
+
+PALAVRAS_TALAO = re.compile(r"litro|\bl\b|iva|nif|contribuinte|total|eur|€|gas[oó]leo|gasolina|diesel|bomba|fatura|factura|tal[aã]o|pre[cç]o", re.I)
+
+
+def parece_talao(textos):
+    """Fatura/talão (várias palavras de fatura) e não a foto do painel do carro."""
+    return any(len(set(m.group(0).lower() for m in PALAVRAS_TALAO.finditer(t))) >= 3 for t in textos)
+
+
+def textos_km(dados):
+    """Lê a foto do conta-quilómetros: só números, com e sem inverter as cores (mostradores claros em fundo escuro)."""
+    if not tesseract_ok():
+        return []
+    import pytesseract
+    from PIL import Image, ImageOps
+    try:
+        img = ImageOps.exif_transpose(Image.open(io.BytesIO(dados))).convert("L")
+    except Exception:
+        return []
+    if min(img.size) < 300:  # logótipos e ícones dos emails das faturas: não são fotos do painel
+        return []
+    if max(img.size) > 2000:
+        img.thumbnail((2000, 2000))
+    base = ImageOps.autocontrast(img, cutoff=2)
+    textos = []
+    for im in (base, ImageOps.invert(base), _sem_sombra(img)):
+        for psm in ("11", "6"):
+            try:
+                textos.append(pytesseract.image_to_string(im, config=f"--psm {psm} -c tessedit_char_whitelist=0123456789"))
+            except Exception:
+                pass
+    for im in (base, ImageOps.invert(base)):  # leitura normal, para ver o "km" a seguir ao número
+        try:
+            textos.append(pytesseract.image_to_string(im, config="--psm 11"))
+        except Exception:
+            pass
+    return textos
+
+
+def numeros_km(textos):
+    """Números de 3 a 7 algarismos lidos na foto (como lerKm na página), com quantas leituras os viram."""
+    from collections import Counter
+    c = Counter(v for t in textos for v in {int(x) for x in re.findall(r"\d{3,7}", re.sub(r"[^\d\s]", " ", t))} if 100 <= v <= 2_000_000)
+    for t in textos:  # número seguido de "km" (ex.: "123 456 km"): conta mais
+        for m in re.finditer(r"(\d[\d .]{2,8}\d|\d{3,7})\s*km\b", t, re.I):
+            v = int(re.sub(r"[ .]", "", m.group(1)))
+            if 100 <= v <= 2_000_000:
+                c[v] += 3
+    return c
+
+
+def km_da_foto(nums, ult):
+    """Com registos anteriores: o menor número acima do último (até +5 000 km).
+    Sem registos: o número com 4 ou mais algarismos visto em mais leituras (os números do mostrador variam de leitura para leitura)."""
+    if not nums:
+        return None
+    if ult:
+        ok = [v for v in nums if ult < v < ult + 5000]
+        return min(ok) if ok else None
+    grandes = [(n, v) for v, n in nums.items() if v >= 1000]
+    return max(grandes)[1] if grandes else None
 
 
 # ---------- anexos ----------
@@ -345,16 +407,22 @@ def main():
                           f"O código está na página Abastecimentos, na caixa \"Ou por email\".\nSe não foi você, pode ignorar esta mensagem.")
                 if not DRY: im.store(num, "+X-GM-LABELS", "\\Trash")
                 continue
-        textos, qr = [], None
-        for tipo, dados in anexos:
+        textos, qr, lidos = [], None, []
+        for i, (tipo, dados) in enumerate(anexos[:6]):
             ts, q = ([texto_pdf(dados)], None) if tipo == "pdf" else ([], None)
             if tipo == "pdf" and len(re.sub(r"\s", "", ts[0])) < 40:
                 ts, q = texto_pdf_digitalizado(dados)
             elif tipo == "img":
                 ts, q = textos_imagem(dados)
             ts = [t for t in ts if len(re.sub(r"\s", "", t)) > 40]
-            if ts:
-                textos, qr = ts, q; break
+            lidos.append((i, ts, q))
+        # o talão é o anexo com palavras de fatura (ou, se nenhum as tiver, o primeiro com texto)
+        talao = next((x for x in lidos if x[1] and (x[2] is not None or parece_talao(x[1]))), None) \
+            or next((x for x in lidos if x[1]), None)
+        if talao:
+            textos, qr = talao[1], talao[2]
+        # as outras fotos podem ser do conta-quilómetros
+        fotos_km = [anexos[i][1] for i, ts, q in lidos if anexos[i][0] == "img" and (not talao or i != talao[0]) and not (ts and parece_talao(ts))]
         if not textos:
             textos = [corpo]  # a fatura pode vir no próprio corpo do email
         r_todo = ler_talao(textos, qr)
@@ -369,6 +437,7 @@ def main():
             if not DRY: im.store(num, "+X-GM-LABELS", "\\Trash")
             continue
         km = ler_km(corpo)
+        nums_km = numeros_km([t for d in fotos_km for t in textos_km(d)]) if km is None and fotos_km else []
         ud = db.collection("users").document(u.uid).get().to_dict() or {}
         perfis = ud.get("perfis") or []
         fills = [d.to_dict() for d in db.collection("users").document(u.uid).collection("abastecimentos").stream()]
@@ -376,8 +445,12 @@ def main():
         partes = [dict(r_todo, litros=x["litros"], preco=x["preco"], total=x["total"], desconto=x["desconto"],
                        saldo=x["saldo"], fuel=x["fuel"] or r_todo.get("fuel")) for x in r_todo["itens"]] if r_todo.get("itens") else [r_todo]
         blocos = []
+        def ult_km(p):
+            return max([f.get("km") or 0 for f in fills if f.get("perfil") == p.get("id") and not f.get("pendente")] or [0])
+        # km da foto para escolher o carro: um número logo a seguir ao último registo de algum carro
+        km_pista = km or next((v for v in nums_km for p in perfis if ult_km(p) and 0 < v - ult_km(p) <= 3000), None)
         for n_parte, r in enumerate(partes, 1):
-            perfil, motivo, certo = escolher_perfil(perfis, ud.get("perfilAtivo"), corpo, texto, r.get("fuel"), km, fills)
+            perfil, motivo, certo = escolher_perfil(perfis, ud.get("perfilAtivo"), corpo, texto, r.get("fuel"), km_pista, fills)
             fid = r.get("fuel") or int(perfil.get("combustivel") or 2101)
             posto = adivinhar_posto(r, texto, fid) if r.get("marca") else None
             avisos = [f"Talão com {len(partes)} abastecimentos: este é o {n_parte}.º ({FUELS.get(r.get('fuel'), 'combustível')}). Confirme o carro e os km de cada um."] if len(partes) > 1 else []
@@ -389,9 +462,14 @@ def main():
                 avisos.append("Não encontrei a data: usei a data de hoje.")
             if not certo:
                 avisos.append(f"Tem mais de um carro e não consegui saber qual: ficou no \"{perfil.get('nome') or 'perfil ativo'}\". Confirme o carro (da próxima vez, escreva a matrícula ou o nome do carro no email).")
-            ult = max([f.get("km") or 0 for f in fills if f.get("perfil") == perfil.get("id") and not f.get("pendente")] or [0])
-            if km is None:
-                avisos.append("Sem quilómetros: escreva \"km 123456\" no email da próxima vez, ou acrescente-os na app.")
+            ult = ult_km(perfil)
+            km_foto = None if km is not None or not fotos_km else km_da_foto(nums_km, ult)
+            if km_foto:
+                avisos.append("Km lidos da foto do conta-quilómetros: confirme o valor.")
+            elif km is None and fotos_km:
+                avisos.append("Não consegui ler os km na foto do conta-quilómetros: acrescente-os na app (ou escreva \"km 123456\" no email da próxima vez).")
+            elif km is None:
+                avisos.append("Sem quilómetros: escreva \"km 123456\" no email ou junte uma foto do conta-quilómetros, ou acrescente-os na app.")
             elif ult and km <= ult:
                 avisos.append(f"Os km ({km:,}) são menos do que no último registo ({ult:,}): confirme se escreveu bem.".replace(",", " "))
             elif ult and km - ult > 3000:
@@ -403,7 +481,7 @@ def main():
             if r.get("marca") and not posto:
                 avisos.append(f"Não consegui saber qual o posto {r['marca']}: escolha-o na app.")
             hoje = (datetime.now(timezone.utc) + timedelta(hours=1)).strftime("%Y-%m-%d")
-            x = {"perfil": perfil.get("id", ""), "data": r.get("data") or hoje, "km": km, "litros": r.get("litros"), "precoLitro": r.get("preco"),
+            x = {"perfil": perfil.get("id", ""), "data": r.get("data") or hoje, "km": km or km_foto, "litros": r.get("litros"), "precoLitro": r.get("preco"),
                  "total": r.get("total"), "desconto": r.get("desconto") or None, "saldoUsado": r.get("saldo") or None, "combustivel": fid, "cheio": True, "posto": posto, "esperado": None,
                  "pendente": True, "origem": "email", "avisos": avisos, "criado": firestore.SERVER_TIMESTAMP}
             if DRY:
@@ -413,7 +491,7 @@ def main():
             linhas = ([f"— Abastecimento {n_parte} de {len(partes)} —"] if len(partes) > 1 else []) + [f"Carro: {perfil.get('nome') or '—'}{(' · ' + perfil['matricula']) if perfil.get('matricula') else ''} ({motivo})", f"Data: {x['data']}", f"Posto: {posto['marca'] + ' · ' + posto['nome'] if posto else (r.get('marca') or 'por indicar')}",
                       f"Combustível: {FUELS.get(fid, '')}", f"Litros: {r['litros']:.2f}" if r.get("litros") else "Litros: por ler",
                       f"Preço por litro: {eur(r['preco'], 3)}" if r.get("preco") else "Preço por litro: por ler",
-                      f"Total: {eur(r['total'])}" if r.get("total") else "Total: por ler", f"Quilómetros: {km:,}".replace(",", " ") if km else "Quilómetros: por indicar"]
+                      f"Total: {eur(r['total'])}" if r.get("total") else "Total: por ler", (f"Quilómetros: {km:,}".replace(",", " ") if km else f"Quilómetros: {km_foto:,} (lidos da foto)".replace(",", " ") if km_foto else "Quilómetros: por indicar")]
             blocos.append("\n".join(linhas) + ("\n\nA verificar:\n- " + "\n- ".join(avisos) if avisos else "\n\nTudo parece certo."))
         varios = len(partes) > 1
         responder(remetente, f"Abastecimentos recebidos (confirme)" if varios else f"Abastecimento recebido ({'confirme' if avisos else 'por confirmar'})",
