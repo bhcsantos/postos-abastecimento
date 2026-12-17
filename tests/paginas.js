@@ -5,7 +5,7 @@ const { chromium } = require("playwright");
 const BASE = process.argv[2] || "http://localhost:8765/";
 
 // erros de serviços externos (DGEG, mapas, Firebase sem sessão) não são falhas do site
-const EXTERNO = /Failed to load resource|net::ERR_|ERR_INTERNET|ERR_NAME|tile\.openstreetmap|googleapis|gstatic|firebase|mobie|dgeg|precoscombustiveis|status of 4\d\d|status of 5\d\d/i;
+const EXTERNO = /Failed to load resource|net::ERR_|ERR_INTERNET|ERR_NAME|tile\.openstreetmap|googleapis|gstatic|firebase|mobie|cloudflareinsights|dgeg|precoscombustiveis|status of 4\d\d|status of 5\d\d/i;
 
 const PAGINAS = [
   // [página, verificação extra depois de carregar]
@@ -31,6 +31,7 @@ const PAGINAS = [
   for (const [pag, extra] of PAGINAS) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });  // telemóvel
     const p = await ctx.newPage();
+    await ctx.route(/cloudflareinsights\.com/, r => r.abort());  // estatísticas de visitas: não contar os testes
     const erros = [];
     p.on("pageerror", e => erros.push("erro de JavaScript: " + e.message));
     p.on("console", m => { if (m.type() === "error" && !EXTERNO.test(m.text())) erros.push("consola: " + m.text().slice(0, 300)) });
