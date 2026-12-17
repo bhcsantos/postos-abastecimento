@@ -8,6 +8,10 @@ on:
         description: "Enviar só uma notificação push de teste aos administradores"
         type: boolean
         default: false
+      resumo:
+        description: "Enviar já o resumo semanal aos administradores"
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -32,7 +36,7 @@ jobs:
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           BREVO_SMTP_USER: ${{ secrets.BREVO_SMTP_USER }}
           BREVO_SMTP_KEY: ${{ secrets.BREVO_SMTP_KEY }}
-        run: python scripts/notificacoes.py ${{ inputs.teste && '--teste-push' || '' }}
+        run: python scripts/notificacoes.py ${{ inputs.teste && '--teste-push' || '' }} ${{ inputs.resumo && '--resumo' || '' }}
       - name: Faturas recebidas por email
         if: ${{ !inputs.teste }}
         env:

@@ -12,6 +12,7 @@ Avisos:
      e na véspera do último dia de uma campanha dessas.
   7. Lembretes dos carros (revisão, inspeção, IUC, seguro): uma vez por dia, a partir das 9h em Lisboa; as contas
      são as de lembretes.js (o mesmo da página), corrido no Node por scripts/lembretes-cli.js. Cada aviso sai uma vez.
+  7c. Resumo semanal aos administradores: à segunda-feira, a partir das 9h em Lisboa (ou já, com --resumo). Só números.
   6. Preços vistos nos talões (coleção precosVistos, partilhados sem nome quando a DGEG não tem o preço do posto
      atualizado): junta-os em data/precos-vistos.json (só posto, combustível, preço, dia e quantos) e apaga os
      registos com mais de 8 dias.
@@ -481,6 +482,27 @@ def calendarios(db, users, hoje):
     print(f"Calendários: {len(cals)} ativo(s), {n_mud} atualizado(s), {n_apag} antigo(s) apagado(s)")
 
 
+def resumo_semanal(users, contas, fills, t_ms, dias=7):
+    """Números da semana para os administradores (sem dados pessoais).
+    contas: [(criada_ms, ultimo_login_ms)]; fills: [(criado_ms ou None, origem)]."""
+    ini = t_ms - dias * 86400000
+    novos = sum(1 for c, _ in contas if c and c >= ini)
+    ativos = sum(1 for _, l in contas if l and l >= ini)
+    ab_sem = [o for c, o in fills if c and c >= ini]
+    alertas = sum(len(u.get("alertas") or []) for u in users.values())
+    com_alerta = sum(1 for u in users.values() if u.get("alertas"))
+    carros = sum(len(u.get("perfis") or []) for u in users.values())
+    push = sum(1 for u in users.values() if u.get("push"))
+    return [
+        ("Contas novas", str(novos)), ("Contas no total", str(len(contas))),
+        ("Contas que entraram na semana", str(ativos)),
+        ("Abastecimentos registados", str(len(ab_sem))), ("… dos quais por email", str(sum(1 for o in ab_sem if o == "email"))),
+        ("Abastecimentos no total", str(len(fills))),
+        ("Alertas de preço ativos", f"{alertas} (em {com_alerta} contas)"),
+        ("Carros", str(carros)), ("Contas com notificações push", str(push)),
+    ], novos
+
+
 def main():
     sa_txt = os.environ.get("FIREBASE_SERVICE_ACCOUNT")
     if not sa_txt:
@@ -746,6 +768,30 @@ def main():
                 sistema.set({"planosDia": hoje_l}, merge=True)
         except Exception as e:
             print("Planos: erro", e)
+
+    # 7c) resumo semanal para os administradores: à segunda-feira, a partir das 9h em Lisboa (uma vez por semana).
+    #     Só números (contas, abastecimentos, alertas), sem nomes nem emails.
+    semana = "%d-W%02d" % agl.isocalendar()[:2]
+    if (agl.weekday() == 0 and agl.hour >= 9 and sis.get("resumoSemana") != semana) or "--resumo" in sys.argv:
+        try:
+            contas = [(u.user_metadata.creation_timestamp, u.user_metadata.last_sign_in_timestamp)
+                      for u in auth.list_users().iterate_all()]
+            fills = []
+            for d in db.collection_group("abastecimentos").select(["criado", "origem"]).stream():
+                x = d.to_dict() or {}; c = x.get("criado")
+                fills.append((int(c.timestamp() * 1000) if hasattr(c, "timestamp") else None, x.get("origem")))
+            linhas, novos = resumo_semanal(users, contas, fills, int(agora().timestamp() * 1000))
+            de = (agl - timedelta(days=7)).strftime("%d/%m")
+            for aid in [d.id for d in db.collection("admins").stream()]:
+                mail.enviar(email_de(aid), f"{CURTO}: resumo da semana ({de} a {agl.strftime('%d/%m')})",
+                            "Os números dos últimos 7 dias. As visitas ao site estão no Cloudflare (Web Analytics).",
+                            SITE + "admin.html", rodape=f"Recebe este email por ser administrador de {NOME}.",
+                            destaque={"rotulo": "Contas novas", "valor": str(novos)}, linhas=linhas, titulo="Resumo da semana")
+            print("Resumo semanal:", "; ".join(f"{a}: {b}" for a, b in linhas))
+            if not DRY:
+                sistema.set({"resumoSemana": semana}, merge=True)
+        except Exception as e:
+            print("Resumo semanal: erro", e)
 
     # 7b) calendários subscritos (link secreto por conta, servido pelo Worker em /cal/<token>.ics):
     #     carros da própria conta e, para um membro da família, os que o Master lhe atribuiu; cada pessoa
