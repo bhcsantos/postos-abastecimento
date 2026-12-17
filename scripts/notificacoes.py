@@ -233,8 +233,8 @@ def agregar_vistos(docs, refs, hoje):
     Fica, por posto e combustível, o dia mais recente (até 7 dias) e a mediana dos preços desse dia.
     Descarta preços a mais de 20% do último preço da DGEG desse posto (erro de leitura ou abuso)."""
     lim = (datetime.strptime(hoje, "%Y-%m-%d") - timedelta(days=7)).strftime("%Y-%m-%d")
-    grupos = {}
-    for d in docs:
+    grupos, vistos = {}, set()
+    for d in sorted(docs, key=lambda x: str(x.get("criado") or ""), reverse=True):
         try:
             posto, comb, preco, dia = int(d["posto"]), int(d["combustivel"]), float(d["preco"]), str(d["data"])[:10]
         except (KeyError, TypeError, ValueError):
@@ -244,6 +244,10 @@ def agregar_vistos(docs, refs, hoje):
         ref = refs.get((posto, comb))
         if ref and abs(preco / ref - 1) > 0.2:
             continue
+        chave = (d.get("uid"), posto, comb, dia)
+        if d.get("uid") and chave in vistos:
+            continue  # o mesmo utilizador conta uma vez por posto, combustível e dia (o registo mais recente)
+        vistos.add(chave)
         grupos.setdefault((posto, comb), []).append((dia, preco))
     out = {}
     for (posto, comb), l in grupos.items():

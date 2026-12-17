@@ -139,6 +139,7 @@ a{color:var(--accent)}
 .graf{display:grid;gap:12px;margin:10px 0}.graf figure{margin:0}.graf figcaption{font-size:.85rem;font-weight:600;margin-bottom:2px}
 .graf svg{width:100%;height:auto;display:block;color:var(--accent)}.graf .ax{fill:var(--muted,#6b7280);font-size:10px}.graf .gl{stroke:currentColor;opacity:.15}
 .warnline{color:#b35c00}@media (prefers-color-scheme:dark){.warnline{color:#f0a35a}}
+.pshare{display:grid;gap:4px;border:1px solid var(--accent,#2f6fd6);border-radius:8px;padding:10px;font-size:.86rem}.pshare .muted{font-size:.8rem}
 .partilha{display:grid;gap:4px;border:1px solid var(--accent,#2f6fd6);border-radius:8px;padding:10px;font-size:.86rem;background:var(--surface)}.partilha .muted{font-size:.8rem}
 .amostra{display:grid;gap:6px;justify-self:stretch;border:1px solid #d97a00;border-radius:8px;padding:10px;background:var(--surface);font-size:.86rem}.amostra .aviso{color:#b35c00}.amostra .ok{color:var(--good)}
 @media (prefers-color-scheme:dark){.amostra .aviso{color:#f0a35a}}
@@ -520,6 +521,13 @@ $("btnPerto").onclick=()=>{
 /* Só preços lidos de um talão/fatura (não alterados à mão), com o posto escolhido, de um abastecimento dos últimos 7 dias,
    e só se o preço da DGEG desse posto e combustível tiver 3 ou mais dias a mais do que o talão. */
 const diaMs=s=>Date.parse(String(s).slice(0,10)+"T12:00:00Z");
+const pshInfo={};
+async function partilhaPendente(f){
+  if(A.data?.partilharPrecos===false||!f.posto||!f.precoLitro||!f.data)return null;
+  const idade=(diaMs(hoje())-diaMs(f.data))/864e5;if(idade<0||idade>7)return null;
+  const s=(await postosDo(f.combustivel)).find(y=>y.id===f.posto.id);if(!s||!s.dt)return null;
+  if(!((diaMs(f.data)-diaMs(s.dt))/864e5>=3))return null;
+  return{posto:s.id,combustivel:+f.combustivel,preco:+(+f.precoLitro).toFixed(3),data:f.data,dgeg:String(s.dt).slice(0,10)}}
 function partilhaInfo(){
   if(A.data?.partilharPrecos===false||!precoLido)return null;
   const v=valores();if(!v.preco||Math.abs(v.preco-precoLido)>0.0005)return null;
@@ -758,7 +766,7 @@ function renderFills(){
   const l=doPerfil(true).slice().sort((a,b)=>(b.data||"").localeCompare(a.data||"")||(b.km||0)-(a.km||0));
   $("fills").innerHTML=l.length?l.map(f=>{const e=okEsp(f.esperado)?f.esperado:null,d=e&&f.litros?pagoF(f)/f.litros-e.precoComDesc:null;
     return `<details class="fill${f.pendente?" pendente":""}"${f.pendente?" open":""}><summary><span class="fd"><b>${f.data.split("-").reverse().join("/")}</b>${f.pendente?`<em class="pbadge">por confirmar${f.origem==="email"?" · email":""}</em>`:""}<span>${esc(f.posto?f.posto.marca+" · "+f.posto.nome:FN[f.combustivel]||"")}</span></span><span class="fv">${f.total?eur(f.total):"—"}<small>${f.litros?num(f.litros,2)+" L":"litros?"}</small></span><button type="button" class="ico" data-ed="${f.id}" title="Editar" aria-label="Editar">✏️</button><button type="button" class="ico" data-del="${f.id}" title="Apagar" aria-label="Apagar">🗑️</button></summary>
-    <div class="fb">${f.pendente?`${(f.avisos||[]).map(a=>`<span class="warnline">⚠ ${esc(a)}</span>`).join("")}<span>Carro: <b>${esc(nomeCarro(f.perfil))}</b></span><div class="row"><button type="button" class="btn sm" data-ok="${f.id}"${f.litros&&f.total?"":" disabled"}>✓ Está certo, confirmar</button><button type="button" class="btn ghost sm" data-ed2="${f.id}">Corrigir</button></div>`:""}<span>${esc(FN[f.combustivel]||"")} · ${eur(f.precoLitro,3)}/L${f.km?` · ${f.km.toLocaleString("pt-PT")} km`:""}${f.cheio===false?" · sem atestar":""}</span>${f.saldoUsado?`<span class="muted">Pagou ${eur(f.total)} e usou ${eur(f.saldoUsado)} de saldo dos cartões.</span>`:""}
+    <div class="fb">${f.pendente?`${(f.avisos||[]).map(a=>`<span class="warnline">⚠ ${esc(a)}</span>`).join("")}<span>Carro: <b>${esc(nomeCarro(f.perfil))}</b></span>${f.origem==="email"&&f.posto&&f.precoLitro?`<div class="pshare" data-psh="${f.id}" hidden></div>`:""}<div class="row"><button type="button" class="btn sm" data-ok="${f.id}"${f.litros&&f.total?"":" disabled"}>✓ Está certo, confirmar</button><button type="button" class="btn ghost sm" data-ed2="${f.id}">Corrigir</button></div>`:""}<span>${esc(FN[f.combustivel]||"")} · ${eur(f.precoLitro,3)}/L${f.km?` · ${f.km.toLocaleString("pt-PT")} km`:""}${f.cheio===false?" · sem atestar":""}</span>${f.saldoUsado?`<span class="muted">Pagou ${eur(f.total)} e usou ${eur(f.saldoUsado)} de saldo dos cartões.</span>`:""}
     ${f.por&&f.por!==A.user.uid?`<span class="muted">Registado por ${esc(A.fam?.nomes?.[f.por]||(A.fam?.master===f.por?A.fam.nomeMaster:"")||"outro membro da família")}</span>`:""}
     ${e?`<span class="${d>0.0055?"bad":"muted"}">${d>0.0055?`✗ Pagou ${num(d*100,1)} cênt./L acima do esperado com os cartões (${eur(e.precoComDesc,3)}).`:`Preço esperado com os cartões: ${eur(e.precoComDesc,3)}/L (na bomba ${eur(e.precoBomba,3)}).`}</span>`:""}
     </div></details>`}).join(""):`<p class="muted">Ainda não registou abastecimentos para este perfil.</p>`;
@@ -766,15 +774,20 @@ function renderFills(){
     if(!confirm(`Apagar o abastecimento de ${f?f.data.split("-").reverse().join("/"):""}${f?` (${num(f.litros,2)} L, ${eur(f.total)})`:""}?`))return;
     try{await A.deleteFill(b.dataset.del);if(editId===b.dataset.del)limparForm();await carregar()}catch(e){alert("Não foi possível apagar: "+A.msg(e))}});
   $("fills").querySelectorAll("[data-ed2]").forEach(b=>b.onclick=()=>$("fills").querySelector(`[data-ed="${b.dataset.ed2}"]`).click());
-  $("fills").querySelectorAll("[data-ok]").forEach(b=>b.onclick=async()=>{try{await A.updateFill(b.dataset.ok,{pendente:false,avisos:[]});await carregar()}catch(e){alert(A.msg(e))}});
+  /* fatura por email por confirmar: ao confirmar com ✓ também partilha o preço (com a mesma escolha do registo normal) */
+  $("fills").querySelectorAll("[data-psh]").forEach(async el=>{const f=fills.find(x=>x.id===el.dataset.psh),x=f&&await partilhaPendente(f).catch(()=>null);if(!x)return;
+    pshInfo[f.id]=x;el.hidden=false;el.innerHTML=`<label class="chk"><input type="checkbox" data-pshk="${esc(f.id)}" checked> <span><b>Partilhar este preço</b> (${eur(x.preco,3)}/L) ao confirmar: a DGEG tem o preço deste posto de ${x.dgeg.split("-").reverse().join("/")}.</span></label><span class="muted">Sem o seu nome nem conta: só o posto, o combustível, o preço e o dia.</span>`});
+  $("fills").querySelectorAll("[data-ok]").forEach(b=>b.onclick=async()=>{try{await A.updateFill(b.dataset.ok,{pendente:false,avisos:[]});
+    const x=pshInfo[b.dataset.ok],k=$("fills").querySelector(`[data-pshk="${b.dataset.ok}"]`);
+    if(x&&k&&k.checked)A.sharePrice(x).catch(()=>{});await carregar()}catch(e){alert(A.msg(e))}});
   $("fills").querySelectorAll("[data-ed]").forEach(b=>b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();const f=fills.find(x=>x.id===b.dataset.ed);if(!f)return;editId=f.id;$("formTitle").textContent="Editar abastecimento";
     $("editLine").hidden=false;$("editLine").innerHTML=`A editar o abastecimento de ${f.data.split("-").reverse().join("/")}. <button type="button" class="btn ghost sm" id="btnCancelEd">Cancelar edição</button>`;$("btnCancelEd").onclick=limparForm;
     /* mantém o posto gravado (mesmo sem procurar outra vez) */
     if(f.posto){perto=perto.filter(x=>x.id!==f.posto.id);perto.unshift({id:f.posto.id,n:f.posto.nome,b:f.posto.marca,price:null,d:0,gravado:true});listarPostos(perto,f.posto.id)}
     if(f.perfil&&[...$("iCarro").options].some(o=>o.value===f.perfil)){$("iCarro").value=f.perfil;carroMudou(true)}
     $("iData").value=f.data;$("iKm").value=f.km||"";$("iLitros").value=f.litros;$("iPreco").value=f.precoLitro;$("iTotal").value=f.total;$("iDesc").value=f.desconto||"";$("iSaldo").value=f.saldoUsado||"";$("iFuel").value=f.combustivel;$("iCheio").checked=f.cheio!==false;
-    /* fatura por email ainda por confirmar: o preço veio da fatura, pode ser partilhado (precisa da data da DGEG do posto) */
-    precoLido=f.pendente&&f.origem==="email"&&f.precoLitro?f.precoLitro:null;
+    /* fatura por email (por confirmar ou já confirmada): o preço veio da fatura, pode ser partilhado (precisa da data da DGEG do posto) */
+    precoLido=f.origem==="email"&&f.precoLitro?f.precoLitro:null;
     if(precoLido&&f.posto)postosDo(f.combustivel).then(l=>{const s=l.find(y=>y.id===f.posto.id),g=perto.find(y=>y.id===f.posto.id);if(s&&g){g.dt=s.dt;validar()}}).catch(()=>{});
     validar();$("novo").scrollIntoView({behavior:"smooth"})});
 }
