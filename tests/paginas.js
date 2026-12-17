@@ -22,6 +22,8 @@ const PAGINAS = [
     if ((await p.$$("section.card")).length < 5) throw new Error("a ajuda tem menos de 5 secções");
   }],
   ["privacidade.html", null],
+  ["concelho/porto.html", null],
+  ["concelho/", null],
 ];
 
 (async () => {

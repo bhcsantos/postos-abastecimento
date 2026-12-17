@@ -305,7 +305,7 @@ dialog.dlg::backdrop{background:rgba(10,16,26,.55)}
     </div>
   </div>
 
-  <footer class="foot"><a href="sobre.html">O que é este site?</a><a href="ajuda.html">Ajuda</a><a href="conta.html#ideas">Pedir uma funcionalidade</a><a href="conta.html">A minha conta</a><a href="privacidade.html">Privacidade</a><p class="contactos">✉️ <b>Contactos:</b> <span><a href="mailto:ola@enchemais.pt">ola@enchemais.pt</a> (geral)</span> · <span><a href="mailto:ajuda@enchemais.pt">ajuda@enchemais.pt</a> (dúvidas e problemas)</span> · <span><a href="mailto:faturas@enchemais.pt">faturas@enchemais.pt</a> (reencaminhar faturas)</span> · <span><a href="mailto:privacidade@enchemais.pt">privacidade@enchemais.pt</a> (dados pessoais)</span> · <span><a href="mailto:parcerias@enchemais.pt">parcerias@enchemais.pt</a> (postos, marcas e imprensa)</span></p></footer>
+  <footer class="foot"><a href="sobre.html">O que é este site?</a><a href="concelho/">Preços por concelho</a><a href="ajuda.html">Ajuda</a><a href="conta.html#ideas">Pedir uma funcionalidade</a><a href="conta.html">A minha conta</a><a href="privacidade.html">Privacidade</a><p class="contactos">✉️ <b>Contactos:</b> <span><a href="mailto:ola@enchemais.pt">ola@enchemais.pt</a> (geral)</span> · <span><a href="mailto:ajuda@enchemais.pt">ajuda@enchemais.pt</a> (dúvidas e problemas)</span> · <span><a href="mailto:faturas@enchemais.pt">faturas@enchemais.pt</a> (reencaminhar faturas)</span> · <span><a href="mailto:privacidade@enchemais.pt">privacidade@enchemais.pt</a> (dados pessoais)</span> · <span><a href="mailto:parcerias@enchemais.pt">parcerias@enchemais.pt</a> (postos, marcas e imprensa)</span></p></footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -379,6 +379,11 @@ if(!SCOPES.some(x=>x[0]===scope))scope="pt";
 if(scope==="pt")activeConc.clear();
 /* Combustíveis escolhidos (pode ser mais de um, ex.: 95 simples e 95 especial): em cada posto conta o que sai mais barato */
 let fuelIds=(store.get("pp-fuels",null)||[store.get("pp-fuel",2101)]).map(Number).filter(f=>FUEL_NAME[f]); if(!fuelIds.length)fuelIds=[2101];
+/* Ligações das páginas dos concelhos (concelho/*.html): ?d=<distrito>&c=<concelho>&f=<combustível> abre o mapa já nessa zona */
+(()=>{const q=new URLSearchParams(location.search);if(!q.has("d"))return;
+  const d="d"+q.get("d");if(SCOPES.some(x=>x[0]===d)){scope=d;store.set("pp-scope",d);activeConc=new Set(q.getAll("c").filter(Boolean));store.set("pp-conc",[...activeConc])}
+  const f=+q.get("f");if(FUEL_NAME[f]&&!fuelIds.includes(f)){fuelIds=[f];store.set("pp-fuels",fuelIds);store.set("pp-fuel",f)}
+  try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}})();
 let fuelId=fuelIds[0]; // o principal: previsão da semana e cópia de reserva do Porto
 let curProfile=null; // perfil ativo da conta (combustível, depósito, médias dos abastecimentos)
 let data=[], activeBrands=new Set(), shown=50, sortBy="price", me=null, watchId=null;
