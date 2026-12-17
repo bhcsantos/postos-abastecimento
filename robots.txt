@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin.html
+Disallow: /cal/
+
+Sitemap: https://enchemais.pt/sitemap.xml
