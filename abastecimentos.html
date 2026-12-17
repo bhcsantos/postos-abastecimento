@@ -824,5 +824,6 @@ async function mostrarCodigo(){const c=await A.invoiceCode?.().catch(()=>null);i
   if(t)t.innerHTML=`O seu código pessoal: <b>#${esc(c)}</b>. Normalmente não é preciso: se o seu email provar que foi enviado por si (Gmail, Outlook e a maioria provam), entra sem código. Se não provar, recebe uma resposta a pedir que reenvie com o código no assunto (por exemplo, <i>Fatura #${esc(c)}</i>). Assim nenhum email com o seu endereço falsificado entra na sua conta.`}
 </script>
 <script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+<!-- Cloudflare Web Analytics (contagem de visitas, sem cookies) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3332dcaef2a74d74bb0eb96ec1a067f7"}'></script>
 </body>
 </html>

@@ -326,5 +326,6 @@ A.ready.then(async()=>{
   try{all=await A.allRequests();$("sub").textContent=`${all.length} ${all.length===1?"pedido":"pedidos"}, do mais recente para o mais antigo.`;$("filters").hidden=false;render();renderAmostras();renderRecl()}catch(e){$("sub").textContent=A.msg(e)}
 });
 </script>
+<!-- Cloudflare Web Analytics (contagem de visitas, sem cookies) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3332dcaef2a74d74bb0eb96ec1a067f7"}'></script>
 </body>
 </html>

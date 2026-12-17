@@ -1309,5 +1309,6 @@ A.ready.then(async()=>{if(A.user){renderReqs();$("adminLink").hidden=!(await A.i
 {const h=location.hash.slice(1),el=h&&document.getElementById(h);if(el&&el.closest("section[data-tab]"))A.ready.then(()=>setTimeout(()=>irPara(el,{block:"start"}),300))}
 </script>
 <script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+<!-- Cloudflare Web Analytics (contagem de visitas, sem cookies) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3332dcaef2a74d74bb0eb96ec1a067f7"}'></script>
 </body>
 </html>

@@ -364,6 +364,7 @@ a{color:var(--accent)}
 <ul><li>Preços: DGEG (combustíveis). Confirme sempre o preço no posto.</li>
 <li>Mapa: dados do OpenStreetMap, num mapa de Portugal da Protomaps guardado pelo próprio site (atualizado de 6 em 6 meses), com modo escuro próprio. Se não estiver disponível, usa os mapas do OpenStreetMap.</li>
 <li>Sem conta, as escolhas ficam só no seu navegador. Com conta, ficam guardadas no Firebase (Google) e só o próprio as vê.</li>
+<li>Contamos as visitas com o Cloudflare Web Analytics: sem cookies e sem identificar quem visita, só números totais.</li>
 <li>Fotos e PDF dos talões não são guardados, exceto se escolher enviá-los ao programador.</li>
 <li>Uma vez por semana é feita uma cópia de segurança cifrada da base de dados, guardada 90 dias, para recuperar os dados se algo correr mal.</li></ul>
 <p>Detalhes na <a href="privacidade.html">política de privacidade</a>.</p>
@@ -391,5 +392,6 @@ q.oninput=()=>{const w=norm(q.value.trim()).split(/\s+/).filter(Boolean);
     s.querySelectorAll("details").forEach(d=>{const m=w.length&&w.every(x=>norm(d.textContent).includes(x));d.open=!!m})})};
 </script>
 <script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+<!-- Cloudflare Web Analytics (contagem de visitas, sem cookies) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3332dcaef2a74d74bb0eb96ec1a067f7"}'></script>
 </body>
 </html>
