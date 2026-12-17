@@ -145,6 +145,7 @@ dt{color:var(--muted)} dd{margin:0;font-weight:500}
 <script src="mapa.js"></script>
 <script src="descontos.js"></script>
 <script src="route.js"></script>
+<script src="partilha.js"></script>
 <script type="module" src="account.js"></script>
 <script>
 const API="https://precoscombustiveis.dgeg.gov.pt/api/PrecoComb";
@@ -242,6 +243,12 @@ async function main(){
   const gmView=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.Marca} ${m.Morada}, ${m.CodPostal} ${m.Localidade||""}`)}`;
   const gmGo=`https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}&travelmode=driving`;
   const extra=v=>v&&v!=="-"&&String(v).trim();
+  /* Partilhar a ficha: nome, localidade e até 3 preços */
+  const ord=n=>/gas[óo]leo simples/i.test(n)?0:/gasolina.*95|95.*simples/i.test(n)&&/simples/i.test(n)?1:/gas[óo]leo/i.test(n)?2:/gasolina/i.test(n)?3:4;
+  const partilhar=()=>{const ult=fuels.map(c=>String(c.date||"")).sort().pop()||"";
+    Partilha.enviar({titulo:p.Nome,texto:`⛽ ${String(p.Nome).trim()}${m.Localidade?" ("+String(m.Localidade).trim()+")":""}: ${fuels.slice().sort((a,b)=>ord(a.name)-ord(b.name)).slice(0,3).map(c=>c.name+" "+eur(c.price)).join(" · ")}${ult?` (preços de ${ult.slice(8,10)}/${ult.slice(5,7)})`:""}. Vi no EncheMais 👉`,
+      url:new URL("posto.html?id="+id,location.href).href})};
+  document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#shareBtn"))partilhar()});
 
   $("content").innerHTML=`
   <div style="display:grid;gap:16px">
@@ -266,6 +273,7 @@ async function main(){
       <a class="btn ghost" href="${sv}" target="_blank" rel="noopener">Ver fotos no Street View ↗</a>
       <button type="button" class="btn ghost" id="selbtn"></button>
       <button type="button" class="btn ghost" id="favbtn">☆ Guardar nos favoritos</button>
+      <button type="button" class="btn ghost" id="shareBtn">📤 Partilhar este posto</button>
     </div>
 
     <section class="card">

@@ -147,6 +147,8 @@ dialog.dlg::backdrop{background:rgba(10,16,26,.55)}
 .locmsg{font-size:.8rem;color:var(--muted);padding:4px 4px 0;min-height:1em}
 .list{display:grid;gap:8px;min-width:0}
 .count{font-size:.8rem;color:var(--muted)}
+.sharetop{justify-self:start;font:inherit;font-size:.82rem;font-weight:600;color:var(--accent);background:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
+.sharetop:hover{border-color:var(--accent)}
 .item{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .item:hover{border-color:var(--accent)}
 .item.on{border-color:var(--sel);box-shadow:inset 3px 0 0 var(--sel)}
@@ -299,13 +301,14 @@ dialog.dlg::backdrop{background:rgba(10,16,26,.55)}
       <div class="selbar" id="selbar" hidden><strong id="selcount"></strong><a href="#trayTitle">Ver o meu percurso ↓</a><button type="button" class="btn ghost" id="clearTop">Limpar seleção</button></div>
       <div class="sortdd" id="sortrow" hidden></div>
       <div class="count" id="count"></div>
+      <button type="button" class="sharetop" id="shareTop" hidden>📤 Partilhar o posto mais barato</button>
       <div id="perfeito" class="perf" hidden></div>
       <div id="erse" class="erse" hidden></div>
       <div id="items" class="list"></div>
     </div>
   </div>
 
-  <footer class="foot"><a href="sobre.html">O que é este site?</a><a href="concelho/">Preços por concelho</a><a href="ajuda.html">Ajuda</a><a href="conta.html#ideas">Pedir uma funcionalidade</a><a href="conta.html">A minha conta</a><a href="privacidade.html">Privacidade</a><p class="contactos">✉️ <b>Contactos:</b> <span><a href="mailto:ola@enchemais.pt">ola@enchemais.pt</a> (geral)</span> · <span><a href="mailto:ajuda@enchemais.pt">ajuda@enchemais.pt</a> (dúvidas e problemas)</span> · <span><a href="mailto:faturas@enchemais.pt">faturas@enchemais.pt</a> (reencaminhar faturas)</span> · <span><a href="mailto:privacidade@enchemais.pt">privacidade@enchemais.pt</a> (dados pessoais)</span> · <span><a href="mailto:parcerias@enchemais.pt">parcerias@enchemais.pt</a> (postos, marcas e imprensa)</span></p></footer>
+  <footer class="foot"><a href="#" id="recomendar">📤 Recomendar a um amigo</a><a href="sobre.html">O que é este site?</a><a href="concelho/">Preços por concelho</a><a href="ajuda.html">Ajuda</a><a href="conta.html#ideas">Pedir uma funcionalidade</a><a href="conta.html">A minha conta</a><a href="privacidade.html">Privacidade</a><p class="contactos">✉️ <b>Contactos:</b> <span><a href="mailto:ola@enchemais.pt">ola@enchemais.pt</a> (geral)</span> · <span><a href="mailto:ajuda@enchemais.pt">ajuda@enchemais.pt</a> (dúvidas e problemas)</span> · <span><a href="mailto:faturas@enchemais.pt">faturas@enchemais.pt</a> (reencaminhar faturas)</span> · <span><a href="mailto:privacidade@enchemais.pt">privacidade@enchemais.pt</a> (dados pessoais)</span> · <span><a href="mailto:parcerias@enchemais.pt">parcerias@enchemais.pt</a> (postos, marcas e imprensa)</span></p></footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -315,6 +318,8 @@ dialog.dlg::backdrop{background:rgba(10,16,26,.55)}
 <script src="previsao.js"></script>
 <script src="descontos.js"></script>
 <script src="route.js"></script>
+<script src="partilha.js"></script>
+<script>document.getElementById("recomendar").onclick=e=>{e.preventDefault();Partilha.enviar({titulo:"EncheMais",texto:"Uso o EncheMais para ver os preços dos combustíveis e o que pago de facto com os meus cartões de desconto. É grátis 👉",url:new URL("./",location.href).href})}</script>
 <script type="module" src="account.js"></script>
 <script>
 /* Cópia de reserva (concelho do Porto) para quando a DGEG não responde */
@@ -605,6 +610,11 @@ function renderList(){
   vis.sort((a,b)=>isSel(b.id)-isSel(a.id)); // selecionados primeiro, pela ordem atual
   const name=fuelIds.map(f=>FUEL_NAME[f]).join(" ou ");
   $("count").textContent=vis.length?`${vis.length} ${vis.length===1?"posto":"postos"} com ${name} ${modoZona==="zona"&&temZona()?`em ${nomeZona().replace(/^o distrito/,"no distrito")}${vis.length<all.length?`, nesta zona do mapa (${all.length} no total)`:""}`:`nesta zona do mapa (${all.length} no total)`}, ${me&&sortBy==="dist"?"do mais perto para o mais longe":sortBy==="total"&&bestT<Infinity?"pelo custo total de um abastecimento contando a viagem (ida e volta) até ao posto":Discounts.active()?"ordenados pelo custo real (com os seus descontos), do mais baixo para o mais alto":"do mais barato para o mais caro"}`:"";
+  /* Partilhar o posto mais barato (preço na bomba, sem os descontos de quem partilha) da zona visível */
+  {const ch=fresh.slice().sort((a,b)=>D.get(a.id).price-D.get(b.id).price)[0],sb=$("shareTop");sb.hidden=!ch;
+   if(ch){const dc=D.get(ch.id);sb.onclick=()=>Partilha.enviar({titulo:"Posto mais barato",
+     texto:`⛽ O ${FUEL_NAME[dc.f].toLowerCase().replace("gpl","GPL")} mais barato ${me?"perto de mim":"nesta zona"}: ${eur(dc.price)} no ${ch.n}${ch.mun?", "+({do:"no",da:"na"}[CPREP[ch.mun]]||"em")+" "+ch.mun:""}. Vi no EncheMais 👉`,
+     url:new URL("posto.html?id="+ch.id,location.href).href})}}
   $("items").innerHTML=vis.length?vis.slice(0,shown).map(s=>{
     const dc=D.get(s.id), velho=dc.velho, diff=dc.efetivo-best, on=isSel(s.id), has=dc.regras.length>0;
     return `<div class="item${on?" on":""}"><button type="button" class="st" data-id="${s.id}" aria-pressed="${on}">

@@ -251,6 +251,7 @@ input[type=date]{font:inherit;padding:10px 12px;border:1px solid var(--line);bor
 <canvas id="cv" hidden></canvas>
 <script src="descontos.js"></script>
 <script src="talao.js"></script>
+<script src="partilha.js"></script>
 <script type="module">
 import "./account.js";
 const A=window.Account,$=id=>document.getElementById(id);
@@ -603,14 +604,26 @@ $("btnSave").onclick=async()=>{
     pendente:false,avisos:[],
     posto:e?{id:e.id,nome:e.nome,marca:e.marca,distrito:e.distrito||(editId&&fills.find(x=>x.id===editId)?.posto?.distrito)||""}:null,esperado:!e?null:e.semPreco?e.antigo:{precoBomba:e.precoBomba,precoComDesc:e.precoComDesc,custoReal:e.custoReal}};
   $("btnSave").disabled=true;
+  const novo=!editId;
   if(!editId)prepararFila();
   const part=partilhaInfo(),partir=part&&!partilhaOff;
   try{if(editId)await A.updateFill(editId,x);else await A.addFill(x);m.className="msg ok";
     if(partir)A.sharePrice({posto:part.posto,combustivel:part.combustivel,preco:part.preco,data:part.data}).catch(()=>{});partilhaOff=false;m.textContent=editId?"Alterado.":"Abastecimento gravado.";
     const fila=filaTalao;limparForm();filaTalao=fila;await carregar();
-    if(filaTalao){m.textContent="Abastecimento gravado. Preenchi o seguinte do mesmo talão.";await seguinteDaFila()}}
+    if(filaTalao){m.textContent="Abastecimento gravado. Preenchi o seguinte do mesmo talão.";await seguinteDaFila()}
+    else if(novo)botaoPartilhar(m,x)}
   catch(err){m.className="msg err";m.textContent=A.msg(err)}finally{$("btnSave").disabled=false}
 };
+
+/* "Abasteci e poupei X €": a mesma conta da poupança com os cartões (desconto na hora + saldo a receber) */
+function poupancaDe(f){const e=okEsp(f.esperado)?f.esperado:null;
+  const hora=e&&e.precoBomba?Math.max(0,e.precoBomba*f.litros-pagoF(f)):f.desconto||0;
+  return hora+(e&&e.precoComDesc&&e.custoReal?Math.max(0,(e.precoComDesc-e.custoReal)*f.litros):0)}
+function botaoPartilhar(m,f){const p=poupancaDe(f),c=(FN[f.combustivel]||"combustível").toLowerCase().replace("gpl","GPL"),onde=f.posto&&f.posto.nome?" no "+f.posto.nome:"";
+  const b=document.createElement("button");b.type="button";b.className="btn ghost sm";b.textContent="📤 Partilhar";b.style.marginLeft="8px";
+  b.onclick=()=>Partilha.enviar({titulo:"EncheMais",url:new URL("./",location.href).href,
+    texto:p>=0.1?`⛽ Abasteci ${c}${onde} e poupei ${eur(p)} com os meus cartões de desconto. Veja quanto pode poupar 👉`:`⛽ Abasteci ${c}${onde} a ${eur(f.precoLitro,3)}/L. Veja onde abastecer mais barato 👉`});
+  m.appendChild(b)}
 
 /* ---------- Estatísticas ---------- */
 const okEsp=e=>!!(e&&e.precoBomba>0&&e.precoComDesc>0&&e.custoReal>0);
