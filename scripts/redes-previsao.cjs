@@ -75,9 +75,16 @@ function fontes() {
 }
 
 // --- Imagem -----------------------------------------------------------------
-const seta = s => (s === 'desce' ? '↓' : s === 'sobe' ? '↑' : '=');
+// Setas desenhadas (mais grossas do que o carácter): verde a descer, vermelha a subir, cinzento se fica igual
+const COR = { desce: '#1d9a50', sobe: '#d32f2f', 'mantém': '#8a96a6' };
+const seta = s => {
+  const forma = s === 'mantém'
+    ? '<rect x="14" y="34" width="72" height="14" rx="7"/><rect x="14" y="62" width="72" height="14" rx="7"/>'
+    : `<path d="M38 8h24v58h22L50 104 16 66h22z" transform="${s === 'sobe' ? 'rotate(180 50 56)' : ''}"/>`;
+  return `<svg class="s" viewBox="0 0 100 112" fill="${COR[s]}">${forma}</svg>`;
+};
 const valor = v => (sentido(v) === 'mantém' ? 'igual' : cent(v));
-const cartao = (nome, v) => `<div class="c"><div class="n">${nome}</div><div class="v"><span class="s">${seta(sentido(v))}</span>${valor(v)}</div><div class="u">${sentido(v) === 'mantém' ? 'sem mudança' : 'cêntimos por litro'}</div></div>`;
+const cartao = (nome, v) => `<div class="c"><div class="n">${nome}</div><div class="v">${seta(sentido(v))}<span>${valor(v)}</span></div><div class="u">${sentido(v) === 'mantém' ? 'sem mudança' : 'cêntimos por litro'}</div></div>`;
 
 (async () => {
   const { chromium } = require('playwright');
@@ -89,7 +96,7 @@ const cartao = (nome, v) => `<div class="c"><div class="n">${nome}</div><div cla
   .sem{font:500 46px B;margin-top:18px;color:#dbe6fb}
   .cs{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:64px}
   .c{background:#fff;color:#17398a;border-radius:32px;padding:40px 36px;box-shadow:0 30px 60px rgba(0,0,0,.3)}
-  .n{font:700 44px B}.v{font:700 150px/1 BC;margin-top:18px;white-space:nowrap}.s{color:#f0a818;margin-right:10px}
+  .n{font:700 44px B}.v{font:700 150px/1 BC;margin-top:18px;white-space:nowrap;display:flex;align-items:center;gap:18px}.s{width:96px;height:108px;flex:none}
   .u{font:500 32px B;color:#5b6878;margin-top:10px}
   .con{font:700 46px/1.25 B;margin-top:56px;color:#ffd04a}
   .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end}
