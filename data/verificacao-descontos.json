@@ -1,25 +1,18 @@
 {
- "verificado": "2026-12-18",
+ "verificado": "2026-12-19",
  "paginasVerificadas": false,
- "terminaEmBreve": [
-  {
-   "id": "ab-aniversario-18-dez-2026",
-   "titulo": "Alves Bandeira — aniversário dos postos (18/12)",
-   "fim": "2026-12-18",
-   "fonte": "https://pontosab.pt/"
-  }
- ],
+ "terminaEmBreve": [],
  "terminouRecentemente": [
-  {
-   "id": "ab-aniversario-11-dez-2026",
-   "titulo": "Alves Bandeira — aniversário dos postos (11/12)",
-   "fim": "2026-12-11",
-   "fonte": "https://pontosab.pt/"
-  },
   {
    "id": "ab-aniversario-15-dez-2026",
    "titulo": "Alves Bandeira — aniversário dos postos (15/12)",
    "fim": "2026-12-15",
+   "fonte": "https://pontosab.pt/"
+  },
+  {
+   "id": "ab-aniversario-18-dez-2026",
+   "titulo": "Alves Bandeira — aniversário dos postos (18/12)",
+   "fim": "2026-12-18",
    "fonte": "https://pontosab.pt/"
   }
  ],
