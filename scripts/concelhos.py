@@ -5,7 +5,7 @@ continental (gasóleo simples, gasolina 95 simples e GPL Auto) e escreve:
   - concelho/<nome>.html: os 10 postos mais baratos de cada combustível, a média do concelho
     e ligações para a ficha de cada posto, para o mapa (já no concelho) e para os concelhos vizinhos;
   - concelho/index.html: todos os concelhos, por distrito, com o gasóleo mais barato;
-  - sitemap.xml: as páginas públicas do site e as dos concelhos.
+  - sitemap.xml: as páginas públicas do site, as dos concelhos e as fichas dos postos.
 São páginas estáticas (o Google lê-as sem correr JavaScript); os preços em direto estão no mapa.
 """
 import html, json, os, re, statistics, sys, unicodedata, urllib.request
@@ -266,6 +266,9 @@ def gerar(dados, quando):
     urls = [f"  <url><loc>{SITE}{u}</loc><changefreq>{f}</changefreq><priority>{p}</priority></url>" for u, f, p in FIXAS]
     urls += [f"  <url><loc>{SITE}{k}</loc><lastmod>{dia}</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>"
              for k in sorted(out) if k.endswith(".html") and not k.endswith("index.html")]
+    # fichas de todos os postos com preço (o Google lê o título e a descrição que a página põe ao abrir)
+    ids = sorted({p["id"] for v in dados.values() for ps in v.values() for p in ps}, key=lambda x: int(x) if str(x).isdigit() else 0)
+    urls += [f"  <url><loc>{SITE}posto.html?id={i}</loc><changefreq>daily</changefreq><priority>0.5</priority></url>" for i in ids]
     out["sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                           + "\n".join(urls) + "\n</urlset>\n")
     return out

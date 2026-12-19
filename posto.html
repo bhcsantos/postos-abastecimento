@@ -233,7 +233,6 @@ async function main(){
   await Promise.race([Promise.all([vistosP,erseP]),new Promise(r=>setTimeout(r,3000))]);
   const p=P;
   const m=p.Morada||{}, lat=+m.Latitude, lon=+m.Longitude;
-  document.title=`${p.Nome} · EncheMais`;
   const h=p.HorarioPosto||{};
   const always=["DiasUteis","Sabado","Domingo","Feriado"].every(k=>/24 horas/i.test(h[k]||""));
   const fuels=(p.Combustiveis||[]).map(c=>({name:c.TipoCombustivel,price:num(c.Preco),date:c.DataAtualizacao})).filter(c=>isFinite(c.price))
@@ -245,6 +244,21 @@ async function main(){
   const extra=v=>v&&v!=="-"&&String(v).trim();
   /* Partilhar a ficha: nome, localidade e até 3 preços */
   const ord=n=>/gas[óo]leo simples/i.test(n)?0:/gasolina.*95|95.*simples/i.test(n)&&/simples/i.test(n)?1:/gas[óo]leo/i.test(n)?2:/gasolina/i.test(n)?3:4;
+  /* Para o Google: título, descrição, endereço canónico e dados estruturados do posto */
+  (()=>{const t=x=>String(x||"").replace(/\s+/g," ").trim(),nome=t(p.Nome),loc=t(m.Localidade||m.Municipio);
+    const ult=fuels.map(c=>String(c.date||"")).sort().pop()||"";
+    document.title=`${nome}${loc?" em "+loc:""}: preços dos combustíveis · EncheMais`;
+    const desc=`Preços no posto ${nome}${loc?", "+loc:""}: ${fuels.slice().sort((a,b)=>ord(a.name)-ord(b.name)).slice(0,3).map(c=>c.name+" "+eur(c.price)).join(" · ")}${ult?` (DGEG, ${ult.slice(8,10)}/${ult.slice(5,7)})`:""}. Horário, serviços, mapa e os seus descontos.`;
+    const meta=(sel,mk)=>document.head.querySelector(sel)||document.head.appendChild(mk());
+    meta('meta[name="description"]',()=>Object.assign(document.createElement("meta"),{name:"description"})).content=desc;
+    const url=`https://enchemais.pt/posto.html?id=${encodeURIComponent(id)}`;
+    meta('link[rel="canonical"]',()=>Object.assign(document.createElement("link"),{rel:"canonical"})).href=url;
+    const ld={"@context":"https://schema.org","@type":"GasStation",name:nome,url,
+      address:{"@type":"PostalAddress",streetAddress:t(m.Morada),postalCode:t(m.CodPostal),addressLocality:loc,addressRegion:t(m.Distrito),addressCountry:"PT"}};
+    if(p.Marca)ld.brand={"@type":"Brand",name:t(p.Marca)};
+    if(isFinite(lat)&&isFinite(lon)&&lat)ld.geo={"@type":"GeoCoordinates",latitude:lat,longitude:lon};
+    if(always)ld.openingHours="Mo-Su 00:00-23:59";
+    meta('script#ld-posto',()=>Object.assign(document.createElement("script"),{id:"ld-posto",type:"application/ld+json"})).textContent=JSON.stringify(ld)})();
   const partilhar=()=>{const ult=fuels.map(c=>String(c.date||"")).sort().pop()||"";
     Partilha.enviar({titulo:p.Nome,texto:`⛽ ${String(p.Nome).trim()}${m.Localidade?" ("+String(m.Localidade).trim()+")":""}: ${fuels.slice().sort((a,b)=>ord(a.name)-ord(b.name)).slice(0,3).map(c=>c.name+" "+eur(c.price)).join(" · ")}${ult?` (preços de ${ult.slice(8,10)}/${ult.slice(5,7)})`:""}. Vi no EncheMais 👉`,
       url:new URL("posto.html?id="+id,location.href).href})};
