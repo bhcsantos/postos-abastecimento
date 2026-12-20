@@ -1,6 +1,7 @@
 /* Partilhar (posto mais barato, ficha de um posto, abastecimento, recomendar o site).
    No telemóvel abre a janela de partilha do sistema (WhatsApp, Messenger, SMS…); no computador mostra uma
-   pequena caixa com WhatsApp, Facebook, Telegram, email e "Copiar". Não guarda nem envia nada para o site. */
+   pequena caixa com WhatsApp, Facebook, Telegram, email e "Copiar". Não guarda nem envia nada para o site.
+   Com sessão iniciada, junta ao link o código de convite da pessoa (?amigo=), para contar os amigos que criam conta. */
 (function () {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   let caixa = null;
@@ -39,6 +40,11 @@
     caixa.querySelector(".partilha-ops a").focus();
   }
   async function enviar(d) {
+    /* Com sessão iniciada, os links do site levam o código de convite (?amigo=): quem criar conta por eles conta como amigo convidado */
+    try {
+      const A = window.Account, u = new URL(d.url, location.href);
+      if (A && A.user && u.origin === location.origin && !u.searchParams.has("amigo")) { u.searchParams.set("amigo", A.user.uid); d = { ...d, url: u.href } }
+    } catch (e) { }
     const tel = matchMedia("(pointer:coarse)").matches;
     if (navigator.share && tel) {
       try { await navigator.share({ title: d.titulo, text: d.texto, url: d.url }); return } catch (e) { if (e && e.name === "AbortError") return }

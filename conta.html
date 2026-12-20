@@ -355,6 +355,13 @@ body.comtabs{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
           <div id="planoBox" class="list"></div>
         </section>
 
+        <section class="card" id="amigos" data-tab="conta">
+          <h2>Convide amigos <button type="button" class="ajuda" data-ajuda="amigos" data-titulo="Convide amigos" aria-label="Ajuda: Convide amigos">?</button></h2>
+          <p>A cada 5 amigos que criem conta pelo seu link, ganha <b>1 mês de Premium</b>. Sem limite.</p>
+          <template id="ajuda-amigos"><p>Partilhe o seu link pessoal (os botões 📤 Partilhar do site também o usam quando tem sessão iniciada). Um amigo conta quando:</p><ul><li>cria uma <b>conta nova</b> depois de abrir o seu link (até 30 dias depois);</li><li>confirma o email (ou entra pela Google);</li><li>junta um <b>carro com matrícula</b> (cada carro só conta uma vez);</li><li>regista <b>um abastecimento</b>.</li></ul><p>O site verifica de 30 em 30 minutos e avisa-o por email quando um amigo conta. A cada 5, junta 1 mês de Premium ao seu plano (depois do Premium que já tiver). Vê aqui o que falta a cada amigo (só o primeiro nome).</p></template>
+          <div id="amgBox"></div>
+        </section>
+
         <section class="card" id="familia" data-tab="conta">
           <h2>Família <span class="premtag fam" title="Funcionalidade do plano Família — grátis durante os testes">👪 Família</span> <button type="button" class="ajuda" data-ajuda="familia" data-titulo="Família" aria-label="Ajuda: Família">?</button></h2>
           <p>Partilhe carros com quem vive consigo.</p>
@@ -413,7 +420,7 @@ const FICHA_SVG={
   Industrial:`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="#2a7de1" stroke-width="2.4"/><rect x="18" y="3.5" width="4" height="4" rx="1" fill="#2a7de1"/><circle cx="20" cy="12" r="3" fill="currentColor"/><circle cx="13" cy="24" r="3" fill="currentColor"/><circle cx="27" cy="24" r="3" fill="currentColor"/></svg>`
 };
 /* Separadores da conta (barra em baixo): Carros, Alertas, Favoritos, Conta */
-const TAB_DE={perfis:"carros",lembretes:"carros",manutencoes:"carros",alertas:"alertas",avisos:"alertas",favoritos:"favoritos",locais:"favoritos",familia:"conta",ideas:"conta",dados:"conta",conta:"conta",carros:"carros"};
+const TAB_DE={perfis:"carros",lembretes:"carros",manutencoes:"carros",alertas:"alertas",avisos:"alertas",favoritos:"favoritos",locais:"favoritos",familia:"conta",amigos:"conta",ideas:"conta",dados:"conta",conta:"conta",carros:"carros"};
 function mostrarTab(t,semScroll){if(!document.querySelector(`[data-tabbtn="${t}"]`))t="carros";
   document.querySelectorAll("#in [data-tab]").forEach(x=>x.hidden=x.dataset.tab!==t);
   document.querySelectorAll("[data-tabbtn]").forEach(b=>{if(b.dataset.tabbtn===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
@@ -767,6 +774,19 @@ function renderPlano(){
 /* ---------- Família (account.js: familias/{master}, convites) ---------- */
 function famMsg(t,ok){$("famMsg").className="msg"+(ok?" ok":" err");$("famMsg").textContent=t||""}
 const famTry=f=>async(...a)=>{try{famMsg("");await f(...a)}catch(e){famMsg(A.msg(e))}};
+/* ---------- Convidar amigos (account.js: linkAmigo, meusAmigos; o servidor valida e dá os meses de Premium) ---------- */
+async function renderAmigos(){
+  const box=$("amgBox");if(!box||!A.user)return;
+  const link=A.linkAmigo();
+  let l=[];try{l=await A.meusAmigos()}catch(e){}
+  const val=l.filter(x=>x.estado==="valido").length,r=val%5;
+  box.innerHTML=`<div class="row" style="margin:0"><input type="text" readonly value="${esc(link)}" style="flex:1;min-width:200px" id="amgLink" aria-label="O seu link de convite">
+    <button type="button" class="btn" id="amgShare">📤 Partilhar</button><button type="button" class="btn ghost" id="amgCopy">Copiar</button></div>
+    <p class="muted" style="margin:8px 0 0"><b>${val}</b> ${val===1?"amigo conta":"amigos contam"}${val>=5?` · ${Math.floor(val/5)} ${Math.floor(val/5)===1?"mês":"meses"} de Premium ganhos`:""} · faltam <b>${5-r}</b> para o próximo mês de Premium.</p>
+    ${l.length?`<div class="list" style="margin-top:8px">${l.sort((a,b)=>(a.estado==="valido")-(b.estado==="valido")).map(x=>`<div class="li"><span class="t"><strong>${esc(x.nome||"Amigo")}</strong><br><span class="muted">${x.estado==="valido"?"✅ Conta":x.estado==="anulado"?"Não conta"+(x.falta&&x.falta.length?": "+esc(x.falta.join(", ")):""):"Falta: "+esc((x.falta||[]).join(", ")||"verificar (até 30 minutos)")}</span></span></div>`).join("")}</div>`:""}`;
+  $("amgShare").onclick=()=>window.Partilha&&Partilha.enviar({titulo:"EncheMais",texto:"Uso o EncheMais para ver os preços dos combustíveis e o que pago de facto com os meus cartões de desconto. É grátis 👉",url:link});
+  $("amgCopy").onclick=async()=>{$("amgLink").select();try{await navigator.clipboard.writeText(link)}catch(e){document.execCommand("copy")}$("amgCopy").textContent="Copiado ✓";setTimeout(()=>$("amgCopy").textContent="Copiar",2000)};
+}
 async function renderFamilia(){
   const f=A.fam,papel=A.famPapel,me=A.user.uid;
   if(papel==="master"&&window.Discounts&&!Discounts.data&&!Discounts._famLoad){Discounts._famLoad=1;Discounts.load().then(()=>Discounts.data&&renderFamilia())}
@@ -1309,7 +1329,7 @@ A.on(async a=>{
   $("who").textContent=`${a.user.displayName?a.user.displayName+" · ":""}${a.user.email||""}${a.user.emailVerified||a.user.providerData.some(p=>p.providerId==="google.com")?"":" · email por confirmar"}`;
   $("dataErr").textContent=a.error||"";
   if(!a.data)return;
-  renderPlano();renderProfiles();renderFavs();renderPlaces();renderAlerts();renderLembretes();renderManut();renderFamilia();renderTransf();
+  renderPlano();renderProfiles();renderFavs();renderPlaces();renderAlerts();renderLembretes();renderManut();renderFamilia();renderAmigos();renderTransf();
 });
 A.ready.then(async()=>{if(A.user){renderReqs();$("adminLink").hidden=!(await A.isAdmin())}});
 {const h=location.hash.slice(1),el=h&&document.getElementById(h);if(el&&el.closest("section[data-tab]"))A.ready.then(()=>setTimeout(()=>irPara(el,{block:"start"}),300))}

@@ -10,7 +10,18 @@ service cloud.firestore {
     match /users/{uid} {
       allow read, delete: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['nome', 'perfis', 'perfilAtivo', 'favoritos', 'locais', 'alertas', 'percurso', 'criado', 'atualizado', 'emailAlertas', 'previsao', 'push', 'avisoCampanhas', 'partilharPrecos', 'lembretes', 'familia', 'familiaCartoes', 'recebidos', 'transferidos', 'poupancaCartoes', 'calendario', 'avisos']);
+        && request.resource.data.keys().hasOnly(['nome', 'perfis', 'perfilAtivo', 'favoritos', 'locais', 'alertas', 'percurso', 'criado', 'atualizado', 'emailAlertas', 'previsao', 'push', 'avisoCampanhas', 'partilharPrecos', 'lembretes', 'familia', 'familiaCartoes', 'recebidos', 'transferidos', 'poupancaCartoes', 'calendario', 'avisos', 'convidadoPor'])
+        // convidadoPor (quem convidou, pelo link ?amigo=): só se grava ao criar a conta e não se muda depois
+        && request.resource.data.get('convidadoPor', '') != uid
+        && (request.method == 'create' || request.resource.data.get('convidadoPor', null) == resource.data.get('convidadoPor', null));
+    }
+
+    // Convites de amigos: estado de cada conta convidada (id = uid do amigo), escrito pelo servidor.
+    // Quem convidou lê os seus; os administradores leem todos e podem anular.
+    match /amigos/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.por == request.auth.uid);
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'anuladoPor', 'anuladoEm'])
+        && request.resource.data.estado in ['anulado', 'pendente'];
     }
 
     // Calendário subscrito dos lembretes (id = link secreto do utilizador, guardado em users/{uid}.calendario.token).

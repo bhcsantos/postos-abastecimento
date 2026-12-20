@@ -69,7 +69,10 @@ const A = {
       else {
         const s = localSnapshot();
         this.data = { nome: u.displayName || "", perfis: s.perfis, perfilAtivo: s.perfis[0].id, favoritos: [], locais: {}, alertas: [], percurso: s.percurso, emailAlertas: true, criado: serverTimestamp(), atualizado: serverTimestamp() };
-        await setDoc(ref, this.data);
+        /* Veio pelo link de um amigo (?amigo=<uid>, nos últimos 30 dias): fica registado quem convidou (só agora, ao criar a conta) */
+        try { const am = JSON.parse(localStorage.getItem("amigo") || "null"); if (am && am.uid && am.uid !== u.uid && Date.now() - am.t < 30 * 864e5) this.data.convidadoPor = am.uid; localStorage.removeItem("amigo") } catch (e) {}
+        try { await setDoc(ref, this.data) }
+        catch (e) { if (!this.data.convidadoPor) throw e; delete this.data.convidadoPor; await setDoc(ref, this.data) } // regras antigas: cria a conta sem o convite
       }
       // percurso: se o da conta estiver vazio e o do navegador não, fica o do navegador
       if (window.Route) {
@@ -537,6 +540,16 @@ const A = {
     me.insertAdjacentHTML("beforeend", `<span class="lb" aria-label="${l.length} ${l.length === 1 ? "lembrete" : "lembretes"}: ${esc(resumo)}">!</span>`);
   },
 
+  /* ---------- Convidar amigos: link pessoal; o servidor conta os que criam conta, juntam um carro e registam um abastecimento ---------- */
+  linkAmigo() { return this.user ? new URL("./?amigo=" + this.user.uid, location.href).href : "" },
+  async meusAmigos() {
+    if (!this.user) return [];
+    const s = await getDocs(query(collection(db, "amigos"), where("por", "==", this.user.uid)));
+    return s.docs.map(d => ({ id: d.id, ...d.data() }));
+  },
+  async listarAmigos() { return (await getDocs(collection(db, "amigos"))).docs.map(d => ({ id: d.id, ...d.data() })) },
+  async anularAmigo(id, sim) { await updateDoc(doc(db, "amigos", id), sim ? { estado: "anulado", anuladoPor: this.user.email || this.user.uid, anuladoEm: Date.now() } : { estado: "pendente" }) },
+
   /* Sugestão para convidar a família (abastecimentos e conta): só para quem tem carro, ainda não está numa família
      e não a fechou. aqui = "conta" mostra o botão que vai direto ao formulário da mesma página. */
   dicaFamilia(aqui) {
@@ -666,6 +679,7 @@ A.localizacao = async (lat, lon) => {
     <p class="muted">Está em preparação uma regra europeia que vai permitir fazer a inspeção noutro país da UE, válida por 6 meses; quando entrar em vigor, este aviso é atualizado.</p>
     <p class="muted">Este aviso aparece uma vez por viagem e usa só a localização que já deu ao site; nada é guardado na sua conta.</p>`);
 };
+try { const am = new URLSearchParams(location.search).get("amigo"); if (am && /^[A-Za-z0-9]{10,64}$/.test(am)) localStorage.setItem("amigo", JSON.stringify({ uid: am, t: Date.now() })) } catch (e) {}
 const this_ready = () => A.ready || Promise.resolve();
 window.Account = A;
 A.ready = new Promise(res => onAuthStateChanged(auth, async u => { await A.loadUser(u); res(A) }));

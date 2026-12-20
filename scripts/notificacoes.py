@@ -507,6 +507,114 @@ def resumo_semanal(users, contas, fills, t_ms, dias=7):
     ], novos
 
 
+AMIGOS_POR_MES = 5  # regra do dono (20/12/2026): a cada 5 amigos válidos, 1 mês de Premium; sem limite de meses
+
+
+def falta_amigo(verificado, tem_carro, tem_fill, carro_repetido=False):
+    """O que falta para um amigo convidado contar (lista vazia = conta)."""
+    falta = []
+    if not verificado: falta.append("confirmar o email")
+    if not tem_carro: falta.append("juntar um carro com matrícula")
+    elif carro_repetido: falta.append("um carro que ainda não tenha contado noutro convite")
+    if not tem_fill: falta.append("registar um abastecimento")
+    return falta
+
+
+def mais_um_mes(ms):
+    """Mesmo dia do mês seguinte (31/01 → 28 ou 29/02)."""
+    import calendar
+    d = datetime.fromtimestamp(ms / 1000, timezone.utc)
+    a, m = (d.year + 1, 1) if d.month == 12 else (d.year, d.month + 1)
+    return int(d.replace(year=a, month=m, day=min(d.day, calendar.monthrange(a, m)[1])).timestamp() * 1000)
+
+
+def premios_amigos(itens, validos, t):
+    """Meses de Premium por convites que ainda faltam dar: ids amigos-1, amigos-2… (um por cada 5 válidos).
+    Cada mês começa quando acaba o Premium que já tem (oferecido ou pago), para não se perder."""
+    ja = {it.get("id") for it in itens}
+    todos, novos = list(itens), []
+    for k in range(1, validos // AMIGOS_POR_MES + 1):
+        iid = f"amigos-{k}"
+        if iid in ja: continue
+        fim, _ = _fim_encadeado(todos, "premium", t)
+        if fim is None: break  # Premium sem fim: não há nada a acrescentar
+        ini = max(fim, t)
+        it = {"id": iid, "tipo": "premium", "qtd": 1, "inicio": ini, "fim": mais_um_mes(ini), "origem": "oferta",
+              "nota": f"Convites: {k * AMIGOS_POR_MES} amigos", "criado": t, "por": "servidor (convites)"}
+        todos.append(it); novos.append(it)
+    return novos
+
+
+def processar_amigos(db, auth, firestore, users, mail, email_de):
+    """Secção 11 do main (convites de amigos); à parte para se poder testar no emulador."""
+    import hashlib
+    col = db.collection("amigos")
+    ant = {d.id: d.to_dict() for d in col.stream()}
+    carros_usados = {x.get("carro"): k for k, x in ant.items() if x.get("estado") == "valido" and x.get("carro")}
+    mudou = 0
+    for uid, u in users.items():
+        por = u.get("convidadoPor")
+        if not por or por == uid or por not in users: continue
+        a = ant.get(uid) or {}
+        if a.get("estado") in ("valido", "anulado"): continue
+        try:
+            au = auth.get_user(uid)
+        except Exception:
+            continue
+        if not a and int(agora().timestamp() * 1000) - (au.user_metadata.creation_timestamp or 0) > 2 * DIA_MS:
+            # a conta já existia (ex.: apagou os dados e voltou a entrar pelo link): não conta
+            if not DRY: col.document(uid).set({"por": por, "nome": (u.get("nome") or "Amigo").split()[0][:30], "estado": "anulado",
+                                               "falta": ["a conta já existia antes do convite"], "criado": firestore.SERVER_TIMESTAMP})
+            continue
+        verificado = bool(au.email_verified) or any(p.provider_id in ("google.com", "apple.com") for p in au.provider_data)
+        carro = None
+        for m in db.collection("matriculas").where("uid", "==", uid).limit(1).stream():
+            carro = hashlib.sha256(("enchemais:" + m.id).encode()).hexdigest()[:24]  # só um resumo: quem convidou não vê a matrícula
+        repetido = bool(carro and carros_usados.get(carro) not in (None, uid))
+        tem_fill = any(not (f.to_dict() or {}).get("pendente")
+                       for f in db.collection("users").document(uid).collection("abastecimentos").limit(10).stream())
+        falta = falta_amigo(verificado, bool(carro), tem_fill, repetido)
+        novo = {"por": por, "nome": (u.get("nome") or au.display_name or "Amigo").split()[0][:30], "falta": falta,
+                "estado": "pendente" if falta else "valido", "carro": carro if not falta else None}
+        if not a: novo["criado"] = firestore.SERVER_TIMESTAMP
+        if not falta: novo["validado"] = firestore.SERVER_TIMESTAMP; carros_usados[carro] = uid
+        if {k: a.get(k) for k in ("por", "nome", "falta", "estado")} == {k: novo[k] for k in ("por", "nome", "falta", "estado")}: continue
+        mudou += 1
+        if DRY: print("Amigos:", uid[:6], novo["estado"], falta); continue
+        col.document(uid).set(novo, merge=True)
+        ant[uid] = {**a, **novo}
+        if not falta:
+            n = sum(1 for x in ant.values() if x.get("por") == por and x.get("estado") == "valido")
+            r = n % AMIGOS_POR_MES
+            mail.enviar(email_de(por), f"{novo['nome']} conta como convite válido ({r or AMIGOS_POR_MES} de {AMIGOS_POR_MES})",
+                        f"{novo['nome']} criou conta no {NOME} pelo seu link, juntou um carro e registou um abastecimento. Obrigado!\n\n"
+                        + ("Completou 5 convites: tem mais 1 mês de Premium." if r == 0 else
+                           f"Faltam {AMIGOS_POR_MES - r} para ganhar mais 1 mês de Premium."),
+                        SITE + "conta.html#amigos", rodape=f"Recebe este email porque convidou amigos para o {NOME}.")
+    # prémios: 1 mês de Premium por cada 5 válidos
+    t_ms = int(agora().timestamp() * 1000)
+    conta = {}
+    for x in ant.values():
+        if x.get("estado") == "valido": conta[x.get("por")] = conta.get(x.get("por"), 0) + 1
+    dados = 0
+    for por, n in conta.items():
+        if n < AMIGOS_POR_MES: continue
+        try:
+            ap = auth.get_user(por)
+        except Exception:
+            continue
+        if not ap.email or not (ap.email_verified or any(p.provider_id in ("google.com", "apple.com") for p in ap.provider_data)): continue
+        ref = db.collection("planos").document(ap.email.lower())
+        pd = ref.get().to_dict() or {}
+        novos = premios_amigos(pd.get("itens") or [], n, t_ms)
+        if not novos: continue
+        dados += len(novos)
+        if DRY: print("Amigos: prémio para", por[:6], len(novos)); continue
+        ref.set({"email": ap.email.lower(), "nome": pd.get("nome") or ap.display_name or "", "itens": (pd.get("itens") or []) + novos,
+                 "atualizado": t_ms}, merge=True)
+    print(f"Amigos: {sum(1 for x in ant.values() if x.get('estado') == 'valido')} válido(s), {mudou} mudança(s), {dados} mês(es) de Premium dado(s)")
+
+
 def main():
     sa_txt = os.environ.get("FIREBASE_SERVICE_ACCOUNT")
     if not sa_txt:
@@ -884,6 +992,16 @@ def main():
                 if not DRY: d.reference.update({"processado": True})
     except Exception as e:
         print("Reclamações: erro", e)
+
+    # 11) convites de amigos (link pessoal ?amigo=<uid>): a conta nova guarda convidadoPor (só ao ser criada; as regras
+    #     não deixam mudar). Conta quando tem o email confirmado (ou entrou pela Google/Apple), um carro com matrícula
+    #     reservada na conta (a mesma matrícula só conta uma vez, mesmo que a conta seja apagada e criada de novo)
+    #     e 1 abastecimento registado. Estado em amigos/{uid do amigo} (quem convidou vê os seus; o admin pode anular).
+    #     A cada 5 válidos, 1 mês de Premium em planos/{email}; avisa quem convidou por email.
+    try:
+        processar_amigos(db, auth, firestore, users, mail, email_de)
+    except Exception as e:
+        print("Amigos: erro", e)
 
     # 6) preços vistos nos talões → data/precos-vistos.json
     try:
