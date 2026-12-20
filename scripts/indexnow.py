@@ -23,7 +23,7 @@ def main():
     host = re.sub(r"^https?://|/$", "", SITE)
     corpo = json.dumps({"host": host, "key": chaves[0], "keyLocation": f"{SITE}{chaves[0]}.txt", "urlList": urls}).encode()
     req = urllib.request.Request("https://api.indexnow.org/indexnow", data=corpo, method="POST",
-                                 headers={"Content-Type": "application/json; charset=utf-8"})
+                                 headers={"Content-Type": "application/json; charset=utf-8", "User-Agent": "EncheMais-IndexNow/1.0"})
     with urllib.request.urlopen(req, timeout=60) as r:
         print(f"IndexNow: {len(urls)} endereços enviados (resposta {r.status})")
 
