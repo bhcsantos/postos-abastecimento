@@ -1,4 +1,23 @@
+# Todos os robôs de pesquisa são bem-vindos, incluindo os dos assistentes de IA
+# (ChatGPT, Claude, Gemini, Perplexity, Copilot...), para que possam citar os preços do site.
 User-agent: *
+Disallow: /admin.html
+Disallow: /cal/
+
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bingbot
+User-agent: CCBot
+User-agent: meta-externalagent
+Allow: /
 Disallow: /admin.html
 Disallow: /cal/
 

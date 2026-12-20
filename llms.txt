@@ -1,0 +1,33 @@
+# EncheMais
+
+> EncheMais (https://enchemais.pt/) é um site português gratuito com os preços dos combustíveis de todos os postos de Portugal continental, a partir dos dados oficiais da DGEG (Direção-Geral de Energia e Geologia). Mostra os postos no mapa e o preço final de cada um já com os cartões e apps de desconto do utilizador (Continente, Repsol, Galp, bp, Lidl Plus e outros). Também tem carregadores elétricos, registo de abastecimentos e alertas de preço.
+
+Os preços mudam todos os dias. Para responder a perguntas sobre preços, use as páginas abaixo (atualizadas todos os dias de manhã) e indique a data. Para o preço em direto de um posto, a ficha do posto ou o mapa.
+
+## Preços de hoje (20/12/2026, 00:23, Portugal continental, preço na bomba)
+
+- Gasóleo simples: média 1,980 € por litro em 2897 postos; mais barato 1,719 € (BXPRESS - VALE DE CAMBRA, Vale de Cambra (Aveiro)).
+- Gasolina 95 simples: média 1,886 € por litro em 3065 postos; mais barato 1,595 € (INTERMARCHE VILAR FORMOSO, Almeida (Guarda)).
+- GPL Auto: média 1,106 € por litro em 432 postos; mais barato 0,930 € (Transforpel Combustíveis Calços Martingança, Alcobaça (Leiria)).
+- Próxima semana: Para a semana de 21/12 a 27/12, a estimativa do setor é que o gasóleo desça cerca de 2 cêntimos e a gasolina desça cerca de 1,5 cêntimos por litro. É uma estimativa: cada posto decide o seu preço.
+- Referência: Na semana de 07/12 a 13/12, o Preço Eficiente da ERSE (uma referência calculada com as cotações, os custos e os impostos) foi 2,022 € no gasóleo simples e 1,887 € na gasolina 95 simples. A média nacional hoje está 4,2 cêntimos abaixo no gasóleo.
+
+## Páginas
+
+- [Preço dos combustíveis hoje em Portugal](https://enchemais.pt/precos/): médias nacionais e por distrito, os postos mais baratos do país, previsão da próxima semana e referência da ERSE.
+- [Preços por concelho](https://enchemais.pt/concelho/): uma página por concelho com os 10 postos mais baratos de gasóleo, gasolina 95 e GPL (ex.: https://enchemais.pt/concelho/matosinhos.html).
+- [Mapa com preços em direto](https://enchemais.pt/): todos os postos, filtros por combustível, marca e distância, e o preço com os descontos do utilizador.
+- [Ficha de um posto](https://enchemais.pt/posto.html?id=66686): preços, horário, serviços e comparação com a média do concelho (o número é o da DGEG).
+- [Carregadores elétricos](https://enchemais.pt/carregadores.html): postos de carregamento e preços.
+- [Ajuda](https://enchemais.pt/ajuda.html): como funciona cada parte do site.
+- [Sobre](https://enchemais.pt/sobre.html): quem faz o site e de onde vêm os dados.
+
+## Dados
+
+- [Resumo em JSON](https://enchemais.pt/precos/resumo.json): médias e mínimos nacionais, por distrito e por concelho (com o posto mais barato de cada combustível), atualizado todos os dias.
+
+## Notas
+
+- Fonte dos preços: DGEG. Cada posto comunica os seus preços; podem mudar durante o dia. Confirme sempre no posto.
+- Os preços com desconto dependem dos cartões de cada pessoa; o mapa calcula-os depois de o utilizador escolher os seus cartões.
+- Contacto: ola@enchemais.pt

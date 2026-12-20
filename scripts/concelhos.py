@@ -18,6 +18,7 @@ MARCA = json.load(open(os.path.join(ROOT, "marca.json"), encoding="utf-8"))
 NOME, SITE = MARCA["nome"], MARCA["site"]
 TOKEN_CF = "3332dcaef2a74d74bb0eb96ec1a067f7"  # Cloudflare Web Analytics (público, igual ao das outras páginas)
 
+FK = {2101: "gasoleo", 3201: "gasolina95", 1120: "gpl"}  # nomes no resumo em JSON
 FUELS = [(2101, "Gasóleo simples", "gasóleo"), (3201, "Gasolina 95 simples", "gasolina 95"), (1120, "GPL Auto", "GPL")]
 TOP = 10
 DISTRITOS = {"Aveiro": 1, "Beja": 2, "Braga": 3, "Bragança": 4, "Castelo Branco": 5, "Coimbra": 6, "Évora": 7, "Faro": 8,
@@ -33,7 +34,7 @@ CPREP = {"Porto": "do", "Maia": "da", "Trofa": "da", "Póvoa de Varzim": "da", "
          "Crato": "do", "Fundão": "do", "Sabugal": "do", "Redondo": "do", "Alandroal": "do", "Gavião": "do",
          "Sardoal": "do", "Alvito": "do", "Peso da Régua": "do", "Marco de Canaveses": "do"}
 # Páginas fixas do mapa do site
-FIXAS = [("", "hourly", "1.0"), ("carregadores.html", "daily", "0.8"), ("concelho/", "daily", "0.8"),
+FIXAS = [("", "hourly", "1.0"), ("carregadores.html", "daily", "0.8"), ("precos/", "daily", "0.9"), ("concelho/", "daily", "0.8"),
          ("ajuda.html", "weekly", "0.6"), ("sobre.html", "monthly", "0.5"), ("privacidade.html", "monthly", "0.3")]
 
 
@@ -122,6 +123,8 @@ td{overflow-wrap:anywhere}@media (max-width:560px){th:nth-child(3),td:nth-child(
 .lista{display:flex;flex-wrap:wrap;gap:6px 14px}.lista a{color:var(--accent);text-decoration:none}
 .lista span{color:var(--muted);font-size:.9rem}.lista .i{white-space:nowrap;color:inherit;font-size:1rem}
 .nota{font-size:.88rem;color:var(--muted)}
+.faq h3{font-size:1.05rem;margin:16px 0 4px}.faq h3:first-of-type{margin-top:4px}.faq p{color:var(--fg)}
+.dist td.p small{font-weight:400}@media (max-width:560px){.dist th:nth-child(3),.dist td:nth-child(3){display:table-cell}.dist table{font-size:.85rem}}
 footer{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;padding-top:10px;border-top:1px solid var(--line);font-size:.9rem}
 footer a{color:var(--accent);text-decoration:none;font-weight:600}
 """
@@ -131,8 +134,9 @@ NAV = ('<nav class="tabs" aria-label="Secções"><a class="logo" href="../" aria
        '<a href="../">⛽ Combustíveis</a><a href="../carregadores.html">⚡ Carregadores</a></nav>')
 
 
-def pagina(titulo, descricao, url, corpo):
+def pagina(titulo, descricao, url, corpo, ld=()):
     e = html.escape
+    lds = "".join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False).replace("</", "<\\/") + "</script>\n" for x in ld)
     return f"""<!doctype html>
 <html lang="pt-PT">
 <head>
@@ -153,18 +157,57 @@ def pagina(titulo, descricao, url, corpo):
 <meta property="og:image" content="{SITE}icons/partilha.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="estilo.css">
-</head>
+<link rel="stylesheet" href="../concelho/estilo.css">
+{lds}</head>
 <body>
 <div class="wrap">
 {NAV.format(n=e(NOME))}
 {corpo}
-<footer><a href="../">Combustíveis</a><a href="./">Preços por concelho</a><a href="../ajuda.html">Ajuda</a><a href="../sobre.html">Sobre</a><a href="../privacidade.html">Privacidade</a></footer>
+<footer><a href="../">Combustíveis</a><a href="../precos/">Preços de hoje</a><a href="../concelho/">Preços por concelho</a><a href="../ajuda.html">Ajuda</a><a href="../sobre.html">Sobre</a><a href="../privacidade.html">Privacidade</a></footer>
 </div>
 <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "{TOKEN_CF}"}}'></script>
 </body>
 </html>
 """
+
+
+def cent(v):
+    """0.02 → 2 cêntimos; 0.015 → 1,5 cêntimos"""
+    t = f"{abs(v) * 100:.1f}".replace(".", ",").removesuffix(",0")
+    return f"{t} {'cêntimo' if t == '1' else 'cêntimos'}"
+
+
+def art(t):
+    return "a" if t.lower().startswith("gasolina") else "o"
+
+
+def faq(pares):
+    """Perguntas e respostas: o HTML visível e os dados estruturados (FAQPage) com o mesmo texto."""
+    e = html.escape
+    vis = ('<section class="card faq"><h2>Perguntas frequentes</h2>'
+           + "".join(f"<h3>{e(q)}</h3><p>{e(r)}</p>" for q, r in pares) + "</section>")
+    ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": r}} for q, r in pares]}
+    return vis, ld
+
+
+def migalhas(*itens):
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i, "name": n, "item": u} for i, (n, u) in enumerate(itens, 1)]}
+
+
+def webpage(titulo, url, quando):
+    return {"@context": "https://schema.org", "@type": "WebPage", "name": titulo, "url": url, "inLanguage": "pt-PT",
+            "dateModified": quando.isoformat(timespec="minutes"),
+            "isPartOf": {"@type": "WebSite", "name": NOME, "url": SITE},
+            "publisher": {"@type": "Organization", "name": NOME, "url": SITE}}
+
+
+def ler(nome):
+    try:
+        return json.load(open(os.path.join(ROOT, "data", nome), encoding="utf-8"))
+    except Exception:
+        return {}
 
 
 def ddmm(s):
@@ -197,11 +240,12 @@ def gerar(dados, quando):
     hoje = quando.strftime("%d/%m/%Y")
     hora = quando.strftime("%H:%M")
     out = {"concelho/estilo.css": CSS}
+    resumo_c = {}
 
     for d, c in concelhos:
         s = slugs[(d, c)]
         url = f"{SITE}concelho/{s}.html"
-        secs, resumo, total = [], [], set()
+        secs, resumo, total, perguntas, rj, spread = [], [], set(), [], {}, None
         for fid, nome, curto in FUELS:
             ps = sorted(dados[fid].get((d, c), []), key=lambda p: (p["preco"], p["nome"]))
             if not ps:
@@ -210,6 +254,15 @@ def gerar(dados, quando):
             precos = [p["preco"] for p in ps]
             med, mais = statistics.mean(precos), ps[0]
             difc = round((med - mais["preco"]) * 100, 1)
+            rj[FK[fid]] = {"media": round(med, 3), "min": mais["preco"], "max": ps[-1]["preco"], "n": len(ps),
+                           "posto": mais["nome"] or mais["marca"], "id": mais["id"], "localidade": mais["loc"]}
+            if spread is None and len(ps) > 1 and fid != 1120:
+                spread = (curto, ps[-1]["preco"] - mais["preco"])
+            onde = ", ".join(x for x in (mais["morada"], mais["loc"]) if x)
+            perguntas.append((f"Onde está {art(curto)} {curto} mais barat{art(curto)} {em(c)} hoje?",
+                              f"Hoje, {hoje}, {art(curto)} {nome.lower().replace('gpl auto', 'GPL Auto')} mais barat{art(curto)} {em(c)} está a {eur(mais['preco'])} por litro "
+                              f"no posto {mais['nome'] or mais['marca']}{' (' + onde + ')' if onde else ''}, segundo a DGEG. "
+                              f"A média {de(c)} é {eur(med)}, em {len(ps)} {'posto' if len(ps) == 1 else 'postos'}."))
             resumo.append(f'<div><small>{e(nome)} mais barato</small><b>{eur(mais["preco"])}</b>'
                           f'<small>{e(mais["nome"] or mais["marca"])}{", " + e(mais["loc"]) if mais["loc"] else ""}'
                           + (" · " + f"{difc:.1f}".replace(".", ",") + " cênt. abaixo da média" if difc >= 0.1 else "") + '</small></div>')
@@ -226,6 +279,11 @@ def gerar(dados, quando):
                 + (f"gasóleo desde {eur(g[0]['preco'])}. " if dados[2101].get((d, c)) else "")
                 + f"Preços da DGEG em {len(total)} postos, com mapa e os seus cartões de desconto.")
         viz = [x for x in por_distrito[d] if x != c]
+        perguntas.append((f"Como pagar menos pelo combustível {em(c)}?",
+                          ("Compare os postos" + (f" (hoje, {'no' if spread[0].startswith('gasó') else 'na'} {spread[0]}, a diferença entre o mais barato e o mais caro {de(c)} é de {cent(spread[1])} por litro)" if spread and spread[1] >= 0.005 else "")
+                          + f" e use os cartões de desconto que já tem. No mapa do {NOME} ({SITE}) junta os seus cartões e vê o preço final em cada posto.")))
+        fq = faq(perguntas)
+        titulo = f"Gasóleo e gasolina mais baratos {em(c)} hoje · {NOME}"
         corpo = (f'<p class="migalhas"><a href="../">Início</a> › <a href="./">Preços por concelho</a> › '
                  f'<a href="./#{slug(d)}">Distrito {e(DPREP.get(d, "de"))} {e(d)}</a> › {e(c)}</p>'
                  f'<h1>Combustível mais barato <span>{e(em(c))}</span></h1>'
@@ -233,12 +291,15 @@ def gerar(dados, quando):
                  f'Atualizado a {hoje}, às {hora}. Confirme sempre o preço no posto.</p>'
                  f'<div class="resumo">{"".join(resumo)}</div>'
                  f'<a class="btn" href="../?d={DISTRITOS[d]}&amp;c={urllib.request.quote(c)}">🗺️ Ver no mapa, com preços em direto e os seus descontos</a>'
-                 + "".join(secs) +
+                 + "".join(secs) + fq[0] +
                  f'<p class="nota">Os preços com desconto dependem dos cartões que tem (Repsol, Galp e Continente, bp, Lidl Plus…). '
                  f'No mapa do {e(NOME)} pode juntar os seus cartões e ver o que paga de facto em cada posto.</p>'
                  + (f'<section class="card"><h2>Outros concelhos do distrito {e(DPREP.get(d, "de"))} {e(d)}</h2><div class="lista">'
                     + "".join(f'<a href="{slugs[(d, x)]}.html">{e(x)}</a>' for x in viz) + '</div></section>' if viz else ""))
-        out[f"concelho/{s}.html"] = pagina(f"Gasóleo e gasolina mais baratos {em(c)} hoje · {NOME}", desc, url, corpo)
+        out[f"concelho/{s}.html"] = pagina(titulo, desc, url, corpo, [
+            webpage(titulo, url, quando), fq[1],
+            migalhas((NOME, SITE), ("Preços por concelho", f"{SITE}concelho/"), (c, url))])
+        resumo_c[f"{d}/{c}"] = {"url": url, **rj}
 
     # índice: todos os concelhos, por distrito, com o gasóleo mais barato
     blocos = []
@@ -261,6 +322,9 @@ def gerar(dados, quando):
                                         "O gasóleo, a gasolina e o GPL mais baratos em cada concelho de Portugal continental, "
                                         "com os preços da DGEG atualizados todos os dias.", f"{SITE}concelho/", corpo)
 
+    # página nacional: o preço de hoje em Portugal (a pergunta mais feita no Google e aos assistentes de IA)
+    out.update(nacional(dados, quando, resumo_c, slugs))
+
     # mapa do site
     dia = quando.strftime("%Y-%m-%d")
     urls = [f"  <url><loc>{SITE}{u}</loc><changefreq>{f}</changefreq><priority>{p}</priority></url>" for u, f, p in FIXAS]
@@ -274,6 +338,148 @@ def gerar(dados, quando):
     return out
 
 
+def nacional(dados, quando, resumo_c, slugs):
+    """precos/index.html (preço de hoje em Portugal), precos/resumo.json e llms.txt."""
+    e = html.escape
+    hoje, hora, dia = quando.strftime("%d/%m/%Y"), quando.strftime("%H:%M"), quando.strftime("%Y-%m-%d")
+    url = f"{SITE}precos/"
+    nac, dist = {}, {}
+    for fid, nome, curto in FUELS:
+        todos = sorted(({**p, "concelho": c, "distrito": d} for (d, c), ps in dados[fid].items() for p in ps),
+                       key=lambda p: (p["preco"], p["nome"]))
+        if not todos:
+            continue
+        nac[fid] = {"media": statistics.mean(p["preco"] for p in todos), "todos": todos}
+        for (d, c), ps in dados[fid].items():
+            dist.setdefault(d, {}).setdefault(fid, []).extend({**p, "concelho": c} for p in ps)
+    if 2101 not in nac:
+        return {}
+    sitio = lambda p: f"{p['nome'] or p['marca']}, {p['concelho']}" + (f" ({p['distrito']})" if p.get("distrito") else "")
+
+    # resumo, perguntas e cartões
+    cartoes, perguntas, linhas_llms = [], [], []
+    for fid, nome, curto in FUELS:
+        if fid not in nac:
+            continue
+        n, t = nac[fid], nac[fid]["todos"]
+        cartoes.append(f'<div><small>{e(nome)} · média nacional</small><b>{eur(n["media"])}</b>'
+                       f'<small>Mais barato: {eur(t[0]["preco"])} ({e(sitio(t[0]))}) · {len(t)} postos</small></div>')
+        perguntas.append((f"Quanto custa {art(curto)} {curto} hoje em Portugal?",
+                          f"Hoje, {hoje}, {art(curto)} {nome.lower().replace('gpl auto', 'GPL Auto')} custa em média {eur(n['media'])} por litro "
+                          f"nos {len(t)} postos de Portugal continental com preço na DGEG. O mais barato está a {eur(t[0]['preco'])} "
+                          f"no posto {sitio(t[0])}; o mais caro a {eur(t[-1]['preco'])}."))
+        linhas_llms.append(f"- {nome}: média {eur(n['media'])} por litro em {len(t)} postos; mais barato {eur(t[0]['preco'])} "
+                           f"({sitio(t[0])}).")
+
+    # por distrito (média e mais barato)
+    md = {d: {fid: statistics.mean(p["preco"] for p in ps) for fid, ps in v.items()} for d, v in dist.items()}
+    ordem = sorted((d for d in md if 2101 in md[d]), key=lambda d: md[d][2101])
+    if ordem:
+        perguntas.append(("Qual é o distrito com o gasóleo mais barato?",
+                          f"Hoje, {hoje}, o gasóleo simples é mais barato, em média, no distrito {DPREP.get(ordem[0], 'de')} {ordem[0]} "
+                          f"({eur(md[ordem[0]][2101])}) e mais caro no distrito {DPREP.get(ordem[-1], 'de')} {ordem[-1]} ({eur(md[ordem[-1]][2101])})."))
+    linhas_d = []
+    for d in sorted(md, key=slug):
+        cel = []
+        for fid in (2101, 3201):
+            ps = sorted(dist[d].get(fid, []), key=lambda p: p["preco"])
+            cel.append(f'<td class="p">{eur(md[d][fid])}<small>desde {eur(ps[0]["preco"])} · {e(ps[0]["concelho"])}</small></td>' if ps else '<td class="p">—</td>')
+        linhas_d.append(f'<tr><td><a href="../concelho/#{slug(d)}">{e(d)}</a></td>{"".join(cel)}</tr>')
+    tab_d = ('<section class="card dist"><h2>Por distrito</h2><table><thead><tr><th>Distrito</th><th class="p">Gasóleo simples · média</th>'
+             f'<th class="p">Gasolina 95 · média</th></tr></thead><tbody>{"".join(linhas_d)}</tbody></table>'
+             '<p class="media">Toque no distrito para ver os concelhos.</p></section>')
+
+    # previsão da próxima semana e referência da ERSE
+    extra, prev = [], ler("previsao.json")
+    if prev.get("semanaFim", "") >= dia and prev.get("gasoleo") is not None:
+        mov = lambda v: "fique igual" if abs(v) < 0.0005 else f"{'suba' if v > 0 else 'desça'} cerca de {cent(v)}"
+        txt = (f"Para a semana de {ddmm(prev['semanaInicio'])} a {ddmm(prev['semanaFim'])}, a estimativa do setor é que o gasóleo "
+               f"{mov(prev['gasoleo'])} e a gasolina {mov(prev.get('gasolina', 0))} por litro. É uma estimativa: cada posto decide o seu preço.")
+        perguntas.append(("O preço dos combustíveis vai subir ou descer na próxima semana?", txt))
+        extra.append(f'<section class="card"><h2>Próxima semana</h2><p>{e(txt)}</p>'
+                     + (f'<p class="media">Fonte: <a href="{e(prev["url"])}" rel="noopener">{e(prev.get("fonte", "estimativa do setor"))}</a></p>' if prev.get("url") else "")
+                     + '</section>')
+        linhas_llms.append(f"- Próxima semana: {txt}")
+    er = ler("erse.json").get("semanas") or []
+    er = next((x for x in er if x.get("de", "") <= dia <= x.get("ate", "")), er[0] if er else None)
+    if er and er.get("gasoleo") and er.get("ate", "") >= (quando - timedelta(days=14)).strftime("%Y-%m-%d"):
+        txt = (f"Na semana de {ddmm(er['de'])} a {ddmm(er['ate'])}, o Preço Eficiente da ERSE (uma referência calculada com as cotações, "
+               f"os custos e os impostos) {'é' if er['ate'] >= dia else 'foi'} {eur(er['gasoleo'])} no gasóleo simples e {eur(er['gasolina95'])} na gasolina 95 simples. "
+               f"A média nacional hoje está {cent(nac[2101]['media'] - er['gasoleo'])} {'acima' if nac[2101]['media'] >= er['gasoleo'] else 'abaixo'} no gasóleo.")
+        extra.append(f'<section class="card"><h2>Referência da ERSE</h2><p>{e(txt)}</p>'
+                     f'<p class="media"><a href="{e(er.get("fonte", "https://www.erse.pt/"))}" rel="noopener">Fonte: ERSE</a></p></section>')
+        linhas_llms.append(f"- Referência: {txt}")
+    perguntas += [
+        ("De onde vêm estes preços?",
+         f"Da DGEG (Direção-Geral de Energia e Geologia), que publica os preços que cada posto comunica. Esta página é atualizada todos os dias de manhã; "
+         f"o mapa do {NOME} ({SITE}) mostra os preços em direto, posto a posto. Confirme sempre o preço no posto."),
+        ("Como posso pagar menos pelo combustível?",
+         f"Escolha o posto mais barato perto de si e use os cartões e apps de desconto que já tem (Continente, Repsol, Galp, bp, Lidl Plus, Pingo Doce…). "
+         f"No {NOME} junta os seus cartões e vê o preço final em cada posto, já com os descontos, sem registo obrigatório.")]
+
+    top = []
+    for fid, nome, curto in FUELS[:2]:
+        t = [{**p, "loc": p["concelho"] if p["loc"] == p["concelho"] else f"{p['loc']}, {p['concelho']}"} for p in nac[fid]["todos"][:TOP]]
+        top.append(f'<section class="card"><h2>{e(nome)}: os {len(t)} postos mais baratos do país</h2>{tabela(t)}</section>')
+    fq = faq(perguntas)
+    titulo = f"Preço dos combustíveis hoje em Portugal ({quando.strftime('%d/%m')}) · {NOME}"
+    desc = (f"Preço médio de hoje ({hoje}): gasóleo {eur(nac[2101]['media'])}"
+            + (f", gasolina 95 {eur(nac[3201]['media'])}" if 3201 in nac else "")
+            + ". Os postos mais baratos, as médias por distrito e a previsão para a próxima semana, com dados da DGEG.")
+    corpo = (f'<p class="migalhas"><a href="../">Início</a> › Preços de hoje</p>'
+             f'<h1>Preço dos combustíveis <span>hoje em Portugal</span></h1>'
+             f'<p class="lead">Médias e postos mais baratos de Portugal continental, com os preços publicados pela DGEG. '
+             f'Atualizado a {hoje}, às {hora}.</p><div class="resumo">{"".join(cartoes)}</div>'
+             f'<a class="btn" href="../">🗺️ Ver o mapa com os preços em direto e os seus descontos</a>'
+             + "".join(extra) + tab_d + "".join(top) + fq[0]
+             + f'<p class="nota">Procura um concelho? Veja os <a href="../concelho/">preços por concelho</a>.</p>')
+    out = {"precos/index.html": pagina(titulo, desc, url, corpo, [
+        webpage(titulo, url, quando), fq[1], migalhas((NOME, SITE), ("Preços de hoje", url))])}
+
+    # resumo em JSON (para quem quiser ler os números sem abrir as páginas)
+    out["precos/resumo.json"] = json.dumps({
+        "atualizado": quando.isoformat(timespec="minutes"), "fonte": "DGEG (precoscombustiveis.dgeg.gov.pt), via " + SITE,
+        "unidade": "euros por litro, preço na bomba sem descontos",
+        "nacional": {FK[fid]: {"media": round(v["media"], 3), "min": v["todos"][0]["preco"], "max": v["todos"][-1]["preco"],
+                               "n": len(v["todos"]), "posto": v["todos"][0]["nome"], "id": v["todos"][0]["id"],
+                               "concelho": v["todos"][0]["concelho"]} for fid, v in nac.items()},
+        "distritos": {d: {FK[fid]: round(m, 3) for fid, m in v.items()} for d, v in sorted(md.items())},
+        "concelhos": resumo_c}, ensure_ascii=False, separators=(",", ":"))
+
+    # llms.txt: apresentação do site para os assistentes de IA (formato llmstxt.org)
+    out["llms.txt"] = f"""# {NOME}
+
+> {NOME} ({SITE}) é um site português gratuito com os preços dos combustíveis de todos os postos de Portugal continental, a partir dos dados oficiais da DGEG (Direção-Geral de Energia e Geologia). Mostra os postos no mapa e o preço final de cada um já com os cartões e apps de desconto do utilizador (Continente, Repsol, Galp, bp, Lidl Plus e outros). Também tem carregadores elétricos, registo de abastecimentos e alertas de preço.
+
+Os preços mudam todos os dias. Para responder a perguntas sobre preços, use as páginas abaixo (atualizadas todos os dias de manhã) e indique a data. Para o preço em direto de um posto, a ficha do posto ou o mapa.
+
+## Preços de hoje ({hoje}, {hora}, Portugal continental, preço na bomba)
+
+{chr(10).join(linhas_llms)}
+
+## Páginas
+
+- [Preço dos combustíveis hoje em Portugal]({url}): médias nacionais e por distrito, os postos mais baratos do país, previsão da próxima semana e referência da ERSE.
+- [Preços por concelho]({SITE}concelho/): uma página por concelho com os 10 postos mais baratos de gasóleo, gasolina 95 e GPL (ex.: {SITE}concelho/{slugs.get(("Porto", "Matosinhos"), "matosinhos")}.html).
+- [Mapa com preços em direto]({SITE}): todos os postos, filtros por combustível, marca e distância, e o preço com os descontos do utilizador.
+- [Ficha de um posto]({SITE}posto.html?id=66686): preços, horário, serviços e comparação com a média do concelho (o número é o da DGEG).
+- [Carregadores elétricos]({SITE}carregadores.html): postos de carregamento e preços.
+- [Ajuda]({SITE}ajuda.html): como funciona cada parte do site.
+- [Sobre]({SITE}sobre.html): quem faz o site e de onde vêm os dados.
+
+## Dados
+
+- [Resumo em JSON]({url}resumo.json): médias e mínimos nacionais, por distrito e por concelho (com o posto mais barato de cada combustível), atualizado todos os dias.
+
+## Notas
+
+- Fonte dos preços: DGEG. Cada posto comunica os seus preços; podem mudar durante o dia. Confirme sempre no posto.
+- Os preços com desconto dependem dos cartões de cada pessoa; o mapa calcula-os depois de o utilizador escolher os seus cartões.
+- Contacto: {MARCA.get("emailContacto", "")}
+"""
+    return out
+
+
 def main():
     dados = {fid: linhas(fetch(fid)) for fid, _, _ in FUELS}
     n = sum(len(v) for v in dados[2101].values())
@@ -281,6 +487,7 @@ def main():
         sys.exit(f"A DGEG devolveu poucos postos ({n}); nada foi gravado.")
     out = gerar(dados, lisboa())
     os.makedirs(DIR, exist_ok=True)
+    os.makedirs(os.path.join(ROOT, "precos"), exist_ok=True)
     novos = {os.path.normpath(os.path.join(ROOT, k)) for k in out}
     for f in os.listdir(DIR):  # concelhos que deixaram de ter postos
         p = os.path.normpath(os.path.join(DIR, f))
@@ -289,7 +496,8 @@ def main():
     for k, v in out.items():
         with open(os.path.join(ROOT, k), "w", encoding="utf-8") as f:
             f.write(v)
-    print(f"Páginas de concelhos: {len(out) - 3} concelhos, {n} postos com gasóleo")
+    print(f"Páginas de concelhos: {sum(k.startswith('concelho/') and k.endswith('.html') for k in out) - 1} concelhos, "
+          f"{n} postos com gasóleo; página nacional, resumo.json e llms.txt")
 
 
 if __name__ == "__main__":

@@ -24,6 +24,7 @@ const PAGINAS = [
   ["privacidade.html", null],
   ["concelho/porto.html", null],
   ["concelho/", null],
+  ["precos/", null],
 ];
 
 (async () => {
