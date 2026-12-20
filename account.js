@@ -537,6 +537,19 @@ const A = {
     me.insertAdjacentHTML("beforeend", `<span class="lb" aria-label="${l.length} ${l.length === 1 ? "lembrete" : "lembretes"}: ${esc(resumo)}">!</span>`);
   },
 
+  /* Sugestão para convidar a família (abastecimentos e conta): só para quem tem carro, ainda não está numa família
+     e não a fechou. aqui = "conta" mostra o botão que vai direto ao formulário da mesma página. */
+  dicaFamilia(aqui) {
+    const u = this.user, d = this.data;
+    if (!u || !d || this.fam || (this.convites || []).length) return "";
+    if (!(d.perfis || []).some(p => p && !p.partilhado)) return "";
+    try { if (localStorage.getItem("famDica") === "x") return "" } catch (e) {}
+    return `<div class="famdica" id="famDica"><span style="font-size:1.6rem">👪</span><div class="t"><strong>Partilhe o carro com quem vive consigo</strong>
+      <p>Convide a família: cada pessoa entra com a sua conta, regista os abastecimentos no mesmo carro e todos veem o consumo, os gastos e os lembretes.</p>
+      <a class="btn sm" href="${aqui === "conta" ? "#familia" : "conta.html#familia"}">Convidar alguém</a></div>
+      <button type="button" class="x" aria-label="Fechar a sugestão" onclick="try{localStorage.setItem('famDica','x')}catch(e){};this.parentNode.remove()">✕</button></div>`;
+  },
+
   /* Botão da conta no topo de cada página */
   renderBadge() {
     let box = document.getElementById("acctBox");
@@ -556,6 +569,7 @@ const A = {
     box.innerHTML = `${perfis.length > 1 ? `<label class="acctprof"><span class="sr">Perfil</span><select id="acctProf">${perfis.map(x => `<option value="${esc(x.id)}" ${p && x.id === p.id ? "selected" : ""}>${x.veiculo === "mota" ? "🏍️ " : x.tipo === "eletrico" ? "⚡ " : x.tipo === "hibrido" ? "⛽⚡ " : "⛽ "}${esc(x.nome)}${x.matricula ? " · " + esc(x.matricula) : ""}</option>`).join("")}</select></label>` : ""}
       ${this._novos ? `<a class="acctbtn novos" href="admin.html" title="${this._novos} ${this._novos === 1 ? "pedido novo" : "pedidos novos"} de funcionalidades" aria-label="${this._novos} ${this._novos === 1 ? "pedido novo" : "pedidos novos"}">📥<span class="nb">${this._novos}</span></a>` : ""}
       ${this._admin && !this._novos && !/admin\.html$/.test(location.pathname) ? `<a class="acctbtn adm" href="admin.html" title="Administração: pedidos, planos e receita" aria-label="Administração">⚙️</a>` : ""}
+      ${(this.convites || []).length && !/conta\.html$/.test(location.pathname) ? `<a class="acctbtn conv" href="conta.html#familia" title="Tem um convite para entrar numa família" aria-label="Convite para a família">👪<span class="nb">${this.convites.length}</span></a>` : ""}
       <a class="acctbtn fills" href="abastecimentos.html" title="Registar um abastecimento (foto do talão)" aria-label="Os meus abastecimentos">🧾</a>
       <a class="acctbtn me" href="conta.html" title="A minha conta"><span class="av">${esc(ini)}</span><span class="nm">${esc((u.displayName || u.email || "").split(" ")[0])}</span></a>`;
     this.checkNovos(); this.marcaLembretes();
@@ -580,6 +594,10 @@ css.textContent = `.topbar{display:flex;flex-wrap:wrap;align-items:center;justif
 @container (max-width:980px){.topbar .tl-x{display:none}}
 .acctbtn.fills,.acctbtn.adm{padding:6px 10px;font-size:1.1rem}
 .acctbtn.novos{position:relative;padding:6px 12px;gap:6px;border-color:#c0392b}
+.acctbtn.conv{position:relative;padding:6px 12px;gap:6px;border-color:#1d7a46}
+.acctbtn.conv .nb{background:#1d7a46;color:#fff;border-radius:999px;font-size:.78rem;font-weight:700;min-width:20px;height:20px;display:grid;place-items:center;padding:0 6px}
+.famdica{display:flex;gap:12px;align-items:flex-start;background:var(--accent-soft,#e3ebf8);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.famdica .t{flex:1}.famdica p{margin:2px 0 8px}.famdica .x{background:none;border:0;font-size:1.1rem;cursor:pointer;color:inherit;padding:2px 6px}
 .acctbtn.novos .nb{background:#c0392b;color:#fff;border-radius:999px;font-size:.78rem;font-weight:700;min-width:20px;height:20px;display:grid;place-items:center;padding:0 6px}
 .premtag{display:inline-flex;align-items:center;gap:3px;font-size:.72rem;font-weight:700;line-height:1.5;border-radius:999px;padding:0 8px;background:#fff4d6;color:#7a5a00;border:1px solid #e8c45a;vertical-align:middle;white-space:nowrap;cursor:help;font-style:normal}
 .premtag.fam{background:#e7f3ec;color:#1d6b40;border-color:#8cc7a4}

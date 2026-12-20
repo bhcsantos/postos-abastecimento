@@ -255,6 +255,7 @@ body.comtabs{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
           <div id="transfBox" class="list"></div>
           <div class="msg" id="transfMsg" role="status"></div>
           <div id="profiles" class="list"></div>
+          <div id="famDicaBox"></div>
           <div class="row"><label class="btn ghost" for="carroFile" title="Juntar um carro a partir de um ficheiro exportado (💾 Exportar em Editar)">📂 Importar carro</label><input type="file" id="carroFile" accept=".json,application/json" hidden><label class="btn" for="duaFile" title="PDF do Certificado de Matrícula (app gov.pt) ou fotografia do Documento Único">📄 Juntar a partir do DUA</label><input type="file" id="duaFile" accept="image/*,application/pdf,.pdf" multiple hidden><span class="muted" style="font-size:.85rem;align-self:center">PDF da app gov.pt ou fotos do documento (cartão: frente e verso; papel: a página do código QR e a dos dados)</span></div>
           <div class="msg" id="duaMsg" role="status"></div>
           <div class="row"><button type="button" class="btn ghost" id="addFuel">+ Carro a combustível</button><button type="button" class="btn ghost" id="addHyb">+ Híbrido plug-in</button><button type="button" class="btn ghost" id="addEv">+ Carro elétrico</button><button type="button" class="btn ghost" id="addMota">+ Mota</button></div>
@@ -395,6 +396,7 @@ body.comtabs{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 </div>
 
 <script src="descontos.js"></script>
+<script src="partilha.js"></script>
 <script src="lembretes.js"></script>
 <script src="dua.js"></script>
 <script type="module">
@@ -787,13 +789,16 @@ async function renderFamilia(){
   const carros=(A.data.perfis||[]).filter(p=>!p.partilhado);
   $("famBox").innerHTML=`
     ${membros.length?`<div><strong>Membros</strong></div>${membros.map(u=>`<div class="li"><span class="t"><strong>${esc(f.nomes?.[u]||"Membro")}</strong><br><span class="muted">Carros: ${carros.map(p=>`<label style="margin-right:10px;white-space:nowrap"><input type="checkbox" data-car="${esc(p.id)}" data-uid="${esc(u)}" ${(f.carros?.[p.id]||[]).includes(u)?"checked":""}> ${esc(p.nome)}</label>`).join("")}</span></span><button type="button" class="btn ghost sm" data-rm="${esc(u)}">Retirar</button></div>`).join("")}`:""}
-    ${enviados.length?`<div><strong>Convites à espera</strong></div>${enviados.map(c=>`<div class="li"><span class="t">${esc(c.email)}</span><button type="button" class="btn ghost sm" data-cc="${esc(c.id)}">Cancelar</button></div>`).join("")}`:""}
+    ${enviados.length?`<div><strong>Convites à espera</strong></div>${enviados.map(c=>`<div class="li"><span class="t">${esc(c.email)}<br><span class="muted">Recebe um email; avise também por mensagem, caso vá parar ao spam.</span></span><button type="button" class="btn sm" data-avf="${esc(c.email)}">📤 Avisar</button><button type="button" class="btn ghost sm" data-cc="${esc(c.id)}">Cancelar</button></div>`).join("")}`:""}
     <form class="row" id="famForm" style="margin:0"><input type="email" id="famEmail" placeholder="email da pessoa a convidar" style="flex:1;min-width:200px" required><button class="btn">Convidar</button></form>
 
     ${papel==="master"?`<div><strong>Cartões comuns</strong></div>
     <div class="chk" style="flex-wrap:wrap;gap:6px 14px">${((window.Discounts&&Discounts.prefs.programas)||[]).map(id=>`<label><input type="checkbox" data-cart="${esc(id)}" ${(f.cartoes||[]).includes(id)?"checked":""}> ${esc(Discounts.prog(id)?.nome||id)}</label>`).join("")||`<span class="muted">Ainda não tem cartões de desconto.</span>`}</div>
     <div class="row"><button type="button" class="btn danger sm" id="famDel">Apagar a família</button></div>`:""}`;
   $("famForm").onsubmit=famTry(async e=>{e.preventDefault();await A.convidar($("famEmail").value);famMsg("Convite enviado. A pessoa recebe um email nos próximos 30 minutos.",true);renderFamilia()});
+  $("famBox").querySelectorAll("[data-avf]").forEach(b=>b.onclick=()=>window.Partilha&&Partilha.enviar({titulo:"Convite para a família no EncheMais",
+    texto:`👪 Convidei-te para a minha família no EncheMais: assim registamos os abastecimentos no mesmo carro e vemos os gastos. Entra (ou cria conta) com o email ${b.dataset.avf} e aceita o convite em A minha conta → Família 👉`,
+    url:new URL("conta.html#familia",location.href).href}));
   $("famBox").querySelectorAll("[data-cc]").forEach(b=>b.onclick=famTry(async()=>{await A.cancelarConvite(b.dataset.cc);renderFamilia()}));
   $("famBox").querySelectorAll("[data-rm]").forEach(b=>b.onclick=famTry(async()=>{if(!confirm("Retirar este membro da família? Deixa de ver os carros partilhados."))return;await A.removerMembro(b.dataset.rm)}));
   $("famBox").querySelectorAll("[data-car]").forEach(c=>c.onchange=famTry(()=>A.atribuirCarro(c.dataset.car,c.dataset.uid,c.checked)));
@@ -1020,6 +1025,7 @@ function editCard(p,active,isNew){
 }
 function renderProfiles(){
   const d=A.data; if(!d)return;
+  $("famDicaBox").innerHTML=A.dicaFamilia?A.dicaFamilia("conta"):"";
   const saved=d.perfis||[], drafts=[...editing.values()].filter(x=>!saved.some(s=>s.id===x.id));
   const list=[...saved,...drafts];
   $("profiles").innerHTML=list.map(p=>editing.has(p.id)?editCard(editing.get(p.id),p.id===d.perfilAtivo,!saved.some(s=>s.id===p.id)):compactCard(p,p.id===d.perfilAtivo,!p.partilhado&&saved.filter(x=>!x.partilhado).indexOf(p)>0)).join("")||`<div class="li"><span class="t"><strong>Sem carros nesta conta</strong><br><span class="muted">Junte um carro com os botões abaixo. O histórico e as definições da conta ficam guardados. Nos planos pagos, a subscrição fica suspensa enquanto não tiver nenhum carro: o tempo que falta não corre e continua igual quando juntar um.</span></span></div>`;

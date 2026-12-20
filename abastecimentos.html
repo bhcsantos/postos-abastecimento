@@ -245,6 +245,7 @@ input[type=date]{font:inherit;padding:10px 12px;border:1px solid var(--line);bor
         <div class="row" style="justify-content:space-between"><h2>Histórico</h2><span class="row"><button type="button" class="btn ghost sm" id="btnExp" title="Ficheiro CSV que abre no Excel, Numbers ou Google Sheets">⬇ Exportar (Excel)</button><span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span><button type="button" class="btn sm" id="btnAdd">+ Adicionar à mão</button></span></div>
         <div class="fills" id="fills" style="scroll-margin-top:16px"></div>
       </section>
+      <div id="famDicaBox"></div>
       </div>
     </div>
   </div>
@@ -797,6 +798,7 @@ async function carregar(){
 }
 function render(){
   const p=A.profile();
+  $("famDicaBox").innerHTML=A.dicaFamilia?A.dicaFamilia():"";
   $("profLine").textContent=p?`Perfil: ${p.nome||""}${p.matricula?" · "+p.matricula:""}. Mude o perfil no topo da página.`:"";
   const carros=(A.data?.perfis||[]).filter(x=>x.tipo!=="eletrico"),selC=$("iCarro").value||(p&&p.id)||"";
   $("iCarro").innerHTML=carros.map(x=>`<option value="${esc(x.id)}"${x.id===selC?" selected":""}>${esc(x.nome||"Carro")}${x.matricula?" · "+esc(x.matricula):""}</option>`).join("")||`<option value="">Sem carro — junte um em A minha conta</option>`;
