@@ -528,19 +528,30 @@ def mais_um_mes(ms):
     return int(d.replace(year=a, month=m, day=min(d.day, calendar.monthrange(a, m)[1])).timestamp() * 1000)
 
 
-def premios_amigos(itens, validos, t):
-    """Meses de Premium por convites que ainda faltam dar: ids amigos-1, amigos-2… (um por cada 5 válidos).
+def meses_upgrade(itens_amigo):
+    """Meses para quem convidou, pelo plano que o amigo PAGOU: Premium → 1, Família → 2 (ofertas não contam)."""
+    pagos = {it.get("tipo") for it in (itens_amigo or []) if it.get("origem") == "pago"}
+    return 2 if "familia" in pagos else 1 if "premium" in pagos else 0
+
+
+def premios_amigos(itens, validos, t, upgrades=None):
+    """Meses de Premium que ainda faltam dar a quem convidou:
+       - ids amigos-1, amigos-2…: um por cada 5 amigos válidos;
+       - ids amigos-<uid>-1, amigos-<uid>-2: por cada amigo que passou a pagar (upgrades = {uid: meses, nome}).
     Cada mês começa quando acaba o Premium que já tem (oferecido ou pago), para não se perder."""
     ja = {it.get("id") for it in itens}
     todos, novos = list(itens), []
-    for k in range(1, validos // AMIGOS_POR_MES + 1):
-        iid = f"amigos-{k}"
+    pedidos = [(f"amigos-{k}", f"Convites: {k * AMIGOS_POR_MES} amigos") for k in range(1, validos // AMIGOS_POR_MES + 1)]
+    for uid, (meses, nome) in sorted((upgrades or {}).items()):
+        pedidos += [(f"amigos-{uid[:12]}-{k}", f"Convites: {nome} passou a {'Família' if meses == 2 else 'Premium'} (mês {k} de {meses})")
+                    for k in range(1, meses + 1)]
+    for iid, nota in pedidos:
         if iid in ja: continue
         fim, _ = _fim_encadeado(todos, "premium", t)
         if fim is None: break  # Premium sem fim: não há nada a acrescentar
         ini = max(fim, t)
         it = {"id": iid, "tipo": "premium", "qtd": 1, "inicio": ini, "fim": mais_um_mes(ini), "origem": "oferta",
-              "nota": f"Convites: {k * AMIGOS_POR_MES} amigos", "criado": t, "por": "servidor (convites)"}
+              "nota": nota, "criado": t, "por": "servidor (convites)"}
         todos.append(it); novos.append(it)
     return novos
 
@@ -591,14 +602,23 @@ def processar_amigos(db, auth, firestore, users, mail, email_de):
                         + ("Completou 5 convites: tem mais 1 mês de Premium." if r == 0 else
                            f"Faltam {AMIGOS_POR_MES - r} para ganhar mais 1 mês de Premium."),
                         SITE + "conta.html#amigos", rodape=f"Recebe este email porque convidou amigos para o {NOME}.")
-    # prémios: 1 mês de Premium por cada 5 válidos
+    # prémios: 1 mês de Premium por cada 5 válidos, e por cada amigo que passa a pagar (Premium 1 mês, Família 2)
     t_ms = int(agora().timestamp() * 1000)
-    conta = {}
-    for x in ant.values():
+    conta, ups = {}, {}
+    planos = {d.id: d.to_dict() or {} for d in db.collection("planos").stream()}
+    for uid, x in ant.items():
         if x.get("estado") == "valido": conta[x.get("por")] = conta.get(x.get("por"), 0) + 1
+        if x.get("estado") == "anulado" or not x.get("por"): continue
+        try:
+            em = (auth.get_user(uid).email or "").lower()
+        except Exception:
+            continue
+        m = meses_upgrade((planos.get(em) or {}).get("itens"))
+        if m: ups.setdefault(x["por"], {})[uid] = (m, x.get("nome") or "Um amigo")
     dados = 0
-    for por, n in conta.items():
-        if n < AMIGOS_POR_MES: continue
+    for por in set(conta) | set(ups):
+        n = conta.get(por, 0)
+        if n < AMIGOS_POR_MES and not ups.get(por): continue
         try:
             ap = auth.get_user(por)
         except Exception:
@@ -606,12 +626,19 @@ def processar_amigos(db, auth, firestore, users, mail, email_de):
         if not ap.email or not (ap.email_verified or any(p.provider_id in ("google.com", "apple.com") for p in ap.provider_data)): continue
         ref = db.collection("planos").document(ap.email.lower())
         pd = ref.get().to_dict() or {}
-        novos = premios_amigos(pd.get("itens") or [], n, t_ms)
+        novos = premios_amigos(pd.get("itens") or [], n, t_ms, ups.get(por))
         if not novos: continue
         dados += len(novos)
         if DRY: print("Amigos: prémio para", por[:6], len(novos)); continue
         ref.set({"email": ap.email.lower(), "nome": pd.get("nome") or ap.display_name or "", "itens": (pd.get("itens") or []) + novos,
                  "atualizado": t_ms}, merge=True)
+        planos[ap.email.lower()] = {**pd, "itens": (pd.get("itens") or []) + novos}
+        up = [it for it in novos if it["id"].count("-") == 2]
+        if up:
+            mail.enviar(ap.email, f"Ganhou {len(up)} {'mês' if len(up) == 1 else 'meses'} de Premium",
+                        "Um amigo que convidou passou a um plano pago: " + "; ".join(sorted({it["nota"].removeprefix("Convites: ").split(" (")[0] for it in up}))
+                        + f".\n\nJuntámos {len(up)} {'mês' if len(up) == 1 else 'meses'} de Premium ao seu plano. Obrigado por recomendar o {NOME}!",
+                        SITE + "conta.html#plano", rodape=f"Recebe este email porque convidou amigos para o {NOME}.")
     print(f"Amigos: {sum(1 for x in ant.values() if x.get('estado') == 'valido')} válido(s), {mudou} mudança(s), {dados} mês(es) de Premium dado(s)")
 
 
