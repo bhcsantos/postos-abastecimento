@@ -124,7 +124,7 @@ td{overflow-wrap:anywhere}@media (max-width:560px){th:nth-child(3),td:nth-child(
 .lista span{color:var(--muted);font-size:.9rem}.lista .i{white-space:nowrap;color:inherit;font-size:1rem}
 .nota{font-size:.88rem;color:var(--muted)}
 .faq h3{font-size:1.05rem;margin:16px 0 4px}.faq h3:first-of-type{margin-top:4px}.faq p{color:var(--fg)}
-.dist td.p small{font-weight:400}@media (max-width:560px){.dist th:nth-child(3),.dist td:nth-child(3){display:table-cell}.dist table{font-size:.85rem}}
+.dist td.p{white-space:normal}.dist td.p small{font-weight:400;white-space:normal}@media (max-width:560px){.dist th:nth-child(3),.dist td:nth-child(3){display:table-cell}.dist table{font-size:.85rem}}
 footer{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;padding-top:10px;border-top:1px solid var(--line);font-size:.9rem}
 footer a{color:var(--accent);text-decoration:none;font-weight:600}
 """
