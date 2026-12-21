@@ -1,8 +1,21 @@
 {
- "verificado": "2026-12-20",
- "paginasVerificadas": false,
- "terminaEmBreve": [],
+ "verificado": "2026-12-21",
+ "paginasVerificadas": true,
+ "terminaEmBreve": [
+  {
+   "id": "ab-aniversario-22-dez-2026",
+   "titulo": "Alves Bandeira — aniversário dos postos (22/12)",
+   "fim": "2026-12-22",
+   "fonte": "https://pontosab.pt/"
+  }
+ ],
  "terminouRecentemente": [
+  {
+   "id": "p-vodafone-sem-app",
+   "titulo": "Vodafone (sem My Repsol)",
+   "fim": "2026-12-20",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/vodafone/"
+  },
   {
    "id": "ab-aniversario-15-dez-2026",
    "titulo": "Alves Bandeira — aniversário dos postos (15/12)",
@@ -16,32 +29,688 @@
    "fonte": "https://pontosab.pt/"
   }
  ],
- "paginasQueMudaram": [],
- "paginasSemAcesso": [],
- "paginasVerAMao": [],
+ "paginasQueMudaram": [
+  {
+   "url": "https://cartaomundo.ageas.pt/offer-details.action?o=177519",
+   "campanhas": [
+    "Ageas (sem My Repsol)",
+    "Ageas + Plano Motor",
+    "Ageas + Plano Motor e Luz",
+    "Ageas + Plano Motor, Luz e Calor"
+   ],
+   "saiu": [],
+   "entrou": [
+    "Descubra a força para vencer com a Zumub Zumub Online Desconto imediato com o Cartão Mundo Ageas Seguros Ofereça os blocos mais famosos do mundo dos brinquedos"
+   ]
+  },
+  {
+   "url": "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/ganhe-6-bases-legais.pdf",
+   "campanhas": [
+    "Moeve — Ganhe 6€ (vale de 5 € nos simples)",
+    "Moeve — Ganhe 6€ (vale de 6 € na gama Max/Óptima)"
+   ]
+  },
+  {
+   "url": "https://www.auchan.pt/pt/campanhas-e-passatempos/",
+   "campanhas": [
+    "Gasolineiras Auchan — 20 cênt./litro em saldo Clube Auchan"
+   ],
+   "saiu": [
+    "Campanha Gasolineira Clube Auchan 20 cêntimos/litro 01/12 a 02/12 Campanha:",
+    "Desconto de 20 cêntimos (0,20€) por litro em saldo em todo o Combustível das Gasolineiras Auchan",
+    "- O saldo é válido para descontar em todas as lojas Auchan ou Auchan.pt, exceto as gasolineiras.",
+    "- Os 0,20€/litro em todo o combustível, consiste na atribuição de saldo no Cartão Clube Auchan e não num desconto direto.",
+    "- A campanha encontra-se sujeita à disponibilidade do stock de combustível existente.",
+    "- Campanha não acumulável com a vantagem fixa do Clube Auchan de 0,02€/litro."
+   ],
+   "entrou": []
+  },
+  {
+   "url": "https://www.galp.com/pt/energias/pt/combina",
+   "campanhas": [
+    "Galp + Continente — Plano COMBINA, 1 serviço (luz, gás, solar Galp ou pacote NOS)",
+    "Galp + Continente — Plano COMBINA, 2 serviços",
+    "Galp + Continente — Plano COMBINA, 3 ou mais serviços",
+    "Plano COMBINA (1 serviço)",
+    "Plano COMBINA (2 serviços)"
+   ],
+   "saiu": [
+    "Prev 1 / Next Imagem Escolha 1 serviço 20 cênt/l na Galp + 2 % no Continente Poupe até 22€ /mês Aderir online Mais popular Imagem Combine 2 serviços 25 cênt/l na Galp + 5 % no Con…"
+   ],
+   "entrou": [
+    "Prev 1 / Next Imagem Escolha 1 serviço 20 cênt/l na Galp + 2 % no Continente Poupe até 22€ /mês Aderir online Mais popular Imagem Combine 2 serviços 25 cênt/l na Galp + 5 % no Con…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/beneficios/",
+   "campanhas": [
+    "My Repsol (Plano Motor e Luz)",
+    "My Repsol (Plano Motor e Luz) — carregamentos",
+    "My Repsol (Plano Motor)",
+    "My Repsol (Plano Motor) — carregamentos",
+    "My Repsol (Plano Motor, Luz e Calor)"
+   ],
+   "saiu": [
+    "saldo Simular poupança Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em",
+    "Simular poupança Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas"
+   ],
+   "entrou": [
+    "Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em depósito Como substituir o re…",
+    "Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas de Gás E muito mais Gás…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/beneficios/plano-motor-luz-calor/",
+   "campanhas": [
+    "Repsol — My Repsol + eletricidade e gás Repsol (Plano Motor, Luz e Calor)"
+   ],
+   "saiu": [
+    "saldo Simular poupança Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em",
+    "Simular poupança Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas"
+   ],
+   "entrou": [
+    "Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em depósito Como substituir o re…",
+    "Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas de Gás E muito mais Gás…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/beneficios/plano-motor-luz/",
+   "campanhas": [
+    "Repsol — My Repsol + eletricidade Repsol (Plano Motor e Luz)"
+   ],
+   "saiu": [
+    "saldo Simular poupança Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em",
+    "Simular poupança Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas"
+   ],
+   "entrou": [
+    "Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em depósito Como substituir o re…",
+    "Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas de Gás E muito mais Gás…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/beneficios/plano-motor/",
+   "campanhas": [
+    "Repsol — App My Repsol (Plano Motor)"
+   ],
+   "saiu": [
+    "saldo Simular poupança Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em",
+    "Simular poupança Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas"
+   ],
+   "entrou": [
+    "Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em depósito Como substituir o re…",
+    "Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas de Gás E muito mais Gás…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/ageas/",
+   "campanhas": [
+    "Ageas (sem My Repsol)",
+    "Ageas + Plano Motor",
+    "Ageas + Plano Motor e Luz",
+    "Ageas + Plano Motor, Luz e Calor",
+    "Ageas — cliente"
+   ],
+   "saiu": [
+    "saldo Simular poupança Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em",
+    "Simular poupança Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas"
+   ],
+   "entrou": [
+    "Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em depósito Como substituir o re…",
+    "Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas de Gás E muito mais Gás…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/cgd/",
+   "campanhas": [
+    "Caixa Geral de Depósitos (sem My Repsol)",
+    "Caixa Geral de Depósitos + Plano Motor",
+    "Caixa Geral de Depósitos + Plano Motor e Luz",
+    "Caixa Geral de Depósitos + Plano Motor, Luz e Calor",
+    "Caixa Geral de Depósitos — cartão de crédito Caixa Classic"
+   ],
+   "saiu": [
+    "saldo Simular poupança Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em",
+    "Simular poupança Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas"
+   ],
+   "entrou": [
+    "Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em depósito Como substituir o re…",
+    "Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas de Gás E muito mais Gás…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/edenred/",
+   "campanhas": [
+    "Edenred (sem My Repsol)",
+    "Edenred + Plano Motor",
+    "Edenred + Plano Motor e Luz",
+    "Edenred + Plano Motor, Luz e Calor",
+    "Edenred — Ticket Car / Ticket Restaurant"
+   ],
+   "saiu": [
+    "saldo Simular poupança Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em",
+    "Simular poupança Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas"
+   ],
+   "entrou": [
+    "Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em depósito Como substituir o re…",
+    "Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas de Gás E muito mais Gás…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/montepio/",
+   "campanhas": [
+    "Montepio (sem My Repsol)",
+    "Montepio + Plano Motor",
+    "Montepio + Plano Motor e Luz",
+    "Montepio + Plano Motor, Luz e Calor",
+    "Montepio — cartão Associação Mutualista"
+   ],
+   "saiu": [
+    "saldo Simular poupança Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em",
+    "Simular poupança Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas"
+   ],
+   "entrou": [
+    "Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em depósito Como substituir o re…",
+    "Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas de Gás E muito mais Gás…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/santander/",
+   "campanhas": [
+    "Santander (sem My Repsol)",
+    "Santander + Plano Motor",
+    "Santander + Plano Motor e Luz",
+    "Santander + Plano Motor, Luz e Calor",
+    "Santander — cliente"
+   ],
+   "saiu": [
+    "saldo Simular poupança Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em",
+    "Simular poupança Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas"
+   ],
+   "entrou": [
+    "Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em depósito Como substituir o re…",
+    "Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas de Gás E muito mais Gás…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/",
+   "campanhas": [
+    "Seguro Directo (sem My Repsol)",
+    "Seguro Directo + Plano Motor",
+    "Seguro Directo + Plano Motor e Luz",
+    "Seguro Directo + Plano Motor, Luz e Calor",
+    "Seguro Directo — cliente"
+   ],
+   "saiu": [
+    "saldo Simular poupança Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em",
+    "Simular poupança Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas"
+   ],
+   "entrou": [
+    "Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em depósito Como substituir o re…",
+    "Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas de Gás E muito mais Gás…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/parceiros/desporto/Betano/",
+   "campanhas": [
+    "Betano (sem My Repsol)",
+    "Betano + Plano Motor",
+    "Betano + Plano Motor e Luz",
+    "Betano + Plano Motor, Luz e Calor",
+    "Betano — cartão"
+   ],
+   "saiu": [
+    "saldo Simular poupança Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em",
+    "Simular poupança Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas"
+   ],
+   "entrou": [
+    "Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em depósito Como substituir o re…",
+    "Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas de Gás E muito mais Gás…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/parceiros/desporto/benfica/",
+   "campanhas": [
+    "Benfica (sem My Repsol)",
+    "Benfica + Plano Motor",
+    "Benfica + Plano Motor e Luz",
+    "Benfica + Plano Motor, Luz e Calor",
+    "Benfica — sócio"
+   ],
+   "saiu": [
+    "saldo Simular poupança Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em",
+    "Simular poupança Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas"
+   ],
+   "entrou": [
+    "Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em depósito Como substituir o re…",
+    "Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas de Gás E muito mais Gás…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/parceiros/desporto/braga/",
+   "campanhas": [
+    "SC Braga (sem My Repsol)",
+    "SC Braga + Plano Motor",
+    "SC Braga + Plano Motor e Luz",
+    "SC Braga + Plano Motor, Luz e Calor",
+    "SC Braga — sócio"
+   ],
+   "saiu": [
+    "saldo Simular poupança Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em",
+    "Simular poupança Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas"
+   ],
+   "entrou": [
+    "Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em depósito Como substituir o re…",
+    "Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas de Gás E muito mais Gás…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/parceiros/desporto/casa-pia/",
+   "campanhas": [
+    "Casa Pia AC (sem My Repsol)",
+    "Casa Pia AC + Plano Motor",
+    "Casa Pia AC + Plano Motor e Luz",
+    "Casa Pia AC + Plano Motor, Luz e Calor",
+    "Casa Pia AC — sócio"
+   ],
+   "saiu": [
+    "saldo Simular poupança Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em",
+    "Simular poupança Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas"
+   ],
+   "entrou": [
+    "Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em depósito Como substituir o re…",
+    "Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas de Gás E muito mais Gás…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/parceiros/desporto/cop/",
+   "campanhas": [
+    "Comité Olímpico de Portugal (sem My Repsol)",
+    "Comité Olímpico de Portugal + Plano Motor",
+    "Comité Olímpico de Portugal + Plano Motor e Luz",
+    "Comité Olímpico de Portugal + Plano Motor, Luz e Calor",
+    "Comité Olímpico de Portugal — atleta"
+   ],
+   "saiu": [
+    "saldo Simular poupança Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em",
+    "Simular poupança Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas"
+   ],
+   "entrou": [
+    "Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em depósito Como substituir o re…",
+    "Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas de Gás E muito mais Gás…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/parceiros/desporto/maritimo/",
+   "campanhas": [
+    "CS Marítimo (sem My Repsol)",
+    "CS Marítimo + Plano Motor",
+    "CS Marítimo + Plano Motor e Luz",
+    "CS Marítimo + Plano Motor, Luz e Calor",
+    "CS Marítimo — sócio"
+   ],
+   "saiu": [
+    "saldo Simular poupança Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em",
+    "Simular poupança Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas"
+   ],
+   "entrou": [
+    "Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em depósito Como substituir o re…",
+    "Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas de Gás E muito mais Gás…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/parceiros/desporto/os-belenenses/",
+   "campanhas": [
+    "CF Os Belenenses (sem My Repsol)",
+    "CF Os Belenenses + Plano Motor",
+    "CF Os Belenenses + Plano Motor e Luz",
+    "CF Os Belenenses + Plano Motor, Luz e Calor",
+    "CF Os Belenenses — sócio"
+   ],
+   "saiu": [
+    "saldo Simular poupança Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em",
+    "Simular poupança Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas"
+   ],
+   "entrou": [
+    "Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em depósito Como substituir o re…",
+    "Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas de Gás E muito mais Gás…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/parceiros/desporto/porto/",
+   "campanhas": [
+    "FC Porto (sem My Repsol)",
+    "FC Porto + Plano Motor",
+    "FC Porto + Plano Motor e Luz",
+    "FC Porto + Plano Motor, Luz e Calor",
+    "FC Porto — sócio"
+   ],
+   "saiu": [
+    "saldo Simular poupança Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em",
+    "Simular poupança Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas"
+   ],
+   "entrou": [
+    "Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em depósito Como substituir o re…",
+    "Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas de Gás E muito mais Gás…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/parceiros/desporto/sporting/",
+   "campanhas": [
+    "Sporting CP (sem My Repsol)",
+    "Sporting CP + Plano Motor",
+    "Sporting CP + Plano Motor e Luz",
+    "Sporting CP + Plano Motor, Luz e Calor",
+    "Sporting CP — sócio"
+   ],
+   "saiu": [
+    "saldo Simular poupança Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em",
+    "Simular poupança Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas"
+   ],
+   "entrou": [
+    "Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em depósito Como substituir o re…",
+    "Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas de Gás E muito mais Gás…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/parceiros/grande-distribuicao/el-corte-ingles/",
+   "campanhas": [
+    "El Corte Inglés (sem My Repsol)",
+    "El Corte Inglés + Plano Motor",
+    "El Corte Inglés + Plano Motor e Luz",
+    "El Corte Inglés + Plano Motor, Luz e Calor",
+    "El Corte Inglés — conta de cliente"
+   ],
+   "saiu": [
+    "saldo Simular poupança Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em",
+    "Simular poupança Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas"
+   ],
+   "entrou": [
+    "Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em depósito Como substituir o re…",
+    "Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas de Gás E muito mais Gás…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/parceiros/grande-distribuicao/fnac/",
+   "campanhas": [
+    "Fnac (sem My Repsol)",
+    "Fnac + Plano Motor",
+    "Fnac + Plano Motor e Luz",
+    "Fnac + Plano Motor, Luz e Calor",
+    "Fnac — cartão de cliente"
+   ],
+   "saiu": [
+    "saldo Simular poupança Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em",
+    "Simular poupança Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas"
+   ],
+   "entrou": [
+    "Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em depósito Como substituir o re…",
+    "Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas de Gás E muito mais Gás…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/parceiros/grande-distribuicao/lidl/",
+   "campanhas": [
+    "Lidl Plus",
+    "Lidl Plus (sem My Repsol)",
+    "Lidl Plus + Plano Motor",
+    "Lidl Plus + Plano Motor e Luz",
+    "Lidl Plus + Plano Motor, Luz e Calor"
+   ],
+   "saiu": [
+    "saldo Simular poupança Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em",
+    "Simular poupança Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas"
+   ],
+   "entrou": [
+    "Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em depósito Como substituir o re…",
+    "Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas de Gás E muito mais Gás…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/parceiros/grande-distribuicao/staples/",
+   "campanhas": [
+    "Staples (sem My Repsol)",
+    "Staples + Plano Motor",
+    "Staples + Plano Motor e Luz",
+    "Staples + Plano Motor, Luz e Calor",
+    "Staples — cartão de cliente"
+   ],
+   "saiu": [
+    "saldo Simular poupança Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em",
+    "Simular poupança Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas"
+   ],
+   "entrou": [
+    "Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em depósito Como substituir o re…",
+    "Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas de Gás E muito mais Gás…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/parceiros/mundo-automovel/my-peugeot/",
+   "campanhas": [
+    "Peugeot (sem My Repsol)",
+    "Peugeot + Plano Motor",
+    "Peugeot + Plano Motor e Luz",
+    "Peugeot + Plano Motor, Luz e Calor",
+    "Peugeot — cartão de cliente (My Peugeot)"
+   ],
+   "saiu": [
+    "saldo Simular poupança Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em",
+    "Simular poupança Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas"
+   ],
+   "entrou": [
+    "Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em depósito Como substituir o re…",
+    "Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas de Gás E muito mais Gás…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/parceiros/mundo-automovel/norauto/",
+   "campanhas": [
+    "Norauto (sem My Repsol)",
+    "Norauto + Plano Motor",
+    "Norauto + Plano Motor e Luz",
+    "Norauto + Plano Motor, Luz e Calor",
+    "Norauto — cartão de cliente"
+   ],
+   "saiu": [
+    "saldo Simular poupança Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em",
+    "Simular poupança Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas"
+   ],
+   "entrou": [
+    "Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em depósito Como substituir o re…",
+    "Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas de Gás E muito mais Gás…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/associacao-sorriso-solidario/",
+   "campanhas": [
+    "Cartão Solidário (Associação Sorriso Solidário)",
+    "Cartão Solidário (Associação Sorriso Solidário) (sem My Repsol)",
+    "Cartão Solidário (Associação Sorriso Solidário) + Plano Motor",
+    "Cartão Solidário (Associação Sorriso Solidário) + Plano Motor e Luz",
+    "Cartão Solidário (Associação Sorriso Solidário) + Plano Motor, Luz e Calor"
+   ],
+   "saiu": [
+    "saldo Simular poupança Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em",
+    "Simular poupança Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas"
+   ],
+   "entrou": [
+    "Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em depósito Como substituir o re…",
+    "Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas de Gás E muito mais Gás…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/",
+   "campanhas": [
+    "Interpass",
+    "Interpass (sem My Repsol)",
+    "Interpass + Plano Motor",
+    "Interpass + Plano Motor (Neotech e Autogás)",
+    "Interpass + Plano Motor e Luz"
+   ],
+   "saiu": [
+    "saldo Simular poupança Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em",
+    "Simular poupança Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas"
+   ],
+   "entrou": [
+    "Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em depósito Como substituir o re…",
+    "Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas de Gás E muito mais Gás…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/vodafone/",
+   "campanhas": [
+    "Vodafone (sem My Repsol)",
+    "Vodafone + Plano Motor",
+    "Vodafone + Plano Motor e Luz",
+    "Vodafone + Plano Motor, Luz e Calor"
+   ],
+   "saiu": [
+    "saldo Simular poupança Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em",
+    "Simular poupança Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas"
+   ],
+   "entrou": [
+    "Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em depósito Como substituir o re…",
+    "Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas de Gás E muito mais Gás…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+   "campanhas": [
+    "AITRAM + Plano Motor",
+    "AITRAM + Plano Motor e Luz",
+    "AITRAM + Plano Motor, Luz e Calor",
+    "ANTRAL + Plano Motor",
+    "ANTRAL + Plano Motor e Luz"
+   ],
+   "saiu": [
+    "saldo Simular poupança Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em",
+    "Simular poupança Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas"
+   ],
+   "entrou": [
+    "Clientes Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários E muito mais Gás em depósito Como substituir o re…",
+    "Voltar atrás Garrafas de Gás Ver histórico de compras Consultar saldo My Repsol Desconto na primeira compra Localizar Concessionários Voltar atrás Garrafas de Gás E muito mais Gás…",
+    "O saldo My Repsol não tem prazo de validade, no entanto, poderá ser anulado após 6 meses consecutivos sem realizar operações de acumulação de saldo."
+   ]
+  },
+  {
+   "url": "https://www.segurodirecto.pt/vantagens/parcerias/repsol/",
+   "campanhas": [
+    "Seguro Directo (sem My Repsol)",
+    "Seguro Directo + Plano Motor",
+    "Seguro Directo + Plano Motor e Luz",
+    "Seguro Directo + Plano Motor, Luz e Calor"
+   ],
+   "saiu": [
+    "Até 0,60 € de poupança imediata Até 1,99 € em saldo My Repsol Até 2,59 € de benefício total num carregamento de 20 kWh."
+   ],
+   "entrou": [
+    "Até 1,99 € em saldo My Repsol."
+   ]
+  }
+ ],
+ "paginasSemAcesso": [
+  {
+   "url": "https://petroprix.pt/black-weekend-2026/",
+   "erro": "HTTP Error 404: Not Found",
+   "campanhas": [
+    "Petroprix — Black Weekend",
+    "Petroprix — app Petroprix (com a matrícula registada)"
+   ]
+  },
+  {
+   "url": "https://petroprix.pt/termos-e-condicoes-black-weekend-2026/",
+   "erro": "HTTP Error 404: Not Found",
+   "campanhas": [
+    "Petroprix — Black Weekend"
+   ]
+  },
+  {
+   "url": "https://universo.pt/cartao-de-credito-universo/",
+   "erro": "HTTP Error 400: Bad Request",
+   "campanhas": [
+    "Cartão Universo+ — 1% em saldo Cartão Continente"
+   ]
+  },
+  {
+   "url": "https://universo.pt/wp-content/uploads/2025/12/Universo-Programa_de_descontos.pdf",
+   "erro": "HTTP Error 400: Bad Request",
+   "campanhas": [
+    "Cartão Universo+ — 1% em saldo Cartão Continente",
+    "Cartão de crédito Universo+ (Sonae)"
+   ]
+  }
+ ],
+ "paginasVerAMao": [
+  {
+   "url": "https://www.bp.com/pt_pt/portugal/home/campanhas/campanha-litro-a-litro.html",
+   "motivo": "bloqueia leituras automáticas (anti-robô)",
+   "campanhas": [
+    "Campanha bp Litro a Litro",
+    "Campanha bp Litro a Litro (bp Ultimate)"
+   ]
+  },
+  {
+   "url": "https://www.bp.com/content/dam/bp/country-sites/pt_pt/portugal/home/products-and-services/campanhas/litro-a-litro/Termos%20e%20Condi%C3%A7%C3%B5es_campanha%20Litro%20a%20Litro%20Q4%202026.pdf",
+   "motivo": "bloqueia leituras automáticas (anti-robô)",
+   "campanhas": [
+    "Campanha bp Litro a Litro",
+    "Campanha bp Litro a Litro (bp Ultimate)"
+   ]
+  },
+  {
+   "url": "https://www.bp.com/pt_pt/portugal/home/campanhas/feitas-as-contas--a-bp-compensa.html",
+   "motivo": "bloqueia leituras automáticas (anti-robô)",
+   "campanhas": [
+    "BP — cartão BP premierplus",
+    "BP — cartão Poupa Mais (Pingo Doce)",
+    "Desconto na fatura EDP Comercial",
+    "Desconto na fatura EDP Comercial (Pack EDP)",
+    "EDP Comercial associada ao cartão Poupa Mais"
+   ]
+  },
+  {
+   "url": "https://www.bp.com/pt_pt/portugal/home/produtos-e-servicos/solucoes-particulares/parcerias-e-descontos.html",
+   "motivo": "bloqueia leituras automáticas (anti-robô)",
+   "campanhas": [
+    "BP — cartão ACP (sócio ACP)",
+    "BP — cartão BP Bonus (grupos e associações)",
+    "Cartão ACP na bp (dia 15, bp Ultimate)",
+    "Cartão ACP na bp (dias úteis, bp Ultimate)",
+    "Cartão ACP na bp (dias úteis, simples e autogás)"
+   ]
+  },
+  {
+   "url": "https://www.acp.pt/assistencia/descontos-e-poupanca/descontos-em-destaque/descontos-na-bp",
+   "motivo": "bloqueia leituras automáticas (anti-robô)",
+   "campanhas": [
+    "Cartão ACP na bp (dia 15, bp Ultimate)",
+    "Cartão ACP na bp (dias úteis, bp Ultimate)",
+    "Cartão ACP na bp (dias úteis, simples e autogás)",
+    "Cartão ACP na bp (fim de semana)",
+    "Cartão ACP na bp — Super Natal (dia 15)"
+   ]
+  }
+ ],
  "hashes": {
-  "https://cartaomundo.ageas.pt/offer-details.action?o=177519": "784c35b2707c308090db62954752f851360906fc344deeaab0a0ab75a901b4f2",
+  "https://cartaomundo.ageas.pt/offer-details.action?o=177519": "f66de14dc9710ef7c477a2899861182acfc40cd526f37719eddc260916fad9aa",
   "https://cdn.sanity.io/files/vhzx0u3q/production/c2ee425add3e67c2d48b8b7050c4bf3dd5cedd9f.pdf": "d01c178f8bb4206f4eba7c27b78f33fb07344fedc975fd23a4b61876a2177ddd",
-  "https://feed.continente.pt/parceria-galp-continente/campanha": "998319592fe7f92166ee535cf487b3545b6c874e03422fdf6fcef8fedd2841b1",
   "https://petroprix.pt/black-weekend-2026/": "109e79c082f843ecd2d1d0b02fd334bd778dd2b40882a888df51e568d266c4c2",
   "https://petroprix.pt/termos-e-condicoes-black-weekend-2026/": "18c129ed716864faba42d97efa139ffe00221e52e048cf40e470982cb3125542",
   "https://pontosab.pt/": "113e51d53a3c9355dc1ed6d27e0986cc59bd64565cc079f3bb9fba10a9487bea",
+  "https://pt.moeveglobal.com/pt/promocoes/descontos-moeve-deco-proteste-combustivel-eletrico": "c93d50d8889de1c28435ce47a7bfbbc64571b1b312be8cb7379d47f12d4f08c3",
   "https://pt.moeveglobal.com/pt/promocoes/ganhe6": "9c5100ab7fb4eab2bb43766d51ea51e70295eeed4e3f051f84eb61ecaf081199",
   "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/condicoes-gerais-campanha-saldo-gow.pdf": "deb6159b020e0ca10aa173731eb286bd39a8d73b47df6592aa9c094d61315186",
   "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/condicoes-gerais-da-promocao-opc-ceme-moeve-260831.pdf": "9f99975172f7553e6de519b8cbf44ee0f04e3e9deafe7b6afd7808a65a077f5d",
-  "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/ganhe-6-bases-legais.pdf": "a2b05238b01fb49a0a4aa04ef5ff21bd9c2618a4558a97ff7872f55645661df7",
+  "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/ganhe-6-bases-legais.pdf": "01e404ec7ad63a71316277bac97ee72d5073932b8aa115c989818d1d3596997f",
   "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/poupe-a-dobrar-bases-legais.pdf": "036e91c7f81ae19aa9de425f41c9033242f40a726d8d2c55530a2962d8b1bfa9",
   "https://www.alvesbandeira.pt/pt/parcerias/": "2c1c0884d7f2d89398d4afc3565ff6454bbadf94ddb7c3562c7d13b8ee0aa62f",
   "https://www.alvesbandeira.pt/pt/perguntas-frequentes/": "0ecec67069325e9c739968587756eceb7e06250891a91edf5d712fd225e21ea1",
   "https://www.alvesbandeira.pt/pt/pontos-ab/": "03e72d9ab3943a93c3b28cf4d6e88ea5c859ae09421e82d33082e5959c4dfe95",
-  "https://www.auchan.pt/pt/campanhas-e-passatempos/": "601d302798dd2effbde0034ed5c9091f6ea0adb7050fdc39c73207e1482950a4",
+  "https://www.auchan.pt/pt/campanhas-e-passatempos/": "e0c822e2b7fa372264fc033fb65e99c2aa94a756b20ae24232189c91553f4062",
   "https://www.auchan.pt/pt/termos-condicoes/termos-e-condicoes.html": "6f66c24b289d5d8ae8fc80c0a7cadaa5573efa36d2f73b435b62fe6588b91063",
-  "https://www.bp.com/content/dam/bp/country-sites/pt_pt/portugal/home/products-and-services/campanhas/litro-a-litro/Termos%20e%20Condi%C3%A7%C3%B5es_campanha%20Litro%20a%20Litro%20Q4%202026.pdf": "351394fca24645ea275e39c63fb1b96f9b27916bca517e572f3f86836ca7173c",
-  "https://www.bp.com/pt_pt/portugal/home/campanhas/campanha-litro-a-litro.html": "c6f4ee9034c3ab9b048b0e94bfe8ad3c185d63a0472b501b1ff1b70cb4f0f78d",
-  "https://www.bp.com/pt_pt/portugal/home/campanhas/feitas-as-contas--a-bp-compensa.html": "47eef885b492f24ced5b1761ace04b8fc39eac2dcfebe58e65e26d1014ccf5fa",
-  "https://www.bp.com/pt_pt/portugal/home/produtos-e-servicos/solucoes-particulares/parcerias-e-descontos.html": "4f57f0ff3c3d782848956f8116ceab7f988f53e94c776eb3b2feeb54d67bceab",
+  "https://www.distritonline.pt/11826-galp-descontos-cartao-continente/": "de64e1428a9d3e5184cf7bfbf4da1bd96e71ced38cb6f2cd9928f97ae7698cc1",
   "https://www.epcol.pt/folder/galerianoticia/ficheiro/850_190924_PR%20Parceria%20Sporting_owls7sl2tz.pdf": "a09dd56e1685e49c41fc88e2598196f303fc11878cfbf70ec59cff5c9254f58d",
-  "https://www.galp.com/pt/energias/pt/combina": "fc31f55d37860bb0b6126b921af87790ac2eac6d24fbd47cecc0a4e0564cd54f",
+  "https://www.galp.com/pt/casa/node/1925": "059d1e520455dbd007b3daa4af5453e070c87b4b373a005ef93ca874f1f85db6",
+  "https://www.galp.com/pt/energias/pt/combina": "a3567bb48a931a2f9f2c1d9748c4201fd239730a5bc299c0415a38d4b7e8f973",
   "https://www.galp.com/pt/energias/system/files/2026-05/combina-termos-e-condicoes.pdf": "0d38c20ce6a21274b940b08c5deeea5b7de4c3661f2e1546f085358640a354f1",
   "https://www.galp.com/pt/pt/particulares/estrada/app-mundogalp": "614cdbd02b99edde354f4a1de93d8081d841a6e8ce75d6a569f53e80674adfe7",
   "https://www.galp.com/pt/pt/particulares/estrada/galp-continente": "4232e0f2aac52d712f4be7263bd2605901466bef41ffcdd274981f8c122e61f9",
@@ -51,35 +720,35 @@
   "https://www.pingodoce.pt/parcerias/desconto-poupa-mais-bp/": "2e7244599df5a7bf819a2503fdfa5002c9e6ebf1ae70382da1f1faddd9c06510",
   "https://www.planicare.pt/listagem-de-parcerias": "48a99bef1e990e4cbcb72402481c521f6521ec9964064105feda838b5214849c",
   "https://www.planicare.pt/partnerships/desconto-alves-bandeira": "7d6d5ad55c4a1fbc186027ac5832485aedd9b096b421e2a35bc9bd02cfb652d1",
-  "https://www.repsol.pt/particulares/beneficios/": "8e93a28b4d14cf7b93f743cf258e7221cb0c60d3028751ec10d09f61d645c5d6",
-  "https://www.repsol.pt/particulares/beneficios/plano-motor-luz-calor/": "61b4455b9e007b3452e885fdf82e93594208aee4cffc96df9b76e1af536f51c4",
-  "https://www.repsol.pt/particulares/beneficios/plano-motor-luz/": "c80bef4e9111c4a96e91da0a326c33244ed23e9bc4eb9a560b2a1d441cc56b1f",
-  "https://www.repsol.pt/particulares/beneficios/plano-motor/": "b14b024e99fd7f6ef07c05be975fb9aff6fb0f037ec406b996aa6af6ac066047",
-  "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/ageas/": "bfcad082e24e45590468c36bae4539f95da908b83afd036b52044a210c783cf2",
-  "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/cgd/": "3524f906fd23ddc143c0c0056c987607120a684d62e3110f6e71ad45625348ec",
-  "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/edenred/": "2db2f75bc583638a52376ef66aa36438d085e5908a79699f67d25387c66f9bfe",
-  "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/montepio/": "1d6b2837f4b854ba7e3173abab1335f10ead306616f95573c18f28bdc163bf75",
-  "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/santander/": "3b5186342514d51c6d0911e97fb6dab7b2f6f6d8e6ebc6717d10614437b9bbf1",
-  "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/": "886e35abd193bad67c87be434af734dea3f54f3008e7a6f612755a22bcac0c19",
-  "https://www.repsol.pt/particulares/parceiros/desporto/Betano/": "b55f02547aa6e7f077fd6e01b61aad74b85596651fdd118d024d4ce61c57da57",
-  "https://www.repsol.pt/particulares/parceiros/desporto/benfica/": "92f550de8a7a66685b319ac561de590f78a8e50da8a74029a146f84db96b66f3",
-  "https://www.repsol.pt/particulares/parceiros/desporto/braga/": "be124b3f4a306543ed9b97bc5a6c02bce30aec6ee99a9328aa683b9a2b8ae0fd",
-  "https://www.repsol.pt/particulares/parceiros/desporto/casa-pia/": "91e738efd7e3b4b3863a6b81c2afbdeb5b48e375976504d3174ab1ea6ac42006",
-  "https://www.repsol.pt/particulares/parceiros/desporto/cop/": "e973ed38d6729480371ce43ff3ec8bd9b71b5620a0e25df2a9129bf6d1b1fec7",
-  "https://www.repsol.pt/particulares/parceiros/desporto/maritimo/": "22554095401a9f08bd6d6b28912f1a372078e82c32f0ff5d3ac7fd11fb24c659",
-  "https://www.repsol.pt/particulares/parceiros/desporto/os-belenenses/": "9af454ebfb051382e11e93100a541ee413bf75067c9a79455ce21663234e0bf8",
-  "https://www.repsol.pt/particulares/parceiros/desporto/porto/": "f4f20eedfb88f8fe18d248e8df1bd99a879606d82033eebd9addaae3c03ac585",
-  "https://www.repsol.pt/particulares/parceiros/desporto/sporting/": "2f7f9aea11239079939d24def4581ee11659bc8fc8cbe43213fea2c961fa6ea9",
-  "https://www.repsol.pt/particulares/parceiros/grande-distribuicao/el-corte-ingles/": "eb5f925b4b77b3b7f54aaeaa9d9ffc3ca7d4c190bb1eeadf84954a0f16cb2c57",
-  "https://www.repsol.pt/particulares/parceiros/grande-distribuicao/fnac/": "26228daf72316e1e510ba0b46bb8de87fae41ed4c04c6c21fced2855dd7ca567",
-  "https://www.repsol.pt/particulares/parceiros/grande-distribuicao/lidl/": "b3741fb685b84765db80992d09651de2e68c95fdfed6e3fe4ce2cba69abe1f95",
-  "https://www.repsol.pt/particulares/parceiros/grande-distribuicao/staples/": "c7c8c2b3adb89c7be0b89c5fd5d47127516304a51c0b56f4d215bbac9a113ed3",
-  "https://www.repsol.pt/particulares/parceiros/mundo-automovel/my-peugeot/": "cb3f63e25f35b7557724d8be85a03be3f23b6c277e6914147b0ea7913d1e7312",
-  "https://www.repsol.pt/particulares/parceiros/mundo-automovel/norauto/": "ca2cec94e478791c1bc08c15d4c6202b8b8ad722c50aebe3cef97cd441bfaaff",
-  "https://www.repsol.pt/particulares/parceiros/outros-parceiros/associacao-sorriso-solidario/": "4d273c9827bef7fddb12a834f909da8d731e319bf411838af0a94b43ef5ddeaf",
-  "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/": "e98ecc7eea934e018fe721409c0709372b2734d3a782b87bc82414e1a63570a3",
-  "https://www.repsol.pt/particulares/parceiros/outros-parceiros/vodafone/": "46a0af3c6a80c3abce613d2f4b9352af81e121387a1df9e981fe36c17d3a42b4",
-  "https://www.repsol.pt/perguntas-frequentes/my-repsol/": "1a8a6658fe893f5c56e5a0f40e378e70b9134bdbbb0b33a2925de22a52f83b20",
+  "https://www.repsol.pt/particulares/beneficios/": "a01d3eb3f5c402f25b3bbfdbd867df910d60d64dabc7d38467750796bb70ee71",
+  "https://www.repsol.pt/particulares/beneficios/plano-motor-luz-calor/": "b8c8b665dbf42cd717e7f29fa7c7af3012f442487aafc22d80b99b49244cf582",
+  "https://www.repsol.pt/particulares/beneficios/plano-motor-luz/": "5bed790346c6689f11be065925915e19cef8221f56d0e65efb20581e0c7900f2",
+  "https://www.repsol.pt/particulares/beneficios/plano-motor/": "c176c287be441011d3a18b1b2e3eb27d44a387ba90cd1fcfb78e379a04876fec",
+  "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/ageas/": "86bf3906f66e423a5a4137eccd0b739aefaf441d12b99a2dcd7d7760c0674fa1",
+  "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/cgd/": "edbc7f6a05ae641b036cdcf8ff6e6db5729e8ab88326ea043a950ffd137b8a95",
+  "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/edenred/": "44b931a4bf08769d4f7d6d200cb6ab94e8ac7135c83900fb24c72586ab1e8cdd",
+  "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/montepio/": "936a74751a781d2d0e3d9332e1c5a49e9e8fbd1584632e27fcbdd7e07f6637ee",
+  "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/santander/": "8e1bd1dec2892eddda37569bbe7baf2c52a902eb626c813f10c263408203be65",
+  "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/": "3a1818760e44fc9e033d599b68e2d10d41cdcfab216b30f3ae5bbd4cecaba2bb",
+  "https://www.repsol.pt/particulares/parceiros/desporto/Betano/": "57311fa62a6ea6ff17a300114de0d54c78e1640f79a9d74e0b85b877497b48ad",
+  "https://www.repsol.pt/particulares/parceiros/desporto/benfica/": "927a4dce758763cb77335833cc4b8a488d63433ad33f3e528051a52c6cbbc20c",
+  "https://www.repsol.pt/particulares/parceiros/desporto/braga/": "6f7f261c779f4688cdbdec20730c71a64a1de20ab6bf2036bceb78f022870278",
+  "https://www.repsol.pt/particulares/parceiros/desporto/casa-pia/": "1b0e9c2fd5340f27486f23ba8d9bd4ae735dd252f0ef97313a53550e358c9bf3",
+  "https://www.repsol.pt/particulares/parceiros/desporto/cop/": "6d6e7b90e9b668f2b0d4894c5722641c8b7081062c34215fc0155b94b8b163c7",
+  "https://www.repsol.pt/particulares/parceiros/desporto/maritimo/": "0b25842cd46dd9d324a09c52276415983947ce9738b5b8b96c46d55b9b442f6c",
+  "https://www.repsol.pt/particulares/parceiros/desporto/os-belenenses/": "b7cfc8f85487fe4c71f32d0de91f23b5701b6084c1abd5436f8770f4f1e682ae",
+  "https://www.repsol.pt/particulares/parceiros/desporto/porto/": "d251b7aa2473e9fc6d581436e5faad2e380c1022636cea3799aafa60812135f6",
+  "https://www.repsol.pt/particulares/parceiros/desporto/sporting/": "a51e4445912d035fb55a9fc65784357fb6e4db3e2847b710e9a409b399343e6c",
+  "https://www.repsol.pt/particulares/parceiros/grande-distribuicao/el-corte-ingles/": "e6c4f0725ecd66f9ced02138db7a72ad3dd65a53f2adb5cfd8c36472da28466f",
+  "https://www.repsol.pt/particulares/parceiros/grande-distribuicao/fnac/": "c84969f356ac7a85e228b4aaaa09d59aa9441b5a73321d9c82c1fbcf104199a6",
+  "https://www.repsol.pt/particulares/parceiros/grande-distribuicao/lidl/": "5a0d12141e0307940c5632ed9635a5f7f8acb987442a5da7b68f0357040e9082",
+  "https://www.repsol.pt/particulares/parceiros/grande-distribuicao/staples/": "8e14f9b8e4d1a698556df2d233c20e973ab0c8b7196e55a0612cf8a2a37a2837",
+  "https://www.repsol.pt/particulares/parceiros/mundo-automovel/my-peugeot/": "9a150969dbe7ba9cb2ed49bc428b8572f056cb95d459aa2300c1e467af2f3281",
+  "https://www.repsol.pt/particulares/parceiros/mundo-automovel/norauto/": "2babd366a80fa878ddc3f5fe0c72119e859950da00672366a5985ab71670dcf7",
+  "https://www.repsol.pt/particulares/parceiros/outros-parceiros/associacao-sorriso-solidario/": "e4b315369bed5ad4a8672a15ffb45c97a2323b57de93b3bfeeb67ee4d58a06ab",
+  "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/": "69e7e0c5cdd4c1acd1e70396bdfef22e77621848ad61d6561b821783bc7ad5ce",
+  "https://www.repsol.pt/particulares/parceiros/outros-parceiros/vodafone/": "45003051209137329010da93035ba962d32d734393588c70cbcf3fa815276338",
+  "https://www.repsol.pt/perguntas-frequentes/my-repsol/": "3efde8192cf8bb168aba82bf64a9024eece4b9a7b3e677118b4f750b60692510",
   "https://www.repsol.pt/profissionais/parceiros/grande-distribuicao/recheio/": "7f61a8b88344a8cb807a13da4009d9bbc431be58032ffddab7e2f55bdb1fbdb8",
   "https://www.repsol.pt/profissionais/parceiros/ordens-profissionais/ordem-contabilistas-certificados/": "9207d1fa64bfbf85e5a203a91f4e60956b2af44064780ec9abff91daae2f8765",
   "https://www.repsol.pt/profissionais/parceiros/ordens-profissionais/ordem-economistas/": "86fa8596cc01498ae3e50aac544cb0f5e6844d8cd53a43b680d8bde1f118c4b0",
@@ -92,11 +761,11 @@
   "https://www.repsol.pt/profissionais/parceiros/setor-transportes/federacao-portuguesa-taxi/": "de6dce5de446944ff24cd21a9ce9e53698f4d7f0ac3a692b8702cadb6b690366",
   "https://www.repsol.pt/profissionais/parceiros/setor-transportes/taxisRam/": "025f87ea759331f083802893644ebc0015ff84ada28b495c8973334d0030208a",
   "https://www.santander.pt/descontos/repsol/combustiveis": "bbc1d41ad754590e43ab21bf2ed5df7be43c4d7ed2255c92af6e6abf088eee53",
-  "https://www.segurodirecto.pt/vantagens/parcerias/repsol/": "c23b4eb3335d105914a75ca97583877cdde5dcba14c74285c5757c1667f7d207",
+  "https://www.segurodirecto.pt/vantagens/parcerias/repsol/": "7dc3ef574e2619a7e38826f663f72e7c6048f382eda6512ba160affdc6e3fe96",
   "https://www.slbenfica.pt/pt-pt/socios/mais-vantagens/parceiros/repsol": "fc3b0a8696a5604e5ed8b11f8dfbbced0f72b687658c66ed8f592006be81e9aa",
   "https://www.viaverde.pt/particulares/vantagens/bp": "b790d5b0a37154e159c1c40c537e4a8aad40b5af0acb984abaa64a17b54920bf",
   "https://www.vodafone.pt/energia-vodafone-repsol.html": "8846de04bb25699fb09cf607df823ec2ec7320da230cd42d11fd5a391c858104"
  },
  "comparacao": "frases-combustivel",
- "ultimaVerificacaoPaginas": "2026-12-14"
+ "ultimaVerificacaoPaginas": "2026-12-21"
 }
