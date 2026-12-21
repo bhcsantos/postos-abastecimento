@@ -5211,14 +5211,14 @@
    "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/vodafone/",
    "verificado": "2026-12-07",
    "estado": "a confirmar",
-   "nota": "A Vodafone indica 6 cênt./l de desconto imediato; o saldo My Repsol exige a app My Repsol com o cartão Vodafone associado (códigos copiados da app My Vodafone).",
+   "nota": "A Vodafone indica 6 cênt./l de desconto imediato; o saldo My Repsol exige a app My Repsol com o cartão Vodafone associado (códigos copiados da app My Vodafone). Decisão do dono do site (21/12/2026): assumir que o desconto Vodafone só funciona com a app My Repsol (códigos da app My Vodafone associados lá); por isso esta regra \"sem app\" deixou de contar (fim a 20/12/2026). Quem tem o cartão Vodafone escolhe também um plano My Repsol.",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/outros-parceiros/vodafone/",
     "https://www.vodafone.pt/energia-vodafone-repsol.html"
    ],
-   "fimProvavel": "2026-12-31",
    "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
-   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
+   "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/",
+   "fim": "2026-12-20"
   },
   {
    "id": "p-vodafone-repsol-motor",
