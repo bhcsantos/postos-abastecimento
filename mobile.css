@@ -13,6 +13,7 @@ h1 span{background:linear-gradient(transparent 62%,#ffd04a99 62%)}
 .tl-x{display:inline}
 .tl-m{display:none}
 .mjump{display:none}
+.rotadica{display:none}
 @media (max-width:600px){
   body{font-size:15px}
   body .wrap{padding-block:10px 88px;gap:12px}
@@ -47,13 +48,20 @@ h1 span{background:linear-gradient(transparent 62%,#ffd04a99 62%)}
   body .dd-v{font-size:.88rem}
 
   /* Mapa: ocupa metade do ecrã; o texto de ajuda por baixo fica escondido */
-  body #map,body .leftcol #map{height:52vh;min-height:300px}
+  body #map,body .leftcol #map{height:45vh;min-height:260px}
   body .mapbox{padding:4px}
   body .cap>span:first-child{display:none}
 
   /* Percurso: sem o texto de explicação (fica só o título e as paragens) */
   body .traydesc{display:none}
   body .tray{padding:10px}
+  /* Página dos combustíveis: a lista logo a seguir ao mapa; o percurso vai para depois da lista e só aparece com paragens */
+  body .main .leftcol{display:contents}
+  body .main .mapbox{order:1}
+  body .main>.list{order:2}
+  body .main .tray{order:3}
+  body:not(.temrota) .main .tray{display:none}
+  body:not(.temrota) .rotadica{display:block;margin:0;font-size:.82rem;color:var(--muted)}
 
   /* Lista de postos de combustível */
   body .st{gap:8px;padding:10px 10px 4px}

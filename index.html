@@ -310,6 +310,7 @@ dialog.dlg::backdrop{background:rgba(10,16,26,.55)}
     <div class="list">
       <div class="selbar" id="selbar" hidden><strong id="selcount"></strong><a href="#trayTitle">Ver o meu percurso ↓</a><button type="button" class="btn ghost" id="clearTop">Limpar seleção</button></div>
       <div class="sortdd" id="sortrow" hidden></div>
+      <p class="rotadica">🧭 Toque num posto (na lista ou no mapa) para o juntar a um percurso no Google Maps.</p>
       <div class="count" id="count"></div>
       <button type="button" class="sharetop" id="shareTop" hidden>📤 Partilhar o posto mais barato</button>
       <div id="perfeito" class="perf" hidden></div>
@@ -686,7 +687,7 @@ function toggle(s,fromMap){
 function renderTray(){Route.render()}
 
 /* Localização */
-let centered=false, zoomPerto=null; // zoomPerto: 13 quando se usa o botão "Postos perto de mim" (vê mais postos à volta)
+let centered=false, zoomPerto=null; // zoomPerto: com o botão "Postos perto de mim", a zona ajusta-se aos postos mais próximos
 function drawMe(){
   meLayer.clearLayers(); if(!me)return;
   L.circle([me.lat,me.lon],{radius:me.acc,color:"#1a73e8",weight:1,opacity:.5,fillColor:"#1a73e8",fillOpacity:.12,interactive:false}).addTo(meLayer);
@@ -699,7 +700,7 @@ function onPos(p){
   $("zme").classList.add("on");$("sortrow").hidden=false;
   $("locmsg").textContent=`Localização ativa (precisão ±${Math.round(me.acc)} m).`;
   drawMe();
-  if(!centered){centered=true;map.setView([me.lat,me.lon],zoomPerto||15)}
+  if(!centered){centered=true;if(zoomPerto)verPerto();else map.setView([me.lat,me.lon],15)}
   renderList();
 }
 function onPosErr(e){
@@ -716,7 +717,16 @@ $("zme").onclick=()=>{
   watchId=navigator.geolocation.watchPosition(onPos,onPosErr,{enableHighAccuracy:true,maximumAge:30000,timeout:20000});
 };
 /* Botão grande "Postos perto de mim" no topo: o mesmo que o ⊙ do mapa, e leva o ecrã até ao mapa */
-$("perto").onclick=()=>{zoomPerto=13;if(me)map.setView([me.lat,me.lon],13);else $("zme").onclick();document.querySelector(".mapbox").scrollIntoView({behavior:"smooth",block:"start"})};
+/* Mostra pelo menos os 8 postos mais próximos (numa cidade fica perto; no interior alarga, até ~30 km) */
+function verPerto(){
+  if(!me)return;
+  const d=(s)=>{const x=(s.lon-me.lon)*Math.cos(me.lat*Math.PI/180),y=s.lat-me.lat;return x*x+y*y};
+  const pert=data.filter(s=>(!activeBrands.size||activeBrands.has(s.b))).map(s=>[d(s),s]).sort((a,b)=>a[0]-b[0]).slice(0,8).map(x=>x[1]).filter(s=>Math.sqrt(d(s))*111<30);
+  if(!pert.length){map.setView([me.lat,me.lon],13);return}
+  const r=Math.max(...pert.map(s=>Math.sqrt(d(s))))*1.05; // raio à volta da pessoa, para ela ficar ao centro
+  map.fitBounds(L.latLngBounds([[me.lat-r,me.lon-r/Math.cos(me.lat*Math.PI/180)],[me.lat+r,me.lon+r/Math.cos(me.lat*Math.PI/180)]]),{padding:[16,16],maxZoom:15});
+}
+$("perto").onclick=()=>{zoomPerto=true;if(me)verPerto();else $("zme").onclick();document.querySelector(".mapbox").scrollIntoView({behavior:"smooth",block:"start"})};
 const ddSort=Dropdown.create($("sortrow"),{label:"Ordenar por",multi:false,search:false,onChange:v=>setSort(v)});
 function setSort(s){if(s==="total"&&!(litrosBase()&&consumoBase()))s="price";sortBy=s;ddSort.setOptions([["price","Mais barato (custo real)"],["dist","Mais perto"],...(litrosBase()&&consumoBase()?[["total","Mais barato com a viagem"]]:[])].map(([v,l])=>({value:v,label:l,selected:v===s})));if(data.length)renderList()}
 setSort(sortBy);

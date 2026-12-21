@@ -59,6 +59,7 @@
       const $=id=>document.getElementById(id); if(!$("trayBody"))return;
       const L=this.list, n=L.length, nf=L.filter(x=>x.k==="fuel").length, ne=n-nf;
       $("trayTitle").textContent=n?`O meu percurso (${n} ${n===1?"paragem":"paragens"})`:"O meu percurso";
+      document.body.classList.toggle("temrota",!!n); // telemóvel: o bloco do percurso só aparece com paragens
       if($("selbar")){$("selbar").hidden=!n;$("selcount").textContent=`${n} ${n===1?"paragem":"paragens"} no percurso`+(nf&&ne?` (${nf} ${nf===1?"posto":"postos"} de combustível, ${ne} ${ne===1?"carregador":"carregadores"})`:"")}
       const tot=this.totalKm(), O=this.originPoint(), hasPlaces=this.places&&(this.places.casa||this.places.trabalho);
       $("trayBody").innerHTML=n?`
