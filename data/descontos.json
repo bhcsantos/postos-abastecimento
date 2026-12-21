@@ -6028,7 +6028,7 @@
    ],
    "direto": 0,
    "saldo": 0.125,
-   "cumulativo": true,
+   "cumulativo": false,
    "verificado": "2026-12-14",
    "estado": "confirmado",
    "id": "bp-litro-simples-bp-poupamais",
@@ -6065,7 +6065,8 @@
      40,
      5
     ]
-   ]
+   ],
+   "nota": "Com o cartão Poupa Mais, o vale não se desconta no mesmo abastecimento que o saldo Poupa Mais (condição do Poupa Mais): o site não soma os dois e escolhe o melhor (21/12/2026)."
   },
   {
    "marcas": [
@@ -6080,7 +6081,7 @@
    ],
    "direto": 0,
    "saldo": 0.15,
-   "cumulativo": true,
+   "cumulativo": false,
    "verificado": "2026-12-14",
    "estado": "confirmado",
    "id": "bp-litro-ultimate-bp-poupamais",
@@ -6118,7 +6119,8 @@
      40,
      6
     ]
-   ]
+   ],
+   "nota": "Com o cartão Poupa Mais, o vale não se desconta no mesmo abastecimento que o saldo Poupa Mais (condição do Poupa Mais): o site não soma os dois e escolhe o melhor (21/12/2026)."
   },
   {
    "marcas": [
