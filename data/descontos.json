@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-12-16",
+ "atualizado": "2026-12-21",
  "grupos": [
   "Repsol",
   "Galp",
@@ -2012,9 +2012,9 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.fcporto.pt/pt/noticias/20220208-pt-beneficios-para-socios-do-fc-porto-junto-dos-parceiros"
    ],
-   "verificado": "2026-12-14",
+   "verificado": "2026-12-21",
    "estado": "confirmado",
-   "nota": "O FC Porto indica 6 cênt./l de desconto para sócios; o restante é saldo My Repsol (formato igual aos outros parceiros).",
+   "nota": "O FC Porto indica 6 cênt./l de desconto para sócios; o restante é saldo My Repsol (formato igual aos outros parceiros). A 21/12/2026 a Repsol continuava na lista de parceiros do FC Porto (fcporto.pt/pt/corporate/partners-club).",
    "fimProvavel": "2026-12-31",
    "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
    "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
@@ -2047,9 +2047,9 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.fcporto.pt/pt/noticias/20220208-pt-beneficios-para-socios-do-fc-porto-junto-dos-parceiros"
    ],
-   "verificado": "2026-12-14",
+   "verificado": "2026-12-21",
    "estado": "confirmado",
-   "nota": "O FC Porto indica 6 cênt./l de desconto para sócios; o restante é saldo My Repsol (formato igual aos outros parceiros).",
+   "nota": "O FC Porto indica 6 cênt./l de desconto para sócios; o restante é saldo My Repsol (formato igual aos outros parceiros). A 21/12/2026 a Repsol continuava na lista de parceiros do FC Porto (fcporto.pt/pt/corporate/partners-club).",
    "fimProvavel": "2026-12-31",
    "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
    "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
@@ -2082,9 +2082,9 @@
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.fcporto.pt/pt/noticias/20220208-pt-beneficios-para-socios-do-fc-porto-junto-dos-parceiros"
    ],
-   "verificado": "2026-12-14",
+   "verificado": "2026-12-21",
    "estado": "confirmado",
-   "nota": "O FC Porto indica 6 cênt./l de desconto para sócios; o restante é saldo My Repsol (formato igual aos outros parceiros).",
+   "nota": "O FC Porto indica 6 cênt./l de desconto para sócios; o restante é saldo My Repsol (formato igual aos outros parceiros). A 21/12/2026 a Repsol continuava na lista de parceiros do FC Porto (fcporto.pt/pt/corporate/partners-club).",
    "fimProvavel": "2026-12-31",
    "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
    "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
@@ -5876,7 +5876,7 @@
     "https://www.galp.com/pt/pt/particulares/estrada/app-mundogalp",
     "https://www.galp.com/pt/pt/particulares/estrada/galp-continente"
    ],
-   "verificado": "2026-12-14",
+   "verificado": "2026-12-21",
    "estado": "confirmado",
    "nota": "Termos e condições na página da campanha do Continente (vista a 03/12/2026). O fim é 17/01/2027 porque os cupões recebidos até 27/12 valem 21 dias.",
    "fim": "2027-01-17"
@@ -5909,7 +5909,7 @@
     "https://www.galp.com/pt/pt/particulares/estrada/app-mundogalp",
     "https://www.galp.com/pt/pt/particulares/estrada/galp-continente"
    ],
-   "verificado": "2026-12-14",
+   "verificado": "2026-12-21",
    "estado": "confirmado",
    "nota": "Termos e condições na página da campanha do Continente (vista a 03/12/2026). O fim é 17/01/2027 porque os cupões recebidos até 27/12 valem 21 dias. Os termos não preveem valor diferente para clientes de eletricidade Galp: recebem o mesmo cupão de 25 cênt./litro (melhor que o habitual de 14).",
    "fim": "2027-01-17"
@@ -6654,7 +6654,7 @@
    "direto": 0.12,
    "saldo": 0,
    "cumulativo": false,
-   "verificado": "2026-12-16",
+   "verificado": "2026-12-21",
    "estado": "confirmado",
    "id": "ab-quarta",
    "titulo": "Pontos AB à quarta-feira",
@@ -6689,7 +6689,7 @@
    "direto": 0.06,
    "saldo": 0,
    "cumulativo": false,
-   "verificado": "2026-12-16",
+   "verificado": "2026-12-21",
    "estado": "confirmado",
    "id": "ab-fds",
    "titulo": "Pontos AB ao fim de semana",
@@ -6874,7 +6874,7 @@
    "fontes": [
     "https://pontosab.pt/"
    ],
-   "verificado": "2026-12-16",
+   "verificado": "2026-12-21",
    "estado": "confirmado",
    "nota": "Captura da página pontosab.pt enviada pelo dono a 16/12/2026. A página indica também o posto \"Oliveira do Bairro - Revendedor\", que não se encontra na lista da DGEG; fica de fora."
   },
@@ -7011,9 +7011,9 @@
    "fontes": [
     "https://pontosab.pt/"
    ],
-   "verificado": "2026-12-16",
+   "verificado": "2026-12-21",
    "estado": "confirmado",
-   "nota": "Campanha \"Em dias especiais\" da página Pontos AB (postos que fazem anos em dezembro). A página não diz se é preciso o cartão Pontos AB; por decisão do dono do site (07/12/2026), o site assume que sim e avisa para perguntar no posto. \"Almeirim\" é o posto ALVES BANDEIRA Almeirim (DGEG 93122). Confirmado de novo a 16/12/2026 numa captura da página pontosab.pt enviada pelo dono."
+   "nota": "Campanha \"Em dias especiais\" da página Pontos AB (postos que fazem anos em dezembro). A página não diz se é preciso o cartão Pontos AB; por decisão do dono do site (07/12/2026), o site assume que sim e avisa para perguntar no posto. \"Almeirim\" é o posto ALVES BANDEIRA Almeirim (DGEG 93122). Confirmado de novo a 16/12/2026 numa captura da página pontosab.pt enviada pelo dono. Página pontosab.pt lida de novo a 21/12/2026 (secção \"Em dias especiais\"): sem alterações."
   },
   {
    "id": "ab-aniversario-29-dez-2026",
@@ -7044,9 +7044,9 @@
    "fontes": [
     "https://pontosab.pt/"
    ],
-   "verificado": "2026-12-16",
+   "verificado": "2026-12-21",
    "estado": "confirmado",
-   "nota": "Campanha \"Em dias especiais\" da página Pontos AB (postos que fazem anos em dezembro). A página não diz se é preciso o cartão Pontos AB; por decisão do dono do site (07/12/2026), o site assume que sim e avisa para perguntar no posto. A página também indica os postos de Bombarral e Murteira, mas ficam de fora até aparecerem na lista de postos da DGEG (ainda não estavam a 16/12/2026). Confirmado de novo a 16/12/2026 numa captura da página pontosab.pt enviada pelo dono."
+   "nota": "Campanha \"Em dias especiais\" da página Pontos AB (postos que fazem anos em dezembro). A página não diz se é preciso o cartão Pontos AB; por decisão do dono do site (07/12/2026), o site assume que sim e avisa para perguntar no posto. A página também indica os postos de Bombarral e Murteira, mas ficam de fora até aparecerem na lista de postos da DGEG (ainda não estavam a 21/12/2026). Confirmado de novo a 16/12/2026 numa captura da página pontosab.pt enviada pelo dono. Página pontosab.pt lida de novo a 21/12/2026 (secção \"Em dias especiais\"): sem alterações."
   },
   {
    "id": "moeve-gow-simples",
@@ -7569,14 +7569,14 @@
    "comoUsar": "Apresente o cartão de parceiro ao pagar (ou associe-o na App My Repsol para ganhar também saldo).",
    "limite": "Desconto imediato de parceiros: até 3 abastecimentos por dia, 300 € por dia e 1200 € por mês. O saldo My Repsol tem limites diários e mensais (ver FAQ).",
    "fonte": "https://www.repsol.pt/particulares/parceiros/desporto/porto/",
-   "verificado": "2026-12-14",
+   "verificado": "2026-12-21",
    "estado": "confirmado",
    "fontes": [
     "https://www.repsol.pt/particulares/parceiros/desporto/porto/",
     "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
     "https://www.fcporto.pt/pt/noticias/20220208-pt-beneficios-para-socios-do-fc-porto-junto-dos-parceiros"
    ],
-   "nota": "O FC Porto indica 6 cênt./l de desconto para sócios; o restante é saldo My Repsol (formato igual aos outros parceiros).",
+   "nota": "O FC Porto indica 6 cênt./l de desconto para sócios; o restante é saldo My Repsol (formato igual aos outros parceiros). A 21/12/2026 a Repsol continuava na lista de parceiros do FC Porto (fcporto.pt/pt/corporate/partners-club).",
    "fimProvavel": "2026-12-31",
    "fimProvavelNota": "Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.",
    "fimProvavelFonte": "https://www.repsol.pt/particulares/parceiros/"
