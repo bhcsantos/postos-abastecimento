@@ -634,6 +634,18 @@
    "fonte": "https://cartaocontinente.pt/ParceiroDetalhe.aspx?InsigniaId=2"
   },
   {
+   "id": "mundo-galp",
+   "nome": "Galp — App Mundo Galp (sem plano COMBINA)",
+   "grupo": "Galp",
+   "marca": "GALP",
+   "pesquisa": [
+    "galp",
+    "mundo galp",
+    "app"
+   ],
+   "fonte": "https://www.galp.com/corp/Portals/0/Comunicados_Media/2026/11-NOV/2026-11-25_Galp-e-Continente-reforcam-a-poupanca-das-familias-com-ate-15-por-abastecimento.pdf"
+  },
+  {
    "id": "bp-premierplus",
    "nome": "BP — cartão BP premierplus",
    "grupo": "BP",
@@ -5659,6 +5671,39 @@
    ],
    "verificado": "2026-12-14",
    "estado": "confirmado"
+  },
+  {
+   "id": "mundo-galp-base",
+   "titulo": "App Mundo Galp — desconto base",
+   "marcas": [
+    "GALP"
+   ],
+   "tipos": [
+    "gasolina",
+    "gasoleo"
+   ],
+   "requer": [
+    "mundo-galp"
+   ],
+   "exclui": [
+    "galp-combina-1",
+    "galp-combina-2",
+    "galp-combina-3"
+   ],
+   "direto": 0,
+   "saldo": 0.05,
+   "saldoOnde": "saldo na app Mundo Galp",
+   "cumulativo": true,
+   "condicoes": "Desconto base de 5 cênt./litro ao abastecer com a app Mundo Galp. Junta-se aos cupões do Cartão Continente. Quem tem o plano COMBINA já tem este valor incluído no desconto do plano (a app mostra o total), por isso não se soma.",
+   "comoUsar": "Abra a app Mundo Galp e use-a ao pagar no posto Galp (código \"Usar na loja\").",
+   "fonte": "https://www.galp.com/corp/Portals/0/Comunicados_Media/2026/11-NOV/2026-11-25_Galp-e-Continente-reforcam-a-poupanca-das-familias-com-ate-15-por-abastecimento.pdf",
+   "fontes": [
+    "https://www.galp.com/corp/Portals/0/Comunicados_Media/2026/11-NOV/2026-11-25_Galp-e-Continente-reforcam-a-poupanca-das-familias-com-ate-15-por-abastecimento.pdf",
+    "https://www.galp.com/pt/pt/particulares/estrada/blog/detalhe/poupe-ate-30-centl-com-galp-e-o-continente"
+   ],
+   "verificado": "2026-12-21",
+   "estado": "confirmado",
+   "nota": "Comunicado da Galp de 23/11/2026: \"Ao utilizar a app Mundo Galp, o cliente pode ainda beneficiar de um desconto base de 5 cêntimos por litro\" (junto ao cupão de Natal do Continente). Em 2024 a Galp dava 5 cênt./l em saldo na app a quem não tinha plano de energia. Captura da app do dono (21/12/2026, plano COMBINA 2): \"Total de desconto combustível 25 cênt/l\", igual ao valor do plano, por isso o site não soma os 5 cênt. ao COMBINA. Confirmado a 21/12/2026 por captura da app Mundo Galp de um utilizador sem plano de energia (Reddit): ecrã \"Abastecimento na Galp\" mostra \"Oferta base Mundo Galp 5 cênt/l — Até +5 cênt/l\". Falta ver na app ou no site as condições (mínimo de litros, combustíveis, se é sempre em saldo); a página de ajuda da Galp bloqueia leituras automáticas e o regulamento antigo já não está online."
   },
   {
    "id": "continente-evologic",
