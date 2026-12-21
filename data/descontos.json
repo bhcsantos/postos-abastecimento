@@ -5922,7 +5922,9 @@
     "gasolina",
     "gasoleo"
    ],
-   "exclui": [],
+   "exclui": [
+    "bp-poupamais"
+   ],
    "direto": 0,
    "saldo": 0.125,
    "cumulativo": true,
@@ -5962,7 +5964,8 @@
      40,
      5
     ]
-   ]
+   ],
+   "nota": "Quem tem também o cartão Poupa Mais: o vale não se desconta no mesmo abastecimento que o saldo Poupa Mais (condição do Poupa Mais), por isso o site não soma esta regra ao Poupa Mais (21/12/2026)."
   },
   {
    "marcas": [
@@ -5972,7 +5975,9 @@
     "gasolina",
     "gasoleo"
    ],
-   "exclui": [],
+   "exclui": [
+    "bp-poupamais"
+   ],
    "direto": 0,
    "saldo": 0.15,
    "cumulativo": true,
@@ -6013,7 +6018,8 @@
      40,
      6
     ]
-   ]
+   ],
+   "nota": "Quem tem também o cartão Poupa Mais: o vale não se desconta no mesmo abastecimento que o saldo Poupa Mais (condição do Poupa Mais), por isso o site não soma esta regra ao Poupa Mais (21/12/2026)."
   },
   {
    "marcas": [
