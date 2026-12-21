@@ -144,6 +144,10 @@ dialog.dlg::backdrop{background:rgba(10,16,26,.55)}
 .cl.m div{background:#2a5fc2;font-size:14px}
 .cl.l div{background:#173c80;font-size:15px}
 .loading{position:absolute;z-index:1000;left:50%;top:18px;transform:translateX(-50%);background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.85rem;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.pertobtn{justify-self:start;display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:700;font-size:1.05rem;padding:12px 22px;border-radius:12px;border:0;background:var(--accent);color:var(--surface);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.pertobtn:hover{filter:brightness(1.08)}
+.pertobtn:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+@media (max-width:600px){.pertobtn{justify-self:stretch;justify-content:center}}
 .locbtn{width:34px;height:34px;display:grid;place-items:center;background:#fff;color:#333;border:0;cursor:pointer}
 .locbtn.on{color:#1a73e8}
 .cap{display:flex;justify-content:space-between;gap:8px;font-size:.75rem;color:var(--muted);padding:6px 4px 0;flex-wrap:wrap}
@@ -246,6 +250,7 @@ dialog.dlg::backdrop{background:rgba(10,16,26,.55)}
     </div>
     <p class="note">Fonte: <a href="https://precoscombustiveis.dgeg.gov.pt/" target="_blank" rel="noopener">DGEG, Preços dos Combustíveis</a> (Portugal continental). <span id="srcinfo">A carregar preços…</span> Os preços mudam; confirme no posto.</p>
   </header>
+  <button type="button" class="pertobtn" id="perto"><span aria-hidden="true">📍</span> Postos perto de mim</button>
   <div id="instalar" class="bemv" hidden><span id="instTxt"></span><span style="display:flex;align-items:center;gap:4px"><button type="button" class="btn" id="instOk" hidden style="padding:6px 14px;font-weight:700;background:var(--accent);color:var(--surface);border-radius:8px;font-size:.95rem">Instalar</button><button type="button" aria-label="Fechar" id="instX">✕</button></span></div>
   <script>
   /* Convite para instalar a app: só depois da 1.ª visita, fora da app já instalada, e não volta durante 30 dias depois de fechado */
@@ -681,7 +686,7 @@ function toggle(s,fromMap){
 function renderTray(){Route.render()}
 
 /* Localização */
-let centered=false;
+let centered=false, zoomPerto=null; // zoomPerto: 13 quando se usa o botão "Postos perto de mim" (vê mais postos à volta)
 function drawMe(){
   meLayer.clearLayers(); if(!me)return;
   L.circle([me.lat,me.lon],{radius:me.acc,color:"#1a73e8",weight:1,opacity:.5,fillColor:"#1a73e8",fillOpacity:.12,interactive:false}).addTo(meLayer);
@@ -694,7 +699,7 @@ function onPos(p){
   $("zme").classList.add("on");$("sortrow").hidden=false;
   $("locmsg").textContent=`Localização ativa (precisão ±${Math.round(me.acc)} m).`;
   drawMe();
-  if(!centered){centered=true;map.setView([me.lat,me.lon],15)}
+  if(!centered){centered=true;map.setView([me.lat,me.lon],zoomPerto||15)}
   renderList();
 }
 function onPosErr(e){
@@ -710,6 +715,8 @@ $("zme").onclick=()=>{
   $("locmsg").textContent="A obter a sua localização…";
   watchId=navigator.geolocation.watchPosition(onPos,onPosErr,{enableHighAccuracy:true,maximumAge:30000,timeout:20000});
 };
+/* Botão grande "Postos perto de mim" no topo: o mesmo que o ⊙ do mapa, e leva o ecrã até ao mapa */
+$("perto").onclick=()=>{zoomPerto=13;if(me)map.setView([me.lat,me.lon],13);else $("zme").onclick();document.querySelector(".mapbox").scrollIntoView({behavior:"smooth",block:"start"})};
 const ddSort=Dropdown.create($("sortrow"),{label:"Ordenar por",multi:false,search:false,onChange:v=>setSort(v)});
 function setSort(s){if(s==="total"&&!(litrosBase()&&consumoBase()))s="price";sortBy=s;ddSort.setOptions([["price","Mais barato (custo real)"],["dist","Mais perto"],...(litrosBase()&&consumoBase()?[["total","Mais barato com a viagem"]]:[])].map(([v,l])=>({value:v,label:l,selected:v===s})));if(data.length)renderList()}
 setSort(sortBy);
