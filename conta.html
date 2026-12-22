@@ -623,7 +623,7 @@ async function relatorioPDF(p,{custos=true,lista=true}={}){
 $("carroFile").onchange=async()=>{
   const f=$("carroFile").files[0];$("carroFile").value="";if(!f)return;
   const box=$("duaMsg"),msg=(t,cl="")=>{box.className="msg "+cl;box.innerHTML=t};
-  let d;try{d=JSON.parse(await f.text());if(d.formato!=="postos-abastecimento/carro"||!d.perfil||typeof d.perfil!=="object"||!["combustivel","hibrido","eletrico"].includes(d.perfil.tipo))throw 0}
+  let d;try{d=A.limpo(JSON.parse(await f.text()));if(d.formato!=="postos-abastecimento/carro"||!d.perfil||typeof d.perfil!=="object"||!["combustivel","hibrido","eletrico"].includes(d.perfil.tipo))throw 0}
   catch(e){msg("Este ficheiro não é um carro exportado deste site.","err");return}
   const src=d.perfil,saved=A.data.perfis||[],meus=saved.filter(x=>!x.partilhado);
   const fills=Array.isArray(d.abastecimentos)?d.abastecimentos.filter(x=>x&&typeof x==="object"&&/^\d{4}-\d{2}-\d{2}/.test(String(x.data||""))):[];

@@ -12,6 +12,8 @@ Mapa dos ficheiros: `README.md`. O que está decidido e por fazer: `PENDENTES.md
 1. Subir `VERSAO` em `sw.js` (ex.: `v173` → `v174`). Só dados (`data/*.json`) não precisam.
 2. Testar localmente o que se puder:
    - `python tests/dados.py`
+   - `node tests/descontos.js` (motor dos descontos; sempre que mudar `descontos.js` ou `data/descontos.json`)
+   - `tests/regras.js` no emulador, sempre que mudar `firestore.rules` (o comando está no início do ficheiro)
    - `python scripts/marca.py --verificar`
    - `python -m py_compile scripts/*.py`
    - `node --check` nos `.js` mexidos.

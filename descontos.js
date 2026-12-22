@@ -10,7 +10,9 @@
   const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const cent=v=>(Math.round(v*1000)/10).toLocaleString("pt-PT",{maximumFractionDigits:1})+" cênt.";
   const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
-  const today=()=>new Date().toISOString().slice(0,10);
+  /* Dia no relógio de quem usa o site (toISOString dá o dia em UTC: no verão, à meia-noite ainda seria ontem) */
+  const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  const today=()=>iso(new Date());
   /* Tipo de combustível a partir do nome da DGEG: "gasolina", "gasoleo" ou "gas" (GPL, GNC, GNL) */
   const fuelType=f=>/gpl|gnc|gnl|g[áa]s natural/i.test(f)?"gas":/gas[óo]leo|biodiesel/i.test(f)?"gasoleo":/gasolina/i.test(f)?"gasolina":"outro";
   const canon=f=>norm(f).replace(/gasolina (simples|especial) (95|98)/,"gasolina $2 $1");
@@ -58,7 +60,7 @@
     remove(id){this.prefs.programas=this.prefs.programas.filter(x=>x!==id);this.save()},
     rules(){
       if(!this.data)return[];
-      const has=new Set(this.prefs.programas), t=today();
+      const has=new Set(this.prefs.programas), t=this._dia?iso(this._dia):today(); // num dia simulado, só contam as campanhas desse dia
       /* informativo: vantagem sem valor por litro (ex.: vale para o supermercado); nunca entra nas contas dos preços */
       return this.data.descontos.filter(r=>!r.informativo&&(r.requer||[]).every(x=>has.has(x))&&!(r.exclui||[]).some(x=>has.has(x))&&(!r.fim||r.fim>=t)&&(!r.inicio||r.inicio<=t)&&this.hoje(r));
     },
@@ -95,7 +97,7 @@
       const L=this.tanque;rs=rs.map(r=>this._cabe(r,price,L)).filter(Boolean);
       if(!rs.length)return{price,final:price,efetivo:price,direto:0,saldo:0,regras:[],avisos:[]};
       /* Cashback em percentagem (ex.: 5% ao pagar com MB WAY): passa a cêntimos por litro com o preço deste posto */
-      rs=rs.map(r=>r.percSaldo?{...r,saldo:(r.saldo||0)+price*r.percSaldo}:r);
+      rs=rs.map(r=>r.percSaldo?{...r,saldo:(r.saldo||0)+price*r.percSaldo,_s0:r.saldo||0}:r);
       const cum=rs.filter(r=>r.cumulativo);
       /* Melhor = maior total; depois mais desconto na hora; depois os confirmados antes dos "a confirmar" */
       const conf=r=>r.estado&&r.estado!=="confirmado"?1:0;
@@ -104,8 +106,11 @@
       /* Alternativas com exatamente o mesmo desconto (ex.: cartão Fnac ou cartão Vodafone, com o mesmo plano) */
       const same=r=>best&&Math.abs((r.direto+r.saldo)-(best.direto+best.saldo))<1e-9&&Math.abs(r.direto-best.direto)<1e-9;
       const alternativas=nc.slice(1).filter(same);
-      const use=[...(best?[best]:[]),...cum];
-      const direto=use.reduce((a,r)=>a+(r.direto||0),0), saldo=use.reduce((a,r)=>a+(r.saldo||0),0);
+      let use=[...(best?[best]:[]),...cum];
+      const direto=use.reduce((a,r)=>a+(r.direto||0),0);
+      /* o cashback é sobre o que se paga, já sem o desconto na hora */
+      use=use.map(r=>r.percSaldo?{...r,saldo:r._s0+(price-direto)*r.percSaldo}:r);
+      const saldo=use.reduce((a,r)=>a+(r.saldo||0),0);
       return{price,final:price-direto,efetivo:price-direto-saldo,direto,saldo,regras:use,alternativas,avisos:this._avisos(use,price,L)};
     },
     /* Faz contas com outros cartões (e outro dia), sem gravar nada */
@@ -120,7 +125,7 @@
       const b=norm(brand), ft=fuelType(fuel||""), t=today();
       const rs=this.data.descontos.filter(r=>!r.carregamento&&!r.informativo&&(!r.postos||id==null||r.postos.includes(+id))&&(r.marcas||[]).map(norm).includes(b)&&(!r.tipos||r.tipos.includes(ft))&&(!r.combustiveis||r.combustiveis.map(canon).includes(canon(fuel)))&&(!r.fim||r.fim>=t)&&(!r.inicio||r.inicio<=t)&&this.hoje(r));
       if(!rs.length)return null;
-      const calc=p=>this.simular(p,null,()=>this.apply(brand,fuel,price,id));
+      const calc=p=>this.simular(p,this._dia,()=>this.apply(brand,fuel,price,id));
       let best=null;
       for(const r of rs){
         const base=this.juntar([],r.requer||[]);
@@ -134,8 +139,8 @@
       return best;
     },
     juntar(lista,ids){let l=[...lista];for(const id of ids){const p=this.prog(id);if(!p||l.includes(id))continue;if(p.exclusivo)l=l.filter(x=>this.prog(x)?.exclusivo!==p.exclusivo);l.push(id)}return l},
-    /* Próximo dia (até 31) em que um desconto com dias marcados vale */
-    proximoDia(r){const d=new Date();for(let i=0;i<32;i++){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i,12);if(this.hoje(r,x))return x}return null},
+    /* Próximo dia (até 31) em que um desconto com dias marcados vale, antes de a campanha acabar */
+    proximoDia(r){const d=new Date();for(let i=0;i<32;i++){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i,12);if(r.fim&&iso(x)>r.fim)return null;if(this.hoje(r,x))return x}return null},
     /* O que mais pode poupar nesta marca: cartões que ainda não tem, e os seus descontos que só valem noutros dias */
     mais(brand,fuel,price,ev,id){
       if(!this.data)return{extra:[],outrosDias:[]};
@@ -147,6 +152,7 @@
       for(const r of this.data.descontos.filter(serve)){
         const falta=(r.requer||[]).filter(x=>!has.has(x));
         const dia=this.hoje(r)?null:this.proximoDia(r);
+        if(!dia&&!this.hoje(r))continue; // já não volta a valer antes de acabar
         if(!ev&&this.tanque&&this.minimo(r,price)>this.tanque+1e-9)continue; // não cabe no depósito do veículo escolhido
         if(!falta.length){if(dia)outrosDias.push(r);continue}
         if((r.exclui||[]).some(x=>has.has(x)))continue;
@@ -262,19 +268,33 @@
       if(r.carregamento)return `${Math.round((r.percSaldo||0)*100)}% em ${esc(r.saldoOnde||"saldo")} nos carregamentos`;
       return [r.direto?`${cent(r.direto)}/l na hora`:"",r.saldo?`${cent(r.saldo)}/l em ${esc(r.saldoOnde||"saldo")}`:"",r.percSaldo?`${Math.round(r.percSaldo*100)}% em ${esc(r.saldoOnde||"saldo")}`:""].filter(Boolean).join(" + ")||"vantagem sem valor fixo";
     },
-    /* "O que dá": todas as regras em que este cartão entra, com marca, valor, dias, o que mais é preciso e a campanha */
+    /* "O que dá": as ofertas em que este cartão entra. A mesma oferta com vários cartões parceiros (ex.: Plano Repsol + Ageas,
+       Fnac, Lidl…) é uma só linha, com a lista dos cartões: não são descontos que se juntem, basta um deles. */
+    ofertas(p){
+      const t=today(), g=new Map();
+      for(const r of(this.data?.descontos||[]).filter(r=>(r.requer||[]).includes(p.id)&&(!r.fim||r.fim>=t))){
+        const outros=(r.requer||[]).filter(x=>x!==p.id&&this.prog(x));
+        const k=JSON.stringify([r.marcas,this.valor(r),r.diasSemana,r.diaMes,r.quando,r.cumulativo,r.inicio>t?r.inicio:"",outros.length===1?"parceiro":r.id,r.carregamento]);
+        g.has(k)?g.get(k).push({r,outros}):g.set(k,[{r,outros}]);
+      }
+      return [...g.values()];
+    },
     offerBox(p){
-      const t=today(), rs=(this.data?.descontos||[]).filter(r=>(r.requer||[]).includes(p.id)&&(!r.fim||r.fim>=t));
-      if(!rs.length)return"";
-      const li=rs.map(r=>{
-        const outros=(r.requer||[]).filter(x=>x!==p.id).map(x=>this.prog(x)?.nome).filter(Boolean);
-        const marcas=(r.marcas||[]).map(nice).join(", ");
-        return `<li><div><strong>${esc(marcas)}</strong> · ${this.valor(r)}${r.diasSemana||r.diaMes?` <span class="dst">só ${esc(r.quando||"em certos dias")}</span>`:""}${r.estado&&r.estado!=="confirmado"?` <span class="dst warn">a confirmar</span>`:""}${r.inicio&&r.inicio>t?` <span class="dst">a partir de ${esc(r.inicio)}</span>`:""}${r.fim?` <span class="dlim">até ${esc(r.fim.split("-").reverse().join("/"))}</span>`:r.fimProvavel?` <span class="dlim" title="${esc(r.fimProvavelNota||"")}">provavelmente até ${esc(r.fimProvavel.split("-").reverse().join("/"))}</span>`:""}</div>
-          <div class="dlim">${esc(r.condicoes||"")}</div>
-          ${outros.length?`<div class="dlim"><b>Também precisa de:</b> ${outros.map(esc).join(" + ")}</div>`:""}
+      const t=today(), gs=this.ofertas(p), pt=d=>esc(d.split("-").reverse().join("/"));
+      if(!gs.length)return"";
+      const ate=r=>r.fim?`até ${pt(r.fim)}`:r.fimProvavel?`provavelmente até ${pt(r.fimProvavel)}`:"";
+      const li=gs.map(g=>{
+        const {r,outros}=g[0], varios=g.length>1, mesmo=f=>g.every(x=>f(x.r)===f(r));
+        const marcas=(r.marcas||[]).map(nice).join(", "), fim=mesmo(ate), fonte=mesmo(x=>x.fonte), porConf=x=>x.estado&&x.estado!=="confirmado", conf=mesmo(porConf), cond=mesmo(x=>x.condicoes);
+        const nomes=varios?g.map(x=>({n:this.prog(x.outros[0]).nome,r:x.r})).sort((a,b)=>a.n.localeCompare(b.n,"pt")):[];
+        return `<li><div><strong>${esc(marcas)}</strong> · ${this.valor(r)}${r.diasSemana||r.diaMes?` <span class="dst">só ${esc(r.quando||"em certos dias")}</span>`:""}${conf&&porConf(r)?` <span class="dst warn">a confirmar</span>`:""}${r.inicio&&r.inicio>t?` <span class="dst">a partir de ${esc(r.inicio)}</span>`:""}${fim&&ate(r)?` <span class="dlim" title="${esc(r.fimProvavelNota||"")}">${ate(r)}</span>`:""}</div>
+          ${cond?`<div class="dlim">${esc(r.condicoes||"")}</div>`:""}
+          ${varios?`<details class="dparc"><summary>Com <b>um</b> destes ${g.length} cartões (só conta um por abastecimento)</summary><ul>${nomes.map(({n,r:x})=>`<li>${esc(n)}${conf||!porConf(x)?"":` <span class="dst warn">a confirmar</span>`}${fim||!ate(x)?"":` <span class="dlim">${ate(x)}</span>`}${fonte||!x.fonte?"":` <a href="${esc(x.fonte)}" target="_blank" rel="noopener" aria-label="Ver a campanha: ${esc(n)}">↗</a>`}${cond?"":`<div class="dlim">${esc(x.condicoes||"")}</div>`}</li>`).join("")}</ul></details>`
+            :outros.length?`<div class="dlim"><b>Também precisa de:</b> ${outros.map(x=>esc(this.prog(x).nome)).join(" + ")}</div>`:""}
           ${r.cumulativo?`<div class="dlim">Soma-se aos outros descontos desta marca.</div>`:""}
-          ${r.fonte?`<a href="${esc(r.fonte)}" target="_blank" rel="noopener">Ver a campanha ↗</a>`:""}</li>`}).join("");
-      return `<details class="doffer"><summary>O que dá (${rs.length})</summary><ul>${li}</ul></details>`;
+          ${fonte&&r.fonte?`<a href="${esc(r.fonte)}" target="_blank" rel="noopener">Ver a campanha ↗</a>`:""}</li>`}).join("");
+      const melhor=gs.length>1&&gs.filter(g=>!g[0].r.cumulativo).length>1;
+      return `<details class="doffer"><summary>O que dá (${gs.length} ${gs.length===1?"oferta":"ofertas"})</summary>${melhor?`<p class="dlim" style="margin:6px 0 0">Estas ofertas são alternativas, não se juntam (a não ser as que dizem "soma-se"). O site escolhe a melhor para si.</p>`:""}<ul>${li}</ul></details>`;
     },
     renderResults(dlg,qv){
       const box=dlg.querySelector("[data-res]"), q=norm(qv);
@@ -331,6 +351,7 @@ details.dbest[open]>summary{margin-bottom:6px}
 .doffer ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
 .doffer li{display:grid;gap:2px;border-left:3px solid var(--line);padding-left:8px}
 .doffer a{color:var(--accent);font-size:.8rem}
+.dparc>ul{gap:4px}.dparc li{border-left:0;padding-left:0;display:block}
 .dmore{display:grid;gap:8px;margin-top:8px;font-size:.86rem}
 .dmh{font-weight:700;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-top:4px}
 .dmi{display:grid;gap:3px;border-left:3px solid var(--good,#1d8a4a);padding:2px 0 2px 10px}

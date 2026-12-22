@@ -24,6 +24,20 @@ const db = getFirestore(app);
 setPersistence(auth, browserLocalPersistence).catch(() => {});
 
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+/* Dados que podem vir de outra conta (família, carro recebido, ficheiro importado): tira o que serviria para meter código
+   na página (< > " e endereços javascript:). Datas do Firestore e outros objetos especiais ficam como estão. */
+const limpo = v => typeof v === "string" ? (/^\s*(javascript|vbscript|data):/i.test(v) ? "" : v.replace(/[<>"]/g, ""))
+  : Array.isArray(v) ? v.map(limpo)
+  : v && typeof v === "object" && [Object.prototype, null].includes(Object.getPrototypeOf(v)) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [limpo(k), limpo(x)]))
+  : v;
+const idCerto = d => !/[<>"]/.test(d.id);
+/* Um abastecimento: além disso, os números têm de ser números e a data uma data */
+const limpoFill = f => {
+  const x = limpo(f);
+  for (const k of ["km", "litros", "precoLitro", "total", "desconto", "saldoUsado"]) if (k in x && typeof x[k] !== "number") x[k] = null;
+  if (!/^\d{4}-\d\d-\d\d/.test(x.data || "")) x.data = "2000-01-01";
+  return x;
+};
 const uidShort = () => Math.random().toString(36).slice(2, 9);
 const ERR = {
   "auth/invalid-credential": "Email ou palavra-passe errados.",
@@ -59,13 +73,14 @@ const A = {
   emit() { this._subs.forEach(f => { try { f(this) } catch (e) { console.error(e) } }); this.renderBadge(); this.applyProfile() },
   profile() { const d = this.data; if (!d || !d.perfis) return null; return d.perfis.find(p => p.id === d.perfilAtivo) || d.perfis[0] || null },
   isAdminPage: false,
+  limpo,
 
   async loadUser(u) {
     this.user = u; this.loaded = true; this._admin = false; this._novosT = 0;
     if (!u) { this.data = null; this.emit(); return }
     try {
       const ref = doc(db, "users", u.uid), snap = await getDoc(ref);
-      if (snap.exists()) this.data = snap.data();
+      if (snap.exists()) this.data = limpo(snap.data());
       else {
         const s = localSnapshot();
         this.data = { nome: u.displayName || "", perfis: s.perfis, perfilAtivo: s.perfis[0].id, favoritos: [], locais: {}, alertas: [], percurso: s.percurso, emailAlertas: true, criado: serverTimestamp(), atualizado: serverTimestamp() };
@@ -208,11 +223,11 @@ const A = {
   async listFills() {
     if (!this.user) return [];
     const s = await getDocs(query(collection(db, "users", this.user.uid, "abastecimentos"), orderBy("data", "desc")));
-    const l = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    const l = s.docs.filter(idCerto).map(d => ({ id: d.id, ...limpoFill(d.data()) }));
     this._donos = new Map(l.map(f => [f.id, this.user.uid]));
     for (const p of (this.data?.perfis || []).filter(x => x.partilhado)) {
       const r = await getDocs(query(collection(db, "users", p.dono, "abastecimentos"), where("perfil", "==", p.id))).catch(e => { console.error(e); return null });
-      if (r) r.docs.forEach(d => { this._donos.set(d.id, p.dono); l.push({ id: d.id, ...d.data() }) });
+      if (r) r.docs.filter(idCerto).forEach(d => { this._donos.set(d.id, p.dono); l.push({ id: d.id, ...limpoFill(d.data()) }) });
     }
     return l.sort((a, b) => String(b.data || "").localeCompare(String(a.data || "")));
   },
@@ -232,7 +247,7 @@ const A = {
   /* exportar / importar um carro: abastecimentos de um perfil (de quem for o dono) e escrita em lote na conta */
   async fillsDoPerfil(pid) {
     const s = await getDocs(query(collection(db, "users", this.donoDe(pid), "abastecimentos"), where("perfil", "==", pid)));
-    return s.docs.map(d => d.data()).sort((a, b) => String(a.data || "").localeCompare(String(b.data || "")));
+    return s.docs.map(d => limpoFill(d.data())).sort((a, b) => String(a.data || "").localeCompare(String(b.data || "")));
   },
   async importarFills(pid, lista) {
     const OK = ['data', 'km', 'litros', 'precoLitro', 'total', 'desconto', 'combustivel', 'posto', 'esperado', 'cheio', 'nota', 'pendente', 'origem', 'avisos', 'saldoUsado'];
@@ -258,16 +273,16 @@ const A = {
     const u = this.user; this.fam = null; this.famPapel = null; this.convites = [];
     try {
       const own = await getDoc(doc(db, "familias", u.uid));
-      if (own.exists()) { this.fam = { id: u.uid, ...own.data() }; this.famPapel = "master" }
+      if (own.exists()) { this.fam = { id: u.uid, ...limpo(own.data()) }; this.famPapel = "master" }
       else if (this.data.familia) {
         const s = await getDoc(doc(db, "familias", this.data.familia)).catch(() => null);
-        if (s && s.exists() && (s.data().membros || []).includes(u.uid)) { this.fam = { id: s.id, ...s.data() }; this.famPapel = "membro" }
+        if (s && s.exists() && (s.data().membros || []).includes(u.uid)) { this.fam = { id: s.id, ...limpo(s.data()) }; this.famPapel = "membro" }
         else this.save({ familia: null }); // saiu ou foi retirado da família
       }
     } catch (e) { console.error(e) }
     if (u.email) try {
       const c = await getDocs(query(collection(db, "convites"), where("email", "==", u.email.toLowerCase())));
-      this.convites = c.docs.map(d => ({ id: d.id, ...d.data() })).filter(x => x.master !== u.uid);
+      this.convites = c.docs.map(d => ({ id: d.id, ...limpo(d.data()) })).filter(x => x.master !== u.uid);
     } catch (e) { console.error(e) }
     this.juntarPartilhados();
   },
@@ -314,8 +329,9 @@ const A = {
     email = String(email || "").trim().toLowerCase();
     if (!/^[^@\s/]+@[^@\s/]+\.[^@\s/]+$/.test(email)) throw { message: "O email não parece válido." };
     if (email === (this.user.email || "").toLowerCase()) throw { message: "Não se pode convidar a si próprio." };
+    if (!this.user.emailVerified) throw { message: "Confirme primeiro o seu email (veja a caixa de correio) e volte a entrar." };
     await this.criarFamilia();
-    await setDoc(doc(db, "convites", this.user.uid + "_" + email), { master: this.user.uid, nomeMaster: this.fam.nomeMaster, email, criado: serverTimestamp() });
+    await setDoc(doc(db, "convites", this.user.uid + "_" + email), { master: this.user.uid, nomeMaster: String(this.fam.nomeMaster || "").slice(0, 80), email, criado: serverTimestamp() });
   },
   async convitesEnviados() {
     const s = await getDocs(query(collection(db, "convites"), where("master", "==", this.user.uid)));
@@ -369,7 +385,7 @@ const A = {
   },
   async loadTransferencias() {
     const u = this.user, l = new Map();
-    const junta = async q => { try { (await getDocs(q)).docs.forEach(d => l.set(d.id, { id: d.id, ...d.data() })) } catch (e) { console.error(e) } };
+    const junta = async q => { try { (await getDocs(q)).docs.forEach(d => l.set(d.id, { id: d.id, ...limpo(d.data()) })) } catch (e) { console.error(e) } };
     await junta(query(collection(db, "transferencias"), where("de", "==", u.uid)));
     if (u.email) await junta(query(collection(db, "transferencias"), where("email", "==", u.email.toLowerCase())));
     this.transfs = [...l.values()];
@@ -379,10 +395,11 @@ const A = {
     email = String(email || "").trim().toLowerCase();
     if (!/^[^@\s/]+@[^@\s/]+\.[^@\s/]+$/.test(email)) throw { message: "O email não parece válido." };
     if (email === (this.user.email || "").toLowerCase()) throw { message: "Esse é o email desta conta." };
+    if (!this.user.emailVerified) throw { message: "Confirme primeiro o seu email (veja a caixa de correio) e volte a entrar." };
     const p = (this.data.perfis || []).find(x => x.id === perfilId && !x.partilhado); if (!p) throw { message: "Carro não encontrado." };
     if (this.transfs.some(t => t.perfil === perfilId && t.de === this.user.uid)) throw { message: "Já há uma transferência deste carro à espera." };
-    await addDoc(collection(db, "transferencias"), { de: this.user.uid, nomeDe: this.user.displayName || this.data.nome || "", email, perfil: perfilId,
-      nomeCarro: p.nome + (p.matricula ? " (" + p.matricula + ")" : ""), estado: "proposto", criadoPor: this.user.uid, criado: serverTimestamp() });
+    await addDoc(collection(db, "transferencias"), { de: this.user.uid, nomeDe: String(this.user.displayName || this.data.nome || "").slice(0, 80), email, perfil: perfilId,
+      nomeCarro: (p.nome + (p.matricula ? " (" + p.matricula + ")" : "")).slice(0, 120), estado: "proposto", criadoPor: this.user.uid, criado: serverTimestamp() });
     await this.loadTransferencias(); this.emit();
   },
   /* um membro pede para sair da família levando carros que lhe foram atribuídos (o Master tem de aprovar) */
@@ -391,9 +408,9 @@ const A = {
     if (!this.user.emailVerified) throw { message: "Confirme primeiro o seu email (veja a caixa de correio) e volte a entrar." };
     for (const id of ids) {
       const p = this.fam.perfis?.[id] || {};
-      await addDoc(collection(db, "transferencias"), { de: this.fam.id, nomeDe: this.fam.nomeMaster || "", email: this.user.email.toLowerCase(), perfil: id,
-        nomeCarro: (p.nome || "Carro") + (p.matricula ? " (" + p.matricula + ")" : ""), estado: "pedido", saida: true, criadoPor: this.user.uid,
-        nomePor: this.user.displayName || this.data.nome || "", criado: serverTimestamp() });
+      await addDoc(collection(db, "transferencias"), { de: this.fam.id, nomeDe: String(this.fam.nomeMaster || "").slice(0, 80), email: this.user.email.toLowerCase(), perfil: id,
+        nomeCarro: ((p.nome || "Carro") + (p.matricula ? " (" + p.matricula + ")" : "")).slice(0, 120), estado: "pedido", saida: true, criadoPor: this.user.uid,
+        nomePor: String(this.user.displayName || this.data.nome || "").slice(0, 80), criado: serverTimestamp() });
     }
     await this.loadTransferencias(); this.emit();
   },

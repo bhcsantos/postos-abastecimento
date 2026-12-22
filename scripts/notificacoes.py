@@ -82,6 +82,28 @@ def quer(u, tipo, canal):
         return v is not False
     return u.get("emailAlertas", True) is not False if canal == "email" else True
 
+
+def nome_limpo(t, omissao="", n=60):
+    """Nome escrito por um utilizador, para pôr num email a outra pessoa: numa linha, curto e sem endereços
+    (senão servia para mandar publicidade ou burlas em nome do site)."""
+    t = re.sub(r"\s+", " ", str(t or "")).strip()
+    if re.search(r"https?:|www\.|\w\.(com|net|org|pt|eu|io|info|xyz|top|ru|link|site|online|shop|app|co|me|ly)\b", t, re.I) and "@" not in t:
+        return omissao
+    return t[:n].strip() or omissao
+
+
+LIMITE_EMAILS = 10  # emails por dia que uma conta pode fazer chegar a outras pessoas (convites e transferências)
+
+def pode_enviar(db, uid):
+    """Conta mais um email de hoje desta conta; False se já chegou ao limite (fica para amanhã)."""
+    ref = db.collection("limites").document(str(uid)); x = ref.get().to_dict() or {}
+    dia = lisboa().strftime("%Y-%m-%d"); n = x.get("n", 0) if x.get("dia") == dia else 0
+    if n >= LIMITE_EMAILS:
+        return False
+    if not DRY: ref.set({"dia": dia, "n": n + 1})
+    return True
+
+
 class Correio:
     def __init__(self):
         self.envio, self.n = Envio("avisos"), 0
@@ -92,7 +114,11 @@ class Correio:
         if DRY:
             print(f"[email] {para}: {assunto}\n{texto}\n"); return True
         m = EmailMessage()
-        m["To"], m["Subject"] = para, assunto
+        assunto = re.sub(r"\s+", " ", assunto).strip()[:200]  # uma quebra de linha no assunto fazia falhar o envio
+        try:
+            m["To"], m["Subject"] = para, assunto
+        except Exception as e:
+            print("Endereço inválido:", e); return False
         rod = rodape or f"Recebe este email porque o pediu em {NOME}. Para deixar de receber, desligue a opção em A minha conta: {SITE}conta.html"
         extra = ("\n\n" + "\n".join(f"{x[0]}: {x[1]}" for x in linhas)) if linhas else ""
         topo = (f"{destaque.get('rotulo')}: {destaque.get('valor')}" + (f" ({destaque['sub']})" if destaque.get("sub") else "") + "\n\n") if destaque else ""
@@ -360,8 +386,11 @@ def transferir(db, t, tid):
             if t.get("saida") and t.get("criadoPor"):
                 fu["membros"] = ArrayRemove([t["criadoPor"]]); fu[f"nomes.{t['criadoPor']}"] = DELETE_FIELD
             fam.update(fu)
+        # a matrícula só passa se for mesmo de quem transfere (o campo do carro é texto livre: podia ter a de outra pessoa)
         mat = re.sub(r"[^A-Z0-9]", "", str(carro.get("matricula") or "").upper())
-        if mat: db.collection("matriculas").document(mat).set({"uid": para})
+        if mat:
+            ref = db.collection("matriculas").document(mat); s = ref.get()
+            if not s.exists or (s.to_dict() or {}).get("uid") == de: ref.set({"uid": para})
         db.collection("transferencias").document(tid).delete()
     return True, f"{n} abastecimento(s)"
 
@@ -947,8 +976,8 @@ def main():
             x = d.to_dict()
             if x.get("enviado") or not x.get("email"): continue
             m = x.get("master"); por_master[m] = por_master.get(m, 0) + 1
-            if por_master[m] > 5: continue
-            quem = x.get("nomeMaster") or "Um utilizador"
+            if por_master[m] > 5 or not pode_enviar(db, m): continue
+            quem = nome_limpo(x.get("nomeMaster"), "Um utilizador")
             ok = mail.enviar(x["email"], f"{quem} convidou-o para a família no site {NOME}",
                 f"{quem} quer partilhar consigo um ou mais carros no site {NOME}: vê os carros que lhe forem "
                 f"atribuídos e regista os abastecimentos deles (consumos, gastos, lembretes).\n\n"
@@ -962,7 +991,8 @@ def main():
     # 9) transferências de carros: avisa quem tem de aceitar/autorizar e faz a mudança das aceites
     try:
         for d in db.collection("transferencias").stream():
-            t = d.to_dict(); carro = t.get("nomeCarro") or "um carro"
+            t = d.to_dict(); carro = nome_limpo(t.get("nomeCarro"), "um carro", 80)
+            nome_de, nome_por = nome_limpo(t.get("nomeDe")), nome_limpo(t.get("nomePor"))
             if t.get("estado") == "aceite":
                 ok, motivo = transferir(db, t, d.id)
                 print(f"Transferência {d.id}: {'feita' if ok else 'falhou'} ({motivo})")
@@ -975,17 +1005,17 @@ def main():
                     d.reference.delete()
                     mail.enviar(email_de(t.get("criadoPor")), f"Transferência cancelada: {carro}", f"Não foi possível transferir o carro {carro}: {motivo}.", SITE + "conta.html")
                 continue
-            if t.get("avisado"): continue
+            if t.get("avisado") or not pode_enviar(db, t.get("criadoPor")): continue
             if t.get("estado") == "proposto":
-                ok = mail.enviar(t.get("email"), f"{t.get('nomeDe') or 'Alguém'} quer passar-lhe o carro {carro}",
-                    f"{t.get('nomeDe') or 'Um utilizador'} quer passar o carro {carro}, com o histórico de abastecimentos, para a sua conta no site {NOME}.\n\n"
+                ok = mail.enviar(t.get("email"), f"{nome_de or 'Alguém'} quer passar-lhe o carro {carro}",
+                    f"{nome_de or 'Um utilizador'} quer passar o carro {carro}, com o histórico de abastecimentos, para a sua conta no site {NOME}.\n\n"
                     f"Para aceitar, entre no site com este email ({t.get('email')}) e vá a A minha conta → Perfis. Se não conhece quem enviou, ignore este email.",
                     SITE + "conta.html", rodape="Recebe este email porque alguém indicou este endereço para lhe passar um carro.")
             else:
-                ok = mail.enviar(email_de(t.get("de")), f"{t.get('nomePor') or 'Um membro'} pede para sair da família com o carro {carro}",
-                    f"{t.get('nomePor') or 'Um membro da família'} pediu para sair da família e levar o carro {carro}, com o histórico, para a conta própria.\n\n"
+                ok = mail.enviar(email_de(t.get("de")), f"{nome_por or 'Um membro'} pede para sair da família com o carro {carro}",
+                    f"{nome_por or 'Um membro da família'} pediu para sair da família e levar o carro {carro}, com o histórico, para a conta própria.\n\n"
                     f"Para autorizar ou recusar, vá a A minha conta → Perfis.", SITE + "conta.html")
-                push.enviar(t.get("de"), users.get(t.get("de")), "Pedido de saída da família", f"{t.get('nomePor') or 'Um membro'} quer levar o carro {carro}", SITE + "conta.html")
+                push.enviar(t.get("de"), users.get(t.get("de")), "Pedido de saída da família", f"{nome_por or 'Um membro'} quer levar o carro {carro}", SITE + "conta.html")
             if ok and not DRY: d.reference.update({"avisado": True})
     except Exception as e:
         print("Transferências: erro", e)
@@ -1005,7 +1035,7 @@ def main():
                 if r["estado"] == "aceite":
                     antigo = mover_matricula(db, r)
                     print(f"Reclamação {d.id}: matrícula {mat} passou para a conta que reclamou")
-                    mail.enviar(r.get("email") or email_de(r.get("uid")), f"Matrícula {mat}: reclamação aceite",
+                    mail.enviar(email_de(r.get("uid")), f"Matrícula {mat}: reclamação aceite",
                         f"A matrícula {mat} já está na sua conta. Grave-a no seu carro em A minha conta → Perfis → Editar. O histórico de abastecimentos do antigo dono não passa para a sua conta."
                         + (f"\n\nMensagem do administrador: {r['resposta']}" if r.get("resposta") else ""), SITE + "conta.html")
                     if antigo and antigo != r.get("uid"):
@@ -1013,7 +1043,7 @@ def main():
                             f"O novo dono do carro {mat} provou a propriedade e a matrícula passou para a conta dele. O carro continua na sua conta, sem matrícula, "
                             f"com o histórico de abastecimentos. Se já não tem o carro, pode apagá-lo em A minha conta → Perfis.", SITE + "conta.html")
                 else:
-                    mail.enviar(r.get("email") or email_de(r.get("uid")), f"Matrícula {mat}: reclamação recusada",
+                    mail.enviar(email_de(r.get("uid")), f"Matrícula {mat}: reclamação recusada",
                         "A reclamação da matrícula não foi aceite." + (f"\n\nMotivo: {r['resposta']}" if r.get("resposta") else "")
                         + "\n\nPode fazer um pedido novo, com o documento do carro, em A minha conta (ao gravar a matrícula).", SITE + "conta.html")
                 if not DRY: d.reference.update({"processado": True})

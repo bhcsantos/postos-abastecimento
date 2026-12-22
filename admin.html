@@ -166,7 +166,7 @@ function render(){
   const f=$("fState").value, l=all.filter(x=>f==="arq"?x.arquivadoAdmin:!x.arquivadoAdmin&&(!f||x.estado===f));
   const na=all.filter(x=>x.arquivadoAdmin).length;$("fState").querySelector('[value=arq]').textContent=`Arquivados (${na})`;
   $("list").innerHTML=l.length?l.map(x=>`<div class="card" data-id="${esc(x.id)}">
-    <div class="row" style="justify-content:space-between"><strong>${x.numero?`<span class="pnum">#${x.numero}</span> `:""}${esc(x.nome||"Sem nome")}</strong><span class="muted">${x.criado?new Date(x.criado.seconds*1000).toLocaleString("pt-PT"):""}${x.pagina?` · a partir de ${esc(x.pagina)}`:""}</span></div>
+    <div class="row" style="justify-content:space-between"><strong>${x.numero?`<span class="pnum">#${esc(x.numero)}</span> `:""}${esc(x.nome||"Sem nome")}</strong><span class="muted">${x.criado?new Date(x.criado.seconds*1000).toLocaleString("pt-PT"):""}${x.pagina?` · a partir de ${esc(x.pagina)}`:""}</span></div>
     <p style="margin:0;white-space:pre-wrap">${esc(x.texto)}</p>${x.respostaUser?`<span class="unew">O utilizador respondeu</span>`:""}
     ${doPedido(x)?amBloco(doPedido(x)):""}
     ${conv(x)}
@@ -193,7 +193,7 @@ const amBloco=x=>`<div class="tal" data-am="${esc(x.id)}">
     <div class="row" style="justify-content:space-between"><span>📎 <strong>${esc(x.nome||"talão")}</strong> <span class="muted">${esc(x.marca||"marca desconhecida")} · ${Math.round((x.tamanho||0)/1024)} KB</span></span>${x.pedido?"":`<span class="muted">${x.criado?new Date(x.criado.seconds*1000).toLocaleString("pt-PT"):""}</span>`}</div>
     ${x.texto?`<details><summary class="muted">Texto que o site conseguiu tirar</summary><pre style="white-space:pre-wrap;font-size:.8rem;margin:6px 0 0">${esc(x.texto)}</pre></details>`:""}
     ${x.estado==="corrigido"?`<span class="muted">✅ Corrigido. O ficheiro já foi apagado; quem o enviou vai ser avisado na próxima verificação (até 30 minutos).</span>`
-    :`<div class="row"><button type="button" class="btn" data-amclaude="${esc(x.id)}">Enviar para o Claude</button><a class="btn ghost" download="${esc(x.nome||"talao")}" href="data:${esc(x.tipo)};base64,${x.dados}">Descarregar</a><button type="button" class="btn" data-amfix="${esc(x.id)}" title="Apaga o ficheiro e avisa quem o enviou que já pode tentar outra vez">✅ Corrigido — avisar</button><button type="button" class="btn ghost" data-amdel="${esc(x.id)}">Apagar ficheiro</button><span class="msg" data-ammsg></span></div>`}</div>`;
+    :`<div class="row"><button type="button" class="btn" data-amclaude="${esc(x.id)}">Enviar para o Claude</button><a class="btn ghost" download="${esc(x.nome||"talao")}" href="data:${esc(x.tipo)};base64,${esc(x.dados)}">Descarregar</a><button type="button" class="btn" data-amfix="${esc(x.id)}" title="Apaga o ficheiro e avisa quem o enviou que já pode tentar outra vez">✅ Corrigido — avisar</button><button type="button" class="btn ghost" data-amdel="${esc(x.id)}">Apagar ficheiro</button><span class="msg" data-ammsg></span></div>`}</div>`;
 const doPedido=x=>AM.find(a=>a.pedido===x.id);
 async function renderAmostras(){
   try{AM=await A.listSamples()}catch(e){return}
@@ -241,10 +241,10 @@ async function renderRecl(){
   const fmt=k=>k.replace(/^(..)(..)(..)$/,"$1-$2-$3");
   const donos={};for(const x of l)if(x.estado==="novo"&&!(x.matricula in donos))donos[x.matricula]=await A.donoMatricula(x.matricula);
   $("recl").innerHTML=l.length?l.map(x=>`<div class="card" data-rc="${esc(x.id)}" style="gap:6px">
-    <div class="row" style="justify-content:space-between"><strong>${esc(fmt(x.matricula))} · ${esc(x.nome||"Sem nome")} <span class="muted">${esc(x.email||"")}</span></strong><span class="muted">${x.criado?new Date(x.criado.seconds*1000).toLocaleString("pt-PT"):""} · ${EST[x.estado]||x.estado}</span></div>
+    <div class="row" style="justify-content:space-between"><strong>${esc(fmt(x.matricula))} · ${esc(x.nome||"Sem nome")} <span class="muted">${esc(x.email||"")}</span></strong><span class="muted">${x.criado?new Date(x.criado.seconds*1000).toLocaleString("pt-PT"):""} · ${EST[x.estado]||esc(x.estado)}</span></div>
     ${x.texto?`<p style="margin:0;white-space:pre-wrap">${esc(x.texto)}</p>`:""}
     ${x.estado==="novo"?`<p class="muted" style="margin:0">${donos[x.matricula]?(donos[x.matricula]===x.uid?"A matrícula já está na conta de quem reclama.":"A matrícula está noutra conta."):"A matrícula já está livre (o antigo dono tirou-a); quem reclama já a pode gravar."}</p>`:""}
-    ${x.foto?(x.tipoFoto==="application/pdf"?`<a class="btn ghost" download="documento.pdf" href="data:application/pdf;base64,${x.foto}">Abrir o PDF do documento</a>`:`<a href="data:${esc(x.tipoFoto||"image/jpeg")};base64,${x.foto}" target="_blank" rel="noopener"><img alt="Documento enviado" src="data:${esc(x.tipoFoto||"image/jpeg")};base64,${x.foto}" style="max-width:100%;max-height:420px;border-radius:8px;border:1px solid var(--line)"></a>`):(x.estado==="novo"?`<p class="muted" style="margin:0">Sem fotografia do documento.</p>`:"")}
+    ${x.foto?(x.tipoFoto==="application/pdf"?`<a class="btn ghost" download="documento.pdf" href="data:application/pdf;base64,${esc(x.foto)}">Abrir o PDF do documento</a>`:`<a href="data:${esc(x.tipoFoto||"image/jpeg")};base64,${esc(x.foto)}" target="_blank" rel="noopener"><img alt="Documento enviado" src="data:${esc(x.tipoFoto||"image/jpeg")};base64,${esc(x.foto)}" style="max-width:100%;max-height:420px;border-radius:8px;border:1px solid var(--line)"></a>`):(x.estado==="novo"?`<p class="muted" style="margin:0">Sem fotografia do documento.</p>`:"")}
     ${x.estado==="novo"?`<label class="f">Mensagem para quem reclamou <span class="muted">(opcional; vai no email)</span><textarea data-rr rows="2" maxlength="1000" style="min-height:60px"></textarea></label>
     <div class="row"><button type="button" class="btn" data-racc>Aceitar e mudar a matrícula</button><button type="button" class="btn ghost" data-rrec>Recusar</button><span class="msg" data-rm></span></div>`:(x.resposta?`<p class="muted" style="margin:0">Resposta: ${esc(x.resposta)}</p>`:"")}
   </div>`).join(""):`<p class="muted">Não há reclamações.</p>`;

@@ -59,9 +59,12 @@ service cloud.firestore {
     // (com convite para o seu email confirmado) e um membro só se retira a si próprio.
     match /familias/{m} {
       allow read: if signedIn() && (request.auth.uid == m || request.auth.uid in resource.data.membros);
-      allow create, update: if signedIn() && request.auth.uid == m && request.resource.data.master == m
+      // O Master pode retirar membros, mas não os pode acrescentar: cada pessoa só entra se aceitar o convite.
+      function doMaster() { return signedIn() && request.auth.uid == m && request.resource.data.master == m
         && request.resource.data.keys().hasOnly(['master', 'nomeMaster', 'membros', 'nomes', 'carros', 'perfis', 'cartoes', 'atualizado'])
-        && request.resource.data.membros.size() <= 10;
+        && request.resource.data.membros is list; }
+      allow create: if doMaster() && request.resource.data.membros.size() == 0;
+      allow update: if doMaster() && resource.data.membros.hasAll(request.resource.data.membros);
       allow update: if signedIn() && request.auth.uid != m
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['membros', 'nomes'])
         && request.resource.data.nomes.diff(resource.data.nomes).affectedKeys().hasOnly([request.auth.uid])
@@ -77,9 +80,12 @@ service cloud.firestore {
 
     // Convites para a família (id = uidDoMaster_email). O Master cria e apaga; o convidado (pelo email da sua conta) lê e apaga.
     match /convites/{id} {
-      allow create: if signedIn() && request.resource.data.master == request.auth.uid
+      // Cada convite manda um email: só contas com o email confirmado, e com um nome curto.
+      allow create: if signedIn() && request.auth.token.email_verified == true && request.resource.data.master == request.auth.uid
+        && request.resource.data.nomeMaster is string && request.resource.data.nomeMaster.size() <= 80
         && request.resource.data.keys().hasOnly(['master', 'nomeMaster', 'email', 'criado'])
         && request.resource.data.email is string && request.resource.data.email == request.resource.data.email.lower()
+        && request.resource.data.email.size() <= 200
         && id == request.auth.uid + '_' + request.resource.data.email;
       allow read, delete: if signedIn() && (resource.data.master == request.auth.uid
         || (request.auth.token.email != null && resource.data.email == request.auth.token.email.lower()));
@@ -91,8 +97,13 @@ service cloud.firestore {
     match /transferencias/{id} {
       function meuEmail() { return request.auth.token.email != null ? request.auth.token.email.lower() : ''; }
       function base() { return request.resource.data.keys().hasOnly(['de', 'nomeDe', 'email', 'perfil', 'nomeCarro', 'estado', 'saida', 'criadoPor', 'nomePor', 'criado'])
-        && request.resource.data.perfil is string && request.resource.data.email is string && request.resource.data.email == request.resource.data.email.lower(); }
-      allow create: if signedIn() && base() && (
+        && request.resource.data.perfil is string && request.resource.data.email is string && request.resource.data.email == request.resource.data.email.lower()
+        && request.resource.data.email.size() <= 200
+        && request.resource.data.get('nomeDe', '') is string && request.resource.data.get('nomeDe', '').size() <= 80
+        && request.resource.data.get('nomePor', '') is string && request.resource.data.get('nomePor', '').size() <= 80
+        && request.resource.data.get('nomeCarro', '') is string && request.resource.data.get('nomeCarro', '').size() <= 120; }
+      // Também manda um email: só contas com o email confirmado.
+      allow create: if signedIn() && request.auth.token.email_verified == true && base() && (
           (request.resource.data.de == request.auth.uid && request.resource.data.estado == 'proposto' && request.resource.data.criadoPor == request.auth.uid
             && request.resource.data.email != meuEmail())
           || (request.resource.data.estado == 'pedido' && request.resource.data.saida == true && request.resource.data.criadoPor == request.auth.uid
@@ -126,8 +137,10 @@ service cloud.firestore {
     // Matrículas: cada uma só pode estar numa conta (a do Master do carro). Qualquer conta vê se uma matrícula
     // já está ocupada (só o uid de quem a tem); só o dono a muda ou liberta.
     match /matriculas/{m} {
-      allow read: if signedIn();
-      allow create: if signedIn() && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid;
+      // Só se pergunta por uma matrícula de cada vez: ninguém pode pedir a lista de todas.
+      allow get: if signedIn();
+      allow create: if signedIn() && m.matches('^[A-Z0-9]{2,10}$')
+        && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid;
       allow update: if signedIn() && resource.data.uid == request.auth.uid && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid;
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }

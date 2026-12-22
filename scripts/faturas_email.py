@@ -395,7 +395,8 @@ def main():
         try:
             u = auth.get_user_by_email(remetente)
         except Exception:
-            responder(remetente, "Não encontrei a sua conta", f"Recebemos o email \"{assunto}\", mas não há nenhuma conta no site {NOME} com o endereço {remetente}.\nReencaminhe a fatura a partir do email com que entra no site, ou crie uma conta em {SITE}conta.html.")
+            # só responde a quem mandou mesmo o email (senão, um remetente falsificado fazia o site escrever a terceiros)
+            if remetente_confirmado(msg, remetente): responder(remetente, "Não encontrei a sua conta", f"Recebemos o email \"{assunto}\", mas não há nenhuma conta no site {NOME} com o endereço {remetente}.\nReencaminhe a fatura a partir do email com que entra no site, ou crie uma conta em {SITE}conta.html.")
             if not DRY: im.store(num, "+X-GM-LABELS", "\\Trash")
             continue
         corpo, anexos = corpo_e_anexos(msg)
