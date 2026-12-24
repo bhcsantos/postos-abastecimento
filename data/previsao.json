@@ -1,11 +1,11 @@
 {
- "semanaInicio": "2026-12-21",
- "semanaFim": "2026-12-27",
- "gasoleo": -0.02,
- "gasolina": -0.015,
+ "semanaInicio": "2026-12-28",
+ "semanaFim": "2027-01-03",
+ "gasoleo": 0.03,
+ "gasolina": 0.015,
  "fonte": "Estimativa do setor publicada às sextas-feiras (ACP e imprensa), recolhida do Ativos.pt",
  "url": "https://www.ativos.pt/combustiveis/precos-proxima-semana",
- "obtido": "2026-12-21T16:52+00:00",
+ "obtido": "2026-12-24T21:36+00:00",
  "historico": [
   {
    "semanaInicio": "2026-11-23",
@@ -36,6 +36,12 @@
    "semanaFim": "2026-12-27",
    "gasoleo": -0.02,
    "gasolina": -0.015
+  },
+  {
+   "semanaInicio": "2026-12-28",
+   "semanaFim": "2027-01-03",
+   "gasoleo": 0.03,
+   "gasolina": 0.015
   }
  ]
 }
