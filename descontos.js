@@ -77,13 +77,15 @@
     _memo(nome,chave,fn){
       const dia=new Date().toDateString();
       if(this._m?.data!==this.data||this._m.dia!==dia){
-        const ps=new Set();for(const r of this.data?.descontos||[])if(!r.informativo)for(const x of r.postos||[])ps.add(+x);
+        const ps=new Set();for(const r of this.data?.descontos||[])if(!r.informativo)for(const x of [...(r.postos||[]),...(r.semPostos||[])])ps.add(+x);
         this._m={data:this.data,dia,postos:ps,c:new Map()};
       }
       const k=nome+"|"+(this._dia?this._dia.toDateString():"")+"|"+chave;let v=this._m.c.get(k);
       if(v===undefined){v=fn();this._m.c.set(k,v)}
       return v;
     },
+    /* A campanha vale neste posto? "postos": só nesses; "semPostos": em todos menos nesses (não aderentes) */
+    noPosto(r,id){return id==null||((!r.postos||r.postos.includes(+id))&&!(r.semPostos||[]).includes(+id))},
     /* id só conta na chave se houver campanhas só nalguns postos e este for um deles */
     _idk(id){return id!=null&&this._m?.postos.has(+id)?id:id==null?"-":""},
     apply(brand,fuel,price,id){
@@ -93,7 +95,7 @@
     },
     _apply(brand,fuel,price,id){
       const b=norm(brand), ft=fuelType(fuel||"");
-      let rs=this.rules().filter(r=>!r.carregamento&&(!r.postos||id==null||r.postos.includes(+id))&&(r.marcas||[]).map(norm).includes(b)&&(!r.tipos||r.tipos.includes(ft))&&(!r.combustiveis||r.combustiveis.map(canon).includes(canon(fuel))));
+      let rs=this.rules().filter(r=>!r.carregamento&&this.noPosto(r,id)&&(r.marcas||[]).map(norm).includes(b)&&(!r.tipos||r.tipos.includes(ft))&&(!r.combustiveis||r.combustiveis.map(canon).includes(canon(fuel))));
       const L=this.tanque;rs=rs.map(r=>this._cabe(r,price,L)).filter(Boolean);
       if(!rs.length)return{price,final:price,efetivo:price,direto:0,saldo:0,regras:[],avisos:[]};
       /* Cashback em percentagem (ex.: 5% ao pagar com MB WAY): passa a cêntimos por litro com o preço deste posto */
@@ -123,7 +125,7 @@
     },
     _perfeito(brand,fuel,price,id){
       const b=norm(brand), ft=fuelType(fuel||""), t=today();
-      const rs=this.data.descontos.filter(r=>!r.carregamento&&!r.informativo&&(!r.postos||id==null||r.postos.includes(+id))&&(r.marcas||[]).map(norm).includes(b)&&(!r.tipos||r.tipos.includes(ft))&&(!r.combustiveis||r.combustiveis.map(canon).includes(canon(fuel)))&&(!r.fim||r.fim>=t)&&(!r.inicio||r.inicio<=t)&&this.hoje(r));
+      const rs=this.data.descontos.filter(r=>!r.carregamento&&!r.informativo&&this.noPosto(r,id)&&(r.marcas||[]).map(norm).includes(b)&&(!r.tipos||r.tipos.includes(ft))&&(!r.combustiveis||r.combustiveis.map(canon).includes(canon(fuel)))&&(!r.fim||r.fim>=t)&&(!r.inicio||r.inicio<=t)&&this.hoje(r));
       if(!rs.length)return null;
       const calc=p=>this.simular(p,this._dia,()=>this.apply(brand,fuel,price,id));
       let best=null;
@@ -145,7 +147,7 @@
     mais(brand,fuel,price,ev,id){
       if(!this.data)return{extra:[],outrosDias:[]};
       const b=norm(brand), ft=ev?null:fuelType(fuel||""), t=today();
-      const serve=r=>!r.informativo&&!!r.carregamento===!!ev&&(!r.postos||id==null||r.postos.includes(+id))&&(r.marcas||[]).map(norm).includes(b)&&(ev||((!r.tipos||r.tipos.includes(ft))&&(!r.combustiveis||r.combustiveis.map(canon).includes(canon(fuel)))))&&(!r.fim||r.fim>=t)&&(!r.inicio||r.inicio<=t);
+      const serve=r=>!r.informativo&&!!r.carregamento===!!ev&&this.noPosto(r,id)&&(r.marcas||[]).map(norm).includes(b)&&(ev||((!r.tipos||r.tipos.includes(ft))&&(!r.combustiveis||r.combustiveis.map(canon).includes(canon(fuel)))))&&(!r.fim||r.fim>=t)&&(!r.inicio||r.inicio<=t);
       const val=a=>ev?(a.perc||0):(a.direto+a.saldo);
       const calc=(progs,dia)=>this.simular(progs,dia,()=>ev?this.applyEv(brand,1):this.apply(brand,fuel,price,id));
       const meus=this.prefs.programas, has=new Set(meus), extra=new Map(), outrosDias=[];
@@ -177,7 +179,7 @@
     renderVantagens(brand,id){
       if(!this.data)return"";
       const b=norm(brand), t=today();
-      const rs=this.data.descontos.filter(r=>r.informativo&&(!r.postos||(id!=null&&r.postos.includes(+id)))&&(r.marcas||[]).map(norm).includes(b)&&(!r.fim||r.fim>=t)&&(!r.inicio||r.inicio<=t)&&this.hoje(r));
+      const rs=this.data.descontos.filter(r=>r.informativo&&(!r.postos||id!=null)&&this.noPosto(r,id)&&(r.marcas||[]).map(norm).includes(b)&&(!r.fim||r.fim>=t)&&(!r.inicio||r.inicio<=t)&&this.hoje(r));
       if(!rs.length)return"";
       return rs.map(r=>{const req=r.requer||[], tem=req.length&&req.every(x=>this.has(x));
         return `<div class="dexp"><div><strong>${esc(r.titulo)}</strong>${r.vantagem?` · ${esc(r.vantagem)}`:""}${r.fim?` <span class="dlim">até ${esc(r.fim.split("-").reverse().join("/"))}</span>`:""}</div>

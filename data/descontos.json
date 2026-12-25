@@ -1,5 +1,5 @@
 {
- "atualizado": "2026-12-21",
+ "atualizado": "2026-12-25",
  "grupos": [
   "Repsol",
   "Galp",
@@ -7121,7 +7121,7 @@
    "saldoOnde": "saldo Gow",
    "cumulativo": false,
    "fim": "2026-12-31",
-   "condicoes": "5 cênt./litro em saldo Gow na gasolina simples, gasóleo simples e GPL, nos postos Moeve (e antigos Cepsa) aderentes. Sem consumo mínimo. Não acumula com outros cartões nem descontos do posto (exceto os cartões Moeve Clube Grupo e Coletivos); acumula com as promoções que dão saldo Gow adicional, como a Poupe a Dobrar.",
+   "condicoes": "5 cênt./litro em saldo Gow na gasolina simples, gasóleo simples e GPL, nos postos Moeve (e antigos Cepsa) aderentes. Sem consumo mínimo. Não acumula com outros cartões nem descontos do posto (exceto os cartões Moeve Clube Grupo e Coletivos); acumula com as promoções que dão saldo Gow adicional, como a Poupe a Dobrar. Não conta no posto Porto - São Dinis (Rede Poupança), que não parece aderir.",
    "comoUsar": "Identifique-se com a app Moeve Gow (ou o cartão) ao pagar. A parte paga com saldo Gow ou com cartões profissionais não acumula saldo.",
    "limite": "Até 90 litros por abastecimento, 270 litros e 3 abastecimentos por dia. Campanha válida até 31/12/2026.",
    "fonte": "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/condicoes-gerais-campanha-saldo-gow.pdf",
@@ -7129,7 +7129,11 @@
     "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/condicoes-gerais-campanha-saldo-gow.pdf"
    ],
    "verificado": "2026-11-27",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "semPostos": [
+    78734
+   ],
+   "nota": "Posto Porto - São Dinis (DGEG 78734, imagem Cepsa, \"Rede Poupança 24h\" no Google Maps) excluído a 25/12/2026: aviso do dono do site; o clube Gow não aparece nos serviços da página desse posto na Moeve (visto só pela pesquisa, a página bloqueia leituras automáticas). Os regulamentos só valem nos postos aderentes e não trazem a lista."
   },
   {
    "id": "moeve-gow-max",
@@ -7151,7 +7155,7 @@
    "saldoOnde": "saldo Gow",
    "cumulativo": false,
    "fim": "2026-12-31",
-   "condicoes": "6 cênt./litro em saldo Gow na gama Max/Óptima (gasolina e gasóleo), nos postos Moeve (e antigos Cepsa) aderentes. Sem consumo mínimo. Não acumula com outros cartões nem descontos do posto (exceto os cartões Moeve Clube Grupo e Coletivos); acumula com as promoções que dão saldo Gow adicional, como a Poupe a Dobrar.",
+   "condicoes": "6 cênt./litro em saldo Gow na gama Max/Óptima (gasolina e gasóleo), nos postos Moeve (e antigos Cepsa) aderentes. Sem consumo mínimo. Não acumula com outros cartões nem descontos do posto (exceto os cartões Moeve Clube Grupo e Coletivos); acumula com as promoções que dão saldo Gow adicional, como a Poupe a Dobrar. Não conta no posto Porto - São Dinis (Rede Poupança), que não parece aderir.",
    "comoUsar": "Identifique-se com a app Moeve Gow (ou o cartão) ao pagar. A parte paga com saldo Gow ou com cartões profissionais não acumula saldo.",
    "limite": "Até 90 litros por abastecimento, 270 litros e 3 abastecimentos por dia. Campanha válida até 31/12/2026.",
    "fonte": "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/condicoes-gerais-campanha-saldo-gow.pdf",
@@ -7159,7 +7163,11 @@
     "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/condicoes-gerais-campanha-saldo-gow.pdf"
    ],
    "verificado": "2026-11-27",
-   "estado": "confirmado"
+   "estado": "confirmado",
+   "semPostos": [
+    78734
+   ],
+   "nota": "Posto Porto - São Dinis (DGEG 78734, imagem Cepsa, \"Rede Poupança 24h\" no Google Maps) excluído a 25/12/2026: aviso do dono do site; o clube Gow não aparece nos serviços da página desse posto na Moeve (visto só pela pesquisa, a página bloqueia leituras automáticas). Os regulamentos só valem nos postos aderentes e não trazem a lista."
   },
   {
    "id": "moeve-deco-simples",
@@ -7179,7 +7187,7 @@
    "saldo": 0.05,
    "saldoOnde": "saldo Gow",
    "cumulativo": false,
-   "condicoes": "Combustíveis simples: 7 cênt./litro de desconto imediato na fatura e 5 cênt./litro em saldo Moeve Gow (12 cênt./l). Inclui o saldo Gow normal (não é preciso marcar também o Moeve Gow). O desconto sobre o preço afixado (até 7 cênt./l, em postos aderentes) já está no preço da bomba, por isso não é somado. Não acumula com a promoção Poupe a Dobrar.",
+   "condicoes": "Combustíveis simples: 7 cênt./litro de desconto imediato na fatura e 5 cênt./litro em saldo Moeve Gow (12 cênt./l). Inclui o saldo Gow normal (não é preciso marcar também o Moeve Gow). O desconto sobre o preço afixado (até 7 cênt./l, em postos aderentes) já está no preço da bomba, por isso não é somado. Não acumula com a promoção Poupe a Dobrar. Não conta no posto Porto - São Dinis (Rede Poupança), que não parece aderir.",
    "comoUsar": "É preciso ser subscritor DECO PROteste e aderente ao Clube Moeve Gow; associe o cartão DECO PROteste ao Clube Moeve Gow em juntosdamosolitro.pt. Ao pagar, mostre o cartão da parceria com os dois códigos QR (DECO e Gow), ou o cartão DECO e o QR da app Moeve.",
    "limite": "Limites do saldo Gow: até 90 litros por abastecimento, 270 litros e 3 abastecimentos por dia.",
    "fonte": "https://www.deco.proteste.pt/moeve/",
@@ -7190,7 +7198,10 @@
    ],
    "verificado": "2026-12-14",
    "estado": "confirmado",
-   "nota": "Valores confirmados a 14/12/2026 na tabela da página da Moeve (7 cênt./l na fatura + 6 premium ou 5 simples em saldo Gow + até 7 cênt./l sobre o PVP = até 20 cênt./l). A Moeve indica como condição \"ser subscritor DECO Proteste\"."
+   "nota": "Valores confirmados a 14/12/2026 na tabela da página da Moeve (7 cênt./l na fatura + 6 premium ou 5 simples em saldo Gow + até 7 cênt./l sobre o PVP = até 20 cênt./l). A Moeve indica como condição \"ser subscritor DECO Proteste\". Posto Porto - São Dinis (DGEG 78734, imagem Cepsa, \"Rede Poupança 24h\" no Google Maps) excluído a 25/12/2026: aviso do dono do site; o clube Gow não aparece nos serviços da página desse posto na Moeve (visto só pela pesquisa, a página bloqueia leituras automáticas). Os regulamentos só valem nos postos aderentes e não trazem a lista.",
+   "semPostos": [
+    78734
+   ]
   },
   {
    "id": "moeve-deco-max",
@@ -7211,7 +7222,7 @@
    "saldo": 0.06,
    "saldoOnde": "saldo Gow",
    "cumulativo": false,
-   "condicoes": "Combustíveis premium Max ou Óptima: 7 cênt./litro de desconto imediato na fatura e 6 cênt./litro em saldo Moeve Gow (13 cênt./l). Inclui o saldo Gow normal (não é preciso marcar também o Moeve Gow). O desconto sobre o preço afixado (até 7 cênt./l, em postos aderentes) já está no preço da bomba, por isso não é somado. Não acumula com a promoção Poupe a Dobrar.",
+   "condicoes": "Combustíveis premium Max ou Óptima: 7 cênt./litro de desconto imediato na fatura e 6 cênt./litro em saldo Moeve Gow (13 cênt./l). Inclui o saldo Gow normal (não é preciso marcar também o Moeve Gow). O desconto sobre o preço afixado (até 7 cênt./l, em postos aderentes) já está no preço da bomba, por isso não é somado. Não acumula com a promoção Poupe a Dobrar. Não conta no posto Porto - São Dinis (Rede Poupança), que não parece aderir.",
    "comoUsar": "É preciso ser subscritor DECO PROteste e aderente ao Clube Moeve Gow; associe o cartão DECO PROteste ao Clube Moeve Gow em juntosdamosolitro.pt. Ao pagar, mostre o cartão da parceria com os dois códigos QR (DECO e Gow), ou o cartão DECO e o QR da app Moeve.",
    "limite": "Limites do saldo Gow: até 90 litros por abastecimento, 270 litros e 3 abastecimentos por dia.",
    "fonte": "https://www.deco.proteste.pt/moeve/",
@@ -7222,7 +7233,10 @@
    ],
    "verificado": "2026-12-14",
    "estado": "confirmado",
-   "nota": "Valores confirmados a 14/12/2026 na tabela da página da Moeve (7 cênt./l na fatura + 6 premium ou 5 simples em saldo Gow + até 7 cênt./l sobre o PVP = até 20 cênt./l). A Moeve indica como condição \"ser subscritor DECO Proteste\"."
+   "nota": "Valores confirmados a 14/12/2026 na tabela da página da Moeve (7 cênt./l na fatura + 6 premium ou 5 simples em saldo Gow + até 7 cênt./l sobre o PVP = até 20 cênt./l). A Moeve indica como condição \"ser subscritor DECO Proteste\". Posto Porto - São Dinis (DGEG 78734, imagem Cepsa, \"Rede Poupança 24h\" no Google Maps) excluído a 25/12/2026: aviso do dono do site; o clube Gow não aparece nos serviços da página desse posto na Moeve (visto só pela pesquisa, a página bloqueia leituras automáticas). Os regulamentos só valem nos postos aderentes e não trazem a lista.",
+   "semPostos": [
+    78734
+   ]
   },
   {
    "id": "moeve-dobrar-simples",
@@ -7250,7 +7264,7 @@
    "cumulativo": true,
    "inicio": "2026-11-02",
    "fim": "2026-11-30",
-   "condicoes": "De 2 a 30 de novembro de 2026: 5 cênt./litro adicionais em saldo Gow nos combustíveis simples, sem consumo mínimo, nos postos Moeve e Cepsa aderentes. Não acumula com cartões de frota (Moeve Pro, StarRessa), cartões Táxi, Coletivos, DECO PROteste, Cartão de Crédito Moeve Gow nem outros descontos do posto.",
+   "condicoes": "De 2 a 30 de novembro de 2026: 5 cênt./litro adicionais em saldo Gow nos combustíveis simples, sem consumo mínimo, nos postos Moeve e Cepsa aderentes. Não acumula com cartões de frota (Moeve Pro, StarRessa), cartões Táxi, Coletivos, DECO PROteste, Cartão de Crédito Moeve Gow nem outros descontos do posto. Não conta no posto Porto - São Dinis (Rede Poupança), que não parece aderir.",
    "comoUsar": "Identifique-se como participante Moeve Gow (app ou cartão) ao pagar. O saldo aparece na conta Gow até 72 horas depois.",
    "limite": "Termina a 30/11/2026 (a Moeve pode terminá-la antes).",
    "fonte": "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/poupe-a-dobrar-bases-legais.pdf",
@@ -7259,7 +7273,10 @@
    ],
    "verificado": "2026-11-26",
    "estado": "confirmado",
-   "nota": "Soma-se ao saldo Gow normal (5 ou 6 cênt./l): durante a promoção o saldo fica a dobrar."
+   "nota": "Soma-se ao saldo Gow normal (5 ou 6 cênt./l): durante a promoção o saldo fica a dobrar. Posto Porto - São Dinis (DGEG 78734, imagem Cepsa, \"Rede Poupança 24h\" no Google Maps) excluído a 25/12/2026: aviso do dono do site; o clube Gow não aparece nos serviços da página desse posto na Moeve (visto só pela pesquisa, a página bloqueia leituras automáticas). Os regulamentos só valem nos postos aderentes e não trazem a lista.",
+   "semPostos": [
+    78734
+   ]
   },
   {
    "id": "moeve-dobrar-max",
@@ -7288,7 +7305,7 @@
    "cumulativo": true,
    "inicio": "2026-11-02",
    "fim": "2026-11-30",
-   "condicoes": "De 2 a 30 de novembro de 2026: 6 cênt./litro adicionais em saldo Gow na gama Moeve Max/Óptima, sem consumo mínimo, nos postos Moeve e Cepsa aderentes. Não acumula com cartões de frota (Moeve Pro, StarRessa), cartões Táxi, Coletivos, DECO PROteste, Cartão de Crédito Moeve Gow nem outros descontos do posto.",
+   "condicoes": "De 2 a 30 de novembro de 2026: 6 cênt./litro adicionais em saldo Gow na gama Moeve Max/Óptima, sem consumo mínimo, nos postos Moeve e Cepsa aderentes. Não acumula com cartões de frota (Moeve Pro, StarRessa), cartões Táxi, Coletivos, DECO PROteste, Cartão de Crédito Moeve Gow nem outros descontos do posto. Não conta no posto Porto - São Dinis (Rede Poupança), que não parece aderir.",
    "comoUsar": "Identifique-se como participante Moeve Gow (app ou cartão) ao pagar. O saldo aparece na conta Gow até 72 horas depois.",
    "limite": "Termina a 30/11/2026 (a Moeve pode terminá-la antes).",
    "fonte": "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/poupe-a-dobrar-bases-legais.pdf",
@@ -7297,7 +7314,10 @@
    ],
    "verificado": "2026-11-26",
    "estado": "confirmado",
-   "nota": "Soma-se ao saldo Gow normal (5 ou 6 cênt./l): durante a promoção o saldo fica a dobrar."
+   "nota": "Soma-se ao saldo Gow normal (5 ou 6 cênt./l): durante a promoção o saldo fica a dobrar. Posto Porto - São Dinis (DGEG 78734, imagem Cepsa, \"Rede Poupança 24h\" no Google Maps) excluído a 25/12/2026: aviso do dono do site; o clube Gow não aparece nos serviços da página desse posto na Moeve (visto só pela pesquisa, a página bloqueia leituras automáticas). Os regulamentos só valem nos postos aderentes e não trazem a lista.",
+   "semPostos": [
+    78734
+   ]
   },
   {
    "id": "moeve-ev-gow",
@@ -7385,10 +7405,13 @@
      5
     ]
    ],
-   "condicoes": "De 14/12/2026 a 31/01/2027, nos postos Moeve e Cepsa aderentes: abastecimentos de 25 litros ou mais de combustível simples (gasolina, gasóleo ou GPL) dão um vale de 5 € para um próximo abastecimento de 25 litros ou mais. Não precisa de cartão nem da app. O valor por litro mostrado aqui (20 cênt.) é para um abastecimento de 25 litros; com mais litros é menos por litro. Não acumula com os outros descontos do posto.",
+   "condicoes": "De 14/12/2026 a 31/01/2027, nos postos Moeve e Cepsa aderentes: abastecimentos de 25 litros ou mais de combustível simples (gasolina, gasóleo ou GPL) dão um vale de 5 € para um próximo abastecimento de 25 litros ou mais. Não precisa de cartão nem da app. O valor por litro mostrado aqui (20 cênt.) é para um abastecimento de 25 litros; com mais litros é menos por litro. Não acumula com os outros descontos do posto. Não conta no posto Porto - São Dinis (Rede Poupança), que não parece aderir.",
    "comoUsar": "Abasteça 25 litros ou mais num posto Moeve ou Cepsa aderente e guarde o vale. Use-o num próximo abastecimento de 25 litros ou mais, até 14/02/2027. Pode pagar com qualquer meio aceite no posto, incluindo o saldo Gow, exceto cartões profissionais.",
-   "nota": "Regulamento (bases legais) da promoção \"Ganhe 6€\", lido a 14/12/2026. O regulamento diz que é incompatível com os \"restantes descontos vigentes no ponto de venda\"; por isso o site não a soma ao saldo Gow. O GPL entra nos combustíveis simples porque o regulamento inclui o GPL e só a gama Max/Óptima tem vale de 6 €.",
-   "limite": "Mínimo de 25 litros, tanto para ganhar o vale como para o usar. Não se juntam dois vales no mesmo abastecimento. Vales emitidos até 31/01/2027 e descontados até 14/02/2027. Não vale com cartões de pagamento profissionais (StarRessa ou de terceiros) nem com cartões Táxi ou Coletivos. A Moeve pode terminar a campanha sem aviso."
+   "nota": "Regulamento (bases legais) da promoção \"Ganhe 6€\", lido a 14/12/2026. O regulamento diz que é incompatível com os \"restantes descontos vigentes no ponto de venda\"; por isso o site não a soma ao saldo Gow. O GPL entra nos combustíveis simples porque o regulamento inclui o GPL e só a gama Max/Óptima tem vale de 6 €. Posto Porto - São Dinis (DGEG 78734, imagem Cepsa, \"Rede Poupança 24h\" no Google Maps) excluído a 25/12/2026: aviso do dono do site; o clube Gow não aparece nos serviços da página desse posto na Moeve (visto só pela pesquisa, a página bloqueia leituras automáticas). Os regulamentos só valem nos postos aderentes e não trazem a lista.",
+   "limite": "Mínimo de 25 litros, tanto para ganhar o vale como para o usar. Não se juntam dois vales no mesmo abastecimento. Vales emitidos até 31/01/2027 e descontados até 14/02/2027. Não vale com cartões de pagamento profissionais (StarRessa ou de terceiros) nem com cartões Táxi ou Coletivos. A Moeve pode terminar a campanha sem aviso.",
+   "semPostos": [
+    78734
+   ]
   },
   {
    "id": "moeve-ganhe6-max",
@@ -7422,10 +7445,13 @@
      6
     ]
    ],
-   "condicoes": "De 14/12/2026 a 31/01/2027, nos postos Moeve e Cepsa aderentes: abastecimentos de 25 litros ou mais de Moeve Max ou Cepsa Óptima dão um vale de 6 € para um próximo abastecimento de 25 litros ou mais, também de Moeve Max ou Cepsa Óptima. Não precisa de cartão nem da app. O valor por litro mostrado aqui (24 cênt.) é para um abastecimento de 25 litros; com mais litros é menos por litro. Não acumula com os outros descontos do posto.",
+   "condicoes": "De 14/12/2026 a 31/01/2027, nos postos Moeve e Cepsa aderentes: abastecimentos de 25 litros ou mais de Moeve Max ou Cepsa Óptima dão um vale de 6 € para um próximo abastecimento de 25 litros ou mais, também de Moeve Max ou Cepsa Óptima. Não precisa de cartão nem da app. O valor por litro mostrado aqui (24 cênt.) é para um abastecimento de 25 litros; com mais litros é menos por litro. Não acumula com os outros descontos do posto. Não conta no posto Porto - São Dinis (Rede Poupança), que não parece aderir.",
    "comoUsar": "Abasteça 25 litros ou mais de Moeve Max ou Cepsa Óptima num posto aderente e guarde o vale. Use-o num próximo abastecimento de 25 litros ou mais de Max/Óptima, até 14/02/2027. Pode pagar com qualquer meio aceite no posto, incluindo o saldo Gow, exceto cartões profissionais.",
-   "nota": "Regulamento (bases legais) da promoção \"Ganhe 6€\", lido a 14/12/2026. O regulamento diz que é incompatível com os \"restantes descontos vigentes no ponto de venda\"; por isso o site não a soma ao saldo Gow.",
-   "limite": "Mínimo de 25 litros, tanto para ganhar o vale como para o usar. Não se juntam dois vales no mesmo abastecimento. Vales emitidos até 31/01/2027 e descontados até 14/02/2027. Não vale com cartões de pagamento profissionais (StarRessa ou de terceiros) nem com cartões Táxi ou Coletivos. A Moeve pode terminar a campanha sem aviso."
+   "nota": "Regulamento (bases legais) da promoção \"Ganhe 6€\", lido a 14/12/2026. O regulamento diz que é incompatível com os \"restantes descontos vigentes no ponto de venda\"; por isso o site não a soma ao saldo Gow. Posto Porto - São Dinis (DGEG 78734, imagem Cepsa, \"Rede Poupança 24h\" no Google Maps) excluído a 25/12/2026: aviso do dono do site; o clube Gow não aparece nos serviços da página desse posto na Moeve (visto só pela pesquisa, a página bloqueia leituras automáticas). Os regulamentos só valem nos postos aderentes e não trazem a lista.",
+   "limite": "Mínimo de 25 litros, tanto para ganhar o vale como para o usar. Não se juntam dois vales no mesmo abastecimento. Vales emitidos até 31/01/2027 e descontados até 14/02/2027. Não vale com cartões de pagamento profissionais (StarRessa ou de terceiros) nem com cartões Táxi ou Coletivos. A Moeve pode terminar a campanha sem aviso.",
+   "semPostos": [
+    78734
+   ]
   },
   {
    "id": "mbway-bp",

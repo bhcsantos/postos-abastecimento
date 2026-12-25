@@ -51,6 +51,8 @@ caso("só ao fim de semana, ao sábado", [R("a", { direto: .1, diasSemana: [0, 6
 caso("só no dia 15", [R("a", { direto: .1, diaMes: 15 })], ["a"], [0, 0]);
 caso("campanha só noutro posto", [R("a", { direto: .1, postos: [7] })], ["a"], [0, 0]);
 caso("campanha neste posto", [R("a", { direto: .1, postos: [7] })], ["a"], [.1, 0], { posto: 7 });
+caso("posto que não aderiu à campanha", [R("a", { direto: .1, semPostos: [7] })], ["a"], [0, 0], { posto: 7 });
+caso("posto que aderiu, havendo outro que não", [R("a", { direto: .1, semPostos: [7] })], ["a"], [.1, 0]);
 caso("vantagem só informativa", [R("a", { direto: .1, informativo: true })], ["a"], [0, 0]);
 caso("carregamento elétrico não conta na bomba", [R("a", { direto: .1, carregamento: true })], ["a"], [0, 0]);
 caso("mínimo que não cabe no depósito", [R("a", { direto: .1, minLitros: 30 })], ["a"], [0, 0], { tanque: 20 });

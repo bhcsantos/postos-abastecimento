@@ -33,6 +33,8 @@ Lista do que ficou combinado para mais tarde.
 
 ## Para o dono do site testar ou confirmar
 
+47. **Moeve/Cepsa: que postos não aderem ao clube Gow nem às campanhas (25/12/2026).** Os regulamentos dizem "postos aderentes" e não trazem lista. Excluído para já só o Porto - São Dinis (campo `semPostos` em `data/descontos.json`). Falta: confirmar no posto ou com a Moeve, e procurar outros da "Rede Poupança". Lista oficial por concelho (abre só à mão): https://pt.moeveglobal.com/pt/perto-de-si/postos-abastecimento/club-gow
+
 46. **Galp, COMBINA 1 com o cupão de Natal do Continente (22/12/2026).** Os termos dizem que o cupão não acumula com o COMBINA. O site mostra o melhor dos dois (25 cênt. do cupão em vez dos 20 do plano), mas falta saber se quem tem COMBINA pode mesmo escolher o cupão. Até 17/01/2027.
 
 36. **Agendador no Cloudflare: renovar o token do GitHub até 15/11/2027** (expira a **04/12/2027**). Montado a 04/12/2026 e a funcionar. Quando expirar, os avisos voltam a depender dos agendamentos do GitHub (atrasos de até 1 hora); criar um token igual e substituir o segredo `GITHUB_TOKEN` no Worker (ver `cloudflare/LEIA-ME.md`).
