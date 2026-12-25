@@ -1,0 +1,38 @@
+name: Postos Moeve com clube Gow
+on:
+  schedule:
+    - cron: "23 6 * * 1"   # segundas-feiras às 06:23 UTC, antes da verificação dos descontos
+  workflow_dispatch: {}
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: dados
+  cancel-in-progress: false
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Comparar com a lista da Moeve
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/moeve_gow.py
+      - name: Testar os dados antes de gravar
+        run: |
+          git diff --quiet && exit 0
+          python tests/dados.py
+          node tests/descontos.js
+      - name: Gravar no repositório
+        run: |
+          git config user.name "descontos-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/descontos.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Moeve: postos com clube Gow atualizados ($(date -u +%F))"
+          git pull --rebase --autostash
+          git push

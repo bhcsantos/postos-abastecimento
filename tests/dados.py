@@ -31,6 +31,9 @@ for r in d["descontos"]:
         if v is not None and not data_ok.match(str(v)): erros.append(f"{i}: '{campo}' com data inválida ({v})")
     if r.get("inicio") and r.get("fim") and r["inicio"] > r["fim"]:
         erros.append(f"{i}: começa ({r['inicio']}) depois de acabar ({r['fim']})")
+    # regras só da Moeve: precisam de "listaMoeve", para scripts/moeve_gow.py lhes manter os postos em dia
+    if r.get("marcas") == ["MOEVE"] and not r.get("carregamento") and r.get("listaMoeve") not in ("semGow", "semDeco", "soDeco"):
+        erros.append(f"{i}: regra da Moeve sem 'listaMoeve' (semGow, semDeco ou soDeco)")
     for campo in ("direto", "saldo"):
         v = r.get(campo)
         if v is not None and not (isinstance(v, (int, float)) and 0 <= v < 1):
