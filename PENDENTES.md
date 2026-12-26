@@ -35,6 +35,7 @@ Lista do que ficou combinado para mais tarde.
     - 13.2 Intermarché (215) — visto: 10 € no Cartão Poupança até dezembro de 2026; ver se é renovado
     - 13.3 Freitas (62)
     - 13.4 OZ Energia (44)
+    - 13.5 Pingo Doce (38) — reaberto a 26/12/2026: as condições do Poupa Mais dizem que o saldo se usa nos postos "bp e bp/Pingo Doce aderentes", mas não há lista. O localizador da bp não mostra os postos Pingo Doce. Perguntar na loja ou na Linha Poupa Mais (210 547 860): estes 38 postos aceitam o saldo? E vale também no GPL? Até lá o site não conta nenhum dos dois.
     - 13.6 Gaspe (29)
     - 13.7 Gestroil Energy (22)
     - 13.8 Plenergy (20)
@@ -45,7 +46,6 @@ Lista do que ficou combinado para mais tarde.
     - 13.13 TFuel (12)
     - 13.14 BXpress (10)
     - Decisão do dono (26/12/2026): ignorar as marcas com menos de 10 postos no país; não vale o esforço (eram os números 13.15 a 13.47).
-    - Fechado a 26/12/2026: 13.5 Pingo Doce (38 postos próprios). Não se encontrou desconto nesses postos; o saldo do Poupa Mais usa-se na bp e já está no site.
     - Sem marca ("Genérico", 229 postos): não há programa comum.
 
 ## Para o dono do site testar ou confirmar
