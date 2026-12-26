@@ -13,12 +13,12 @@ Site para encontrar e comparar postos de abastecimento em Portugal continental, 
 - **Lista da zona visível**, ordenada do mais barato para o mais caro ou, com a localização ligada, do mais perto para o mais longe.
 - **A minha localização** no mapa, com a distância a cada posto.
 - **Ficha de cada posto** (botão "Entrar no posto"): todos os combustíveis e preços, média e posição no concelho, horário, serviços, meios de pagamento, mapa e ligação ao Street View.
-- **Carregadores elétricos** (`carregadores.html`): os postos da rede MOBI.E, com filtros por tipo de ficha (Tipo 2, CCS, CHAdeMO), potência mínima, operador e "só com tomada livre agora". O estado de cada tomada (livre, ocupada, fora de serviço) atualiza-se sozinho a cada minuto. Mostra também o preço do operador do posto (com contrato e avulso) e uma estimativa do custo de 20 kWh, para ordenar do mais barato.
+- **Carregadores elétricos** (`carregadores.html`): os postos da rede MOBI.E, com filtros por tipo de ficha (Tipo 2, CCS, CHAdeMO), potência mínima, operador e "só com tomada livre agora". O estado de cada tomada (livre, ocupada, fora de serviço) atualiza-se sozinho a cada minuto. Em standby desde 04/12/2026; reaberta a 26/12/2026 só para pesquisa, sem preços nem descontos.
 - **Cartões de desconto** ("Os meus cartões de desconto"): o utilizador marca os programas que tem (ex.: Vodafone) e a lista mostra o preço na bomba, o preço com desconto direto e o custo efetivo com o saldo em app. As regras estão em `data/descontos.json`, com fonte, validade e estado ("a confirmar" ou "confirmado").
 - **Evolução do preço** na ficha de cada posto: gráfico do posto contra a mediana do distrito e a nacional.
 - **Contas** (opcionais): login com Google ou email e palavra-passe; perfis por carro (combustível ou fichas, depósito ou bateria, consumo, cartões de desconto), favoritos, casa e trabalho como partida do percurso, alertas de preço e pedidos de funcionalidades.
 - **Instalar como app** (PWA): o site pode ser adicionado ao ecrã inicial do telemóvel.
-- **O meu percurso.** Junte postos de combustível e carregadores no mesmo percurso, mude a ordem das paragens, veja a distância a partir da sua localização e abra o percurso no Google Maps (até 10 paragens) ou copie a lista.
+- **O meu percurso.** Junte postos de combustível num percurso, mude a ordem das paragens, veja a distância a partir da sua localização e abra o percurso no Google Maps (até 10 paragens) ou copie a lista.
 
 ## Ficheiros
 
@@ -31,7 +31,7 @@ Site para encontrar e comparar postos de abastecimento em Portugal continental, 
 | --- | --- |
 | `index.html` | Página principal: mapa, filtros, lista e seleção. Inclui uma cópia dos preços do concelho do Porto (25/11/2026), usada só quando a DGEG não responde. |
 | `posto.html` | Ficha de um posto, aberta como `posto.html?id=<número do posto na DGEG>`. |
-| `carregadores.html` | Carregadores elétricos da MOBI.E, com estado em direto e preços do operador. |
+| `carregadores.html` | Pesquisa de carregadores elétricos da MOBI.E, com estado em direto (sem preços). |
 | `dropdown.js` | Caixas de filtro (combustível, concelho, localidade, marca, ficha, potência, estado, operador), com escolha múltipla e pesquisa nas listas grandes. |
 | `mobile.css`, `mobile.js` | Ajustes para telemóvel (topo mais compacto, mapa a meio ecrã, postos mais baixos) e o botão flutuante "Ver lista / Ver mapa". |
 | `route.js` | O percurso partilhado pelas três páginas (guardado no navegador). |
@@ -83,7 +83,7 @@ Não há passo de compilação: são páginas HTML com JavaScript, publicadas pe
 ## Limitações
 
 - A DGEG só cobre Portugal continental (sem Açores nem Madeira). A MOBI.E inclui também postos nas ilhas.
-- Os preços dos carregadores são só os do operador do posto (cerca de 91% dos postos). O valor final inclui ainda a energia do comercializador (CEME), a taxa da MOBI.E e os impostos.
+- A página dos carregadores não mostra preços nem descontos enquanto o novo regime da mobilidade elétrica não estiver em funcionamento.
 - Os preços, moradas e localidades são os que os postos comunicam à DGEG e podem ter erros ou atrasos. Confirme sempre o preço no posto.
 - A DGEG não publica fotografias dos postos.
 - A seleção de postos e a última zona escolhida ficam guardadas só no navegador de quem usa o site.

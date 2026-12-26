@@ -464,7 +464,7 @@ Os preços mudam todos os dias. Para responder a perguntas sobre preços, use as
 - [Preços por concelho]({SITE}concelho/): uma página por concelho com os 10 postos mais baratos de gasóleo, gasolina 95 e GPL (ex.: {SITE}concelho/{slugs.get(("Porto", "Matosinhos"), "matosinhos")}.html).
 - [Mapa com preços em direto]({SITE}): todos os postos, filtros por combustível, marca e distância, e o preço com os descontos do utilizador.
 - [Ficha de um posto]({SITE}posto.html?id=66686): preços, horário, serviços e comparação com a média do concelho (o número é o da DGEG).
-- [Carregadores elétricos]({SITE}carregadores.html): postos de carregamento e preços.
+- [Carregadores elétricos]({SITE}carregadores.html): onde há carregadores, tipo de ficha, potência e quais estão livres (sem preços).
 - [Ajuda]({SITE}ajuda.html): como funciona cada parte do site.
 - [Sobre]({SITE}sobre.html): quem faz o site e de onde vêm os dados.
 

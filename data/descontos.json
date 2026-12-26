@@ -7363,58 +7363,6 @@
    "listaMoeve": "semDeco"
   },
   {
-   "id": "moeve-deco-simples-sem-gow",
-   "titulo": "DECO PROteste na Moeve (postos sem clube Gow)",
-   "marcas": [
-    "MOEVE"
-   ],
-   "combustiveis": [
-    "Gasóleo simples",
-    "Gasolina 95 simples"
-   ],
-   "requer": [
-    "moeve-gow-deco"
-   ],
-   "exclui": [],
-   "direto": 0.07,
-   "saldo": 0,
-   "cumulativo": false,
-   "condicoes": "Postos que a Moeve indica com cartão DECO mas sem o clube Gow: o site conta só os 7 cênt./litro de desconto imediato na fatura, sem o saldo Gow. A confirmar: a Moeve não explica o que acontece nestes postos. Pergunte antes de abastecer.",
-   "comoUsar": "É preciso ser subscritor DECO PROteste e aderente ao Clube Moeve Gow; associe o cartão DECO PROteste ao Clube Moeve Gow em juntosdamosolitro.pt. Ao pagar, mostre o cartão da parceria com os dois códigos QR (DECO e Gow), ou o cartão DECO e o QR da app Moeve.",
-   "limite": "Só em alguns postos.",
-   "fonte": "https://www.deco.proteste.pt/moeve/",
-   "fontes": [
-    "https://www.deco.proteste.pt/moeve/",
-    "https://www.deco.proteste.pt/moeve/termos-e-condicoes",
-    "https://pt.moeveglobal.com/pt/promocoes/descontos-moeve-deco-proteste-combustivel-eletrico"
-   ],
-   "verificado": "2026-12-25",
-   "estado": "a confirmar",
-   "nota": "Lista oficial da Moeve, 25/12/2026: postos com a etiqueta do cartão DECO e sem a do clube Gow. O saldo não foi contado por prudência.",
-   "postos": [
-    66577,
-    66578,
-    66931,
-    67085,
-    67086,
-    67087,
-    67088,
-    67089,
-    68064,
-    69466,
-    71215,
-    88813,
-    89780,
-    92662,
-    93007,
-    93031,
-    93214,
-    93589,
-    93590
-   ],
-   "listaMoeve": "soDeco"
-  },
-  {
    "id": "moeve-deco-max",
    "titulo": "DECO PROteste + Moeve Gow (Max/Óptima)",
    "marcas": [
@@ -7503,59 +7451,6 @@
     95201
    ],
    "listaMoeve": "semDeco"
-  },
-  {
-   "id": "moeve-deco-max-sem-gow",
-   "titulo": "DECO PROteste na Moeve (postos sem clube Gow) (Max/Óptima)",
-   "marcas": [
-    "MOEVE"
-   ],
-   "combustiveis": [
-    "Gasóleo especial",
-    "Gasolina 95 especial",
-    "Gasolina 98 especial"
-   ],
-   "requer": [
-    "moeve-gow-deco"
-   ],
-   "exclui": [],
-   "direto": 0.07,
-   "saldo": 0,
-   "cumulativo": false,
-   "condicoes": "Postos que a Moeve indica com cartão DECO mas sem o clube Gow: o site conta só os 7 cênt./litro de desconto imediato na fatura, sem o saldo Gow. A confirmar: a Moeve não explica o que acontece nestes postos. Pergunte antes de abastecer.",
-   "comoUsar": "É preciso ser subscritor DECO PROteste e aderente ao Clube Moeve Gow; associe o cartão DECO PROteste ao Clube Moeve Gow em juntosdamosolitro.pt. Ao pagar, mostre o cartão da parceria com os dois códigos QR (DECO e Gow), ou o cartão DECO e o QR da app Moeve.",
-   "limite": "Só em alguns postos.",
-   "fonte": "https://www.deco.proteste.pt/moeve/",
-   "fontes": [
-    "https://www.deco.proteste.pt/moeve/",
-    "https://www.deco.proteste.pt/moeve/termos-e-condicoes",
-    "https://pt.moeveglobal.com/pt/promocoes/descontos-moeve-deco-proteste-combustivel-eletrico"
-   ],
-   "verificado": "2026-12-25",
-   "estado": "a confirmar",
-   "nota": "Lista oficial da Moeve, 25/12/2026: postos com a etiqueta do cartão DECO e sem a do clube Gow. O saldo não foi contado por prudência.",
-   "postos": [
-    66577,
-    66578,
-    66931,
-    67085,
-    67086,
-    67087,
-    67088,
-    67089,
-    68064,
-    69466,
-    71215,
-    88813,
-    89780,
-    92662,
-    93007,
-    93031,
-    93214,
-    93589,
-    93590
-   ],
-   "listaMoeve": "soDeco"
   },
   {
    "id": "moeve-dobrar-simples",

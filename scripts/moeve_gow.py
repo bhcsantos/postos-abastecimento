@@ -4,7 +4,6 @@ Lê a lista oficial da Moeve (os postos vêm dentro da página, em JSON), cruza-
 localização e atualiza em data/descontos.json as listas "semPostos"/"postos" das regras com o campo "listaMoeve":
   semGow  -> semPostos = postos sem o clube Gow
   semDeco -> semPostos = postos sem o clube Gow ou sem o cartão DECO
-  soDeco  -> postos    = postos com o cartão DECO mas sem o clube Gow
 Se a página não abrir ou a lista vier estranha, não grava nada (fica a última lista boa) e abre um aviso no
 GitHub com a etiqueta "descontos". Se houver mudanças, grava-as e diz quais foram no mesmo aviso.
 
@@ -101,7 +100,7 @@ def listas(par):
     g = {i for i, y in par.items() if GOW in y["services"]}
     d = {i for i, y in par.items() if DECO in y["services"]}
     t = set(par)
-    return {"semGow": t - g, "semDeco": t - (g & d), "soDeco": d - g}
+    return {"semGow": t - g, "semDeco": t - (g & d)}
 
 
 def aplicar(dados, novas, vistos):
@@ -111,7 +110,7 @@ def aplicar(dados, novas, vistos):
         qual = r.get("listaMoeve")
         if not qual:
             continue
-        campo = "postos" if qual == "soDeco" else "semPostos"
+        campo = "semPostos"
         antes = set(r.get(campo) or [])
         nova = novas[qual] | (antes - vistos)
         mud.setdefault(qual, (set(), set()))
@@ -164,8 +163,7 @@ def main():
         return
     nome = {x["id"]: x["nome"].strip() for x in dgeg}
     t = {"semGow": ("sem o clube Gow (perdem os descontos)", "agora com o clube Gow (ganham os descontos)"),
-         "semDeco": ("sem o desconto DECO + Gow", "agora com o desconto DECO + Gow"),
-         "soDeco": ("só com o cartão DECO, sem o Gow", "que já não são \"só DECO\"")}
+         "semDeco": ("sem o desconto DECO + Gow", "agora com o desconto DECO + Gow")}
     partes = [f"**{len(s)} posto(s) {t[q][i]}:** " + ", ".join(f"{nome.get(p, 'posto')} ({p})" for p in sorted(s))
               for q, m in mud.items() for i, s in enumerate(m) if s]
     if "--ver" not in sys.argv:
