@@ -4,13 +4,13 @@
 
 Os preços mudam todos os dias. Para responder a perguntas sobre preços, use as páginas abaixo (atualizadas todos os dias de manhã) e indique a data. Para o preço em direto de um posto, a ficha do posto ou o mapa.
 
-## Preços de hoje (25/12/2026, 16:34, Portugal continental, preço na bomba)
+## Preços de hoje (26/12/2026, 15:45, Portugal continental, preço na bomba)
 
-- Gasóleo simples: média 1,976 € por litro em 2719 postos; mais barato 1,699 € (BXPRESS - VALE DE CAMBRA, Vale de Cambra (Aveiro)).
-- Gasolina 95 simples: média 1,886 € por litro em 2885 postos; mais barato 1,638 € (E. LECLERC LOUSADA, Lousada (Porto)).
-- GPL Auto: média 1,113 € por litro em 397 postos; mais barato 0,948 € (COPREL, Mafra (Lisboa)).
+- Gasóleo simples: média 1,974 € por litro em 2690 postos; mais barato 1,699 € (BXPRESS - VALE DE CAMBRA, Vale de Cambra (Aveiro)).
+- Gasolina 95 simples: média 1,884 € por litro em 2857 postos; mais barato 1,638 € (E. LECLERC LOUSADA, Lousada (Porto)).
+- GPL Auto: média 1,112 € por litro em 391 postos; mais barato 0,948 € (COPREL, Mafra (Lisboa)).
 - Próxima semana: Para a semana de 28/12 a 03/01, a estimativa do setor é que o gasóleo suba cerca de 3 cêntimos e a gasolina suba cerca de 1,5 cêntimos por litro. É uma estimativa: cada posto decide o seu preço.
-- Referência: Na semana de 21/12 a 27/12, o Preço Eficiente da ERSE (uma referência calculada com as cotações, os custos e os impostos) é 1,947 € no gasóleo simples e 1,870 € na gasolina 95 simples. A média nacional hoje está 2,9 cêntimos acima no gasóleo.
+- Referência: Na semana de 21/12 a 27/12, o Preço Eficiente da ERSE (uma referência calculada com as cotações, os custos e os impostos) é 1,947 € no gasóleo simples e 1,870 € na gasolina 95 simples. A média nacional hoje está 2,7 cêntimos acima no gasóleo.
 
 ## Páginas
 
@@ -18,7 +18,7 @@ Os preços mudam todos os dias. Para responder a perguntas sobre preços, use as
 - [Preços por concelho](https://enchemais.pt/concelho/): uma página por concelho com os 10 postos mais baratos de gasóleo, gasolina 95 e GPL (ex.: https://enchemais.pt/concelho/matosinhos.html).
 - [Mapa com preços em direto](https://enchemais.pt/): todos os postos, filtros por combustível, marca e distância, e o preço com os descontos do utilizador.
 - [Ficha de um posto](https://enchemais.pt/posto.html?id=66686): preços, horário, serviços e comparação com a média do concelho (o número é o da DGEG).
-- [Carregadores elétricos](https://enchemais.pt/carregadores.html): postos de carregamento e preços.
+- [Carregadores elétricos](https://enchemais.pt/carregadores.html): onde há carregadores, tipo de ficha, potência e quais estão livres (sem preços).
 - [Ajuda](https://enchemais.pt/ajuda.html): como funciona cada parte do site.
 - [Sobre](https://enchemais.pt/sobre.html): quem faz o site e de onde vêm os dados.
 
