@@ -198,7 +198,7 @@ async function getPosto(){
   let p=null;
   try{const r=await fetchT(`https://mobie-proxy.bhcsantos.workers.dev/dgeg/GetDadosPosto?id=${id}`,{},10000,1);if(r.ok){const j=await r.json();if(j.status)p=j.resultado}}catch(e){}
   if(!p)p=await getJSON(`${API}/GetDadosPosto?id=${id}`);
-  if(/^cepsa$/i.test(String(p.Marca||"").trim()))p.Marca="MOEVE"; // Cepsa = Moeve
+  p.Marca=marcaDoPosto(p.Marca,id); // Cepsa = Moeve, e corrige marcas erradas na DGEG
   return p;
 }
 /* Cópia no telemóvel das últimas 30 fichas abertas: mostra-se logo e atualiza-se por trás */

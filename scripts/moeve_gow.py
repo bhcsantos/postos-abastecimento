@@ -12,6 +12,7 @@ GitHub com a etiqueta "descontos". Se houver mudanças, grava-as e diz quais for
   python scripts/moeve_gow.py --ver      só mostra, sem gravar nem avisar
 """
 import json, math, os, re, subprocess, sys, unicodedata, urllib.request
+from marcas_certas import marca_certa
 
 LISTA = "https://pt.moeveglobal.com/pt/perto-de-si/postos-abastecimento"
 DGEG = "https://precoscombustiveis.dgeg.gov.pt/api/PrecoComb/PesquisarPostos?idsTiposComb={}&qtdPorPagina=5000&pagina=1"
@@ -51,14 +52,15 @@ def ler_dgeg():
     r = {}
     for f in FUELS:
         for x in json.loads(abrir(DGEG.format(f))).get("resultado") or []:
-            r[x["Id"]] = {"id": x["Id"], "marca": x["Marca"], "nome": x["Nome"], "morada": x["Morada"] or "", "lat": x["Latitude"], "lon": x["Longitude"]}
+            r[x["Id"]] = {"id": x["Id"], "marca": x["Marca"], "nome": x["Nome"], "morada": x["Morada"] or "", "cp": x.get("CodPostal") or "", "lat": x["Latitude"], "lon": x["Longitude"]}
     with open(os.path.join(ROOT, "data", "escondidos.json"), encoding="utf-8") as fh:  # sem preço há 10 dias: a pesquisa esconde-os
         for x in json.load(fh).get("postos") or []:
-            r.setdefault(x["id"], {"id": x["id"], "marca": x["b"], "nome": x["n"], "morada": x.get("a") or "", "lat": x["lat"], "lon": x["lon"]})
-    r = [x for x in r.values() if (x["marca"] or "").strip().upper() in ("CEPSA", "MOEVE")]
+            r.setdefault(x["id"], {"id": x["id"], "marca": x["b"], "nome": x["n"], "morada": x.get("a") or "", "cp": x.get("cp") or "", "lat": x["lat"], "lon": x["lon"]})
+    todos = list(r.values())
+    r = [x for x in todos if marca_certa(x["marca"], x["id"]).upper() in ("CEPSA", "MOEVE")]
     if len(r) < MIN_DGEG:
         raise Estranho(f"a DGEG só devolveu {len(r)} postos Moeve/Cepsa")
-    return r
+    return r, todos
 
 
 def palavras(s):
@@ -80,6 +82,18 @@ def cruzar(dgeg, moeve):
             continue
         juntos = [y for k, y in perto if k <= perto[0][0] + 0.05]
         r[x["id"]] = max(juntos, key=lambda y: len(palavras(x["nome"]) & palavras(y["name"])))
+    return r
+
+
+def marcas_erradas(todos, dgeg, moeve):
+    """Postos da lista da Moeve que a DGEG tem com outra marca: mesmo sítio, mesmo código postal e mesma rua."""
+    r = []
+    for y in moeve:
+        if min(km(x, y) for x in dgeg) <= PERTO:
+            continue
+        for x in todos:
+            if km(x, y) <= PERTO and str(x["cp"])[:4] == str(y["postalCode"])[:4] and palavras(x["morada"]) & palavras(y["address"]):
+                r.append((x, y))
     return r
 
 
@@ -132,7 +146,7 @@ def avisar(texto):
 def main():
     try:
         moeve = ler_moeve(abrir(LISTA))
-        dgeg = ler_dgeg()
+        dgeg, todos = ler_dgeg()
         par = cruzar(dgeg, moeve)
         with open(DESC, encoding="utf-8") as f:
             dados = json.load(f)
@@ -141,6 +155,10 @@ def main():
         avisar(f"Não atualizei a lista: {str(e)[:300]}.\n\nO site continua com a última lista boa. Ver à mão: {LISTA}/club-gow")
         return
     print(f"{len(moeve)} postos na lista da Moeve, {sum(GOW in x['services'] for x in moeve)} com clube Gow; {len(par)} de {len(dgeg)} da DGEG encontrados.")
+    erradas = marcas_erradas(todos, dgeg, moeve)
+    if erradas:  # só avisa: a correção é feita à mão, em data/marcas-corrigidas.json e descontos.js
+        avisar("Postos da lista da Moeve que a DGEG tem com outra marca (confirmar e corrigir em `data/marcas-corrigidas.json` e `descontos.js`):\n" + "\n".join(
+            f"- {x['id']} {x['nome'].strip()} ({x['marca']}), {x['morada']} — na Moeve: {y['name'].strip()}, {y['address'].strip()}" for x, y in erradas))
     if not any(a or b for a, b in mud.values()):
         print("Sem mudanças.")
         return

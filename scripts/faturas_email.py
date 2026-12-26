@@ -21,6 +21,7 @@ from email.header import decode_header, make_header
 from email.message import EmailMessage
 import email_html
 from marca import MARCA
+from marcas_certas import marca_certa
 from envio import Envio
 from notificacoes import Push, vapid, quer
 from email.utils import parseaddr
@@ -288,7 +289,7 @@ def adivinhar_posto(r, texto, fid):
     if not r.get("marca"):
         return None
     marca = r["marca"]
-    cand = [x for x in postos(fid) if {"CEPSA": "MOEVE"}.get(str(x.get("Marca", "")).strip().upper(), str(x.get("Marca", "")).strip().upper()) == marca]
+    cand = [x for x in postos(fid) if marca_certa(x.get("Marca"), x.get("Id")).upper().replace("CEPSA", "MOEVE") == marca]
     # código postal: igual +3, mesma zona +1 (não exclui outros: a DGEG às vezes tem um código diferente do talão)
     PAL = r"[A-Z]{4,}|\b[IVX]{1,4}\b"
     T = set(re.findall(PAL, sem_acentos(texto.upper())))

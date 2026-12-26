@@ -366,9 +366,8 @@ const SCOPES=[...DISTRITOS.map(([id,n])=>{const pr=DPREP[n]||"de";return ["d"+id
 /* Preposição dos concelhos que não usam "de" */
 const CPREP={"Porto":"do","Maia":"da","Trofa":"da","Póvoa de Varzim":"da","Póvoa de Lanhoso":"da","Lousã":"da","Nazaré":"da","Figueira da Foz":"da","Amadora":"da","Guarda":"da","Golegã":"da","Mealhada":"da","Batalha":"da","Moita":"da","Marinha Grande":"da","Murtosa":"da","Sertã":"da","Chamusca":"da","Azambuja":"da","Lourinhã":"da","Mêda":"da","Covilhã":"da","Anadia":"da","Mealhada":"da","Entroncamento":"do","Cartaxo":"do","Barreiro":"do","Seixal":"do","Montijo":"do","Bombarral":"do","Cadaval":"do","Crato":"do","Fundão":"do","Sabugal":"do","Redondo":"do","Alandroal":"do","Gavião":"do","Sardoal":"do","Alvito":"do","Peso da Régua":"do","Marco de Canaveses":"do","Bombarral":"do","Cartaxo":"do","Barreiro":"do","Seixal":"do"};
 const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
-/* A Cepsa passou a chamar-se Moeve: a DGEG ainda tem postos com os dois nomes, aqui contam como uma só marca */
-const BRAND_ALIAS={"CEPSA":"MOEVE"};
-const brandOf=b=>{b=String(b||"").trim();return BRAND_ALIAS[b.toUpperCase()]||b||"Sem marca"};
+/* Cepsa conta como Moeve, e corrige os postos que a DGEG tem com a marca errada (ver marcaDoPosto em descontos.js) */
+const brandOf=(b,id)=>marcaDoPosto(b,id)||"Sem marca";
 const BRAND_COLORS={"GALP":"#e2591d","BP":"#0b8a3a","REPSOL":"#c99a00","PRIO":"#2f6db5","CEPSA":"#b8202e","MOEVE":"#00857c","SHELL":"#d8a400","AUCHAN":"#d6001c","REDE ENERGIA":"#6a4fb3","INTERMARCHÉ":"#c4161c","ALVES BANDEIRA":"#1b3f8b","FREITAS":"#7a3e9d","PINGO DOCE":"#4c8c2b","OZ Energia":"#0098c7","Genérico":"#6f7b8a"};
 const PALETTE=["#8a5a2b","#2b7a8a","#8a2b6e","#5a8a2b","#3d4f9e","#9e6a3d","#3d9e7f","#9e3d4f"];
 /* Logótipos das marcas (ícones dos sites oficiais, em icons/marcas): só para identificar o posto */
@@ -489,12 +488,12 @@ async function fetchScope(sc,fid){
   let q=`idsTiposComb=${fid}&qtdPorPagina=5000&pagina=1`;
   if(sc[0]==="d")q+="&idDistrito="+sc.slice(1);
   const {j,antiga}=await fetchDgeg(q);
-  const rows=(j.resultado||[]).map(x=>({id:x.Id,n:String(x.Nome).trim(),b:brandOf(x.Marca),a:String(x.Morada||"").trim(),cp:x.CodPostal,loc:[x.Localidade,x.Municipio].filter(Boolean).join(", "),mun:String(x.Municipio||"").trim(),dist:String(x.Distrito||"").trim(),locn:String(x.Localidade||"").trim(),lat:+x.Latitude,lon:+x.Longitude,price:parseFloat(String(x.Preco).replace("€","").replace(",",".").trim()),d:x.DataAtualizacao}))
+  const rows=(j.resultado||[]).map(x=>({id:x.Id,n:String(x.Nome).trim(),b:brandOf(x.Marca,x.Id),a:String(x.Morada||"").trim(),cp:x.CodPostal,loc:[x.Localidade,x.Municipio].filter(Boolean).join(", "),mun:String(x.Municipio||"").trim(),dist:String(x.Distrito||"").trim(),locn:String(x.Localidade||"").trim(),lat:+x.Latitude,lon:+x.Longitude,price:parseFloat(String(x.Preco).replace("€","").replace(",",".").trim()),d:x.DataAtualizacao}))
     .filter(s=>isFinite(s.price)&&s.lat&&s.lon);
   /* Postos que a DGEG esconde da pesquisa por não atualizarem o preço há 10 dias (ex.: Repsol Antas); vêm de data/escondidos.json */
   try{
     const e=await escondidos(), ids=new Set(rows.map(r=>r.id)), dist=sc[0]==="d"?+sc.slice(1):null;
-    e.filter(x=>x.p[fid]!=null&&!ids.has(x.id)&&(dist==null||x.dist===dist)).forEach(x=>rows.push({id:x.id,n:x.n,b:brandOf(x.b),a:x.a,cp:x.cp,loc:[x.locn,x.mun].filter(Boolean).join(", "),mun:x.mun,dist:(DISTRITOS.find(d=>d[0]===x.dist)||[])[1]||"",locn:x.locn,lat:x.lat,lon:x.lon,price:x.p[fid],d:x.d,velho:true}));
+    e.filter(x=>x.p[fid]!=null&&!ids.has(x.id)&&(dist==null||x.dist===dist)).forEach(x=>rows.push({id:x.id,n:x.n,b:brandOf(x.b,x.id),a:x.a,cp:x.cp,loc:[x.locn,x.mun].filter(Boolean).join(", "),mun:x.mun,dist:(DISTRITOS.find(d=>d[0]===x.dist)||[])[1]||"",locn:x.locn,lat:x.lat,lon:x.lon,price:x.p[fid],d:x.d,velho:true}));
   }catch(e){}
   try{const V=await vistos();rows.forEach((r,i)=>{const v=V[r.id]&&V[r.id][fid];if(vistoServe(v,r.d))rows[i]={...r,price:v.preco,visto:v.data,dgegD:r.d,velho:false}})}catch(e){}
   const out={rows,t:Date.now(),antiga};
@@ -528,7 +527,7 @@ async function load(fit){
     if(seq!==loadSeq)return;
     if(saved&&saved.rows&&saved.rows.length){$("loading").hidden=true;$("srcinfo").textContent=`Não foi possível ligar à DGEG: a mostrar os preços guardados às ${hhmm(saved.t)} de ${new Date(saved.t).toLocaleDateString("pt-PT")}.`;return}
     if(SNAP&&SNAP.length){
-      data=SNAP.filter(s=>s.p[name]!=null).map(s=>({id:s.id,n:s.n,b:brandOf(s.b),a:s.a,cp:s.cp,loc:"Porto",mun:"Porto",locn:"Porto",lat:s.lat,lon:s.lon,price:s.p[name],d:s.d}));
+      data=SNAP.filter(s=>s.p[name]!=null).map(s=>({id:s.id,n:s.n,b:brandOf(s.b,s.id),a:s.a,cp:s.cp,loc:"Porto",mun:"Porto",locn:"Porto",lat:s.lat,lon:s.lon,price:s.p[name],d:s.d}));
       $("srcinfo").textContent=`Preços guardados a ${SNAP_DATE}, só do concelho do Porto (não foi possível ligar à DGEG).`;
     }else{
       data=[];$("srcinfo").textContent="Não foi possível ligar à DGEG. Tente de novo dentro de momentos.";

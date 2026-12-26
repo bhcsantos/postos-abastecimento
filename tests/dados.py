@@ -39,6 +39,14 @@ for r in d["descontos"]:
         if v is not None and not (isinstance(v, (int, float)) and 0 <= v < 1):
             erros.append(f"{i}: '{campo}' fora do normal ({v} €/litro)")
 
+# marcas corrigidas: a lista do site (descontos.js) e a do servidor têm de ser iguais
+import pathlib
+_r = pathlib.Path(__file__).resolve().parent.parent
+_js = re.search(r"MARCA_CERTA=\{([^}]*)\}", (_r / "descontos.js").read_text(encoding="utf-8"))
+_js = dict(re.findall(r'(\d+):"([^"]+)"', _js.group(1))) if _js else {}
+if _js != json.loads((_r / "data" / "marcas-corrigidas.json").read_text(encoding="utf-8"))["postos"]:
+    erros.append("MARCA_CERTA em descontos.js não é igual a data/marcas-corrigidas.json")
+
 todas = {u for r in d["descontos"] for u in [r.get("fonte")] + list(r.get("fontes") or []) if u} | {p.get("fonte") for p in d["programas"] if p.get("fonte")}
 for x in d.get("fontesSemVerificacao", []):
     if x.get("url") not in todas: erros.append(f"fontesSemVerificacao: {x.get('url')} não é fonte de nenhuma regra")

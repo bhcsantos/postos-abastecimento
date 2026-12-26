@@ -10,6 +10,7 @@ São páginas estáticas (o Google lê-as sem correr JavaScript); os preços em 
 """
 import html, json, os, re, statistics, sys, unicodedata, urllib.request
 from datetime import datetime, timedelta, timezone
+from marcas_certas import marca_certa
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 DIR = os.path.join(ROOT, "concelho")
@@ -83,7 +84,7 @@ def linhas(rows):
             continue
         out.setdefault((d, c), []).append({
             "id": x["Id"], "nome": re.sub(r"\s+", " ", str(x.get("Nome") or "")).strip(),
-            "marca": str(x.get("Marca") or "").strip(), "loc": str(x.get("Localidade") or "").strip(),
+            "marca": marca_certa(x.get("Marca"), x["Id"]), "loc": str(x.get("Localidade") or "").strip(),
             "morada": str(x.get("Morada") or "").strip(), "preco": round(p, 3),
             "data": str(x.get("DataAtualizacao") or "")[:10]})
     return out

@@ -35,6 +35,7 @@ from datetime import date, datetime, timedelta, timezone
 from email.message import EmailMessage
 import email_html
 from marca import MARCA
+from marcas_certas import marca_certa
 from envio import Envio
 
 SITE = MARCA["site"]
@@ -743,7 +744,7 @@ def main():
                             destaque={"rotulo": a.get("combustivel") or "Preço", "valor": eur(v), "cor": email_html.VERDE,
                                       "sub": f"O seu alerta: {eur(lim)}" + (f" · {str(dif).replace('.', ',')} cênt. abaixo" if dif > 0 else "")},
                             titulo=f"O preço baixou em {a.get('nome') or p.get('Nome')}",
-                            linhas=[("Posto", p.get("Nome") or "—"), ("Marca", p.get("Marca") or "—"), ("Atualizado na DGEG", data_pt(c.get("DataAtualizacao")))])
+                            linhas=[("Posto", p.get("Nome") or "—"), ("Marca", marca_certa(p.get("Marca"), pid) or "—"), ("Atualizado na DGEG", data_pt(c.get("DataAtualizacao")))])
                     if quer(u, "alertas", "push"): env |= push.enviar(uid, u, "Alerta de preço", f"{titulo} (alerta: {eur(lim)})", url)
                     if env:
                         a["avisado"] = {"preco": v, "data": agora().strftime("%Y-%m-%d %H:%M")}; mudou = True

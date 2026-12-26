@@ -1168,7 +1168,7 @@ async function ficha(id){
   let p=null;
   try{const r=await fetch(`https://mobie-proxy.bhcsantos.workers.dev/dgeg/GetDadosPosto?id=${id}`);if(r.ok){const j=await r.json();if(j.status)p=j.resultado}}catch(e){}
   if(!p)try{const r=await fetch(`https://precoscombustiveis.dgeg.gov.pt/api/PrecoComb/GetDadosPosto?id=${id}`);if(r.ok){const j=await r.json();if(j.status)p=j.resultado}}catch(e){}
-  if(p){if(/^cepsa$/i.test(String(p.Marca||"").trim()))p.Marca="MOEVE";p._id=+id;fichas.set(id,{p,t:Date.now()})}
+  if(p){p.Marca=marcaDoPosto(p.Marca,id);p._id=+id;fichas.set(id,{p,t:Date.now()})}
   return(fichas.get(id)||{}).p||null;
 }
 let favSeq=0; const favOpen=new Set();

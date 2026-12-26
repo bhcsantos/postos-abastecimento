@@ -473,9 +473,9 @@ async function listaPostos(fid){
   try{const r=await fetch(`https://mobie-proxy.bhcsantos.workers.dev/dgeg/PesquisarPostos?${q}`);if(r.ok)j=await r.json()}catch(e){}
   if(!j||!j.status){const r=await fetch(`https://precoscombustiveis.dgeg.gov.pt/api/PrecoComb/PesquisarPostos?${q}`);j=await r.json()}
   let esc2=[];try{const r=await fetch("data/escondidos.json");if(r.ok)esc2=(await r.json()).postos||[]}catch(e){}
-  const vivos=(j.resultado||[]).map(x=>({id:x.Id,n:String(x.Nome).trim(),dist:x.Distrito||"",loc:[x.Localidade,x.Municipio].filter(Boolean).join(", "),mor:String(x.Morada||""),cp:String(x.CodPostal||""),b:(/^cepsa$/i.test(String(x.Marca||"").trim())?"MOEVE":String(x.Marca||"").trim()),lat:+x.Latitude,lon:+x.Longitude,price:parseFloat(String(x.Preco).replace("€","").replace(",",".").trim()),dt:String(x.DataAtualizacao||"")})).filter(s=>s.lat&&isFinite(s.price));
+  const vivos=(j.resultado||[]).map(x=>({id:x.Id,n:String(x.Nome).trim(),dist:x.Distrito||"",loc:[x.Localidade,x.Municipio].filter(Boolean).join(", "),mor:String(x.Morada||""),cp:String(x.CodPostal||""),b:marcaDoPosto(x.Marca,x.Id),lat:+x.Latitude,lon:+x.Longitude,price:parseFloat(String(x.Preco).replace("€","").replace(",",".").trim()),dt:String(x.DataAtualizacao||"")})).filter(s=>s.lat&&isFinite(s.price));
   const ids=new Set(vivos.map(s=>s.id));
-  return vivos.concat(esc2.filter(x=>x.p[fid]!=null&&!ids.has(x.id)).map(x=>({id:x.id,n:x.n,b:/^cepsa$/i.test(x.b)?"MOEVE":x.b,dist:DIST[x.dist]||"",loc:[x.locn,x.mun].filter(Boolean).join(", "),mor:x.a||"",cp:x.cp||"",lat:x.lat,lon:x.lon,price:x.p[fid],velho:x.d,dt:x.d})));
+  return vivos.concat(esc2.filter(x=>x.p[fid]!=null&&!ids.has(x.id)).map(x=>({id:x.id,n:x.n,b:marcaDoPosto(x.b,x.id),dist:DIST[x.dist]||"",loc:[x.locn,x.mun].filter(Boolean).join(", "),mor:x.a||"",cp:x.cp||"",lat:x.lat,lon:x.lon,price:x.p[fid],velho:x.d,dt:x.d})));
 }
 function listarPostos(l,sel){
   $("iPosto").innerHTML=`<option value="">— Escolha o posto —</option>`+l.map(s=>`<option value="${s.id}"${s.id===sel?" selected":""}>${esc(s.b)} · ${esc(s.n)}${s.gravado?" (gravado)":s.d!=null?` (${s.d<1?Math.round(s.d*1000)+" m":num(s.d)+" km"})`:s.loc?` · ${esc(s.loc)}`:""}</option>`).join("")+`<option value="0">Outro posto / não indicar</option>`;
