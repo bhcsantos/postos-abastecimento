@@ -311,7 +311,7 @@ async function lerTexto(file,digitos,st){
   const T=await tess();
   const w=await T.createWorker("por",1,{logger:m=>{if(m.status==="recognizing text")st.textContent=`A ler… ${Math.round(m.progress*100)}%`}});
   try{
-    if(digitos)await w.setParameters({tessedit_char_whitelist:"0123456789 ",tessedit_pageseg_mode:"11"});
+    if(digitos)await w.setParameters({tessedit_char_whitelist:"0123456789., ",tessedit_pageseg_mode:"11"});
     const cv=await preparar(file,digitos);
     const r=await w.recognize(cv);return{texto:r.data.text||"",conf:r.data.confidence||0};
   }finally{await w.terminate();limpar()}
@@ -366,7 +366,7 @@ function vizinhosKm(data){const c=carroSel();data=data||$("iData").value||hoje()
   return{ant,seg}}
 function ultimoKm(){const a=vizinhosKm().ant;return a?a.km:null}
 function lerKm(t){
-  const c=[...t.replace(/[^\d\s]/g," ").matchAll(/\d{3,7}/g)].map(x=>+x[0]);if(!c.length)return null;
+  const c=[...limparKm(t).replace(/[^\d\s]/g," ").matchAll(/\d{3,7}/g)].map(x=>+x[0]);if(!c.length)return null;
   const u=ultimoKm();
   if(u){const ok=c.filter(v=>v>=u&&v<u+5000);if(ok.length)return Math.min(...ok)}
   return Math.max(...c);

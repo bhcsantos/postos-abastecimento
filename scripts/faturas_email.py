@@ -32,7 +32,7 @@ DGEG = "https://precoscombustiveis.dgeg.gov.pt/api/PrecoComb/PesquisarPostos"
 FUELS = {2101: "Gasóleo simples", 2105: "Gasóleo especial", 3201: "Gasolina 95 simples",
          3205: "Gasolina 95 especial", 3405: "Gasolina 98 especial", 1120: "GPL Auto"}
 MARCAS = ["REPSOL", "GALP", "BP", "MOEVE", "CEPSA", "PRIO", "SHELL", "INTERMARCHÉ", "INTERMARCHE", "AUCHAN",
-          "ALVES BANDEIRA", "PETROPRIX", "PINGO DOCE", "LECLERC", "JUMBO", "CONTINENTE"]
+          "ALVES BANDEIRA", "PETROPRIX", "PLENERGY", "PINGO DOCE", "LECLERC", "JUMBO", "CONTINENTE"]
 DRY = "--teste" in sys.argv
 
 
@@ -61,9 +61,16 @@ def ler_talao(textos, qr=None):
     return r
 
 
+def limpar_km(t):
+    """"116.075" -> 116075 e "116075.6 km" -> 116075: tira as décimas do painel (como limparKm em talao.js)."""
+    t = re.sub(r"(?<=\d{5})(?:[ \t]?[.,][ \t]?|[ \t])\d(?=[ \t]*km\b)", "", t, flags=re.I)  # "116075 6 km", "116075. 6 km"
+    return re.sub(r"(?<=\d{3})[.,][ \t]?\d(?!\d)", " ", re.sub(r"(?<=\d)[.,](?=\d{3}(?!\d))", "", t))
+
+
 def ler_km(corpo):
     """Km escritos pelo utilizador no topo do email (antes da mensagem reencaminhada)."""
     topo = re.split(r"-{3,}\s*(Forwarded|Mensagem encaminhada|Mensagem original|Original Message)|^\s*(De|From):", corpo, flags=re.I | re.M)[0]
+    topo = limpar_km(topo)
     m = re.search(r"\bkms?\b\s*[:=]?\s*([\d][\d .]{2,9}\d)", topo, re.I) or re.search(r"([\d][\d .]{2,9}\d)\s*kms?\b", topo, re.I)
     if not m:
         return None
@@ -98,7 +105,7 @@ def textos_km(dados):
     for im in (base, ImageOps.invert(base), _sem_sombra(img)):
         for psm in ("11", "6"):
             try:
-                textos.append(pytesseract.image_to_string(im, config=f"--psm {psm} -c tessedit_char_whitelist=0123456789"))
+                textos.append(pytesseract.image_to_string(im, config=f"--psm {psm} -c tessedit_char_whitelist=0123456789.,"))
             except Exception:
                 pass
     for im in (base, ImageOps.invert(base)):  # leitura normal, para ver o "km" a seguir ao número
@@ -112,6 +119,7 @@ def textos_km(dados):
 def numeros_km(textos):
     """Números de 3 a 7 algarismos lidos na foto (como lerKm na página), com quantas leituras os viram."""
     from collections import Counter
+    textos = [limpar_km(t) for t in textos]
     c = Counter(v for t in textos for v in {int(x) for x in re.findall(r"\d{3,7}", re.sub(r"[^\d\s]", " ", t))} if 100 <= v <= 2_000_000)
     for t in textos:  # número seguido de "km" (ex.: "123 456 km"): conta mais
         for m in re.finditer(r"(\d[\d .]{2,8}\d|\d{3,7})\s*km\b", t, re.I):
@@ -162,6 +170,18 @@ def ler_qr(img):
                 t = c.data.decode("utf-8", "replace")
                 if re.search(r"(^|\*)A:\d{9}\*", t):
                     return t
+        # QR pequeno na foto inteira: procura por partes (quadrados sobrepostos, de baixo para cima, onde o QR costuma estar)
+        for div in (2, 3, 4):
+            lado = max(img.size) // div
+            if lado < 200:
+                break
+            passo = lado // 2
+            for y in range(max(img.height - lado, 0), -passo, -passo):
+                for x in range(0, max(img.width - passo, 1), passo):
+                    for c in decode(img.crop((x, max(y, 0), min(x + lado, img.width), min(max(y, 0) + lado, img.height)))):
+                        t = c.data.decode("utf-8", "replace")
+                        if re.search(r"(^|\*)A:\d{9}\*", t):
+                            return t
     except Exception:
         pass
     return None

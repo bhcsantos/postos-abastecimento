@@ -14,13 +14,20 @@ function lerCodigoAT(txt){
 
 /* ---------- Interpretar o talão ---------- */
 const nr=s=>parseFloat(String(s).replace(/\s/g,"").replace(",","."));
+const NIF_MARCA={"516697030":"PLENERGY"};
+/* Km do painel: "116.075" → 116075 e "116075.6 km" → 116075 (tira as décimas, para não ficarem coladas ao número) */
+const limparKm=t=>String(t).replace(/(?<=\d)[.,](?=\d{3}(?!\d))/g,"").replace(/(?<=\d{3})[.,][ \t]?\d(?!\d)/g," ");
 function lerTalao(t,qr){
-  const T=t.toUpperCase().replace(/[|]/g," ").replace(/(\d)\s*[,.]\s*(\d)/g,"$1,$2");
+  const T=t.toUpperCase().replace(/[|]/g," ").replace(/(\d)\s*[,.]\s*(\d)/g,"$1,$2").replace(/SP\s?9[S5]{1,2}(?=\s?\+)/g,"SP95"); // "SP9S5+" mal lido → "SP95+"
   const r={};
-  let m=T.match(/(\d{1,3},\d{2,3})\s*(L|LT|LTS|LITROS)\b/)||T.match(/(QTD|QUANT[A-Z.]*|LITROS|VOLUME|LTS)[^\d\n]{0,15}(\d{1,3},\d{2,3})/);
+  /* por ordem: número com unidade na mesma linha; conta do imposto ("ISP = 0,634E/L * 35,95L = 22,79", ex.: Plenergy); número a seguir a "Litros";
+     por fim, a unidade na linha de baixo (só se essa linha não tiver o seu próprio número, ex.: "Litros : 35,95") */
+  let m=T.match(/(\d{1,3},\d{2,3})[ \t]*(L|LT|LTS|LITROS)\b/)||T.match(/E(?:UR)?\/L\b[^\n]*?(?<![\d,])(\d{1,3},\d{2})[ \t]*[L1I]?[ \t]*=[ \t]*\d{1,3},\d{2}(?!\d)/)
+    ||T.match(/(QTD|QUANT[A-Z.]*|LITROS|VOLUME|LTS)[^\d\n]{0,15}(\d{1,3},\d{2,3})/)||T.match(/(\d{1,3},\d{2,3})\s*(L|LT|LTS|LITROS)\b(?![^\n]*\d)/);
   if(m)r.litros=nr(m[2]&&/\d/.test(m[2])?m[2]:m[1]);
   m=T.match(/(\d,\d{3})\s*(€|EUR)?\s*\/\s*L/)||T.match(/(P\.?\s?UNIT[A-Z.]*|PRE[CÇ]O(\s*\/\s*L)?|PVP|UNIT[A-Z.]*)[^\d\n]{0,15}(\d,\d{3})/);
   if(m)r.preco=nr(m[3]||m[1]);
+  if(!r.preco){m=T.match(/(?:EUR|€)[ \t]*\/[ \t]*L\b[^\d\n]{0,15}(\d,\d{3})(?!\d)/);if(m&&nr(m[1])>0.7&&nr(m[1])<3.5)r.preco=nr(m[1])}
   if(!r.preco){const c=[...T.matchAll(/\b(\d,\d{3})\b/g)].map(x=>nr(x[1])).filter(v=>v>0.7&&v<3.5);if(c.length)r.preco=c[0]}
   /* descontos: pode haver várias linhas (ex.: "Desconto Imediato -0,62" e "Desc. My Repsol Comb -0,60") → soma;
      se houver uma linha de total dos descontos, usa só essa */
@@ -57,7 +64,7 @@ function lerTalao(t,qr){
     if(+mo>=1&&+mo<=12&&+d>=1&&+d<=31&&+y>=2020&&+y<=ya)r.data=`${y}-${mo}-${d}`}
   if(qr?.data)r.data=qr.data;
   const TF=T.split("\n").filter(l=>!/CO2|ENERGIA|SCE\/L|RENOV|F[OÓ]SSIL/.test(l)).join("\n");
-  const adit=/ADIT|ULTIMATE|V-?POWER|NEOTECH|EVOLOGIC|\bMAX\b|OPTIMA|[ÓO]PTIMA|ACTIVE|ESPECIAL|PREMIUM|\bPRE[MN]\b|[0-9OS]PRE[MN]\b|PLUS/.test(TF);
+  const adit=/ADIT|ULTIMATE|V-?POWER|NEOTECH|EVOLOGIC|\bMAX\b|OPTIMA|[ÓO]PTIMA|ACTIVE|ESPECIAL|PREMIUM|\bPRE[MN]\b|[0-9OS]PRE[MN]\b|PLUS/.test(TF)||MAIS.test(TF);
   if(r.fuelLinha)r.fuel=r.fuelLinha;
   else if(/GPL|AUTOG[AÁ]S/.test(TF))r.fuel=1120;
   else if(/GAS[OÓ]LEO|DIESEL|\bGASOIL/.test(TF))r.fuel=adit?2105:2101;
@@ -66,9 +73,11 @@ function lerTalao(t,qr){
   delete r.fuelLinha;
   /* completa o que falta: litros × preço = total */
   /* marca escrita no talão (para escolher o posto certo na lista dos mais próximos) */
-  const mk=T.match(/\b(REPSOL|GALP|BP|MOEVE|CEPSA|PRIO|SHELL|INTERMARCH[EÉ]|AUCHAN|ALVES BANDEIRA|PETROPRIX|PINGO DOCE|E\.?LECLERC|JUMBO|CONTINENTE)\b/);
+  const mk=T.match(/\b(REPSOL|GALP|BP|MOEVE|CEPSA|PRIO|SHELL|INTERMARCH[EÉ]|AUCHAN|ALVES BANDEIRA|PETROPRIX|PLENERGY|PINGO DOCE|E\.?LECLERC|JUMBO|CONTINENTE)\b/);
   const cp=T.match(/\b(\d{4})\s?-\s?(\d{3})\b/);if(cp)r.cp=cp[1]+"-"+cp[2];
   if(mk)r.marca=mk[1].replace("CEPSA","MOEVE").replace(/INTERMARCH[EÉ]/,"INTERMARCHÉ");
+  /* nome da marca ilegível na foto: o NIF da empresa (no código QR ou no texto) também a identifica */
+  else{const n=Object.keys(NIF_MARCA).find(x=>qr?.nif===x||T.includes(x));if(n)r.marca=NIF_MARCA[n]}
   /* saldo pago como forma de pagamento (ex.: "PAG. SALDO GOW"): o total do talão inclui-o → total pago = total − saldo */
   if(r.saldo&&r.litros&&r.preco&&r.total&&Math.abs(r.litros*r.preco-(r.desconto||0)-r.total)<=0.06)r.total=+(r.total-r.saldo).toFixed(2);
   if(!r.coerente&&r.litros&&r.preco&&r.total&&Math.abs(r.litros*r.preco-(r.desconto||0)-(r.saldo||0)-r.total)<=0.03)r.coerente=true;
@@ -90,7 +99,9 @@ function lerTalao(t,qr){
 /* ---------- Talão com vários abastecimentos (ex.: gasolina 98 e 95 no mesmo talão) ---------- */
 /* Cada linha de artigo tem quantidade × preço = valor; os descontos das linhas seguintes são desse artigo;
    o saldo usado (ex.: My Repsol) é repartido pelos artigos na proporção do valor. */
-function fuelLinha(l){const adit=/ADIT|ULTIMATE|V-?POWER|NEOTECH|EVOLOGIC|\bMAX\b|[ÓO]PTIMA|ACTIVE|ESPECIAL|PRE[MN]\b|PREM|PLUS/.test(l);
+/* "SP95+", "Gasóleo A+", "Diesel+": o "+" quer dizer combustível aditivado */
+const MAIS=/(?<![\d,])9[58]\s?\+|(?:GAS[OÓ]LEO|DIESEL|GASOIL)(?:\s?A)?\s?\+/;
+function fuelLinha(l){const adit=/ADIT|ULTIMATE|V-?POWER|NEOTECH|EVOLOGIC|\bMAX\b|[ÓO]PTIMA|ACTIVE|ESPECIAL|PRE[MN]\b|PREM|PLUS/.test(l)||MAIS.test(l);
   if(/GPL|AUTOG[AÁ]S/.test(l))return 1120;if(/GAS[OÓ]LEO|DIESEL|GASOIL/.test(l))return adit?2105:2101;
   if(/(?<![\d,])98(?![\d,])|EF[A-Z1]TE[CO]\s?[9O][8B]/.test(l))return 3405;if(/(?<![\d,])95(?![\d,])|GASOLINA|CHUMBO|EF[A-Z1]TE[CO]\s?[9O][5S]/.test(l))return adit?3205:3201;return null}
 function itensTalao(T,r){
@@ -169,6 +180,6 @@ async function aplicarItem(x){
   validar();
 }
 
-const api={lerTalao,lerCodigoAT,fuelLinha,itensTalao,nr};
+const api={lerTalao,limparKm,lerCodigoAT,fuelLinha,itensTalao,nr};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else Object.assign(raiz,api);
 })(typeof window!=="undefined"?window:globalThis);
