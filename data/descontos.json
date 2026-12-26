@@ -5859,14 +5859,7 @@
    "id": "universo-cashback",
    "titulo": "Cartão Universo+ — 1% em saldo Cartão Continente",
    "marcas": [
-    "ALVES BANDEIRA",
-    "AUCHAN",
-    "BP",
-    "GALP",
-    "MOEVE",
-    "PETROPRIX",
-    "REPSOL",
-    "SHELL"
+    "*"
    ],
    "tipos": [
     "gasolina",
@@ -5891,7 +5884,7 @@
    ],
    "verificado": "2026-12-14",
    "estado": "confirmado",
-   "nota": "Programa de Descontos e Benefícios do Universo+ (PDF, versão 1.0 de outubro de 2026) e página do cartão, vistos a 14/12/2026: \"1% de cashback em todas as compras\" na rede Mastercard, 5% no Continente e Meu Super, limite de 10 €/mês. Não há desconto por litro próprio da Galp para o Universo: os 18 cênt./l (em vez de 14) só aparecem num artigo do blogue da Galp de 2022, que já não corresponde às condições atuais."
+   "nota": "Programa de Descontos e Benefícios do Universo+ (PDF, versão 1.0 de outubro de 2026) e página do cartão, vistos a 14/12/2026: \"1% de cashback em todas as compras\" na rede Mastercard, 5% no Continente e Meu Super, limite de 10 €/mês. Não há desconto por litro próprio da Galp para o Universo: os 18 cênt./l (em vez de 14) só aparecem num artigo do blogue da Galp de 2022, que já não corresponde às condições atuais. Decisão do dono (26/12/2026): contar em todas as marcas, porque o desconto é do cartão e não do posto. Nesse dia o site do Universo recusava leituras; um artigo da Literacia Financeira confirma 1% e 10 €/mês."
   },
   {
    "id": "continente-cupao-25-natal-2026",

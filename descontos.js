@@ -14,13 +14,15 @@
   const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const cent=v=>(Math.round(v*1000)/10).toLocaleString("pt-PT",{maximumFractionDigits:1})+" cênt.";
   const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
+  /* A regra vale nesta marca? "*" = em todas (ex.: cashback do cartão com que se paga); b já normalizada */
+  const daMarca=(r,b)=>(r.marcas||[]).some(m=>m==="*"||norm(m)===b);
   /* Dia no relógio de quem usa o site (toISOString dá o dia em UTC: no verão, à meia-noite ainda seria ontem) */
   const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
   const today=()=>iso(new Date());
   /* Tipo de combustível a partir do nome da DGEG: "gasolina", "gasoleo" ou "gas" (GPL, GNC, GNL) */
   const fuelType=f=>/gpl|gnc|gnl|g[áa]s natural/i.test(f)?"gas":/gas[óo]leo|biodiesel/i.test(f)?"gasoleo":/gasolina/i.test(f)?"gasolina":"outro";
   const canon=f=>norm(f).replace(/gasolina (simples|especial) (95|98)/,"gasolina $2 $1");
-  const nice=b=>b.length<=2?b:b.charAt(0)+b.slice(1).toLowerCase();
+  const nice=b=>b==="*"?"Todas as marcas":b.length<=2?b:b.charAt(0)+b.slice(1).toLowerCase();
 
   const D={
     data:null, prefs:read(), onchange:null,
@@ -99,7 +101,7 @@
     },
     _apply(brand,fuel,price,id){
       const b=norm(brand), ft=fuelType(fuel||"");
-      let rs=this.rules().filter(r=>!r.carregamento&&this.noPosto(r,id)&&(r.marcas||[]).map(norm).includes(b)&&(!r.tipos||r.tipos.includes(ft))&&(!r.combustiveis||r.combustiveis.map(canon).includes(canon(fuel))));
+      let rs=this.rules().filter(r=>!r.carregamento&&this.noPosto(r,id)&&daMarca(r,b)&&(!r.tipos||r.tipos.includes(ft))&&(!r.combustiveis||r.combustiveis.map(canon).includes(canon(fuel))));
       const L=this.tanque;rs=rs.map(r=>this._cabe(r,price,L)).filter(Boolean);
       if(!rs.length)return{price,final:price,efetivo:price,direto:0,saldo:0,regras:[],avisos:[]};
       /* Cashback em percentagem (ex.: 5% ao pagar com MB WAY): passa a cêntimos por litro com o preço deste posto */
@@ -129,7 +131,7 @@
     },
     _perfeito(brand,fuel,price,id){
       const b=norm(brand), ft=fuelType(fuel||""), t=today();
-      const rs=this.data.descontos.filter(r=>!r.carregamento&&!r.informativo&&this.noPosto(r,id)&&(r.marcas||[]).map(norm).includes(b)&&(!r.tipos||r.tipos.includes(ft))&&(!r.combustiveis||r.combustiveis.map(canon).includes(canon(fuel)))&&(!r.fim||r.fim>=t)&&(!r.inicio||r.inicio<=t)&&this.hoje(r));
+      const rs=this.data.descontos.filter(r=>!r.carregamento&&!r.informativo&&this.noPosto(r,id)&&daMarca(r,b)&&(!r.tipos||r.tipos.includes(ft))&&(!r.combustiveis||r.combustiveis.map(canon).includes(canon(fuel)))&&(!r.fim||r.fim>=t)&&(!r.inicio||r.inicio<=t)&&this.hoje(r));
       if(!rs.length)return null;
       const calc=p=>this.simular(p,this._dia,()=>this.apply(brand,fuel,price,id));
       let best=null;
@@ -151,7 +153,7 @@
     mais(brand,fuel,price,ev,id){
       if(!this.data)return{extra:[],outrosDias:[]};
       const b=norm(brand), ft=ev?null:fuelType(fuel||""), t=today();
-      const serve=r=>!r.informativo&&!!r.carregamento===!!ev&&this.noPosto(r,id)&&(r.marcas||[]).map(norm).includes(b)&&(ev||((!r.tipos||r.tipos.includes(ft))&&(!r.combustiveis||r.combustiveis.map(canon).includes(canon(fuel)))))&&(!r.fim||r.fim>=t)&&(!r.inicio||r.inicio<=t);
+      const serve=r=>!r.informativo&&!!r.carregamento===!!ev&&this.noPosto(r,id)&&daMarca(r,b)&&(ev||((!r.tipos||r.tipos.includes(ft))&&(!r.combustiveis||r.combustiveis.map(canon).includes(canon(fuel)))))&&(!r.fim||r.fim>=t)&&(!r.inicio||r.inicio<=t);
       const val=a=>ev?(a.perc||0):(a.direto+a.saldo);
       const calc=(progs,dia)=>this.simular(progs,dia,()=>ev?this.applyEv(brand,1):this.apply(brand,fuel,price,id));
       const meus=this.prefs.programas, has=new Set(meus), extra=new Map(), outrosDias=[];
@@ -183,7 +185,7 @@
     renderVantagens(brand,id){
       if(!this.data)return"";
       const b=norm(brand), t=today();
-      const rs=this.data.descontos.filter(r=>r.informativo&&(!r.postos||id!=null)&&this.noPosto(r,id)&&(r.marcas||[]).map(norm).includes(b)&&(!r.fim||r.fim>=t)&&(!r.inicio||r.inicio<=t)&&this.hoje(r));
+      const rs=this.data.descontos.filter(r=>r.informativo&&(!r.postos||id!=null)&&this.noPosto(r,id)&&daMarca(r,b)&&(!r.fim||r.fim>=t)&&(!r.inicio||r.inicio<=t)&&this.hoje(r));
       if(!rs.length)return"";
       return rs.map(r=>{const req=r.requer||[], tem=req.length&&req.every(x=>this.has(x));
         return `<div class="dexp"><div><strong>${esc(r.titulo)}</strong>${r.vantagem?` · ${esc(r.vantagem)}`:""}${r.fim?` <span class="dlim">até ${esc(r.fim.split("-").reverse().join("/"))}</span>`:""}</div>
@@ -196,7 +198,7 @@
     },
     /* Carregamentos elétricos: percentagem devolvida em saldo no operador (ex.: Repsol) */
     applyEv(operator,cost){
-      const b=norm(operator), rs=this.rules().filter(r=>r.carregamento&&(r.marcas||[]).map(norm).includes(b));
+      const b=norm(operator), rs=this.rules().filter(r=>r.carregamento&&daMarca(r,b));
       if(!rs.length)return{cost,saldo:0,efetivo:cost,regras:[]};
       const best=rs.sort((x,y)=>(y.percSaldo||0)-(x.percSaldo||0))[0], saldo=cost*(best.percSaldo||0);
       return{cost,saldo,efetivo:cost-saldo,perc:best.percSaldo||0,regras:[best]};
@@ -317,8 +319,8 @@
     },
     renderBest(dlg){
       const ds=this.data?.descontos||[];
-      const brands=[...new Set(ds.filter(r=>!r.carregamento).flatMap(r=>r.marcas||[]))], evBrands=[...new Set(ds.filter(r=>r.carregamento).flatMap(r=>r.marcas||[]))];
-      const out=brands.map(b=>{const a=this.apply(b,"Gasolina 95 simples",2);return a.regras.length?`<details class="dbest"><summary class="dbt">⛽ ${esc(nice(b))}: <strong>${cent(a.direto+a.saldo)}/litro</strong> (${[a.direto?`${cent(a.direto)} na hora`:"",a.saldo?`${cent(a.saldo)} em saldo`:""].filter(Boolean).join(" + ")})</summary>${this.explain(a)}</details>`:""}).join("")
+      const brands=[...new Set(ds.filter(r=>!r.carregamento).flatMap(r=>r.marcas||[]))].sort((a,b)=>(a==="*")-(b==="*")), evBrands=[...new Set(ds.filter(r=>r.carregamento).flatMap(r=>r.marcas||[]))];
+      const out=brands.map(b=>{const a=this.apply(b,"Gasolina 95 simples",2);return a.regras.length?`<details class="dbest"><summary class="dbt">⛽ ${b==="*"?"Todas as outras marcas":esc(nice(b))}: <strong>${cent(a.direto+a.saldo)}/litro</strong> (${[a.direto?`${cent(a.direto)} na hora`:"",a.saldo?`${cent(a.saldo)} em saldo`:""].filter(Boolean).join(" + ")})</summary>${this.explain(a)}</details>`:""}).join("")
         +evBrands.map(b=>{const a=this.applyEv(b,100);return a.regras.length?`<details class="dbest"><summary class="dbt">⚡ ${esc(nice(b))} (carregamentos): <strong>${Math.round(a.perc*100)}% em saldo</strong></summary>${this.explain(a)}</details>`:""}).join("");
       dlg.querySelector("[data-best]").innerHTML=out||`<p class="dempty">Com o que escolheu ainda não há descontos registados. Acrescente cartões ou programas acima.</p>`;
     },

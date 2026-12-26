@@ -86,7 +86,7 @@ for (const dia of dias) {
   const D = motor(DADOS, dia), quando = dia.toLocaleDateString("pt-PT"), P = 1.8;
   const calc = (b, f, l) => D.simular(l, null, () => D.apply(b, f, P, 1));
   for (const b of marcas) {
-    const cartoes = [...new Set(ds.filter(r => r.marcas.includes(b)).flatMap(r => [...(r.requer || []), ...(r.exclui || [])]))];
+    const cartoes = [...new Set(ds.filter(r => r.marcas.includes(b) || r.marcas.includes("*")).flatMap(r => [...(r.requer || []), ...(r.exclui || [])]))];
     for (const f of COMB) {
       const onde = `${b}, ${f}, ${quando}`, pf = D.perfeito(b, f, P, 1);
       for (let i = 0; i < 25; i++) {
