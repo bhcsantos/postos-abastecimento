@@ -62,7 +62,7 @@ h1 span{color:var(--accent)}
 @media (max-width:860px){.mapbox{position:relative}}
 #map{height:min(72vh,640px);border-radius:4px;background:var(--bg)}
 @media (max-width:860px){#map{height:420px}}
-.leaflet-tile-pane{filter:var(--mapfilter)}
+.leaflet-tile-pane{filter:var(--mapfilter)}.leaflet-container.pm .leaflet-tile-pane{filter:none}
 .leaflet-container{font-family:var(--body)}
 .loading{position:absolute;z-index:1000;left:50%;top:18px;transform:translateX(-50%);background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.85rem;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .locbtn{width:34px;height:34px;display:grid;place-items:center;background:#fff;color:#333;border:0;cursor:pointer}
@@ -118,6 +118,17 @@ h1 span{color:var(--accent)}
 .tl b{font-family:var(--display);font-size:1.05rem;color:var(--accent)}
 @media (max-width:480px){.tl li{grid-template-columns:1fr;gap:0}}
 .src{font-size:.82rem;color:var(--muted)}
+.pertobtn{justify-self:start;display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:700;font-size:1.05rem;padding:12px 22px;border-radius:12px;border:0;background:var(--accent);color:var(--surface);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.pertobtn:hover{filter:brightness(1.08)}
+.pertobtn:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+@media (max-width:600px){.pertobtn{justify-self:stretch;justify-content:center}}
+.cap{display:flex;justify-content:space-between;gap:8px;font-size:.75rem;color:var(--muted);padding:6px 4px 0;flex-wrap:wrap}
+.cap a{color:var(--accent)}
+.modoz{display:flex;gap:4px;padding:3px;background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-top:8px;max-width:100%}
+.modoz button{flex:1 1 0;min-width:0;font:inherit;font-size:.86rem;font-weight:600;padding:7px 10px;border:0;border-radius:7px;background:none;color:var(--muted);cursor:pointer;line-height:1.2}
+.modoz button[aria-checked="true"]{background:var(--accent);color:var(--surface)}
+.contactos{flex-basis:100%;margin:4px 0 0;text-align:center;font-size:.85rem;color:var(--muted);line-height:1.7}.contactos a{font-weight:600}.contactos span{white-space:nowrap}
+.item{cursor:pointer}.item .detail{cursor:auto}
 .item.aberto{border-color:var(--sel);box-shadow:inset 3px 0 0 var(--sel)}
 </style>
 <link rel="stylesheet" href="mobile.css">
@@ -133,6 +144,8 @@ h1 span{color:var(--accent)}
     <p class="note">Fonte: <a href="https://www.mobie.pt/mapa-de-postos" target="_blank" rel="noopener">MOBI.E</a>. <span id="srcinfo">A carregar…</span> O estado atualiza-se sozinho a cada minuto.</p>
   </header>
 
+  <button type="button" class="pertobtn" id="perto"><span aria-hidden="true">📍</span> Carregadores perto de mim</button>
+
   <section class="card obra" role="status">
     <span class="ic" aria-hidden="true">🚧</span>
     <div><p><strong>Secção em standby: por agora, só pesquisa.</strong> Pode ver onde há carregadores, o tipo de ficha, a potência e quais estão livres. Não mostramos preços nem descontos, porque as regras dos carregadores públicos estão a mudar (<a href="#novas-regras">o que vem aí</a>).</p>
@@ -145,6 +158,10 @@ h1 span{color:var(--accent)}
       <input id="q" class="search" type="search" placeholder="Procurar por morada, operador ou código do posto (ex.: Galp, PRT-00123)…" autocomplete="off">
     </div>
     <div class="filters" id="filters"></div>
+    <div class="modoz" id="modoZona" role="radiogroup" aria-label="Que carregadores mostrar" hidden>
+      <button type="button" role="radio" data-modo="mapa">🗺️ Todo o mapa</button>
+      <button type="button" role="radio" data-modo="zona">📍 Só a seleção</button>
+    </div>
   </section>
 
   <div class="main">
@@ -152,6 +169,7 @@ h1 span{color:var(--accent)}
       <div class="mapbox">
         <div id="map" role="region" aria-label="Mapa dos carregadores"></div>
         <div class="loading" id="loading">A carregar carregadores…</div>
+        <div class="cap"><span>Os números juntam carregadores próximos; aproxime o mapa ou toque num grupo para os separar · A lista mostra os carregadores da zona visível</span></div>
         <div class="legend"><span><i style="background:var(--free)"></i>Com tomada livre</span><span><i style="background:var(--busy)"></i>Todas ocupadas</span><span><i style="background:var(--oos)"></i>Fora de serviço</span><span><i style="background:var(--unk)"></i>Estado desconhecido</span></div>
         <div class="locmsg" id="locmsg" aria-live="polite"></div>
       </div>
@@ -187,12 +205,14 @@ h1 span{color:var(--accent)}
     <p class="src">Fontes: <a href="https://diariodarepublica.pt/dr/detalhe/decreto-lei/155-2026-1153698589" target="_blank" rel="noopener">Decreto-Lei n.º 155/2026 (Diário da República)</a> · <a href="https://portugal.gov.pt/gc25/comunicacao/noticias/novo-regime-da-mobilidade-eletrica-utilizadores-deixam-de-ser-obrigados-a-ter-contratos" target="_blank" rel="noopener">Governo: novo regime da mobilidade elétrica</a> · <a href="https://eco.sapo.pt/2026/06/11/governo-prolonga-transicao-da-mobilidade-eletrica-ate-final-de-2027/" target="_blank" rel="noopener">ECO: transição prolongada até 2027</a>. Informação verificada a 4 de dezembro de 2026.</p>
   </div>
 
-  <footer class="foot"><a href="ajuda.html">Ajuda</a><a href="conta.html#ideas">Pedir uma funcionalidade</a><a href="conta.html">A minha conta</a><a href="privacidade.html">Privacidade</a></footer>
+  <footer class="foot"><a href="#" id="recomendar">📤 Recomendar a um amigo</a><a href="sobre.html">O que é este site?</a><a href="precos/">Preços de hoje</a><a href="concelho/">Preços por concelho</a><a href="ajuda.html">Ajuda</a><a href="conta.html#ideas">Pedir uma funcionalidade</a><a href="conta.html">A minha conta</a><a href="privacidade.html">Privacidade</a><p class="contactos">✉️ <b>Contactos:</b> <span><a href="mailto:ola@enchemais.pt">ola@enchemais.pt</a> (geral)</span> · <span><a href="mailto:ajuda@enchemais.pt">ajuda@enchemais.pt</a> (dúvidas e problemas)</span> · <span><a href="mailto:faturas@enchemais.pt">faturas@enchemais.pt</a> (reencaminhar faturas)</span> · <span><a href="mailto:privacidade@enchemais.pt">privacidade@enchemais.pt</a> (dados pessoais)</span> · <span><a href="mailto:parcerias@enchemais.pt">parcerias@enchemais.pt</a> (postos, marcas e imprensa)</span></p></footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
 <script src="dropdown.js"></script>
+<script src="partilha.js"></script>
+<script>document.getElementById("recomendar").onclick=e=>{e.preventDefault();Partilha.enviar({titulo:"EncheMais",texto:"Uso o EncheMais para ver os preços dos combustíveis e o que pago de facto com os meus cartões de desconto. É grátis 👉",url:new URL("./",location.href).href})}</script>
 <script src="mapa.js"></script>
 <script type="module" src="account.js"></script>
 <script>
@@ -245,10 +265,13 @@ function statusKey(evse){const a=stationCode(evse),n=/(\d+)$/.exec(evse)?.[1];re
 let stations=[], live={}, liveAt=null;
 const f=store.get("ev-f",{conn:[],pow:0,free:false,ops:[]});
 const fConn=new Set(f.conn), fOps=new Set(f.ops); let fPow=f.pow, fFree=f.free;
-let sortBy="pow", shown=40, me=null, watchId=null, openId=null;
+let sortBy="pow", shown=50, me=null, watchId=null, openId=null;
 let scope=store.get("ev-scope","pt"); if(!SCOPES.some(x=>x[0]===scope))scope="pt";
 const activeConc=new Set(scope==="pt"?[]:store.get("ev-conc",[]));
 const inArea=s=>(scope==="pt"||s.dist===scope)&&(!activeConc.size||activeConc.has(s.conc));
+/* "mapa": o mapa mostra todos os carregadores e a lista segue a zona visível; "zona": só os da zona escolhida (como nos combustíveis) */
+let modoZona=store.get("ev-modozona","mapa");
+const temZona=()=>scope!=="pt"||activeConc.size>0;
 const saveF=()=>store.set("ev-f",{conn:[...fConn],pow:fPow,free:fFree,ops:[...fOps]});
 
 /* Estado de uma tomada e de um posto */
@@ -281,7 +304,7 @@ const LocCtl=L.Control.extend({options:{position:"topleft"},onAdd(){
   d.innerHTML=`<button type="button" class="locbtn" id="zme" title="A minha localização" aria-label="A minha localização"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2"/></svg></button>`;
   L.DomEvent.disableClickPropagation(d);return d}});
 new LocCtl().addTo(map);
-map.on("moveend",()=>{shown=40;renderList()});
+map.on("moveend",()=>{shown=50;renderList()});
 
 /* Pedido com limite de tempo: se o servidor não responder em 15 s, tenta mais uma vez e depois desiste (em vez de ficar "A carregar…" para sempre) */
 async function fetchT(u,o={},ms=15000,tries=2){for(let i=0;;i++){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{...o,signal:c.signal});clearTimeout(t);return r}catch(e){clearTimeout(t);if(i+1>=tries)throw e}}}
@@ -303,7 +326,7 @@ function buildFilters(){
   for(const o of [...fOps]) if(!oc[o]) fOps.delete(o);
   ddOp.setOptions(Object.keys(oc).sort((a,b)=>oc[b]-oc[a]).map(o=>({value:o,label:o,count:oc[o],selected:fOps.has(o)})));
 }
-function changed(){saveF();buildFilters();shown=40;draw()}
+function changed(){saveF();buildFilters();shown=50;draw()}
 function updateTitle(){
   let h=SCOPES.find(x=>x[0]===scope)[2];
   const cs=[...activeConc].sort((a,b)=>a.localeCompare(b,"pt"));
@@ -320,18 +343,27 @@ function buildAreas(){
   ddConc.setOptions(Object.keys(cc).sort((a,b)=>a.localeCompare(b,"pt")).map(c=>({value:c,label:c,count:cc[c],selected:activeConc.has(c)})));
 }
 function fitArea(){const a=stations.filter(inArea);if(!a.length)return;if(scope==="pt"&&!activeConc.size){map.setView([39.6,-8.0],7);return}map.fitBounds(L.latLngBounds(a.map(s=>[s.lat,s.lng])),{padding:[24,24],maxZoom:15})}
-function areaChanged(){store.set("ev-scope",scope);store.set("ev-conc",[...activeConc]);buildAreas();updateTitle();buildFilters();fitArea();shown=40;draw()}
+/* Nome da zona escolhida, com a preposição: "no distrito do Porto", "em Maia e Gondomar" */
+function naZona(){const c=[...activeConc];if(c.length)return "em "+(c.length<=2?c.join(" e "):`${c.length} concelhos`);
+  const l=(SCOPES.find(x=>x[0]===scope)||["","zona escolhida"])[1];return l.startsWith("Distrito")?"no d"+l.slice(1):"na "+l}
+function renderModo(){const b=$("modoZona");b.hidden=!temZona();if(b.hidden)return;b.title="Só os carregadores "+naZona();
+  b.querySelectorAll("[data-modo]").forEach(x=>x.setAttribute("aria-checked",String(x.dataset.modo===modoZona)))}
+$("modoZona").onclick=e=>{const x=e.target.closest("[data-modo]");if(!x||x.dataset.modo===modoZona)return;modoZona=x.dataset.modo;store.set("ev-modozona",modoZona);renderModo();if(modoZona==="zona")fitArea();shown=50;draw()};
+function areaChanged(){renderModo();store.set("ev-scope",scope);store.set("ev-conc",[...activeConc]);buildAreas();updateTitle();buildFilters();fitArea();shown=50;draw()}
 $("scope").innerHTML=SCOPES.map(([v,l])=>`<option value="${v}">${l}</option>`).join("");
 $("scope").value=scope;
-$("scope").onchange=()=>{scope=$("scope").value;activeConc.clear();fOps.clear();saveF();areaChanged()};
+$("scope").onchange=()=>{scope=$("scope").value;activeConc.clear();areaChanged()};
 function matches(s){
   const q=norm($("q").value.trim());
   if(q&&!norm([s.name,s.address,s.municipality,s.conc,s.operator].join(" ")).includes(q))return false;
-  if(!inArea(s))return false;
+  if(modoZona==="zona"&&temZona()&&!inArea(s))return false;
+  return comFiltros(s);
+}
+/* Operador, ficha, potência e tomada livre (sem a zona nem a pesquisa) */
+function comFiltros(s){
   if(fOps.size&&!fOps.has(s.operator))return false;
   const socks=relevantSockets(s); if(!socks.length)return false;
-  if(fFree&&!socks.some(k=>sockState(k)==="available"))return false;
-  return true;
+  return !fFree||socks.some(k=>sockState(k)==="available");
 }
 
 /* Desenho */
@@ -369,7 +401,8 @@ function renderList(){
   if(openId)list.sort((a,b)=>(b.s.id===openId)-(a.s.id===openId));
   marcar();
   const freeSt=list.filter(x=>x.free>0).length;
-  $("count").textContent=list.length?`${list.length} ${list.length===1?"posto":"postos"} nesta zona do mapa, ${freeSt} com tomada livre agora (${visible.length} no total com estes filtros)`:"";
+  const ordem=sortBy==="dist"&&me?"do mais perto para o mais longe":sortBy==="free"?"dos que têm mais tomadas livres para os que têm menos":"do mais potente para o menos potente";
+  $("count").textContent=list.length?`${list.length} ${list.length===1?"posto":"postos"} ${modoZona==="zona"&&temZona()?naZona()+(list.length<visible.length?`, nesta zona do mapa (${visible.length} no total)`:""):`nesta zona do mapa (${visible.length} no total)`}, ${freeSt} com tomada livre agora, ${ordem}`:"";
   $("items").innerHTML=list.length?list.slice(0,shown).map(({s,socks,st,free})=>`
     <div class="item${openId===s.id?" aberto":""}" data-sid="${esc(s.id)}">
       <div class="top"><div><h3>${esc(s.address||s.name)}</h3>
@@ -380,10 +413,10 @@ function renderList(){
         <a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}&travelmode=driving" target="_blank" rel="noopener">Navegar até aqui ↗</a>
         <a href="https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}" target="_blank" rel="noopener" class="gmview">Ver no Google Maps ↗</a></div>
       ${openId===s.id?`<div class="detail" id="det-${esc(s.id)}"><p class="count">A obter o estado mais recente…</p></div>`:""}
-    </div>`).join("")+(list.length>shown?`<button type="button" class="more" id="more">Mostrar mais ${Math.min(40,list.length-shown)} de ${list.length-shown} postos</button>`:"")
-    :`<div class="empty">${stations.length?"Não há carregadores com estes filtros nesta zona do mapa. Afaste o mapa ou retire um filtro.":"Sem carregadores para mostrar."}</div>`;
-  document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{openId=openId===b.dataset.open?null:b.dataset.open;renderList()});
-  if($("more"))$("more").onclick=()=>{shown+=40;renderList()};
+    </div>`).join("")+(list.length>shown?`<button type="button" class="more" id="more">Mostrar mais ${Math.min(50,list.length-shown)} de ${list.length-shown} postos</button>`:"")
+    :`<div class="empty">${modoZona==="zona"&&temZona()?"Não há carregadores com estes filtros na zona escolhida e visível no mapa. Escolha “Todo o mapa”, afaste o mapa, retire um filtro ou mude a pesquisa.":"Não há carregadores com estes filtros nesta zona do mapa. Afaste o mapa, retire um filtro ou mude a pesquisa."}</div>`;
+  document.querySelectorAll("#items [data-sid]").forEach(el=>el.onclick=e=>{if(e.target.closest("a,.detail"))return;openId=openId===el.dataset.sid?null:el.dataset.sid;renderList()});
+  if($("more"))$("more").onclick=()=>{shown+=50;renderList()};
   if(openId&&$("det-"+openId))loadDetail(stations.find(x=>x.id===openId));
 }
 async function loadDetail(s){
@@ -405,6 +438,7 @@ function marcar(){
   if(s)L.circleMarker([s.lat,s.lng],{radius:12,color:"#e8a317",weight:4,fill:false,interactive:false}).addTo(selLayer);
 }
 function abrir(s){
+  if(openId===s.id){openId=null;renderList();return}
   openId=s.id;renderList();
   document.querySelector(`[data-sid="${CSS.escape(s.id)}"]`)?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});
 }
@@ -416,7 +450,8 @@ async function loadStations(){
     const j=await r.json();
     stations=(j.stations||[]).filter(s=>isFinite(s.lat)&&isFinite(s.lng)&&s.sockets&&s.sockets.length).map(s=>({...s,operator:/^cepsa$/i.test(String(s.operator||"").trim())?"Moeve":s.operator,sockets:s.sockets.filter(k=>k.evse)})); // Cepsa = Moeve
     stations.forEach(assignArea);
-  }catch(e){$("loading").hidden=true;$("srcinfo").innerHTML=`<span class="err">Não foi possível obter os carregadores da MOBI.E. Tente de novo dentro de momentos.</span>`;return false}
+  }catch(e){$("loading").hidden=true;$("srcinfo").innerHTML=`<span class="err">Não foi possível obter os carregadores da MOBI.E. Tente de novo dentro de momentos.</span>`;
+    $("items").innerHTML=`<div class="empty">A MOBI.E não respondeu a tempo. <button type="button" class="more" id="outra">Tentar de novo</button></div>`;$("outra").onclick=()=>{$("items").innerHTML="";$("loading").hidden=false;start()};return false}
   return true;
 }
 async function loadStatus(){
@@ -433,24 +468,30 @@ async function start(){
   if(!(await loadStations()))return;
   await loadStatus();
   $("loading").hidden=true;
-  buildAreas(); updateTitle(); buildFilters(); if(scope!=="pt")fitArea(); draw();
+  buildAreas(); updateTitle(); buildFilters(); renderModo();
+  if(me&&zoomPerto)verPerto(); else if(!me&&scope!=="pt")fitArea(); // quem já pediu a localização fica onde está
+  draw();
   setInterval(async()=>{if(document.hidden)return;await loadStatus();draw()},60000);
 }
 
 /* Ordenação e localização */
 const ddSort=Dropdown.create($("sortrow"),{label:"Ordenar por",multi:false,search:false,onChange:v=>setSort(v)});
-function setSort(s){sortBy=s;ddSort.setOptions([["pow","Mais potência"],["free","Mais tomadas livres"],...(me?[["dist","Mais perto"]]:[])].map(([v,l])=>({value:v,label:l,selected:v===s})));shown=40;if(stations.length)renderList()}
+function setSort(s){sortBy=s;ddSort.setOptions([["pow","Mais potência"],["free","Mais tomadas livres"],...(me?[["dist","Mais perto"]]:[])].map(([v,l])=>({value:v,label:l,selected:v===s})));shown=50;if(stations.length)renderList()}
 setSort(sortBy);
-$("q").oninput=()=>{shown=40;draw()};
-let centered=false;
+$("q").oninput=()=>{shown=50;draw()};
+let centered=false, zoomPerto=null; // zoomPerto: com o botão "Carregadores perto de mim", a zona ajusta-se aos mais próximos
+function drawMe(){
+  meLayer.clearLayers(); if(!me)return;
+  L.circle([me.lat,me.lon],{radius:me.acc,color:"#1a73e8",weight:1,opacity:.5,fillColor:"#1a73e8",fillOpacity:.12,interactive:false}).addTo(meLayer);
+  L.circleMarker([me.lat,me.lon],{radius:8,color:"#fff",weight:3,fillColor:"#1a73e8",fillOpacity:1}).bindTooltip(`Está aqui (precisão ±${Math.round(me.acc)} m)`).addTo(meLayer);
+}
 function onPos(p){
   me={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy};
-  $("zme").classList.add("on");if(!centered)setSort(sortBy);
+  window.Account&&Account.localizacao&&Account.localizacao(me.lat,me.lon);
+  $("zme").classList.add("on");
   $("locmsg").textContent=`Localização ativa (precisão ±${Math.round(me.acc)} m).`;
-  meLayer.clearLayers();
-  L.circle([me.lat,me.lon],{radius:me.acc,color:"#1a73e8",weight:1,opacity:.5,fillColor:"#1a73e8",fillOpacity:.12,interactive:false}).addTo(meLayer);
-  L.circleMarker([me.lat,me.lon],{radius:8,color:"#fff",weight:3,fillColor:"#1a73e8",fillOpacity:1}).bindTooltip("Está aqui").addTo(meLayer);
-  if(!centered){centered=true;map.setView([me.lat,me.lon],14);setSort("dist")}else renderList();
+  drawMe();
+  if(!centered){centered=true;if(zoomPerto)verPerto();else map.setView([me.lat,me.lon],15);setSort("dist")}else if(stations.length)renderList();
 }
 function onPosErr(e){
   $("zme").classList.remove("on");
@@ -459,11 +500,21 @@ function onPosErr(e){
 }
 $("zme").onclick=()=>{
   if(!("geolocation" in navigator)){$("locmsg").textContent="Este navegador não permite obter a localização.";return}
-  if(me)map.setView([me.lat,me.lon],Math.max(map.getZoom(),14));
+  if(me)map.setView([me.lat,me.lon],Math.max(map.getZoom(),15));
   if(watchId!=null)return;
   $("locmsg").textContent="A obter a sua localização…";
   watchId=navigator.geolocation.watchPosition(onPos,onPosErr,{enableHighAccuracy:true,maximumAge:30000,timeout:20000});
 };
+/* Mostra pelo menos os 8 carregadores mais próximos (numa cidade fica perto; no interior alarga, até ~30 km) */
+function verPerto(){
+  if(!me)return;
+  const d=(s)=>{const x=(s.lng-me.lon)*Math.cos(me.lat*Math.PI/180),y=s.lat-me.lat;return x*x+y*y};
+  const pert=stations.filter(comFiltros).map(s=>[d(s),s]).sort((a,b)=>a[0]-b[0]).slice(0,8).map(x=>x[1]).filter(s=>Math.sqrt(d(s))*111<30);
+  if(!pert.length){map.setView([me.lat,me.lon],13);return}
+  const r=Math.max(...pert.map(s=>Math.sqrt(d(s))))*1.05; // raio à volta da pessoa, para ela ficar ao centro
+  map.fitBounds(L.latLngBounds([[me.lat-r,me.lon-r/Math.cos(me.lat*Math.PI/180)],[me.lat+r,me.lon+r/Math.cos(me.lat*Math.PI/180)]]),{padding:[16,16],maxZoom:15});
+}
+$("perto").onclick=()=>{zoomPerto=true;if(me)verPerto();else $("zme").onclick();document.querySelector(".mapbox").scrollIntoView({behavior:"smooth",block:"start"})};
 /* Perfil ativo da conta: fichas e potência mínima do carro */
 let evProfileApplied=null;
 window.onProfile=p=>{
