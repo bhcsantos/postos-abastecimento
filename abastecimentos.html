@@ -120,10 +120,10 @@ a{color:var(--accent)}
 .carinfo{font-size:.85rem;color:var(--muted)}
 .carinfo strong{color:var(--fg)}
 #in:not([hidden]){display:grid;gap:16px}
-/* PC largo: registar, poupança por cartão e custo à esquerda; resumo (gráficos) e histórico à direita.
+/* PC largo: registar e, logo por baixo, o histórico à esquerda; resumo (gráficos), poupança por cartão e custo à direita.
    No telemóvel as colunas desaparecem e "order" mantém a ordem de sempre. */
 .cols2,.cols2>.col{display:contents}
-#novo{order:1}#resumo{order:2}#porCartao{order:3}#custoBase{order:4}#historico{order:5}
+#novo{order:1}#historico{order:2}#resumo{order:3}#porCartao{order:4}#custoBase{order:5}#famDicaBox{order:6}
 @media (min-width:1100px){
   .wrap{max-width:1280px}
   .cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
@@ -156,6 +156,7 @@ input[type=date]{font:inherit;padding:10px 12px;border:1px solid var(--line);bor
 .stat{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);display:grid;gap:2px}
 .stat .k{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
 .stat .v{font-family:var(--mono);font-weight:600;font-size:1.1rem}.stat .v small{display:block;font-family:var(--body);font-weight:400;font-size:.74rem;color:var(--muted)}
+.fmais{justify-self:center}
 .fills{display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
 .fill{border:1px solid var(--line);border-radius:8px;background:var(--bg);min-width:0}
 .fill>summary{display:flex;gap:10px;align-items:center;padding:9px 12px;cursor:pointer;list-style:none}
@@ -218,16 +219,9 @@ input[type=date]{font:inherit;padding:10px 12px;border:1px solid var(--line);bor
         <div class="msg" id="saveMsg" role="status"></div>
       </section>
 
-      <section class="card" id="porCartao">
-        <h2>Poupança por cartão <button type="button" class="ajuda" data-ajuda="cartoes" data-titulo="Poupança por cartão" aria-label="Ajuda: Poupança por cartão">?</button></h2>
-        <template id="ajuda-cartoes"><p>Quanto já poupou com cada cartão ou app de desconto, somando os abastecimentos registados em todos os seus carros. É <b>só informativo</b>: o saldo pode ter sido gasto noutro sítio, por isso não é o saldo que tem no cartão.</p><ul><li>Em cada abastecimento conta a poupança real (desconto na hora mais o saldo que ganhou), atribuída ao cartão ou à <b>combinação de cartões</b> que a dá nesse posto e combustível, com os cartões que tem agora. Ex.: My Repsol + Fnac aparecem numa só linha, porque o desconto vem do uso dos dois juntos; nada é contado a dobrar.</li><li><b>✏️ Corrigir:</b> escreva quanto acha que já poupou até hoje; a partir daí o site soma os novos abastecimentos.</li><li><b>↺ Recomeçar:</b> volta a contar do zero a partir de hoje.</li></ul></template>
-        <div id="cartList" class="list"></div>
-      </section>
-
-      <section class="card" id="custoBase">
-        <h2>Custo de um abastecimento <button type="button" class="ajuda" data-ajuda="custo" data-titulo="Custo de um abastecimento" aria-label="Ajuda: Custo de um abastecimento">?</button></h2>
-        <template id="ajuda-custo"><p>Que quantidade usar na lista de postos para calcular quanto custa abastecer e, com a localização ligada, quanto custa contando a viagem até ao posto (ida e volta, com o consumo do carro).</p></template>
-        <div class="radio" id="base"></div>
+      <section class="card" id="historico">
+        <div class="row" style="justify-content:space-between"><h2>Histórico</h2><span class="row"><button type="button" class="btn ghost sm" id="btnExp" title="Ficheiro CSV que abre no Excel, Numbers ou Google Sheets">⬇ Exportar (Excel)</button><span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span><button type="button" class="btn sm" id="btnAdd">+ Adicionar à mão</button></span></div>
+        <div class="fills" id="fills" style="scroll-margin-top:16px"></div>
       </section>
       </div>
       <div class="col">
@@ -241,9 +235,16 @@ input[type=date]{font:inherit;padding:10px 12px;border:1px solid var(--line);bor
         <template id="ajuda-resumo"><p><b>Poupança com os cartões:</b> o desconto na hora (preço afixado na DGEG − o que pagou) mais o saldo que os cartões dão, nos abastecimentos com posto indicado.</p><p><b>Face ao preço habitual:</b> a diferença entre o preço mediano do combustível no distrito nesse dia e o custo real que pagou (positivo = poupou).</p><p><b>Consumo:</b> só se calcula de depósito cheio a depósito cheio — precisa de dois abastecimentos com "Atestei" marcado e os km. Os abastecimentos sem atestar pelo meio também contam. Se não atestou, desmarque "Atestei" nesse registo.</p></template>
       </section>
 
-      <section class="card" id="historico">
-        <div class="row" style="justify-content:space-between"><h2>Histórico</h2><span class="row"><button type="button" class="btn ghost sm" id="btnExp" title="Ficheiro CSV que abre no Excel, Numbers ou Google Sheets">⬇ Exportar (Excel)</button><span class="premtag" title="Funcionalidade Premium — grátis durante os testes">⭐ Premium</span><button type="button" class="btn sm" id="btnAdd">+ Adicionar à mão</button></span></div>
-        <div class="fills" id="fills" style="scroll-margin-top:16px"></div>
+      <section class="card" id="porCartao">
+        <h2>Poupança por cartão <button type="button" class="ajuda" data-ajuda="cartoes" data-titulo="Poupança por cartão" aria-label="Ajuda: Poupança por cartão">?</button></h2>
+        <template id="ajuda-cartoes"><p>Quanto já poupou com cada cartão ou app de desconto, somando os abastecimentos registados em todos os seus carros. É <b>só informativo</b>: o saldo pode ter sido gasto noutro sítio, por isso não é o saldo que tem no cartão.</p><ul><li>Em cada abastecimento conta a poupança real (desconto na hora mais o saldo que ganhou), atribuída ao cartão ou à <b>combinação de cartões</b> que a dá nesse posto e combustível, com os cartões que tem agora. Ex.: My Repsol + Fnac aparecem numa só linha, porque o desconto vem do uso dos dois juntos; nada é contado a dobrar.</li><li><b>✏️ Corrigir:</b> escreva quanto acha que já poupou até hoje; a partir daí o site soma os novos abastecimentos.</li><li><b>↺ Recomeçar:</b> volta a contar do zero a partir de hoje.</li></ul></template>
+        <div id="cartList" class="list"></div>
+      </section>
+
+      <section class="card" id="custoBase">
+        <h2>Custo de um abastecimento <button type="button" class="ajuda" data-ajuda="custo" data-titulo="Custo de um abastecimento" aria-label="Ajuda: Custo de um abastecimento">?</button></h2>
+        <template id="ajuda-custo"><p>Que quantidade usar na lista de postos para calcular quanto custa abastecer e, com a localização ligada, quanto custa contando a viagem até ao posto (ida e volta, com o consumo do carro).</p></template>
+        <div class="radio" id="base"></div>
       </section>
       <div id="famDicaBox"></div>
       </div>
@@ -638,7 +639,7 @@ $("btnSave").onclick=async()=>{
   const novo=!editId;
   if(!editId)prepararFila();
   const part=partilhaInfo(),partir=part&&!partilhaOff;
-  try{if(editId)await A.updateFill(editId,x);else await A.addFill(x);m.className="msg ok";
+  try{if(editId){await A.updateFill(editId,x);fillNovo=editId}else fillNovo=(await A.addFill(x))?.id||null;m.className="msg ok";
     if(partir)A.sharePrice({posto:part.posto,combustivel:part.combustivel,preco:part.preco,data:part.data}).catch(()=>{});partilhaOff=false;m.textContent=editId?"Alterado.":"Abastecimento gravado.";
     const fila=filaTalao;limparForm();filaTalao=fila;await carregar();
     if(filaTalao){m.textContent="Abastecimento gravado. Preenchi o seguinte do mesmo talão.";await seguinteDaFila()}
@@ -785,14 +786,23 @@ function renderBase(s){
   $("base").querySelectorAll("input").forEach(i=>i.onchange=()=>{const perfis=(A.data.perfis||[]).map(x=>x.id===p.id?{...x,baseAtestar:i.value}:x);A.save({perfis},true)});
 }
 const nomeCarro=id=>{const p=(A.data?.perfis||[]).find(x=>x.id===id);return p?(p.nome||"Carro")+(p.matricula?" · "+p.matricula:""):"—"};
+/* Histórico: os 5 últimos (e sempre os que estão por confirmar); "Ver mais" mostra outros 20 de cada vez, como nas manutenções */
+const FILLS_INI=5;let fillsN=FILLS_INI,fillsDe=null,fillNovo=null;
 function renderFills(){
+  const pid=A.profile()?.id||null;if(pid!==fillsDe){fillsDe=pid;fillsN=FILLS_INI}
   const l=doPerfil(true).slice().sort((a,b)=>(b.data||"").localeCompare(a.data||"")||(b.km||0)-(a.km||0));
-  $("fills").innerHTML=l.length?l.map(f=>{const e=okEsp(f.esperado)?f.esperado:null,d=e&&f.litros?pagoF(f)/f.litros-e.precoComDesc:null;
+  /* o abastecimento acabado de gravar fica sempre à vista, mesmo com uma data antiga */
+  if(fillNovo){const k=l.findIndex(f=>f.id===fillNovo);if(k>=fillsN)fillsN=k+1;if(k>=0)fillNovo=null}
+  const vis=l.filter((f,k)=>k<fillsN||f.pendente),resto=l.length-vis.length;
+  $("fills").innerHTML=l.length?vis.map(f=>{const e=okEsp(f.esperado)?f.esperado:null,d=e&&f.litros?pagoF(f)/f.litros-e.precoComDesc:null;
     return `<details class="fill${f.pendente?" pendente":""}"${f.pendente?" open":""}><summary><span class="fd"><b>${f.data.split("-").reverse().join("/")}</b>${f.pendente?`<em class="pbadge">por confirmar${f.origem==="email"?" · email":""}</em>`:""}<span>${esc(f.posto?f.posto.marca+" · "+f.posto.nome:FN[f.combustivel]||"")}</span></span><span class="fv">${f.total?eur(f.total):"—"}<small>${f.litros?num(f.litros,2)+" L":"litros?"}</small></span><button type="button" class="ico" data-ed="${f.id}" title="Editar" aria-label="Editar">✏️</button><button type="button" class="ico" data-del="${f.id}" title="Apagar" aria-label="Apagar">🗑️</button></summary>
     <div class="fb">${f.pendente?`${(f.avisos||[]).map(a=>`<span class="warnline">⚠ ${esc(a)}</span>`).join("")}<span>Carro: <b>${esc(nomeCarro(f.perfil))}</b></span>${f.origem==="email"&&f.posto&&f.precoLitro?`<div class="pshare" data-psh="${f.id}" hidden></div>`:""}<div class="row"><button type="button" class="btn sm" data-ok="${f.id}"${f.litros&&f.total?"":" disabled"}>✓ Está certo, confirmar</button><button type="button" class="btn ghost sm" data-ed2="${f.id}">Corrigir</button></div>`:""}<span>${esc(FN[f.combustivel]||"")} · ${eur(f.precoLitro,3)}/L${f.km?` · ${f.km.toLocaleString("pt-PT")} km`:""}${f.cheio===false?" · sem atestar":""}</span>${f.saldoUsado?`<span class="muted">Pagou ${eur(f.total)} e usou ${eur(f.saldoUsado)} de saldo dos cartões.</span>`:""}
     ${f.por&&f.por!==A.user.uid?`<span class="muted">Registado por ${esc(A.fam?.nomes?.[f.por]||(A.fam?.master===f.por?A.fam.nomeMaster:"")||"outro membro da família")}</span>`:""}
     ${e?`<span class="${d>0.0055?"bad":"muted"}">${d>0.0055?`✗ Pagou ${num(d*100,1)} cênt./L acima do esperado com os cartões (${eur(e.precoComDesc,3)}).`:`Preço esperado com os cartões: ${eur(e.precoComDesc,3)}/L (na bomba ${eur(e.precoBomba,3)}).`}</span>`:""}
-    </div></details>`}).join(""):`<p class="muted">Ainda não registou abastecimentos para este perfil.</p>`;
+    </div></details>`}).join("")+(resto>0?`<button type="button" class="btn ghost sm fmais" data-fmais>Ver mais ${resto>20?`20 de ${resto}`:resto}</button>`:vis.length>FILLS_INI&&fillsN>FILLS_INI?`<button type="button" class="btn ghost sm fmais" data-fmenos>Ver menos</button>`:""):`<p class="muted">Ainda não registou abastecimentos para este perfil.</p>`;
+  {const mais=$("fills").querySelector("[data-fmais]"),menos=$("fills").querySelector("[data-fmenos]");
+    if(mais)mais.onclick=()=>{fillsN+=20;renderFills()};
+    if(menos)menos.onclick=()=>{fillsN=FILLS_INI;renderFills();$("historico").scrollIntoView({behavior:"smooth",block:"start"})}}
   $("fills").querySelectorAll("[data-del]").forEach(b=>b.onclick=async ev=>{ev.preventDefault();ev.stopPropagation();const f=fills.find(x=>x.id===b.dataset.del);
     if(!confirm(`Apagar o abastecimento de ${f?f.data.split("-").reverse().join("/"):""}${f?` (${num(f.litros,2)} L, ${eur(f.total)})`:""}?`))return;
     try{await A.deleteFill(b.dataset.del);if(editId===b.dataset.del)limparForm();await carregar()}catch(e){alert("Não foi possível apagar: "+A.msg(e))}});
