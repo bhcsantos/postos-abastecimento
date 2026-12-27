@@ -184,6 +184,7 @@ input[type=date]{font:inherit;padding:10px 12px;border:1px solid var(--line);bor
   <div id="in" hidden>
     <header><h1>Os meus abastecimentos</h1><p class="sub" id="profLine"></p><p class="sub"><a href="ajuda.html#abastecimentos">Como funciona?</a></p></header>
 
+    <div class="pend" id="mailBox" role="status" hidden></div>
     <div class="pend" id="pendBox" hidden></div>
     <div class="cols2">
       <div class="col">
@@ -873,10 +874,37 @@ function carroMudou(silencioso){
 $("iCarro").addEventListener("change",()=>carroMudou());
 $("iPeriodo").onchange=()=>renderStats();
 $("iData").value=hoje();
+/* Botão "Gravar no …" do email da fatura: ?gravar=<abastecimento>&carro=<perfil>. Grava logo, com a sessão desta conta, se não houver nada estranho. */
+const doEmail=(()=>{const q=new URLSearchParams(location.search),id=q.get("gravar");return id?{id,carro:q.get("carro")}:null})();
+if(doEmail)$("out").querySelector("a").href="conta.html?voltar="+encodeURIComponent("abastecimentos.html"+location.search);
+async function gravarDoEmail(){
+  if(!doEmail)return;
+  try{history.replaceState(null,"",location.pathname)}catch(e){} // atualizar a página não volta a gravar
+  const b=$("mailBox"),f=fills.find(x=>x.id===doEmail.id),ver=t=>{b.hidden=false;b.innerHTML=t;b.scrollIntoView({block:"center"})};
+  if(!f){ver("Não encontrei este abastecimento: pode já ter sido apagado, ou ser de outra conta.");return}
+  const res=`${f.data.split("-").reverse().join("/")} · ${f.litros?num(f.litros,2)+" L":""} · ${f.total?eur(f.total):""}`;
+  if(!f.pendente){ver(`✓ Este abastecimento já estava gravado (<b>${esc(nomeCarro(f.perfil))}</b>, ${res}).`);return}
+  const carros=(A.data.perfis||[]),pid=carros.some(p=>p.id===doEmail.carro)?doEmail.carro:f.perfil,
+    outros=fills.filter(x=>x.id!==f.id&&!x.pendente),doCarro=outros.filter(x=>x.perfil===pid&&x.km),
+    antes=doCarro.filter(x=>x.data<=f.data).reduce((m,x)=>Math.max(m,x.km),0),depois=doCarro.filter(x=>x.data>f.data).reduce((m,x)=>Math.min(m,x.km),Infinity);
+  const porque=!carros.some(p=>p.id===pid)?"o carro já não existe na sua conta":!f.litros||!f.total||!f.precoLitro?"faltam os litros, o preço ou o total"
+    :outros.some(x=>x.data===f.data&&Math.abs((x.total||0)-f.total)<0.011)?"já tem um abastecimento gravado com este dia e este total"
+    :f.km&&(f.km<=antes||f.km>=depois)?`os km (${f.km.toLocaleString("pt-PT")}) não batem certo com os outros registos do carro ${esc(nomeCarro(pid))}`:"";
+  if(porque){ver(`⚠️ <b>Ainda não gravei este abastecimento</b> (${res}): ${porque}. <a href="#fills">Veja-o no histórico</a> para corrigir ou apagar.`);return}
+  const era={pendente:true,avisos:f.avisos||[],perfil:f.perfil};
+  try{
+    const part=await partilhaPendente(f).catch(()=>null);
+    const id=(await A.updateFill(f.id,{pendente:false,avisos:[],perfil:pid}))?.id||f.id;fillNovo=id;await carregar();
+    ver(`✓ <b>Abastecimento gravado</b> no carro <b>${esc(nomeCarro(pid))}</b>: ${res}. <button type="button" class="btn ghost sm" data-anular>Anular</button>`
+      +(part?` <span data-part><br>A DGEG tem o preço deste posto desatualizado. <button type="button" class="btn ghost sm" data-partilhar>Partilhar este preço (${eur(part.preco,3)}/L)</button> <span class="muted">Sem o seu nome nem conta.</span></span>`:""));
+    b.querySelector("[data-anular]").onclick=async()=>{try{await A.updateFill(id,era);await carregar();ver('Anulado: o abastecimento voltou a ficar por confirmar. <a href="#fills">Ver no histórico</a>.')}catch(e){alert(A.msg(e))}};
+    const bp=b.querySelector("[data-partilhar]");if(bp)bp.onclick=()=>{A.sharePrice(part).then(()=>{b.querySelector("[data-part]").textContent=" Obrigado, preço partilhado."}).catch(e=>alert(A.msg(e)))};
+  }catch(e){ver("Não foi possível gravar: "+esc(A.msg(e))+' <a href="#fills">Ver no histórico</a>.')}
+}
 let started=false;
 A.on(a=>{if(!a.loaded)return;$("loading").hidden=true;const on=!!a.user;$("in").hidden=!on;$("out").hidden=on;if(!on||!a.data)return;
   if(window.Discounts&&!Discounts.data)Discounts.load().then(()=>{validar();if(started)renderCartoes()});
-  if(!started){started=true;carregar();mostrarCodigo()}else render()});
+  if(!started){started=true;carregar().then(gravarDoEmail);mostrarCodigo()}else render()});
 /* Código pessoal das faturas por email (ponto 29): só é preciso quando o email não chega confirmado pelo Gmail */
 async function mostrarCodigo(){const c=await A.invoiceCode?.().catch(()=>null);if(!c)return;const p=$("mailtip"),a=p.querySelector("a");
   a.href=a.href.replace("subject=Fatura","subject="+encodeURIComponent("Fatura #"+c));

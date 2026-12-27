@@ -432,7 +432,8 @@ document.querySelectorAll("[data-tabbtn]").forEach(b=>b.onclick=()=>{mostrarTab(
 document.body.classList.add("comtabs");
 {const h=location.hash.slice(1);let t=TAB_DE[h];if(!t){try{t=localStorage.getItem("contaTab")}catch(e){}}mostrarTab(t||"carros",true)}
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TAB_DE[h]){const el=document.getElementById(h);if(el)irPara(el);else mostrarTab(TAB_DE[h])}});
-const voltar=new URLSearchParams(location.search).get("voltar");
+/* só páginas deste site (ex.: "abastecimentos.html?gravar=…"): nunca outro endereço nem "javascript:" */
+const voltar=(v=>v&&/^[a-z-]*(\.html)?([?#][^\s]*)?$/i.test(v)?"./"+v:null)(new URLSearchParams(location.search).get("voltar"));
 let signup=false;
 
 /* ---------- Entrar / criar conta ---------- */

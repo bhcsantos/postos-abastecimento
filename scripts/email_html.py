@@ -66,9 +66,23 @@ def _linhas(linhas):
     return f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 18px">{"".join(tr)}</table>'
 
 
-def montar(assunto, texto, url, site, rodape, botao=None, destaque=None, linhas=None, titulo=None):
+def _acoes(acoes):
+    """acoes = [(título ou "", [(texto do botão, url), …]), …]: o primeiro botão de cada grupo é o principal (verde), os outros só com contorno."""
+    out = []
+    for tit, botoes in acoes:
+        if tit:
+            out.append(f'<p style="margin:0 0 8px;font-size:14px;font-weight:600;color:{TEXTO}">{html.escape(tit)}</p>')
+        for i, (txt, u) in enumerate(botoes):
+            fundo, cor = (VERDE, "#ffffff") if i == 0 else ("#ffffff", VERDE)
+            out.append(f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 10px;border-collapse:separate"><tr>'
+                       f'<td style="background:{fundo};border:2px solid {VERDE};border-radius:8px"><a href="{html.escape(u, quote=True)}" '
+                       f'style="display:inline-block;padding:11px 20px;font-size:15px;font-weight:600;color:{cor};text-decoration:none">{html.escape(txt)}</a></td></tr></table>')
+    return "".join(out)
+
+
+def montar(assunto, texto, url, site, rodape, botao=None, destaque=None, linhas=None, titulo=None, acoes=None):
     """Devolve o HTML completo do email."""
-    corpo = (_destaque(destaque) if destaque else "") + _paragrafos(texto) + (_linhas(linhas) if linhas else "")
+    corpo = (_destaque(destaque) if destaque else "") + _paragrafos(texto) + (_linhas(linhas) if linhas else "") + (_acoes(acoes) if acoes else "")
     if url:
         corpo += (f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 4px"><tr>'
                   f'<td style="background:{AZUL};border-radius:8px"><a href="{html.escape(url, quote=True)}" '

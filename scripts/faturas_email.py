@@ -25,6 +25,7 @@ from marcas_certas import marca_certa
 from envio import Envio
 from notificacoes import Push, vapid, quer
 from email.utils import parseaddr
+from urllib.parse import quote
 
 SITE = MARCA["site"]
 NOME = MARCA["nome"]
@@ -409,6 +410,31 @@ def remetente_confirmado(msg, remetente):
     return bool(m and m.group(1).lower() == "pass" and m.group(2).lower() == dominio)
 
 
+def nome_carro(p):
+    return p.get("nome") or p.get("matricula") or "meu carro"
+
+
+def ja_registado(fills, data, total):
+    """Já há um abastecimento gravado com o mesmo dia e o mesmo total (ex.: registado à mão antes de reencaminhar a fatura)."""
+    return bool(data and total and any(not f.get("pendente") and f.get("data") == data and abs((f.get("total") or 0) - total) < 0.011 for f in fills))
+
+
+def botoes_gravar(id_, perfis, perfil, fuel):
+    """Botões "Gravar" do email: um por carro que use este combustível, com o carro escolhido em primeiro lugar (até 4).
+    Abrem a página Abastecimentos, que grava com a sessão da pessoa (sem sessão, pede para entrar)."""
+    def usa(p):
+        fl = [int(c) for c in (p.get("combustiveis") or [p.get("combustivel")]) if c]
+        return p.get("tipo") != "eletrico" and (not fuel or not fl or int(fuel) in fl)
+    outros = [p for p in perfis if p.get("id") and p.get("id") != perfil.get("id") and usa(p)]
+    lista = ([perfil] if perfil.get("id") else []) + outros[:3]
+    nomes = [nome_carro(p) for p in lista]
+    def rot(p):
+        n = nome_carro(p)
+        return f"{n} ({p['matricula']})" if nomes.count(n) > 1 and p.get("matricula") and p["matricula"] != n else n
+    return [(f"✓ Gravar no {rot(p)}" if len(lista) > 1 else "✓ Está certo, gravar",
+             f"{SITE}abastecimentos.html?gravar={quote(id_, safe='')}&carro={quote(str(p['id']), safe='')}") for p in lista]
+
+
 def main():
     sa_txt, user, pw = os.environ.get("FIREBASE_SERVICE_ACCOUNT"), os.environ.get("GMAIL_USER"), os.environ.get("GMAIL_APP_PASSWORD")
     if not (sa_txt and user and pw):
@@ -433,14 +459,15 @@ def main():
     envio = Envio("faturas")
     push = Push(vapid(json.loads(sa_txt))[0], db)
 
-    def responder(para, assunto, texto):
+    def responder(para, assunto, texto, acoes=None):
         m = EmailMessage()
         m["To"], m["Subject"] = para, assunto
         rod = f"Resposta automática do site {NOME}. O anexo não foi guardado."
-        m.set_content(texto + f"\n\nVer e confirmar: {SITE}abastecimentos.html\n\n—\n" + rod)
-        m.add_alternative(email_html.montar(assunto, texto, SITE + "abastecimentos.html", SITE, rod), subtype="html")
+        extra = "".join(f"\n\n{t + chr(10) if t else ''}" + "\n".join(f"{b}: {u}" for b, u in bs) for t, bs in acoes or [])
+        m.set_content(texto + extra + f"\n\nVer e {'corrigir' if acoes else 'confirmar'}: {SITE}abastecimentos.html\n\n—\n" + rod)
+        m.add_alternative(email_html.montar(assunto, texto, SITE + "abastecimentos.html", SITE, rod, botao="Ver e corrigir" if acoes else None, acoes=acoes), subtype="html")
         if DRY:
-            print("[resposta]", para, assunto, "\n", texto)
+            print("[resposta]", para, assunto, "\n", texto + extra)
         else:
             envio.enviar(m)
 
@@ -504,7 +531,7 @@ def main():
         # talão com vários abastecimentos: um pendente por cada (podem ser de carros diferentes)
         partes = [dict(r_todo, litros=x["litros"], preco=x["preco"], total=x["total"], desconto=x["desconto"],
                        saldo=x["saldo"], fuel=x["fuel"] or r_todo.get("fuel")) for x in r_todo["itens"]] if r_todo.get("itens") else [r_todo]
-        blocos, resumo = [], []
+        blocos, resumo, acoes = [], [], []
         def ult_km(p):
             return max([f.get("km") or 0 for f in fills if f.get("perfil") == p.get("id") and not f.get("pendente")] or [0])
         # km da foto para escolher o carro: um número logo a seguir ao último registo de algum carro
@@ -540,16 +567,26 @@ def main():
                     avisos.append(f"A fatura diz {FUELS[r['fuel']]}, que não está no perfil do carro.")
             if r.get("marca") and not posto:
                 avisos.append(f"Não consegui saber qual o posto {r['marca']}: escolha-o na app.")
+            repetido = ja_registado(fills, r.get("data"), r.get("total"))
+            if repetido:
+                avisos.append("Já tem um abastecimento gravado com este dia e este total: veja se não é o mesmo.")
             hoje = (datetime.now(timezone.utc) + timedelta(hours=1)).strftime("%Y-%m-%d")
             x = {"perfil": perfil.get("id", ""), "data": r.get("data") or hoje, "km": km or km_foto, "litros": r.get("litros"), "precoLitro": r.get("preco"),
                  "total": r.get("total"), "desconto": r.get("desconto") or None, "saldoUsado": r.get("saldo") or None, "combustivel": fid, "cheio": True, "posto": posto, "esperado": None,
                  "pendente": True, "origem": "email", "avisos": avisos, "criado": firestore.SERVER_TIMESTAMP}
+            ref = db.collection("users").document(u.uid).collection("abastecimentos").document()
+            # tudo lido e coerente (litros, preço, total, data, posto e km): o email leva o botão para gravar logo
+            km_x = km or km_foto
+            if (r.get("litros") and r.get("preco") and r.get("total") and r.get("data") and posto and km_x and km_x > ult and not repetido
+                    and abs(r["litros"] * r["preco"] - (r.get("desconto") or 0) - (r.get("saldo") or 0) - r["total"]) <= 0.06):
+                acoes.append((f"Abastecimento {n_parte} de {len(partes)}: {r['litros']:.2f} L · {eur(r['total'])}".replace(".", ",") if len(partes) > 1 else "",
+                              botoes_gravar(ref.id, perfis, perfil, r.get("fuel"))))
             if DRY:
                 print("[abastecimento]", u.uid, {k: v for k, v in x.items() if k != "criado"})
             else:
-                db.collection("users").document(u.uid).collection("abastecimentos").add(x)
-            linhas = ([f"— Abastecimento {n_parte} de {len(partes)} —"] if len(partes) > 1 else []) + [f"Carro: {perfil.get('nome') or '—'}{(' · ' + perfil['matricula']) if perfil.get('matricula') else ''} ({motivo})", f"Data: {x['data']}", f"Posto: {posto['marca'] + ' · ' + posto['nome'] if posto else (r.get('marca') or 'por indicar')}",
-                      f"Combustível: {FUELS.get(fid, '')}", f"Litros: {r['litros']:.2f}" if r.get("litros") else "Litros: por ler",
+                db.collection("users").document(u.uid).collection("abastecimentos").document(ref.id).set(x)
+            linhas = ([f"— Abastecimento {n_parte} de {len(partes)} —"] if len(partes) > 1 else []) + [f"Carro: {perfil.get('nome') or '—'}{(' · ' + perfil['matricula']) if perfil.get('matricula') else ''} ({motivo})", f"Data: {'/'.join(reversed(x['data'].split('-')))}", f"Posto: {posto['marca'] + ' · ' + posto['nome'] if posto else (r.get('marca') or 'por indicar')}",
+                      f"Combustível: {FUELS.get(fid, '')}", f"Litros: {r['litros']:.2f}".replace(".", ",") if r.get("litros") else "Litros: por ler",
                       f"Preço por litro: {eur(r['preco'], 3)}" if r.get("preco") else "Preço por litro: por ler",
                       f"Total: {eur(r['total'])}" if r.get("total") else "Total: por ler", (f"Quilómetros: {km:,}".replace(",", " ") if km else f"Quilómetros: {km_foto:,} (lidos da foto)".replace(",", " ") if km_foto else "Quilómetros: por indicar")]
             resumo.append(" · ".join(x for x in [posto["marca"] + " " + posto["nome"] if posto else r.get("marca"),
@@ -559,7 +596,8 @@ def main():
         varios = len(partes) > 1
         responder(remetente, f"Abastecimentos recebidos (confirme)" if varios else f"Abastecimento recebido ({'confirme' if avisos else 'por confirmar'})",
                   ("Lemos a fatura que reencaminhou. Tinha " + str(len(partes)) + " abastecimentos e criámos um pendente para cada:\n\n" if varios
-                   else "Lemos a fatura que reencaminhou e criámos um abastecimento pendente:\n\n") + "\n\n".join(blocos) + "\n\nAbra a app para confirmar ou corrigir.")
+                   else "Lemos a fatura que reencaminhou e criámos um abastecimento pendente:\n\n") + "\n\n".join(blocos) + ("\n\nSe está tudo certo, carregue no botão" + (" do carro certo" if any(len(b) > 1 for _, b in acoes) else "") + ": fica logo gravado. Para corrigir, abra a app." if acoes
+                                                      else "\n\nAbra a app para confirmar ou corrigir."), acoes)
         # notificação no telemóvel/computador (se a pessoa as ativou); de noite fica para a manhã, como os outros avisos
         try:
             if quer(ud, "faturas", "push"): push.enviar(u.uid, ud, f"{len(partes)} abastecimentos por confirmar" if varios else "Abastecimento por confirmar",
