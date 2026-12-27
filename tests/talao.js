@@ -1,6 +1,6 @@
 /* Leitor de talões (talao.js): textos de talões verdadeiros, sem dados pessoais.
    Correr: node tests/talao.js */
-const {lerTalao,limparKm,fuelLinha}=require("../talao.js");
+const {lerTalao,pontosNome,limparKm,fuelLinha}=require("../talao.js");
 let erros=0;
 const ver=(nome,tem,quer)=>{const a=JSON.stringify(tem),b=JSON.stringify(quer);if(a!==b){erros++;console.error(`ERRO ${nome}: deu ${a}, devia dar ${b}`)}};
 const so=(r,ks)=>Object.fromEntries(ks.map(k=>[k,r[k]]));
@@ -45,6 +45,10 @@ ver("Plenergy lido na página",so(lerTalao("PLENERGY\nProduto ;E5-SP9S5+\nEUR/L 
 ver("litros com unidade",so(lerTalao("GALP\nGASOLEO SIMPLES\n40,00 L x 1,700 EUR/L\nTOTAL 68,00 EUR"),["litros","preco","total","fuel","marca"]),{litros:40,preco:1.7,total:68,fuel:2101,marca:"GALP"});
 ver("unidade na linha de baixo",lerTalao("GASOLINA 95\n30,50\nLITROS\nTOTAL 52,00 EUR").litros,30.5);
 for(const [l,f] of [["E5-SP95+",3205],["E5-SP95",3201],["GASOLINA 95",3201],["GASOLEO A+",2105],["DIESEL+",2105],["GASOLEO A",2101],["E5-SP98+",3405]])ver(l,fuelLinha(l),f);
+/* Plenergy: o posto vem da linha do nome, mesmo com o número ou uma letra mal lidos */
+for(const [l,n,p] of [["MATOSINHOS I","PLENERGY -  MATOSINHOS I",10],["MATOSINHOS |","PLENERGY -  MATOSINHOS I",10],["MAT0SINHOS l","PLENERGY -  MATOSINHOS I",10],["MATOSINHOS","PLENERGY -  MATOSINHOS I",6],
+  ["VILA NOVA DE GAIA III","PLENERGY - VILA NOVA DE GAIA III",10],["VILA NOVA DE GAIA |||","PLENERGY - VILA NOVA DE GAIA III",10],["VILA NOVA DE GAIA III","PLENERGY - VILA NOVA DE GAIA I",0],["PACOS DE FERREIRA I","PLENERGY - PAÇOS DE FERREIRA I",10],
+  ["SANTA MARIA DA FEIRA","PLENERGY - SANTA MARIA DA FEIRA",10],["4100-137 PORTO","PLENERGY -  MATOSINHOS I",0]])ver(l+" / "+n,pontosNome("PLENERGY PORT, UNIPESSOAL LDA\n"+l+"\nAv. X n. 1",n),p);
 /* km do painel com décimas ou com ponto dos milhares */
 for(const [t,k] of [["116075.6 km","116075"],["116075,6","116075"],["116075. 6 km","116075"],["116.075 km","116075"],["116 075","116 075"]])ver("km "+t,limparKm(t).replace(/km/,"").trim(),k);
 

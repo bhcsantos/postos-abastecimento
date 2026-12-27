@@ -491,7 +491,7 @@ async function postoDoTalao(r,texto){
   if(!r.marca)return null;
   let cand=(await postosDo(+$("iFuel").value)).filter(s=>s.b.toUpperCase()===r.marca);
   const T=new Set(semAc(texto).match(/[A-Z]{4,}|\b[IVX]{1,4}\b/g)||[]);
-  const pont=s=>{const p=new Set(semAc(s.n+" "+s.mor+" "+s.loc).match(/[A-Z]{4,}|\b[IVX]{1,4}\b/g)||[]);let n=0;p.forEach(w=>{if(T.has(w))n++});return n+(r.cp&&s.cp===r.cp?3:r.cp&&s.cp.slice(0,4)===r.cp.slice(0,4)?1:0)};
+  const pont=s=>{const p=new Set(semAc(s.n+" "+s.mor+" "+s.loc).match(/[A-Z]{4,}|\b[IVX]{1,4}\b/g)||[]);let n=r.marca==="PLENERGY"?pontosNome(texto,s.n):0;p.forEach(w=>{if(T.has(w))n++});return n+(r.cp&&s.cp===r.cp?3:r.cp&&s.cp.slice(0,4)===r.cp.slice(0,4)?1:0)};
   const l=cand.map(s=>({s,p:pont(s)})).sort((a,b)=>b.p-a.p);
   return l.length&&l[0].p>=2&&(l.length===1||l[0].p>l[1].p)?l[0].s:null;
 }

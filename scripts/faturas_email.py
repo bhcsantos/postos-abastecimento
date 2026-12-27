@@ -305,6 +305,42 @@ def postos(fid):
     return _postos[fid]
 
 
+def pontos_nome(texto, nome):
+    """Linha do talão com o nome do posto (Plenergy: "MATOSINHOS I"): 10 com o mesmo número, 6 se o número não se ler, 0 se não for.
+    Igual a pontosNome em talao.js."""
+    def lim(s):
+        s = re.sub(r"[|!]", "I", sem_acentos(str(s or "").upper())).replace("PLENERGY", " ")
+        return re.sub(r"[^A-Z0-9]+", " ", s).split()
+
+    def num(w):
+        if re.fullmatch(r"[I1L]{1,3}", w or ""):
+            return "I" * len(w)
+        return w if re.fullmatch(r"IV|V|VI|VII|VIII|IX|X", w or "") else None
+
+    def lev(a, b):
+        p = list(range(len(b) + 1))
+        for i, x in enumerate(a, 1):
+            c = [i]
+            for j, y in enumerate(b, 1):
+                c.append(min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (x != y)))
+            p = c
+        return p[-1]
+
+    n = lim(nome)
+    nn = num(n[-1]) if n else None
+    base = n[:-1] if nn else n
+    alvo, m = "".join(base), 0
+    if len(alvo) < 4:
+        return 0
+    for linha in str(texto or "").split("\n"):
+        w = lim(linha)
+        if not len(base) <= len(w) <= len(base) + 2 or lev("".join(w[:len(base)]), alvo) > len(alvo) // 6:
+            continue
+        ln = num(w[len(base)]) if len(w) > len(base) else None
+        m = max(m, 10 if ln == nn else 6 if ln is None else 0)
+    return m
+
+
 def adivinhar_posto(r, texto, fid):
     if not r.get("marca"):
         return None
@@ -316,7 +352,7 @@ def adivinhar_posto(r, texto, fid):
     def pont(x):
         palavras = set(re.findall(PAL, sem_acentos((str(x.get("Nome", "")) + " " + str(x.get("Morada", "")) + " " + str(x.get("Localidade", ""))).upper())))
         cp = str(x.get("CodPostal", ""))
-        return len(palavras & T) + (3 if r.get("cp") and cp == r["cp"] else 1 if r.get("cp") and cp[:4] == r["cp"][:4] else 0)
+        return (pontos_nome(texto, x.get("Nome")) if marca == "PLENERGY" else 0) + len(palavras & T) + (3 if r.get("cp") and cp == r["cp"] else 1 if r.get("cp") and cp[:4] == r["cp"][:4] else 0)
     cand = sorted(cand, key=pont, reverse=True)
     if cand and pont(cand[0]) >= 2 and (len(cand) == 1 or pont(cand[0]) > pont(cand[1])):
         x = cand[0]

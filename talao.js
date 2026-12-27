@@ -17,6 +17,19 @@ const nr=s=>parseFloat(String(s).replace(/\s/g,"").replace(",","."));
 const NIF_MARCA={"516697030":"PLENERGY"};
 /* Km do painel: "116.075" → 116075 e "116075.6 km" → 116075 (tira as décimas, para não ficarem coladas ao número) */
 const limparKm=t=>String(t).replace(/(?<=\d)[.,](?=\d{3}(?!\d))/g,"").replace(/(?<=\d{3})[.,][ \t]?\d(?!\d)/g," ");
+/* Os talões da Plenergy trazem o nome do posto numa linha só dele, por baixo da empresa ("MATOSINHOS I", "VILA NOVA DE GAIA III").
+   Pontos: 10 se a linha for o nome do posto com o mesmo número; 6 se o número não se ler; 0 se não for (ou se o número for outro).
+   Aceita uma letra errada em cada 6 e o "I" lido como "|", "1" ou "l". Igual a pontos_nome em scripts/faturas_email.py. */
+function pontosNome(texto,nome){
+  const lim=s=>String(s||"").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[|!]/g,"I").replace(/PLENERGY/g," ").replace(/[^A-Z0-9]+/g," ").trim().split(" ").filter(Boolean);
+  const num=w=>w==null?null:/^[I1L]{1,3}$/.test(w)?"I".repeat(w.length):/^(IV|V|VI|VII|VIII|IX|X)$/.test(w)?w:null;
+  const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return p[b.length]};
+  const n=lim(nome),nn=num(n[n.length-1]),base=nn?n.slice(0,-1):n,alvo=base.join("");let m=0;if(alvo.length<4)return 0;
+  for(const l of String(texto||"").split("\n")){const w=lim(l);if(w.length<base.length||w.length>base.length+2)continue;
+    const le=w.slice(0,base.length).join("");if(lev(le,alvo)>Math.floor(alvo.length/6))continue;
+    const ln=num(w[base.length]);m=Math.max(m,ln===nn?10:ln===null?6:0)}
+  return m;
+}
 function lerTalao(t,qr){
   const T=t.toUpperCase().replace(/[|]/g," ").replace(/(\d)\s*[,.]\s*(\d)/g,"$1,$2").replace(/SP\s?9[S5]{1,2}(?=\s?\+)/g,"SP95"); // "SP9S5+" mal lido → "SP95+"
   const r={};
@@ -73,9 +86,9 @@ function lerTalao(t,qr){
   delete r.fuelLinha;
   /* completa o que falta: litros × preço = total */
   /* marca escrita no talão (para escolher o posto certo na lista dos mais próximos) */
-  const mk=T.match(/\b(REPSOL|GALP|BP|MOEVE|CEPSA|PRIO|SHELL|INTERMARCH[EÉ]|AUCHAN|ALVES BANDEIRA|PETROPRIX|PLENERGY|PINGO DOCE|E\.?LECLERC|JUMBO|CONTINENTE)\b/);
+  const mk=T.match(/\b(REPSOL|GALP|BP|MOEVE|CEPSA|PRIO|SHELL|INTERMARCH[EÉ]|AUCHAN|ALVES BANDEIRA|PETROPRIX|P[LI1]ENERG[YV]|PINGO DOCE|E\.?LECLERC|JUMBO|CONTINENTE)\b/);
   const cp=T.match(/\b(\d{4})\s?-\s?(\d{3})\b/);if(cp)r.cp=cp[1]+"-"+cp[2];
-  if(mk)r.marca=mk[1].replace("CEPSA","MOEVE").replace(/INTERMARCH[EÉ]/,"INTERMARCHÉ");
+  if(mk)r.marca=mk[1].replace("CEPSA","MOEVE").replace(/^P.ENERG.$/,"PLENERGY").replace(/INTERMARCH[EÉ]/,"INTERMARCHÉ");
   /* nome da marca ilegível na foto: o NIF da empresa (no código QR ou no texto) também a identifica */
   else{const n=Object.keys(NIF_MARCA).find(x=>qr?.nif===x||T.includes(x));if(n)r.marca=NIF_MARCA[n]}
   /* saldo pago como forma de pagamento (ex.: "PAG. SALDO GOW"): o total do talão inclui-o → total pago = total − saldo */
@@ -180,6 +193,6 @@ async function aplicarItem(x){
   validar();
 }
 
-const api={lerTalao,limparKm,lerCodigoAT,fuelLinha,itensTalao,nr};
+const api={lerTalao,pontosNome,limparKm,lerCodigoAT,fuelLinha,itensTalao,nr};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else Object.assign(raiz,api);
 })(typeof window!=="undefined"?window:globalThis);
