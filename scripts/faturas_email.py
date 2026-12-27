@@ -335,14 +335,17 @@ def pontos_nome(texto, nome):
         return 0
     for linha in str(texto or "").split("\n"):
         w = lim(linha)
-        if not len(base) <= len(w) <= len(base) + 2 or lev("".join(w[:len(base)]), alvo) > len(alvo) // 6:
-            continue
-        ln = num(w[len(base)]) if len(w) > len(base) else None
-        m = max(m, 10 if ln == nn else 6 if ln is None else 0)
+        # k > len(base): palavra partida pela leitura ("MATOS INHOS I")
+        for k in range(len(base), min(len(base) + 1, len(w)) + 1):
+            if len(w) > k + 2 or lev("".join(w[:k]), alvo) > len(alvo) // 6:
+                continue
+            ln = num(w[k]) if len(w) > k else None
+            m = max(m, 10 if ln == nn else 6 if ln is None else 0)
     return m
 
 
-def adivinhar_posto(r, texto, fid):
+def adivinhar_posto(r, texto, fid, leituras=()):
+    """leituras: todas as leituras da mesma foto; o nome do posto pode só estar legível numa que não seja a escolhida para os valores."""
     if not r.get("marca"):
         return None
     marca = r["marca"]
@@ -353,7 +356,7 @@ def adivinhar_posto(r, texto, fid):
     def pont(x):
         palavras = set(re.findall(PAL, sem_acentos((str(x.get("Nome", "")) + " " + str(x.get("Morada", "")) + " " + str(x.get("Localidade", ""))).upper())))
         cp = str(x.get("CodPostal", ""))
-        return (pontos_nome(texto, x.get("Nome")) if marca == "PLENERGY" else 0) + len(palavras & T) + (3 if r.get("cp") and cp == r["cp"] else 1 if r.get("cp") and cp[:4] == r["cp"][:4] else 0)
+        return (max(pontos_nome(t, x.get("Nome")) for t in (texto, *leituras)) if marca == "PLENERGY" else 0) + len(palavras & T) + (3 if r.get("cp") and cp == r["cp"] else 1 if r.get("cp") and cp[:4] == r["cp"][:4] else 0)
     cand = sorted(cand, key=pont, reverse=True)
     if cand and pont(cand[0]) >= 2 and (len(cand) == 1 or pont(cand[0]) > pont(cand[1])):
         x = cand[0]
@@ -539,7 +542,7 @@ def main():
         for n_parte, r in enumerate(partes, 1):
             perfil, motivo, certo = escolher_perfil(perfis, ud.get("perfilAtivo"), corpo, texto, r.get("fuel"), km_pista, fills)
             fid = r.get("fuel") or int(perfil.get("combustivel") or 2101)
-            posto = adivinhar_posto(r, texto, fid) if r.get("marca") else None
+            posto = adivinhar_posto(r, texto, fid, textos) if r.get("marca") else None
             avisos = [f"Talão com {len(partes)} abastecimentos: este é o {n_parte}.º ({FUELS.get(r.get('fuel'), 'combustível')}). Confirme o carro e os km de cada um."] if len(partes) > 1 else []
             if not r.get("litros") or not r.get("total"):
                 avisos.append("Não consegui ler os litros ou o total: complete-os.")

@@ -48,7 +48,7 @@ for(const [l,f] of [["E5-SP95+",3205],["E5-SP95",3201],["GASOLINA 95",3201],["GA
 /* Plenergy: o posto vem da linha do nome, mesmo com o número ou uma letra mal lidos */
 for(const [l,n,p] of [["MATOSINHOS I","PLENERGY -  MATOSINHOS I",10],["MATOSINHOS |","PLENERGY -  MATOSINHOS I",10],["MAT0SINHOS l","PLENERGY -  MATOSINHOS I",10],["MATOSINHOS","PLENERGY -  MATOSINHOS I",6],
   ["VILA NOVA DE GAIA III","PLENERGY - VILA NOVA DE GAIA III",10],["VILA NOVA DE GAIA |||","PLENERGY - VILA NOVA DE GAIA III",10],["VILA NOVA DE GAIA III","PLENERGY - VILA NOVA DE GAIA I",0],["PACOS DE FERREIRA I","PLENERGY - PAÇOS DE FERREIRA I",10],
-  ["SANTA MARIA DA FEIRA","PLENERGY - SANTA MARIA DA FEIRA",10],["4100-137 PORTO","PLENERGY -  MATOSINHOS I",0]])ver(l+" / "+n,pontosNome("PLENERGY PORT, UNIPESSOAL LDA\n"+l+"\nAv. X n. 1",n),p);
+  ["SANTA MARIA DA FEIRA","PLENERGY - SANTA MARIA DA FEIRA",10],["MATOS ÍNHOS 1","PLENERGY -  MATOSINHOS I",10],["ATOSINHOS |","PLENERGY -  MATOSINHOS I",10],["MATOS INHOS II","PLENERGY -  MATOSINHOS I",0],["4100-137 PORTO","PLENERGY -  MATOSINHOS I",0]])ver(l+" / "+n,pontosNome("PLENERGY PORT, UNIPESSOAL LDA\n"+l+"\nAv. X n. 1",n),p);
 /* km do painel com décimas ou com ponto dos milhares */
 for(const [t,k] of [["116075.6 km","116075"],["116075,6","116075"],["116075. 6 km","116075"],["116.075 km","116075"],["116 075","116 075"]])ver("km "+t,limparKm(t).replace(/km/,"").trim(),k);
 

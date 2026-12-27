@@ -25,9 +25,10 @@ function pontosNome(texto,nome){
   const num=w=>w==null?null:/^[I1L]{1,3}$/.test(w)?"I".repeat(w.length):/^(IV|V|VI|VII|VIII|IX|X)$/.test(w)?w:null;
   const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return p[b.length]};
   const n=lim(nome),nn=num(n[n.length-1]),base=nn?n.slice(0,-1):n,alvo=base.join("");let m=0;if(alvo.length<4)return 0;
-  for(const l of String(texto||"").split("\n")){const w=lim(l);if(w.length<base.length||w.length>base.length+2)continue;
-    const le=w.slice(0,base.length).join("");if(lev(le,alvo)>Math.floor(alvo.length/6))continue;
-    const ln=num(w[base.length]);m=Math.max(m,ln===nn?10:ln===null?6:0)}
+  for(const l of String(texto||"").split("\n")){const w=lim(l);
+    /* k > base.length: palavra partida pela leitura ("MATOS INHOS I") */
+    for(let k=base.length;k<=Math.min(base.length+1,w.length);k++){if(w.length>k+2||lev(w.slice(0,k).join(""),alvo)>Math.floor(alvo.length/6))continue;
+      const ln=num(w[k]);m=Math.max(m,ln===nn?10:ln===null?6:0)}}
   return m;
 }
 function lerTalao(t,qr){
