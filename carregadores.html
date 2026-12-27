@@ -392,7 +392,9 @@ function groupSockets(socks){
   for(const k of socks){const key=(k.connector||"?")+"|"+(k.kw||0);(g[key]=g[key]||{c:k.connector,kw:k.kw||0,n:0,free:0});g[key].n++;if(sockState(k)==="available")g[key].free++}
   return Object.values(g).sort((a,b)=>b.kw-a.kw);
 }
+let posLista=null,detAntes=null; // posLista: posição usada na última lista (só se refaz quando a pessoa se mexe); detAntes: tomadas já mostradas do posto aberto
 function renderList(){
+  posLista=me;{const d=openId&&$("det-"+openId);detAntes=d&&d.querySelector("table")?{id:openId,h:d.innerHTML}:null}
   const b=map.getBounds();
   let list=visible.filter(s=>b.contains([s.lat,s.lng])).map(s=>{const socks=relevantSockets(s);return{s,socks,st:stationState(socks),free:socks.filter(k=>sockState(k)==="available").length,maxKw:Math.max(...socks.map(k=>k.kw||0))}});
   if(sortBy==="dist"&&me)list.sort((a,b)=>distKm(me,a.s)-distKm(me,b.s));
@@ -412,7 +414,7 @@ function renderList(){
       <div class="links"><button type="button" data-open="${esc(s.id)}">${openId===s.id?"Esconder tomadas ▴":"Ver tomadas ▾"}</button>
         <a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}&travelmode=driving" target="_blank" rel="noopener">Navegar até aqui ↗</a>
         <a href="https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}" target="_blank" rel="noopener" class="gmview">Ver no Google Maps ↗</a></div>
-      ${openId===s.id?`<div class="detail" id="det-${esc(s.id)}"><p class="count">A obter o estado mais recente…</p></div>`:""}
+      ${openId===s.id?`<div class="detail" id="det-${esc(s.id)}">${detAntes&&detAntes.id===s.id?detAntes.h:'<p class="count">A obter o estado mais recente…</p>'}</div>`:""}
     </div>`).join("")+(list.length>shown?`<button type="button" class="more" id="more">Mostrar mais ${Math.min(50,list.length-shown)} de ${list.length-shown} postos</button>`:"")
     :`<div class="empty">${modoZona==="zona"&&temZona()?"Não há carregadores com estes filtros na zona escolhida e visível no mapa. Escolha “Todo o mapa”, afaste o mapa, retire um filtro ou mude a pesquisa.":"Não há carregadores com estes filtros nesta zona do mapa. Afaste o mapa, retire um filtro ou mude a pesquisa."}</div>`;
   document.querySelectorAll("#items [data-sid]").forEach(el=>el.onclick=e=>{if(e.target.closest("a,.detail"))return;openId=openId===el.dataset.sid?null:el.dataset.sid;renderList()});
@@ -491,7 +493,7 @@ function onPos(p){
   $("zme").classList.add("on");
   $("locmsg").textContent=`Localização ativa (precisão ±${Math.round(me.acc)} m).`;
   drawMe();
-  if(!centered){centered=true;if(zoomPerto)verPerto();else map.setView([me.lat,me.lon],15);setSort("dist")}else if(stations.length)renderList();
+  if(!centered){centered=true;if(zoomPerto)verPerto();else map.setView([me.lat,me.lon],15);setSort("dist")}else if(stations.length&&(!posLista||distKm(posLista,{lat:me.lat,lng:me.lon})>=0.025))renderList();
 }
 function onPosErr(e){
   $("zme").classList.remove("on");

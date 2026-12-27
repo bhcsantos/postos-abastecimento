@@ -607,7 +607,12 @@ function litrosBase(){const p=curProfile;if(!p)return null;const e=p.estatistica
 const consumoBase=()=>curProfile?(curProfile.estatisticas&&curProfile.estatisticas.consumoReal)||curProfile.consumo||null:null;
 /* Ida e volta pela estrada ≈ 1,3 × a distância em linha reta */
 function custoTotal(s,dc){const lb=litrosBase(),c=consumoBase();if(!lb||!me||!c)return null;const via=2*distKm(me,s)*1.3,cv=via*c/100*dc.final;return{total:lb.l*dc.efetivo+cv,via,cv,l:lb.l}}
+/* Explicações abertas ("Como obter este desconto"): voltar a desenhar a lista não as pode fechar */
+const abertos=box=>{const l=[];box.querySelectorAll("details").forEach(d=>{if(!d.open)return;const it=d.closest(".item"),k=it?+it.querySelector(".st").dataset.id:null;l.push([k,[...(it||box).querySelectorAll("details")].indexOf(d)])});return l};
+const reabrir=(box,l)=>{for(const [k,i] of l){const it=k==null?box:box.querySelector(`.st[data-id="${k}"]`)?.closest(".item"),d=it?.querySelectorAll("details")[i];if(d)d.open=true}};
+let posLista=null; // posição usada na última lista: o GPS manda posições a cada segundo, só interessa refazer a lista quando a pessoa se mexe
 function renderList(){
+  posLista=me;const eramAbertos=abertos($("items"));
   const bounds=map.getBounds();
   const all=data.filter(matches);
   const D=new Map(all.map(s=>[s.id,pick(s)]));
@@ -642,6 +647,7 @@ function renderList(){
       <div class="gm"><a class="enter" href="posto.html?id=${s.id}">Entrar no posto →</a><button type="button" class="favbtn${window.Account?.isFav("fuel",s.id)?" on":""}" data-fav="${s.id}">${window.Account?.isFav("fuel",s.id)?"★ Favorito":"☆ Favorito"}</button><a href="${gmView(s)}" target="_blank" rel="noopener" class="gmview">Ver no Google Maps ↗</a><a href="${gmGo(s)}" target="_blank" rel="noopener">Navegar até aqui ↗</a></div></div>`}).join("")
     +(vis.length>shown?`<button type="button" class="more" id="more">Mostrar mais ${Math.min(50,vis.length-shown)} de ${vis.length-shown} postos</button>`:"")
     :`<div class="empty">${data.length?(modoZona==="zona"&&temZona()?"Não há postos com estes filtros na zona escolhida e visível no mapa. Escolha “Todo o mapa”, afaste o mapa, retire uma marca ou mude a pesquisa.":"Não há postos com estes filtros nesta zona do mapa. Afaste o mapa, retire uma marca ou mude a pesquisa."):`A DGEG não respondeu a tempo. <button type="button" class="more" onclick="load(true)">Tentar de novo</button>`}</div>`;
+  reabrir($("items"),eramAbertos);
   renderPerfeito(vis,D);renderErse(vis,D);
   document.querySelectorAll(".st").forEach(el=>{const s=data.find(x=>x.id===+el.dataset.id);el.onclick=()=>toggle(s)});
   document.querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>{const s=data.find(x=>x.id===+b.dataset.fav);if(!s)return;if(!window.Account){location.href="conta.html";return}Account.toggleFav({k:"fuel",id:s.id,t:s.n,sub:[s.b,s.a,s.loc].filter(Boolean).join(" · "),lat:s.lat,lng:s.lon})});
@@ -666,10 +672,10 @@ function renderPerfeito(vis,D){
   for(const s of vis){const dc=D.get(s.id);if(!dc||dc.velho)continue;
     const p=Discounts.perfeito(s.b,FUEL_NAME[dc.f],dc.price,s.id);if(p&&(!best||p.efetivo<best.p.efetivo-1e-9))best={s,p,f:dc.f}}
   if(!best){box.hidden=true;box.innerHTML="";return}
-  const {s,p,f}=best,meus=new Set(Discounts.prefs.programas),falta=p.progs.filter(x=>!meus.has(x)),aberto=box.querySelector("details")?.open;
+  const {s,p,f}=best,meus=new Set(Discounts.prefs.programas),falta=p.progs.filter(x=>!meus.has(x)),eramAbertos=abertos(box);
   const nomes=p.progs.map(x=>Discounts.prog(x)?.nome||x);
   box.hidden=false;
-  box.innerHTML=`<details${aberto?" open":""}><summary aria-label="Melhor preço possível nesta zona com todos os cartões: ${esc(s.n)}, ${eur(p.efetivo)} por litro. Ver como">
+  box.innerHTML=`<details><summary aria-label="Melhor preço possível nesta zona com todos os cartões: ${esc(s.n)}, ${eur(p.efetivo)} por litro. Ver como">
       <span class="pf-i" aria-hidden="true">🏆</span>
       <span class="pf-t"><span class="pf-l">Melhor possível · todos os cartões</span><span class="pf-n">${esc(s.n)}</span><span class="pf-f">${esc(s.b)} · ${esc(FUEL_NAME[f])} · ${eur(p.price)} na bomba</span></span>
       <span class="pf-p"><span class="pf-v">${eur(p.efetivo)}</span><span class="pf-c">Como? <span class="ar" aria-hidden="true">▾</span></span></span></summary>
@@ -678,6 +684,7 @@ function renderPerfeito(vis,D){
     ${falta.length?`<button type="button" class="more" data-dadd="${esc(falta.join(","))}">Acrescentar ${falta.length===1?"este cartão":"estes cartões"} aos meus</button>`:""}
     <div><a class="enter" href="posto.html?id=${s.id}">Entrar no posto →</a></div>
     <details class="discd"><summary>Como funciona cada desconto</summary>${Discounts.explain(p)}</details></div></details>`;
+  reabrir(box,eramAbertos);
 }
 function toggle(s,fromMap){
   Route.toggle({k:"fuel",id:s.id,t:s.n,b:s.b,sub:[s.a,s.cp,s.loc].filter(Boolean).join(", "),lat:s.lat,lng:s.lon,info:(()=>{const k=pick(s);return `${FUEL_NAME[k.f]} ${eur(k.price)}`})()});
@@ -700,7 +707,7 @@ function onPos(p){
   $("locmsg").textContent=`Localização ativa (precisão ±${Math.round(me.acc)} m).`;
   drawMe();
   if(!centered){centered=true;if(zoomPerto)verPerto();else map.setView([me.lat,me.lon],15)}
-  renderList();
+  if(!posLista||distKm(posLista,me)>=0.025)renderList();
 }
 function onPosErr(e){
   $("zme").classList.remove("on");
