@@ -209,7 +209,7 @@ input[type=date]{font:inherit;padding:10px 12px;border:1px solid var(--line);bor
         </div>
         <template id="ajuda-saldo"><p>Saldo de um cartão ou app gasto neste abastecimento (ex.: saldo My Repsol, saldo gow da Moeve). Não é desconto: foi ganho antes, noutros abastecimentos ou compras.</p><p>Entra na conta do total e conta como dinheiro pago (gasto, preço médio, comparação com o preço esperado), mas não como poupança.</p></template>
         <div class="msg" id="editLine" hidden></div>
-        <label class="f">Procurar o posto pelo nome ou localidade<input type="text" id="iPostoQ" placeholder="Ex.: Repsol Antas, Galp Boavista, Maia…" autocomplete="off"></label>
+        <label class="f">Procurar o posto pelo nome, morada ou localidade<input type="text" id="iPostoQ" placeholder="Ex.: Repsol Antas, Galp Boavista, Maia…" autocomplete="off"></label>
         <label class="f">Posto<select id="iPosto"><option value="">— Escolha o posto (use a localização) —</option></select></label>
         <div class="row"><button type="button" class="btn ghost sm" id="btnPerto">📍 Postos perto de mim</button><label class="chk" style="font-weight:400"><input type="checkbox" id="iCheio" checked> <span>Atestei (depósito cheio)</span></label></div>
         <div class="checks" id="checks" aria-live="polite"></div>
@@ -495,20 +495,42 @@ async function postoDoTalao(r,texto){
   const l=cand.map(s=>({s,p:pont(s)})).sort((a,b)=>b.p-a.p);
   return l.length&&l[0].p>=2&&(l.length===1||l[0].p>l[1].p)?l[0].s:null;
 }
-let qT=null;
-$("iPostoQ").oninput=()=>{clearTimeout(qT);qT=setTimeout(async()=>{
-  const q=$("iPostoQ").value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");if(q.length<3)return;
-  try{const l=await postosDo(+$("iFuel").value),w=q.split(/\s+/);
-    const hits=l.filter(s=>{const h=(s.b+" "+s.n+" "+(s.loc||"")).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");return w.every(x=>h.includes(x))}).slice(0,15);
-    perto=hits;listarPostos(hits,hits.length===1?hits[0].id:null);
-    if(!hits.length)$("iPosto").options[0].textContent="— Nenhum posto encontrado —";
-  }catch(e){}},350)};
+/* Última posição conhecida (10 min). Ao procurar pelo nome só usa a localização se já estiver autorizada: não abre o pedido a meio da escrita */
+let eu=null;
+const euRecente=()=>eu&&Date.now()-eu.t<6e5?eu:null;
+const guardarEu=p=>eu={lat:p.coords.latitude,lon:p.coords.longitude,t:Date.now()};
+async function euSemPedir(){
+  if(euRecente())return eu;
+  try{if((await navigator.permissions.query({name:"geolocation"})).state!=="granted")return null;
+    return await new Promise(ok=>navigator.geolocation.getCurrentPosition(p=>ok(guardarEu(p)),()=>ok(null),{maximumAge:6e5,timeout:8000}))}catch(e){return null}
+}
+const semA=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+/* Postos com todas as palavras escritas (marca, nome, morada ou localidade): do mais perto para o mais longe; sem localização, por nome */
+async function procurarPostos(q,me){
+  const w=semA(q).split(/\s+/),l=(await postosDo(+$("iFuel").value)).filter(s=>{const h=semA([s.b,s.n,s.mor,s.loc].join(" "));return w.every(x=>h.includes(x))});
+  return me?l.map(s=>({...s,d:dist(me,s)})).sort((a,b)=>a.d-b.d):l.sort((a,b)=>a.n.localeCompare(b.n,"pt"));
+}
+let qT=null,qN=0;
+async function procurar(){
+  const q=$("iPostoQ").value,n=++qN;if(semA(q).length<3)return;
+  const mostra=(todos,me)=>{const l=todos.slice(0,50);perto=l;listarPostos(l,l.length===1?l[0].id:null);
+    $("iPosto").options[0].textContent=!l.length?"— Nenhum posto encontrado —":todos.length>50&&!me?`— ${todos.length} postos: escreva também a localidade, ou use 📍 —`:me?"— Escolha o posto (do mais perto para o mais longe) —":"— Escolha o posto (use 📍 para ver por distância) —"};
+  try{const ja=euRecente(),l=await procurarPostos(q,ja);if(n!==qN)return;mostra(l,ja);if(ja)return;
+    /* a posição pode demorar: mostra já a lista e ordena-a quando chegar, se ainda não escolheu */
+    const me=await euSemPedir();if(!me||n!==qN||(l.length>1&&$("iPosto").value))return;
+    const l2=await procurarPostos(q,me);if(n===qN)mostra(l2,me);
+  }catch(e){}
+}
+$("iPostoQ").oninput=()=>{clearTimeout(qT);qN++;qT=setTimeout(procurar,350)};
 $("btnPerto").onclick=()=>{
   if(!("geolocation" in navigator)){$("saveMsg").textContent="Este navegador não permite usar a localização.";return}
   $("btnPerto").disabled=true;$("btnPerto").textContent="A procurar…";
   navigator.geolocation.getCurrentPosition(async pos=>{
-    try{const me={lat:pos.coords.latitude,lon:pos.coords.longitude},fid=+$("iFuel").value;window.Account&&Account.localizacao&&Account.localizacao(me.lat,me.lon);
-      const l=await postosDo(fid);perto=l.map(s=>({...s,d:dist(me,s)})).sort((a,b)=>a.d-b.d).slice(0,10);
+    try{const me=guardarEu(pos),fid=+$("iFuel").value;qN++;window.Account&&Account.localizacao&&Account.localizacao(me.lat,me.lon);
+      const l=await postosDo(fid),q=$("iPostoQ").value;
+      /* com um nome escrito na procura, só esses postos; senão, os 10 mais perto */
+      perto=semA(q).length>=3?(await procurarPostos(q,me)).slice(0,50):[];
+      if(!perto.length)perto=l.map(s=>({...s,d:dist(me,s)})).sort((a,b)=>a.d-b.d).slice(0,10);
       /* sugere o posto: o mais perto da marca escrita no talão (até 1,5 km); sem marca, o mais perto se estiver a menos de 400 m */
       const alvo=(marcaTalao&&perto.find(s=>s.d<1.5&&s.b.toUpperCase()===marcaTalao))||(!marcaTalao&&perto[0]&&perto[0].d<0.4?perto[0]:null);
       $("iPosto").innerHTML=`<option value="">— Escolha o posto —</option>`+perto.map((s,i)=>`<option value="${s.id}"${s===alvo?" selected":""}>${esc(s.b)} · ${esc(s.n)} (${s.d<1?Math.round(s.d*1000)+" m":num(s.d)+" km"})</option>`).join("")+`<option value="0">Outro posto / não indicar</option>`;
@@ -595,7 +617,7 @@ function validar(){
   $("checks").innerHTML=out.join("");
 }
 ["iData","iKm","iLitros","iPreco","iTotal","iDesc","iSaldo","iFuel","iPosto"].forEach(id=>$(id).addEventListener("input",validar));
-$("iFuel").addEventListener("change",()=>{perto=[];$("iPosto").innerHTML=`<option value="">— Escolha o posto (use a localização) —</option>`;validar()});
+$("iFuel").addEventListener("change",()=>{perto=[];$("iPosto").innerHTML=`<option value="">— Escolha o posto (use a localização) —</option>`;validar();procurar()});
 
 /* ---------- Gravar, editar, apagar ---------- */
 function limparForm(){fecharAmostra();fecharItens();filaTalao=null;precoLido=null;if(A.profile())$("iCarro").value=A.profile().id;carroMudou(true);editId=null;$("formTitle").textContent="Registar abastecimento";$("editLine").hidden=true;$("iPostoQ").value="";["iKm","iLitros","iPreco","iTotal","iDesc","iSaldo"].forEach(id=>$(id).value="");marcaTalao=null;$("iData").value=hoje();$("iCheio").checked=true;$("sTalao").className=$("sKm").className="st";$("sTalao").textContent="Litros, preço, total, data, descontos e posto.";$("sKm").textContent="Os km totais do painel.";validar()}
