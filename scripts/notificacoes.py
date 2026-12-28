@@ -965,7 +965,7 @@ def main():
             if resumo:
                 for aid in [d.id for d in db.collection("admins").stream()]:
                     mail.enviar(email_de(aid), f"{CURTO}: {len(resumo)} oferta(s) a acabar", "Avisámos estas contas:\n\n" + "\n".join(resumo) +
-                                "\n\nPode prolongar em Administração → Planos e receita.", SITE + "admin.html#planosBox")
+                                "\n\nPode prolongar em Administração → Planos e receita.", SITE + "admin.html#planos")
             print(f"Planos: {len(docs)} conta(s) com plano; {len(resumo)} aviso(s) de oferta a acabar")
             if not DRY:
                 sistema.set({"planosDia": hoje_l}, merge=True)
@@ -990,7 +990,7 @@ def main():
             for aid in [d.id for d in db.collection("admins").stream()]:
                 mail.enviar(email_de(aid), f"{CURTO}: resumo da semana ({de} a {agl.strftime('%d/%m')})",
                             "Os números dos últimos 7 dias. " + aviso_visitas,
-                            SITE + "admin.html", rodape=f"Recebe este email por ser administrador de {NOME}.",
+                            SITE + "admin.html#contas", rodape=f"Recebe este email por ser administrador de {NOME}.",
                             destaque={"rotulo": "Contas novas", "valor": str(novos)}, linhas=linhas, titulo="Resumo da semana")
             print("Resumo semanal:", "; ".join(f"{a}: {b}" for a, b in linhas))
             if not DRY:
@@ -1081,8 +1081,8 @@ def main():
                 for aid in admins:
                     t = f"Reclamação da matrícula {mat}"
                     mail.enviar(email_de(aid), CURTO + ": " + t, f"{r.get('nome') or 'Um utilizador'} ({r.get('email') or ''}) diz que comprou o carro {mat}, que está noutra conta."
-                        + (" Juntou o documento." if r.get("foto") else " Não juntou o documento.") + " Decida na página de administração.", SITE + "admin.html")
-                    push.enviar(aid, users.get(aid), t, r.get("nome") or "", SITE + "admin.html")
+                        + (" Juntou o documento." if r.get("foto") else " Não juntou o documento.") + " Decida na página de administração.", SITE + "admin.html#matriculas")
+                    push.enviar(aid, users.get(aid), t, r.get("nome") or "", SITE + "admin.html#matriculas")
                 if not DRY: d.reference.update({"avisado": True})
             elif r.get("estado") in ("aceite", "recusado") and not r.get("processado"):
                 if r["estado"] == "aceite":
