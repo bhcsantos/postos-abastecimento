@@ -377,15 +377,15 @@ $("plLista").addEventListener("click",async ev=>{const b=ev.target.closest("butt
     if(it.inicio>t)itens=itens.filter(x=>x.id!==id);else alvo.fim=t}
   else if(b.hasAttribute("data-pldel")){if(!confirm("Apagar este registo de vez? Use só para enganos ou reembolsos: deixa de contar no plano e na receita."))return;itens=itens.filter(x=>x.id!==id)}
   try{await A.gravarPlano(d.email,d.nome,itens);await carregarPlanos()}catch(e){alert(A.msg(e))}});
-/* Tabela das contas: 25 de cada vez */
-let CT=null,ctN=25,ctBloq=new Set();
+/* Tabela das contas: 5 no início, depois mais 20 de cada vez; a procura vê sempre todas */
+let CT=null,ctN=5,ctBloq=new Set();
 async function carregarContas(){
   $("contasBox").hidden=false;
   try{[CT,ctBloq]=await Promise.all([A.resumoContas(),A.listarBloqueios().then(l=>new Set(l))])}catch(e){$("ctMsg").textContent=e?.code==="permission-denied"?"Sem acesso à tabela: falta publicar as regras novas do Firestore (copiar o ficheiro firestore.rules para Firebase → Firestore Database → Regras → Publicar).":A.msg(e);return}
   if(!CT){$("ctMsg").textContent="A tabela ainda não foi preparada pelo servidor. Volte daqui a cerca de 30 minutos.";return}
   $("ctMsg").textContent=`Atualizada a ${new Date(CT.em).toLocaleString("pt-PT",{dateStyle:"short",timeStyle:"short"})}.`;
   mostrarKpisContas();
-  $("ctBusca").oninput=$("ctOrd").onchange=()=>{ctN=25;renderContas()};renderContas();
+  $("ctBusca").oninput=$("ctOrd").onchange=()=>{ctN=5;renderContas()};renderContas();
 }
 function mostrarKpisContas(){
   const l=CT.contas,so=k=>l.reduce((s,x)=>s+x[k],0),com=k=>l.filter(x=>x[k]>0).length;
@@ -395,14 +395,15 @@ function mostrarKpisContas(){
 function renderContas(){
   const sem=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(),q=sem($("ctBusca").value.trim()),o=$("ctOrd").value;
   const l=CT.contas.filter(x=>!q||sem(x.nome+" "+x.email).includes(q)).sort((a,b)=>o==="nome"?(!a.nome-!b.nome)||a.nome.localeCompare(b.nome,"pt"):o==="bloq"?ctBloq.has(b.id)-ctBloq.has(a.id):b[o]-a[o]);
-  $("ctLista").innerHTML=l.length?`<table class="rec ct"><thead><tr><th>Nome</th><th style="text-align:left">Email</th><th title="Carros"><span class="ico" aria-hidden="true">🚗</span><span class="lg">Carros</span></th><th title="Abastecimentos"><span class="ico" aria-hidden="true">⛽</span><span class="lg">Abastecimentos</span></th><th><span class="lg">Acesso</span></th></tr></thead><tbody>${l.slice(0,ctN).map(x=>`<tr${ctBloq.has(x.id)?' class="blq"':""}><td>${esc(x.nome||"(sem nome)")}${ctBloq.has(x.id)?' <span class="state">bloqueada</span>':""}</td><td style="text-align:left;overflow-wrap:anywhere">${esc(x.email||"—")}</td><td>${+x.carros}</td><td>${+x.abastecimentos}</td><td>${x.admin?'<span class="muted">admin</span>':`<button type="button" class="btn ghost sm${ctBloq.has(x.id)?"":" calmo"}" data-bloq="${esc(x.id)}">${ctBloq.has(x.id)?"Desbloquear":"Bloquear"}</button>`}</td></tr>`).join("")}</tbody></table>${l.length>ctN?`<button type="button" class="btn ghost sm" id="ctMais" style="margin-top:8px">Ver mais ${Math.min(25,l.length-ctN)} de ${l.length-ctN}</button>`:""}`:`<p class="muted">Nenhuma conta encontrada.</p>`;
+  $("ctLista").innerHTML=l.length?`<table class="rec ct"><thead><tr><th>Nome</th><th style="text-align:left">Email</th><th title="Carros"><span class="ico" aria-hidden="true">🚗</span><span class="lg">Carros</span></th><th title="Abastecimentos"><span class="ico" aria-hidden="true">⛽</span><span class="lg">Abastecimentos</span></th><th><span class="lg">Acesso</span></th></tr></thead><tbody>${l.slice(0,ctN).map(x=>`<tr${ctBloq.has(x.id)?' class="blq"':""}><td>${esc(x.nome||"(sem nome)")}${ctBloq.has(x.id)?' <span class="state">bloqueada</span>':""}</td><td style="text-align:left;overflow-wrap:anywhere">${esc(x.email||"—")}</td><td>${+x.carros}</td><td>${+x.abastecimentos}</td><td>${x.admin?'<span class="muted">admin</span>':`<button type="button" class="btn ghost sm${ctBloq.has(x.id)?"":" calmo"}" data-bloq="${esc(x.id)}">${ctBloq.has(x.id)?"Desbloquear":"Bloquear"}</button>`}</td></tr>`).join("")}</tbody></table>${l.length>5?`<div class="row" style="margin-top:10px">${l.length>ctN?`<button type="button" class="btn ghost sm" id="ctMais">Ver mais ${Math.min(20,l.length-ctN)}</button>`:""}${ctN>5?`<button type="button" class="btn ghost sm" id="ctMenos">Ver menos</button>`:""}<span class="muted">${Math.min(ctN,l.length)} de ${l.length}</span></div>`:""}`:`<p class="muted">Nenhuma conta encontrada.</p>`;
   $("ctLista").querySelectorAll("[data-bloq]").forEach(b=>b.onclick=async()=>{
     const id=b.dataset.bloq,x=CT.contas.find(y=>y.id===id),sim=!ctBloq.has(id),n=x.nome||x.email||"sem nome";
     if(!confirm(sim?`Bloquear a conta de ${n} (${x.email||"sem email"})?\n\nDeixa logo de conseguir usar a conta e de receber avisos. Nada é apagado e pode desbloquear quando quiser.`:`Desbloquear a conta de ${n} (${x.email||"sem email"})?`))return;
     b.disabled=true;
     try{await A.bloquear(id,sim);ctBloq[sim?"add":"delete"](id);mostrarKpisContas();renderContas();$("ctMsg").textContent=sim?`Conta de ${n} bloqueada. Os dados já estão fechados; a entrada no site fecha em até 30 minutos.`:`Conta de ${n} desbloqueada. Pode voltar a entrar dentro de 30 minutos.`}
     catch(e){b.disabled=false;$("ctMsg").textContent=A.msg(e)}});
-  if($("ctMais"))$("ctMais").onclick=()=>{ctN+=25;renderContas()};
+  if($("ctMais"))$("ctMais").onclick=()=>{ctN+=20;renderContas()};
+  if($("ctMenos"))$("ctMenos").onclick=()=>{ctN=5;renderContas();$("ctBusca").scrollIntoView({block:"nearest"})};
 }
 async function renderAmigos(){
   let l=[];try{l=await A.listarAmigos()}catch(e){$("amigos").textContent=A.msg(e);$("amigosBox").hidden=false;return}
