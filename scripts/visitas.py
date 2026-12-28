@@ -10,7 +10,9 @@ from datetime import datetime, timedelta, timezone
 
 API = "https://api.cloudflare.com/client/v4/graphql"
 NOMES = {"/": "Página inicial", "/carregadores.html": "Carregadores", "/conta.html": "A minha conta", "/abastecimentos.html": "Abastecimentos",
-         "/ajuda.html": "Ajuda", "/precos/": "Preço de hoje", "/posto.html": "Ficha do posto", "/admin.html": "Administração"}
+         "/ajuda.html": "Ajuda", "/precos/": "Preço de hoje", "/posto.html": "Ficha do posto", "/admin.html": "Administração", "/concelho/": "Lista de concelhos"}
+# A mesma origem chega com vários nomes (site, telemóvel e app): junta-se tudo num só
+ORIGENS = (("reddit", "Reddit"), ("facebook", "Facebook"), ("instagram", "Instagram"), ("linkedin", "LinkedIn"), ("google", "Google"), ("bing", "Bing"))
 
 
 def _consulta(robos):
@@ -59,10 +61,13 @@ def linhas_visitas(dados, host):
         g = dados.get(k) or []
         return (sum(x["sum"]["visits"] for x in g), sum(x["count"] for x in g))
     (v, p), (v0, p0) = total("semana"), total("anterior")
-    com = lambda a, b: _n(a) + (f" (semana anterior: {_n(b)})" if b else "")
+    # passados 7 dias o Cloudflare só guarda uma amostra: a semana anterior é uma estimativa
+    com = lambda a, b: _n(a) + (f" (semana anterior: cerca de {_n(b)})" if b else "")
     out = [("Visitas ao site", com(v, v0)), ("Páginas abertas", com(p, p0))]
-    sem_www = lambda h: h[4:] if h.startswith("www.") else h
-    origens = _somar((sem_www((x["dimensions"].get("refererHost") or "").lower()), x["sum"]["visits"]) for x in dados.get("origens") or [])
+    def origem(h):
+        h = h.lower().removeprefix("www.")
+        return next((nome for p, nome in ORIGENS if p in h.split(".")), h)
+    origens = _somar((origem(x["dimensions"].get("refererHost") or ""), x["sum"]["visits"]) for x in dados.get("origens") or [])
     origens = [(h, n) for h, n in origens if h != host][:5]
     if origens: out.append(("De onde vieram", ", ".join(f"{h or 'direto ou sem origem'} {_n(n)}" for h, n in origens)))
     def pagina(c):
