@@ -37,6 +37,7 @@ import email_html
 from marca import MARCA
 from marcas_certas import marca_certa
 from envio import Envio
+from visitas import ler_visitas
 
 SITE = MARCA["site"]
 NOME, CURTO = MARCA["nome"], MARCA["nomeCurto"]
@@ -972,7 +973,7 @@ def main():
             print("Planos: erro", e)
 
     # 7c) resumo semanal para os administradores: à segunda-feira, a partir das 9h em Lisboa (uma vez por semana).
-    #     Só números (contas, abastecimentos, alertas), sem nomes nem emails.
+    #     Só números (visitas, contas, abastecimentos, alertas), sem nomes nem emails.
     semana = "%d-W%02d" % agl.isocalendar()[:2]
     if (agl.weekday() == 0 and agl.hour >= 9 and sis.get("resumoSemana") != semana) or "--resumo" in sys.argv:
         try:
@@ -983,10 +984,12 @@ def main():
                 x = d.to_dict() or {}; c = x.get("criado")
                 fills.append((int(c.timestamp() * 1000) if hasattr(c, "timestamp") else None, x.get("origem")))
             linhas, novos = resumo_semanal(users, contas, fills, int(agora().timestamp() * 1000))
+            visitas, aviso_visitas = ler_visitas(SITE.split("/")[2])
+            linhas = visitas + linhas
             de = (agl - timedelta(days=7)).strftime("%d/%m")
             for aid in [d.id for d in db.collection("admins").stream()]:
                 mail.enviar(email_de(aid), f"{CURTO}: resumo da semana ({de} a {agl.strftime('%d/%m')})",
-                            "Os números dos últimos 7 dias. As visitas ao site estão no Cloudflare (Web Analytics).",
+                            "Os números dos últimos 7 dias. " + aviso_visitas,
                             SITE + "admin.html", rodape=f"Recebe este email por ser administrador de {NOME}.",
                             destaque={"rotulo": "Contas novas", "valor": str(novos)}, linhas=linhas, titulo="Resumo da semana")
             print("Resumo semanal:", "; ".join(f"{a}: {b}" for a, b in linhas))

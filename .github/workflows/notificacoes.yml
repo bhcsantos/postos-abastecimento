@@ -36,6 +36,8 @@ jobs:
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           BREVO_SMTP_USER: ${{ secrets.BREVO_SMTP_USER }}
           BREVO_SMTP_KEY: ${{ secrets.BREVO_SMTP_KEY }}
+          CLOUDFLARE_ANALYTICS_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
         run: python scripts/notificacoes.py ${{ inputs.teste && '--teste-push' || '' }} ${{ inputs.resumo && '--resumo' || '' }}
       - name: Faturas recebidas por email
         if: ${{ !inputs.teste }}
