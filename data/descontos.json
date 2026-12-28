@@ -7108,9 +7108,11 @@
    "inicio": "2026-12-29",
    "fim": "2026-12-29",
    "postos": [
-    68103
+    68103,
+    94481,
+    95322
    ],
-   "condicoes": "A 29/12/2026, dia de aniversário do posto Alves Bandeira de Coja: até 6 cênt./litro de desconto imediato. Soma-se ao desconto que o posto já faz na bomba e a outras campanhas, mas o total não passa de 12 cênt./l face ao preço de referência do dia; o site mostra o valor máximo.",
+   "condicoes": "A 29/12/2026, dia de aniversário dos postos Alves Bandeira de Bombarral, Coja e Murteira (Samora Correia): até 6 cênt./litro de desconto imediato. Soma-se ao desconto que o posto já faz na bomba e a outras campanhas, mas o total não passa de 12 cênt./l face ao preço de referência do dia; o site mostra o valor máximo.",
    "comoUsar": "Mostre o cartão Pontos AB (ou a app Alves Bandeira) ao pagar. Atenção: a Alves Bandeira não diz se o cartão Pontos AB é obrigatório; pergunte no posto antes de abastecer.",
    "limite": "Só nesse dia e nesses postos. Não vale com cartões Frota nem abVantagem Profissional.",
    "fonte": "https://pontosab.pt/",
@@ -7119,7 +7121,7 @@
    ],
    "verificado": "2026-12-28",
    "estado": "confirmado",
-   "nota": "Campanha \"Em dias especiais\" da página Pontos AB (postos que fazem anos em dezembro). A página não diz se é preciso o cartão Pontos AB; por decisão do dono do site (07/12/2026), o site assume que sim e avisa para perguntar no posto. A página também indica os postos de Bombarral e Murteira, que ficam de fora: a 28/12/2026 já estão na lista da DGEG (94481 e 95322), mas com a marca Repsol. Confirmado de novo a 16/12/2026 numa captura da página pontosab.pt enviada pelo dono. Página pontosab.pt lida de novo a 28/12/2026 (secção \"Em dias especiais\"): sem alterações."
+   "nota": "Campanha \"Em dias especiais\" da página Pontos AB (postos que fazem anos em dezembro). A página não diz se é preciso o cartão Pontos AB; por decisão do dono do site (07/12/2026), o site assume que sim e avisa para perguntar no posto. A página também indica os postos de Bombarral e Murteira, que a DGEG tem com a marca Repsol (94481 e 95322): entram desde 28/12/2026, com a marca corrigida no site. Confirmado de novo a 16/12/2026 numa captura da página pontosab.pt enviada pelo dono. Página pontosab.pt lida de novo a 28/12/2026 (secção \"Em dias especiais\"): sem alterações."
   },
   {
    "id": "moeve-gow-simples",
@@ -7974,9 +7976,9 @@
     "https://www.mbway.pt/mb-way-up/cashback-e-desafios/",
     "https://www.mbway.pt/mais-do-que-descontos-na-bp-o-mb-way-da-te-dinheiro-de-volta/"
    ],
-   "verificado": "2026-12-14",
+   "verificado": "2026-12-28",
    "estado": "confirmado",
-   "nota": "Condições confirmadas numa captura da campanha na app MB WAY enviada pelo dono do site (27/11/2026; prolongamento até 31/12/2026 confirmado noutra captura a 14/12/2026). A lista de parceiros do site MB WAY UP! mostra 5%, mas a campanha na app indica 2%; o site usa os 2%.",
+   "nota": "Condições confirmadas numa captura da campanha na app MB WAY enviada pelo dono do site (27/11/2026; prolongamento até 31/12/2026 confirmado noutras capturas a 14/12 e a 28/12/2026). A lista de parceiros do site MB WAY UP! mostra 5%, mas a campanha na app indica 2%; o site usa os 2%.",
    "fim": "2026-12-31",
    "minEuros": 30
   },

@@ -4,9 +4,9 @@
    melhor combinação possível e explica o que é preciso fazer para a obter.
    As escolhas ficam no navegador (e na conta, quando houver sessão iniciada). */
 (function(){
-  /* Postos que a DGEG tem com a marca errada, confirmados na lista oficial da Moeve (igual a data/marcas-corrigidas.json).
+  /* Postos que a DGEG tem com a marca errada, confirmados na lista da Moeve ou na página pontosab.pt da Alves Bandeira (igual a data/marcas-corrigidas.json).
      Cepsa = Moeve: contam como uma só marca. */
-  const MARCA_CERTA={93125:"MOEVE",69162:"MOEVE",69110:"MOEVE",93366:"MOEVE",69183:"MOEVE"};
+  const MARCA_CERTA={93125:"MOEVE",69162:"MOEVE",69110:"MOEVE",93366:"MOEVE",69183:"MOEVE",94481:"ALVES BANDEIRA",95322:"ALVES BANDEIRA"};
   window.marcaDoPosto=(marca,id)=>{const m=String(marca||"").trim();return MARCA_CERTA[+id]||(/^cepsa$/i.test(m)?"MOEVE":m)};
   const KEY="pp-descontos";
   const OLD={vodafone:"p-vodafone"}; // ids antigos

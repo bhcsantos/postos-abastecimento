@@ -1,12 +1,14 @@
 {
- "nota": "Postos que a DGEG tem com a marca errada, confirmados na lista oficial da marca. A mesma lista está em descontos.js (MARCA_CERTA); tests/dados.py confirma que são iguais.",
+ "nota": "Postos que a DGEG tem com a marca errada, confirmados em páginas oficiais da marca (Moeve: lista de postos; Alves Bandeira: Bombarral e Murteira em https://pontosab.pt/, a 28/12/2026). A mesma lista está em descontos.js (MARCA_CERTA); tests/dados.py confirma que são iguais.",
  "fonte": "https://pt.moeveglobal.com/pt/perto-de-si/postos-abastecimento",
- "verificado": "2026-12-26",
+ "verificado": "2026-12-28",
  "postos": {
   "93125": "MOEVE",
   "69162": "MOEVE",
   "69110": "MOEVE",
   "93366": "MOEVE",
-  "69183": "MOEVE"
+  "69183": "MOEVE",
+  "94481": "ALVES BANDEIRA",
+  "95322": "ALVES BANDEIRA"
  }
 }
