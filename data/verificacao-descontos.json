@@ -1,14 +1,15 @@
 {
- "verificado": "2026-12-27",
- "paginasVerificadas": false,
- "terminaEmBreve": [],
- "terminouRecentemente": [
+ "verificado": "2026-12-28",
+ "paginasVerificadas": true,
+ "terminaEmBreve": [
   {
-   "id": "p-vodafone-sem-app",
-   "titulo": "Vodafone (sem My Repsol)",
-   "fim": "2026-12-20",
-   "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/vodafone/"
-  },
+   "id": "ab-aniversario-29-dez-2026",
+   "titulo": "Alves Bandeira — aniversário dos postos (29/12)",
+   "fim": "2026-12-29",
+   "fonte": "https://pontosab.pt/"
+  }
+ ],
+ "terminouRecentemente": [
   {
    "id": "ab-aniversario-22-dez-2026",
    "titulo": "Alves Bandeira — aniversário dos postos (22/12)",
@@ -16,15 +17,275 @@
    "fonte": "https://pontosab.pt/"
   }
  ],
- "paginasQueMudaram": [],
- "paginasSemAcesso": [],
- "paginasVerAMao": [],
+ "paginasQueMudaram": [
+  {
+   "url": "https://cartaomundo.ageas.pt/offer-details.action?o=177519",
+   "campanhas": [
+    "Ageas (sem My Repsol)",
+    "Ageas + Plano Motor",
+    "Ageas + Plano Motor e Luz",
+    "Ageas + Plano Motor, Luz e Calor"
+   ],
+   "saiu": [
+    "Descubra a força para vencer com a Zumub Zumub Online Desconto imediato com o Cartão Mundo Ageas Seguros Ofereça os blocos mais famosos do mundo dos brinquedos"
+   ],
+   "entrou": [
+    "Descubra a força para vencer com a Zumub Zumub Online Desconto imediato com o Cartão Mundo Ageas Seguros Cartão Presente Pingo Doce -5% Cartão Presente Pingo Doce Pingo Doce Conta…"
+   ]
+  },
+  {
+   "url": "https://pontosab.pt/",
+   "campanhas": [
+    "Alves Bandeira — Planicare + Pontos AB ao fim de semana",
+    "Alves Bandeira — aniversário dos postos (11/12)",
+    "Alves Bandeira — aniversário dos postos (15/12)",
+    "Alves Bandeira — aniversário dos postos (18/12)",
+    "Alves Bandeira — aniversário dos postos (22/12)"
+   ],
+   "saiu": [
+    "Vantagens Descontos em combustível Em dias especiais Poupa até 6 cênt./litro Descobre os postos Alves Bandeira que fazem aniversário no mês de dezembro tem um desconto de até 6 cê…",
+    "Dia 15.09.2026 Poupa até 15 cênt./litro Cupão exclusivo App Alves Bandeira e válido no dia 15.09.2026 para clientes aderentes ao programa Pontos AB que abasteçam um mínimo de 30€.",
+    "Válido nos postos aderentes ao programa de fidelização Pontos AB, com exclusão dos postos Revendedores.",
+    "O desconto é acumulável com o desconto de bomba e com outras campanhas e descontos em vigor, até ao limite de 15 cênt./litro, quando comparado com o PVP de referência.",
+    "De 16/11/2026 a 13/12/2026 Abastece e Ganha."
+   ],
+   "entrou": [
+    "Vantagens Descontos em combustível De 22.12 a 25.12.2026 Poupa até 20 cênt./litro Desconto válido no período de 22.12 a 25.12.2026 para clientes aderentes (ou que adiram) ao progr…",
+    "Válido nos postos aderentes ao programa de fidelização Pontos AB.",
+    "O desconto é acumulável com o desconto de bomba e com outras campanhas e descontos em vigor, até ao limite de 20 cênt./litro, quando comparado com o PVP de referência.",
+    "Em dias especiais Poupa até 6 cênt./litro Descobre os postos Alves Bandeira que fazem aniversário no mês de dezembro tem um desconto de até 6 cênt./litro: 04.12 | Arrouquelas | Ca…",
+    "Consulta obrigatória do regulamento: Vencedores De 16/11/2026 a 13/12/2026 Abastece e Ganha."
+   ]
+  },
+  {
+   "url": "https://www.auchan.pt/pt/campanhas-e-passatempos/",
+   "campanhas": [
+    "Gasolineiras Auchan — 20 cênt./litro em saldo Clube Auchan"
+   ],
+   "saiu": [
+    "Exclui Gasolineiras."
+   ],
+   "entrou": []
+  },
+  {
+   "url": "https://www.distritonline.pt/11826-galp-descontos-cartao-continente/",
+   "campanhas": [
+    "Cupão Cartão Continente (cliente de eletricidade Galp)"
+   ],
+   "saiu": [
+    "transformados em saldo: “Abasteça nos postos Galp aderentes e utilize o cupão de desconto em combustível para acumular saldo no seu Cartão Continente.” Suplemento permanente às pe…",
+    "Europeu sub-19 de teqball O saldo acumulado pode depois ser usado para pagar parte do abastecimento nos postos Galp aderentes, com um limite máximo de 50€ por abastecimento, excet…",
+    "euros é visto como quebra de confiança entre setores 21 Dezembro 2026 Preços dos combustíveis em Portugal podem ser comparados no portal da DGEG 21 Dezembro 2026 Fervedor de",
+    "azeitona no Alentejo pesa nas contas dos produtores 21 Dezembro 2026 Preços dos combustíveis em Portugal podem ser comparados no portal da DGEG 21 Dezembro 2026 IPSS do distrito"
+   ],
+   "entrou": [
+    "transformados em saldo: “Abasteça nos postos Galp aderentes e utilize o cupão de desconto em combustível para acumular saldo no seu Cartão Continente.” Folheto Lidl traz camarão a…",
+    "de Santarém na semana O saldo acumulado pode depois ser usado para pagar parte do abastecimento nos postos Galp aderentes, com um limite máximo de 50€ por abastecimento, excetuand…",
+    "28 Dezembro 2026 Lidl baixa para 79,99 € o preço do desumidificador Tronic de 10 litros 27 Dezembro 2026 Saldo orçamental português é positivo em 2,1% nos primeiros nove meses do …",
+    "casas perde ritmo pelo terceiro trimestre seguido até setembro 28 Dezembro 2026 Gasolina e gasóleo devem subir em Portugal continental e podem voltar a encarecer 28 Dezembro 2026"
+   ]
+  },
+  {
+   "url": "https://www.galp.com/pt/pt/particulares/estrada/app-mundogalp",
+   "campanhas": [
+    "Cupão Cartão Continente — 25 cênt./litro na Galp",
+    "Cupão Cartão Continente — 25 cênt./litro na Galp (cliente de eletricidade Galp)"
+   ],
+   "saiu": [
+    "Blog Blog Ver tudo Na estrada Dicas Campanhas Mobilidade Lojas Quem abastece o carrinho, abastece o carro Faça 30€ de compras no Continente, abasteça na Galp e acumule até 15€ em …",
+    "Saiba mais Feliz Natal e um Camião de Sorte Habilite-se a ganhar 30.000 litros de combustível na Galp.",
+    "Quero participar ${homeName} ${firstChildName} ${secondChildName} Na app Mundo Galp ganha sempre Descarregue a app Mundo Galp e usufrua de um desconto desde 5 cênt/lt em combustív…",
+    "Receba o cupão de desconto em combustível de 25 cênt/l em Cartão Continente para usar na Galp.",
+    "Abasteça na Galp e acumule um desconto de 15€ em Cartão Continente para usar num próximo abastecimento.",
+    "Ir para app Mundo Galp Veja quanto poupa ao abastecer na Galp: 20 litros (5€), 30 litros (7,50€), 40 litros (10€), 60 litros (15€)."
+   ],
+   "entrou": [
+    "Blog Blog Ver tudo Na estrada Dicas Campanhas Mobilidade Lojas Feliz Natal e um Camião de Sorte Habilite-se a ganhar 30.000 litros de combustível na Galp.",
+    "Quero participar Descarregue a app Mundo Galp Comece já a poupar desde 5 cênt/lt em combustíveis Galp.",
+    "Ir para app Mundo Galp ${homeName} ${firstChildName} ${secondChildName} Na app Mundo Galp ganha sempre Descarregue a app Mundo Galp e usufrua de um desconto desde 5 cênt/lt em com…"
+   ]
+  },
+  {
+   "url": "https://www.galp.com/pt/pt/particulares/estrada/galp-continente",
+   "campanhas": [
+    "Cupão Cartão Continente",
+    "Cupão Cartão Continente (cliente de eletricidade Galp)",
+    "Cupão Cartão Continente — 25 cênt./litro na Galp",
+    "Cupão Cartão Continente — 25 cênt./litro na Galp (cliente de eletricidade Galp)"
+   ],
+   "saiu": [
+    "Adira aqui Quem abastece o carrinho, abastece o carro Faça 30€ de compras no Continente, abasteça na Galp e acumule até 15€ em Cartão Continente.",
+    "Saiba mais ${homeName} ${firstChildName} ${secondChildName} Saiba como transformar as suas compras em combustível e o combustível em compras Em apenas dois passos, de forma rápida…"
+   ],
+   "entrou": [
+    "Adira aqui ${homeName} ${firstChildName} ${secondChildName} Saiba como transformar as suas compras em combustível e o combustível em compras Em apenas dois passos, de forma rápida…"
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/",
+   "campanhas": [
+    "Seguro Directo (sem My Repsol)",
+    "Seguro Directo + Plano Motor",
+    "Seguro Directo + Plano Motor e Luz",
+    "Seguro Directo + Plano Motor, Luz e Calor",
+    "Seguro Directo — cliente"
+   ],
+   "saiu": [
+    "Carregue com una tarifa especial Associe o seu cartão Seguro Directo e poupe até 20% em Saldo My Repsol Consulte as condições ."
+   ],
+   "entrou": [
+    "Carregue com uma tarifa especial Associe o seu cartão Seguro Directo e poupe até 20% em Saldo My Repsol Consulte as condições ."
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/particulares/parceiros/desporto/braga/",
+   "campanhas": [
+    "SC Braga (sem My Repsol)",
+    "SC Braga + Plano Motor",
+    "SC Braga + Plano Motor e Luz",
+    "SC Braga + Plano Motor, Luz e Calor",
+    "SC Braga — sócio"
+   ],
+   "saiu": [
+    "Registar > Oferta Repsol e Sporting Clube de Braga Poupe até 10 cênt./litro na Repsol Associe o cartão de sócio do Sporting Clube de Braga à App My Repsol e aproveite as vantagens…",
+    "Desconto imediato Consiga mais poupança em combustível com o seu cartão de parceiro Saldo My Repsol Obtenha mais saldo em cada utilização com a app My Repsol.",
+    "poupar Com My Repsol --> Associando o seu cartão parceiro à app My Repsol obtém: 6 cênt./litro de desconto imediato 4 cênt./litro em saldo Associar cartão 10 cênt./litro Sem My Re…"
+   ],
+   "entrou": [
+    "Registar > Oferta Repsol e Sporting Clube de Braga Adira à luz e gás e poupe até 20 cênt./l Aproveite 20% de desconto no kWh e vantagens exclusivas.",
+    "20 cênt./litro em combustível Em desconto imediato e em saldo My Repsol.",
+    "4 €/mês em Saldo My Repsol Ao contratar eletricidade e gás.",
+    "Se contratar eletricidade, recebe 2 €/mês em Saldo My Repsol.",
+    "20% reembolso do carregamento elétrico Em saldo My Repsol, nos pontos de carregamento Repsol.",
+    "3% reembolso da fatura de Eletricidade Em saldo My Repsol, que poderá usar na próxima fatura de eletricidade."
+   ]
+  },
+  {
+   "url": "https://www.repsol.pt/perguntas-frequentes/my-repsol/",
+   "campanhas": [
+    "AITRAM + Plano Motor",
+    "AITRAM + Plano Motor e Luz",
+    "AITRAM + Plano Motor, Luz e Calor",
+    "ANTRAL + Plano Motor",
+    "ANTRAL + Plano Motor e Luz"
+   ],
+   "saiu": [
+    "Ver mais Ver menos Porque o valor do saldo My Repsol utilizado não correponde exatamente ao que selecionei?",
+    "Ver mais Ver menos Como utilizar saldo My Repsol na sua próxima fatura?",
+    "Os cartões de desconto imediato de parceiros têm um limite de utilização de saldo em abastecimentos de combustível nas Estações de Serviço no Continente, Açores e Madeira de: 3 op…",
+    "Ver mais Ver menos Como posso pagar uma fatura de eletricidade e gás com saldo My Repsol?"
+   ],
+   "entrou": [
+    "Os cartões de desconto imediato de parceiros têm um limite de utilização de saldo em abastecimentos de combustível nas Estações de Serviço no Continente, Açores e Madeira de: 3 op…",
+    "Abrir detalhe Porque o valor do saldo My Repsol utilizado não correponde exatamente ao que selecionei?",
+    "—Dica Repsol: Sabia que pode personalizar as notificações através da área \"Preferências de Comunicação\" e assim ficar a par de tudo?— Ver mais Ver menos Como posso pagar uma fatur…"
+   ]
+  },
+  {
+   "url": "https://www.santander.pt/descontos/repsol/combustiveis",
+   "campanhas": [
+    "Santander (sem My Repsol)",
+    "Santander + Plano Motor",
+    "Santander + Plano Motor e Luz",
+    "Santander + Plano Motor, Luz e Calor"
+   ],
+   "saiu": [
+    "Descobrir vales Início Descontos e reembolsos Repsol Combustíveis Repsol Parceria Repsol Poupe no combustível da Repsol Associe um cartão Santander ao My Repsol: ganhe pontos por …"
+   ],
+   "entrou": [
+    "Visitar Santander Rewards Início Descontos e reembolsos Repsol Combustíveis Repsol Parceria Repsol Poupe no combustível da Repsol Associe um cartão Santander ao My Repsol: ganhe p…"
+   ]
+  }
+ ],
+ "paginasSemAcesso": [
+  {
+   "url": "https://petroprix.pt/black-weekend-2026/",
+   "erro": "HTTP Error 404: Not Found",
+   "campanhas": [
+    "Petroprix — Black Weekend",
+    "Petroprix — app Petroprix (com a matrícula registada)"
+   ]
+  },
+  {
+   "url": "https://petroprix.pt/termos-e-condicoes-black-weekend-2026/",
+   "erro": "HTTP Error 404: Not Found",
+   "campanhas": [
+    "Petroprix — Black Weekend"
+   ]
+  },
+  {
+   "url": "https://universo.pt/cartao-de-credito-universo/",
+   "erro": "HTTP Error 400: Bad Request",
+   "campanhas": [
+    "Cartão Universo+ — 1% em saldo Cartão Continente"
+   ]
+  },
+  {
+   "url": "https://universo.pt/wp-content/uploads/2025/12/Universo-Programa_de_descontos.pdf",
+   "erro": "HTTP Error 400: Bad Request",
+   "campanhas": [
+    "Cartão Universo+ — 1% em saldo Cartão Continente",
+    "Cartão de crédito Universo+ (Sonae)"
+   ]
+  }
+ ],
+ "paginasVerAMao": [
+  {
+   "url": "https://www.bp.com/pt_pt/portugal/home/campanhas/campanha-litro-a-litro.html",
+   "motivo": "bloqueia leituras automáticas (anti-robô)",
+   "campanhas": [
+    "Campanha bp Litro a Litro",
+    "Campanha bp Litro a Litro (bp Ultimate)"
+   ]
+  },
+  {
+   "url": "https://www.bp.com/content/dam/bp/country-sites/pt_pt/portugal/home/products-and-services/campanhas/litro-a-litro/Termos%20e%20Condi%C3%A7%C3%B5es_campanha%20Litro%20a%20Litro%20Q4%202026.pdf",
+   "motivo": "bloqueia leituras automáticas (anti-robô)",
+   "campanhas": [
+    "Campanha bp Litro a Litro",
+    "Campanha bp Litro a Litro (bp Ultimate)"
+   ]
+  },
+  {
+   "url": "https://www.bp.com/pt_pt/portugal/home/campanhas/feitas-as-contas--a-bp-compensa.html",
+   "motivo": "bloqueia leituras automáticas (anti-robô)",
+   "campanhas": [
+    "BP — cartão BP premierplus",
+    "BP — cartão Poupa Mais (Pingo Doce)",
+    "Desconto na fatura EDP Comercial",
+    "Desconto na fatura EDP Comercial (Pack EDP)",
+    "EDP Comercial associada ao cartão Poupa Mais"
+   ]
+  },
+  {
+   "url": "https://www.bp.com/pt_pt/portugal/home/produtos-e-servicos/solucoes-particulares/parcerias-e-descontos.html",
+   "motivo": "bloqueia leituras automáticas (anti-robô)",
+   "campanhas": [
+    "BP — cartão ACP (sócio ACP)",
+    "BP — cartão BP Bonus (grupos e associações)",
+    "Cartão ACP na bp (dia 15, bp Ultimate)",
+    "Cartão ACP na bp (dias úteis, bp Ultimate)",
+    "Cartão ACP na bp (dias úteis, simples e autogás)"
+   ]
+  },
+  {
+   "url": "https://www.acp.pt/assistencia/descontos-e-poupanca/descontos-em-destaque/descontos-na-bp",
+   "motivo": "bloqueia leituras automáticas (anti-robô)",
+   "campanhas": [
+    "Cartão ACP na bp (dia 15, bp Ultimate)",
+    "Cartão ACP na bp (dias úteis, bp Ultimate)",
+    "Cartão ACP na bp (dias úteis, simples e autogás)",
+    "Cartão ACP na bp (fim de semana)",
+    "Cartão ACP na bp — Super Natal (dia 15)"
+   ]
+  }
+ ],
  "hashes": {
-  "https://cartaomundo.ageas.pt/offer-details.action?o=177519": "f66de14dc9710ef7c477a2899861182acfc40cd526f37719eddc260916fad9aa",
+  "https://cartaomundo.ageas.pt/offer-details.action?o=177519": "c735e58064f8687eae2cbed6246fd14103a1cc33fffefcce52e3dcc6a87a2daa",
   "https://cdn.sanity.io/files/vhzx0u3q/production/c2ee425add3e67c2d48b8b7050c4bf3dd5cedd9f.pdf": "d01c178f8bb4206f4eba7c27b78f33fb07344fedc975fd23a4b61876a2177ddd",
   "https://petroprix.pt/black-weekend-2026/": "109e79c082f843ecd2d1d0b02fd334bd778dd2b40882a888df51e568d266c4c2",
   "https://petroprix.pt/termos-e-condicoes-black-weekend-2026/": "18c129ed716864faba42d97efa139ffe00221e52e048cf40e470982cb3125542",
-  "https://pontosab.pt/": "113e51d53a3c9355dc1ed6d27e0986cc59bd64565cc079f3bb9fba10a9487bea",
+  "https://pontosab.pt/": "bebe7768d131c490bb68961c03fa4d102e86077be14fa65c489d2700eeb6ae93",
   "https://pt.moeveglobal.com/pt/promocoes/descontos-moeve-deco-proteste-combustivel-eletrico": "c93d50d8889de1c28435ce47a7bfbbc64571b1b312be8cb7379d47f12d4f08c3",
   "https://pt.moeveglobal.com/pt/promocoes/ganhe6": "9c5100ab7fb4eab2bb43766d51ea51e70295eeed4e3f051f84eb61ecaf081199",
   "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/condicoes-gerais-campanha-saldo-gow.pdf": "deb6159b020e0ca10aa173731eb286bd39a8d73b47df6592aa9c094d61315186",
@@ -34,21 +295,24 @@
   "https://www.alvesbandeira.pt/pt/parcerias/": "2c1c0884d7f2d89398d4afc3565ff6454bbadf94ddb7c3562c7d13b8ee0aa62f",
   "https://www.alvesbandeira.pt/pt/perguntas-frequentes/": "0ecec67069325e9c739968587756eceb7e06250891a91edf5d712fd225e21ea1",
   "https://www.alvesbandeira.pt/pt/pontos-ab/": "03e72d9ab3943a93c3b28cf4d6e88ea5c859ae09421e82d33082e5959c4dfe95",
-  "https://www.auchan.pt/pt/campanhas-e-passatempos/": "e0c822e2b7fa372264fc033fb65e99c2aa94a756b20ae24232189c91553f4062",
+  "https://www.auchan.pt/pt/campanhas-e-passatempos/": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "https://www.auchan.pt/pt/termos-condicoes/termos-e-condicoes.html": "6f66c24b289d5d8ae8fc80c0a7cadaa5573efa36d2f73b435b62fe6588b91063",
-  "https://www.distritonline.pt/11826-galp-descontos-cartao-continente/": "de64e1428a9d3e5184cf7bfbf4da1bd96e71ced38cb6f2cd9928f97ae7698cc1",
+  "https://www.distritonline.pt/11826-galp-descontos-cartao-continente/": "b79518afe9eea49d9247f2d171e2764615b330f6e24b9f0f948ee234b4cfeee3",
   "https://www.epcol.pt/folder/galerianoticia/ficheiro/850_190924_PR%20Parceria%20Sporting_owls7sl2tz.pdf": "a09dd56e1685e49c41fc88e2598196f303fc11878cfbf70ec59cff5c9254f58d",
+  "https://www.galp.com/corp/Portals/0/Comunicados_Media/2026/11-NOV/2026-11-25_Galp-e-Continente-reforcam-a-poupanca-das-familias-com-ate-15-por-abastecimento.pdf": "519cd7ae7178cb3bd76a38b71e10c933084e5ce528c34d421646950502e9f150",
   "https://www.galp.com/pt/casa/node/1925": "059d1e520455dbd007b3daa4af5453e070c87b4b373a005ef93ca874f1f85db6",
   "https://www.galp.com/pt/energias/pt/combina": "a3567bb48a931a2f9f2c1d9748c4201fd239730a5bc299c0415a38d4b7e8f973",
   "https://www.galp.com/pt/energias/system/files/2026-05/combina-termos-e-condicoes.pdf": "0d38c20ce6a21274b940b08c5deeea5b7de4c3661f2e1546f085358640a354f1",
-  "https://www.galp.com/pt/pt/particulares/estrada/app-mundogalp": "614cdbd02b99edde354f4a1de93d8081d841a6e8ce75d6a569f53e80674adfe7",
-  "https://www.galp.com/pt/pt/particulares/estrada/galp-continente": "4232e0f2aac52d712f4be7263bd2605901466bef41ffcdd274981f8c122e61f9",
+  "https://www.galp.com/pt/pt/particulares/estrada/app-mundogalp": "4485c0a7a8cfeb2aeb24ab6d9baaed14ae9e351ff45a2f530f9fcd06656a4495",
+  "https://www.galp.com/pt/pt/particulares/estrada/blog/detalhe/poupe-ate-30-centl-com-galp-e-o-continente": "4e1e75224c7ee70c38b95e87d0318661ded49294c998b7e1ce79409822d8dc27",
+  "https://www.galp.com/pt/pt/particulares/estrada/galp-continente": "f17e4a9b9f61c0c692539d18f98e832e2cfd58a05b3b7b9f332630f379e05411",
   "https://www.interpass.pt/combustiveis": "ac81aafa9faeab7c5de75089d099f476954e9ae5403ffd23b2449de17b10044d",
   "https://www.mbway.pt/mais-do-que-descontos-na-bp-o-mb-way-da-te-dinheiro-de-volta/": "ca3b57d5ad02e6e7e95387d7f9e6a11b059731f6e48b95eea307fa8dd89b2322",
   "https://www.mbway.pt/mb-way-up/cashback-e-desafios/": "99790f588cb60a525f0f04becc12cd94f1a1107f416b6eca3c509ba4c333d1eb",
   "https://www.pingodoce.pt/parcerias/desconto-poupa-mais-bp/": "2e7244599df5a7bf819a2503fdfa5002c9e6ebf1ae70382da1f1faddd9c06510",
   "https://www.planicare.pt/listagem-de-parcerias": "48a99bef1e990e4cbcb72402481c521f6521ec9964064105feda838b5214849c",
   "https://www.planicare.pt/partnerships/desconto-alves-bandeira": "7d6d5ad55c4a1fbc186027ac5832485aedd9b096b421e2a35bc9bd02cfb652d1",
+  "https://www.poupamais.pt/pt/welcome/sale_conditions": "095c80beaa531b43eec5d71d0ebfaee9e7fce5a0dd211ad081cdd398ffd7abf4",
   "https://www.repsol.pt/particulares/beneficios/": "a01d3eb3f5c402f25b3bbfdbd867df910d60d64dabc7d38467750796bb70ee71",
   "https://www.repsol.pt/particulares/beneficios/plano-motor-luz-calor/": "b8c8b665dbf42cd717e7f29fa7c7af3012f442487aafc22d80b99b49244cf582",
   "https://www.repsol.pt/particulares/beneficios/plano-motor-luz/": "5bed790346c6689f11be065925915e19cef8221f56d0e65efb20581e0c7900f2",
@@ -58,10 +322,10 @@
   "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/edenred/": "44b931a4bf08769d4f7d6d200cb6ab94e8ac7135c83900fb24c72586ab1e8cdd",
   "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/montepio/": "936a74751a781d2d0e3d9332e1c5a49e9e8fbd1584632e27fcbdd7e07f6637ee",
   "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/santander/": "8e1bd1dec2892eddda37569bbe7baf2c52a902eb626c813f10c263408203be65",
-  "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/": "3a1818760e44fc9e033d599b68e2d10d41cdcfab216b30f3ae5bbd4cecaba2bb",
+  "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/": "61e2040fcb6738f88b7d0d172c3dfb3f25ff1ff02da75ca59d3d6ecf8a53d693",
   "https://www.repsol.pt/particulares/parceiros/desporto/Betano/": "57311fa62a6ea6ff17a300114de0d54c78e1640f79a9d74e0b85b877497b48ad",
   "https://www.repsol.pt/particulares/parceiros/desporto/benfica/": "927a4dce758763cb77335833cc4b8a488d63433ad33f3e528051a52c6cbbc20c",
-  "https://www.repsol.pt/particulares/parceiros/desporto/braga/": "6f7f261c779f4688cdbdec20730c71a64a1de20ab6bf2036bceb78f022870278",
+  "https://www.repsol.pt/particulares/parceiros/desporto/braga/": "ba42969d9bc52b74eaebb05a453b0bc475d03dfd69d7e90c7cf085057f7eaf7c",
   "https://www.repsol.pt/particulares/parceiros/desporto/casa-pia/": "1b0e9c2fd5340f27486f23ba8d9bd4ae735dd252f0ef97313a53550e358c9bf3",
   "https://www.repsol.pt/particulares/parceiros/desporto/cop/": "6d6e7b90e9b668f2b0d4894c5722641c8b7081062c34215fc0155b94b8b163c7",
   "https://www.repsol.pt/particulares/parceiros/desporto/maritimo/": "0b25842cd46dd9d324a09c52276415983947ce9738b5b8b96c46d55b9b442f6c",
@@ -77,7 +341,7 @@
   "https://www.repsol.pt/particulares/parceiros/outros-parceiros/associacao-sorriso-solidario/": "e4b315369bed5ad4a8672a15ffb45c97a2323b57de93b3bfeeb67ee4d58a06ab",
   "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/": "69e7e0c5cdd4c1acd1e70396bdfef22e77621848ad61d6561b821783bc7ad5ce",
   "https://www.repsol.pt/particulares/parceiros/outros-parceiros/vodafone/": "45003051209137329010da93035ba962d32d734393588c70cbcf3fa815276338",
-  "https://www.repsol.pt/perguntas-frequentes/my-repsol/": "3efde8192cf8bb168aba82bf64a9024eece4b9a7b3e677118b4f750b60692510",
+  "https://www.repsol.pt/perguntas-frequentes/my-repsol/": "9e8b32fa7d3f1709f803b3784f07a6a1bd7adf374bd81a0439aea9733fbab33b",
   "https://www.repsol.pt/profissionais/parceiros/grande-distribuicao/recheio/": "7f61a8b88344a8cb807a13da4009d9bbc431be58032ffddab7e2f55bdb1fbdb8",
   "https://www.repsol.pt/profissionais/parceiros/ordens-profissionais/ordem-contabilistas-certificados/": "9207d1fa64bfbf85e5a203a91f4e60956b2af44064780ec9abff91daae2f8765",
   "https://www.repsol.pt/profissionais/parceiros/ordens-profissionais/ordem-economistas/": "86fa8596cc01498ae3e50aac544cb0f5e6844d8cd53a43b680d8bde1f118c4b0",
@@ -89,12 +353,12 @@
   "https://www.repsol.pt/profissionais/parceiros/setor-transportes/antral/": "e9989e6bbfb5a6b0ad355da02b9d3cb48f74e3c1669cb7218ce877ab78b41323",
   "https://www.repsol.pt/profissionais/parceiros/setor-transportes/federacao-portuguesa-taxi/": "de6dce5de446944ff24cd21a9ce9e53698f4d7f0ac3a692b8702cadb6b690366",
   "https://www.repsol.pt/profissionais/parceiros/setor-transportes/taxisRam/": "025f87ea759331f083802893644ebc0015ff84ada28b495c8973334d0030208a",
-  "https://www.santander.pt/descontos/repsol/combustiveis": "bbc1d41ad754590e43ab21bf2ed5df7be43c4d7ed2255c92af6e6abf088eee53",
+  "https://www.santander.pt/descontos/repsol/combustiveis": "54a62c625b869cfa0c1e9f53ebcc39ec4a228781e99a961fcf6fae894b6112c1",
   "https://www.segurodirecto.pt/vantagens/parcerias/repsol/": "7dc3ef574e2619a7e38826f663f72e7c6048f382eda6512ba160affdc6e3fe96",
   "https://www.slbenfica.pt/pt-pt/socios/mais-vantagens/parceiros/repsol": "fc3b0a8696a5604e5ed8b11f8dfbbced0f72b687658c66ed8f592006be81e9aa",
   "https://www.viaverde.pt/particulares/vantagens/bp": "b790d5b0a37154e159c1c40c537e4a8aad40b5af0acb984abaa64a17b54920bf",
   "https://www.vodafone.pt/energia-vodafone-repsol.html": "8846de04bb25699fb09cf607df823ec2ec7320da230cd42d11fd5a391c858104"
  },
  "comparacao": "frases-combustivel",
- "ultimaVerificacaoPaginas": "2026-12-21"
+ "ultimaVerificacaoPaginas": "2026-12-28"
 }
