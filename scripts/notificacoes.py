@@ -137,10 +137,11 @@ class Correio:
 class Push:
     def __init__(self, pem, db):
         self.pem, self.db, self.n = pem, db, 0
+        self.bloqueadas = set()  # contas bloqueadas pela administração: não recebem avisos
 
     def enviar(self, uid, data, titulo, corpo, url, forcar=False):
         subs = (data or {}).get("push") or []
-        if not subs:
+        if not subs or uid in self.bloqueadas:
             return False
         if not forcar and silencio():
             # de noite não toca (ver silencio()): fica guardada e sai de manhã; os emails seguem na hora
@@ -537,6 +538,18 @@ def resumo_semanal(users, contas, fills, t_ms, dias=7):
     ], novos
 
 
+def resumo_contas(users, contas, fills, admins=()):
+    """Tabela das contas para a administração: só nome, início do email (até ao @), n.º de carros e de abastecimentos
+    (e o identificador técnico, para o botão de bloquear). contas: [(uid, nome, email)]; fills: [(dono, por, pendente)]. Num carro partilhado em família, o abastecimento conta para quem o registou."""
+    n = {}
+    for dono, por, pendente in fills:
+        if not pendente:  # os que chegam por email só contam depois de confirmados
+            n[por or dono] = n.get(por or dono, 0) + 1
+    l = [{"id": uid, "admin": uid in admins, "nome": str((users.get(uid) or {}).get("nome") or nome or "")[:80], "email": str(email or "").split("@")[0][:64],
+          "carros": len((users.get(uid) or {}).get("perfis") or []), "abastecimentos": n.get(uid, 0)} for uid, nome, email in contas]
+    return sorted(l, key=lambda x: (-x["abastecimentos"], -x["carros"], x["nome"].lower()))
+
+
 AMIGOS_POR_MES = 5  # regra do dono (20/12/2026): a cada 5 amigos válidos, 1 mês de Premium; sem limite de meses
 
 
@@ -691,8 +704,11 @@ def main():
         print("Chave pública VAPID atualizada em data/push.json")
 
     mail, push = Correio(), Push(pem, db)
+    push.bloqueadas = bloqueadas = {d.id for d in db.collection("bloqueios").stream()}
     emails = {}
     def email_de(uid):
+        if uid in bloqueadas:
+            return None
         if uid not in emails:
             try: emails[uid] = auth.get_user(uid).email
             except Exception: emails[uid] = None
@@ -703,6 +719,23 @@ def main():
     push.enviar_adiadas(users)
     sistema = db.collection("sistema").document("notificacoes")
     sis = (sistema.get().to_dict() or {})
+
+    # 0a) contas bloqueadas em admin.html (bloqueios/{uid}): fecha a entrada no Firebase; ao desbloquear, volta a abri-la.
+    #     Só reabre as que foram fechadas por aqui (lista em sistema/notificacoes), nunca uma desativada à mão na consola.
+    fechadas = set(sis.get("contasFechadas") or [])
+    if bloqueadas != fechadas and not DRY:
+        for uid in bloqueadas ^ fechadas:
+            fechar = uid in bloqueadas
+            try:
+                auth.update_user(uid, disabled=fechar)
+                if fechar: auth.revoke_refresh_tokens(uid)
+                (fechadas.add if fechar else fechadas.discard)(uid)
+            except auth.UserNotFoundError:  # a conta já não existe: limpa o registo
+                db.collection("bloqueios").document(uid).delete(); fechadas.discard(uid)
+            except Exception as e:
+                print("Bloqueio de conta falhou; tenta outra vez na próxima execução:", type(e).__name__)
+        sistema.set({"contasFechadas": sorted(fechadas)}, merge=True)
+        print(f"Contas bloqueadas: {len(fechadas)}")
 
     # 0) teste: notificação push para os administradores (workflow_dispatch com "teste")
     if "--teste-push" in sys.argv:
@@ -961,6 +994,22 @@ def main():
                 sistema.set({"resumoSemana": semana}, merge=True)
         except Exception as e:
             print("Resumo semanal: erro", e)
+
+    # 7d) tabela das contas para a administração (resumoContas/atual, só os administradores a leem): de 3 em 3 horas,
+    #     para não ler os abastecimentos todos em cada execução. O email completo nunca é gravado aqui.
+    t_ms = int(agora().timestamp() * 1000)
+    if t_ms - (sis.get("resumoContas") or 0) >= 175 * 60000:
+        try:
+            contas = [(u.uid, u.display_name, u.email) for u in auth.list_users().iterate_all()]
+            fills = [(d.reference.parent.parent.id, (d.to_dict() or {}).get("por"), (d.to_dict() or {}).get("pendente"))
+                     for d in db.collection_group("abastecimentos").select(["por", "pendente"]).stream()]
+            lista = resumo_contas(users, contas, fills, {d.id for d in db.collection("admins").stream()})
+            if not DRY:
+                db.collection("resumoContas").document("atual").set({"contas": lista, "em": t_ms})
+                sistema.set({"resumoContas": t_ms}, merge=True)
+            print(f"Tabela das contas: {len(lista)} contas")
+        except Exception as e:
+            print("Tabela das contas: erro", e)
 
     # 7b) calendários subscritos (link secreto por conta, servido pelo Worker em /cal/<token>.ics):
     #     carros da própria conta e, para um membro da família, os que o Master lhe atribuiu; cada pessoa

@@ -1,5 +1,7 @@
 // Testes das regras do Firestore (firestore.rules) no emulador: quem pode ler e escrever o quê. Não toca na base de dados verdadeira.
 // Correr sempre que firestore.rules mudar (precisa de Java):
+// Numa pasta temporária com uma cópia de firestore.rules e um firebase.json com {"firestore":{"rules":"firestore.rules"}}
+// (sem ele, o emulador aceita tudo e o teste falha), indicando o caminho completo deste ficheiro:
 //   npx firebase-tools@13.29.1 emulators:exec --only firestore --project demo-t "node tests/regras.js"
 const HOST = process.env.FIRESTORE_EMULATOR_HOST, P = "demo-t", BASE = `http://${HOST}/v1/projects/${P}/databases/(default)/documents`;
 if (!HOST) { console.error("Correr dentro do emulador (ver o início deste ficheiro)."); process.exit(1) }
@@ -83,6 +85,28 @@ const SIM = true, NAO = false;
   await t("ver o plano de outra pessoa", NAO, ler(mau, "planos/ana@x.pt"));
   await t("ver o plano com o email por confirmar", NAO, ler(conta("falso", "ana@x.pt", false), "planos/ana@x.pt"));
   await t("tornar-se administrador", NAO, criar(mau, "admins/mau", { x: 1 }));
+  await criar(DONO, "resumoContas/atual", { contas: [], em: 1 });
+  await t("o administrador ver a tabela das contas", SIM, ler(adm, "resumoContas/atual"));
+  await t("um utilizador ver a tabela das contas", NAO, ler(ana, "resumoContas/atual"));
+  await t("ver a tabela das contas sem sessão", NAO, ler(null, "resumoContas/atual"));
+  await t("o administrador mudar a tabela das contas", NAO, mudar(adm, "resumoContas/atual", { em: 2 }));
+  await t("o administrador ver a conta de outra pessoa", NAO, ler(adm, "users/ana"));
+  // bloquear uma conta
+  await criar(DONO, "users/bia", { nome: "Bia" }); const bia = conta("bia", "bia@x.pt"), bq = { em: 1, por: "adm" };
+  await t("ver a própria conta antes do bloqueio", SIM, ler(bia, "users/bia"));
+  await t("um utilizador bloquear outro", NAO, criar(mau, "bloqueios/bia", { em: 1, por: "mau" }));
+  await t("o administrador bloquear a própria conta", NAO, criar(adm, "bloqueios/adm", bq));
+  await criar(DONO, "admins/adm2", { x: 1 });
+  await t("o administrador bloquear outro administrador", NAO, criar(adm, "bloqueios/adm2", bq));
+  await t("o administrador bloquear uma conta", SIM, criar(adm, "bloqueios/bia", bq));
+  await t("conta bloqueada ler os seus dados", NAO, ler(bia, "users/bia"));
+  await t("conta bloqueada gravar", NAO, mudar(bia, "users/bia", { nome: "Outro" }));
+  await t("conta bloqueada registar um abastecimento", NAO, criar(bia, "users/bia/abastecimentos/x1", { perfil: "p1", data: "2026-12-28", litros: 10 }));
+  await t("conta bloqueada saber que está bloqueada", SIM, ler(bia, "bloqueios/bia"));
+  await t("outra pessoa ver quem está bloqueado", NAO, ler(ana, "bloqueios/bia"));
+  await t("conta bloqueada desbloquear-se", NAO, apagar(bia, "bloqueios/bia"));
+  await t("o administrador desbloquear", SIM, apagar(adm, "bloqueios/bia"));
+  await t("conta desbloqueada volta a ler os seus dados", SIM, ler(bia, "users/bia"));
   await t("validar o próprio convite de amigo", NAO, criar(mau, "amigos/rui", { por: "mau", estado: "valido" }));
   await criar(DONO, "codigos/ana", { codigo: "K7Q2" }); await criar(DONO, "limites/mau", { n: 10 });
   await t("ver o código de faturas de outra pessoa", NAO, ler(mau, "codigos/ana"));

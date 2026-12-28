@@ -486,6 +486,10 @@ def main():
             if remetente_confirmado(msg, remetente): responder(remetente, "Não encontrei a sua conta", f"Recebemos o email \"{assunto}\", mas não há nenhuma conta no site {NOME} com o endereço {remetente}.\nReencaminhe a fatura a partir do email com que entra no site, ou crie uma conta em {SITE}conta.html.")
             if not DRY: im.store(num, "+X-GM-LABELS", "\\Trash")
             continue
+        if u.disabled or db.collection("bloqueios").document(u.uid).get().exists:
+            print("Conta bloqueada: email apagado sem o ler")
+            if not DRY: im.store(num, "+X-GM-LABELS", "\\Trash")
+            continue
         corpo, anexos = corpo_e_anexos(msg)
         if not remetente_confirmado(msg, remetente):
             cod = (db.collection("codigos").document(u.uid).get().to_dict() or {}).get("codigo")

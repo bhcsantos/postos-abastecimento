@@ -49,6 +49,7 @@ const ERR = {
   "auth/popup-closed-by-user": "A janela da Google foi fechada antes de terminar.",
   "auth/popup-blocked": "O navegador bloqueou a janela da Google. Permita janelas para este site e tente de novo.",
   "auth/requires-recent-login": "Por segurança, saia e volte a entrar antes de apagar a conta.",
+  "auth/user-disabled": "Esta conta está bloqueada. Se acha que é um engano, escreva para ola@enchemais.pt.",
   "auth/too-many-requests": "Demasiadas tentativas. Espere uns minutos e tente de novo.",
   "auth/network-request-failed": "Sem ligação à internet. Verifique a rede e tente de novo.",
   "permission-denied": "O site ainda não tem permissão para guardar dados. O dono do site tem de publicar as regras do Firestore."
@@ -95,7 +96,11 @@ const A = {
         else if (Route.list.length) this.save({ percurso: Route.list });
       }
       this.error = null;
-    } catch (e) { this.error = msg(e); console.error(e) }
+    } catch (e) {
+      this.error = msg(e); console.error(e);
+      /* conta bloqueada pela administração: diz porquê em vez de um erro técnico */
+      if (e?.code === "permission-denied") try { if ((await getDoc(doc(db, "bloqueios", u.uid))).exists()) { this.data = null; this.error = ERR["auth/user-disabled"] } } catch (x) {}
+    }
     if (this.data) { this.aplicarTransferencias(); await this.loadPlano(); await this.loadFamilia(); await this.loadTransferencias(); await this.loadReclamacoes() }
     this.emit();
     if (this.data) this.reservarMatriculas();
@@ -564,6 +569,11 @@ const A = {
     const s = await getDocs(query(collection(db, "amigos"), where("por", "==", this.user.uid)));
     return s.docs.map(d => ({ id: d.id, ...d.data() }));
   },
+  /* Administração: tabela das contas preparada pelo servidor (nome, email até ao @, n.º de carros e de abastecimentos) */
+  async resumoContas() { const s = await getDoc(doc(db, "resumoContas", "atual")); return s.exists() ? s.data() : null },
+  /* Bloquear e desbloquear contas: os dados ficam logo fechados pelas regras; o servidor fecha também a entrada (até 30 minutos) */
+  async listarBloqueios() { return (await getDocs(collection(db, "bloqueios"))).docs.map(d => d.id) },
+  async bloquear(uid, sim) { return sim ? setDoc(doc(db, "bloqueios", uid), { em: Date.now(), por: this.user.uid }) : deleteDoc(doc(db, "bloqueios", uid)) },
   async listarAmigos() { return (await getDocs(collection(db, "amigos"))).docs.map(d => ({ id: d.id, ...d.data() })) },
   async anularAmigo(id, sim) { await updateDoc(doc(db, "amigos", id), sim ? { estado: "anulado", anuladoPor: this.user.email || this.user.uid, anuladoEm: Date.now() } : { estado: "pendente" }) },
 

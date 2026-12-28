@@ -3,7 +3,8 @@ rules_version = '2';
 // Colar em: Firebase → Firestore Database → Regras → Publicar.
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
+    // Uma conta bloqueada (documento em bloqueios/{uid}) perde logo o acesso a tudo o que pede sessão.
+    function signedIn() { return request.auth != null && !exists(/databases/$(database)/documents/bloqueios/$(request.auth.uid)); }
     function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
 
     // Preferências de cada utilizador: só o próprio lê e escreve.
@@ -233,6 +234,21 @@ service cloud.firestore {
         && request.auth.token.email != null && request.auth.token.email.lower() == email);
       allow create, update: if isAdmin() && request.resource.data.keys().hasOnly(['email', 'nome', 'itens', 'atualizado'])
         && request.resource.data.email == email && request.resource.data.itens is list && request.resource.data.itens.size() <= 200;
+      allow delete: if isAdmin();
+    }
+
+    // Tabela das contas para a administração (nome, início do email, n.º de carros e de abastecimentos):
+    // só o servidor escreve; só os administradores leem. As contas em si continuam a ser lidas só pelo próprio.
+    match /resumoContas/{id} {
+      allow read: if isAdmin();
+    }
+
+    // Contas bloqueadas: só os administradores bloqueiam e desbloqueiam, e nunca a própria conta nem a de outro administrador.
+    // O próprio pode ver que está bloqueado (para o site lho dizer). O servidor fecha-lhe também a entrada.
+    match /bloqueios/{uid} {
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow create: if isAdmin() && uid != request.auth.uid && !exists(/databases/$(database)/documents/admins/$(uid))
+        && request.resource.data.keys().hasOnly(['em', 'por']) && request.resource.data.em is int && request.resource.data.por == request.auth.uid;
       allow delete: if isAdmin();
     }
 
