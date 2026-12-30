@@ -1,19 +1,217 @@
 {
- "verificado": "2026-12-29",
+ "verificado": "2026-12-30",
  "paginasVerificadas": false,
  "terminaEmBreve": [
   {
-   "id": "ab-aniversario-29-dez-2026",
-   "titulo": "Alves Bandeira — aniversário dos postos (29/12)",
-   "fim": "2026-12-29",
+   "id": "p-ageas-repsol-motor",
+   "titulo": "Ageas + Plano Motor",
+   "fim": "2026-12-31",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/ageas/"
+  },
+  {
+   "id": "p-ageas-repsol-luz",
+   "titulo": "Ageas + Plano Motor e Luz",
+   "fim": "2026-12-31",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/ageas/"
+  },
+  {
+   "id": "p-ageas-repsol-luzgas",
+   "titulo": "Ageas + Plano Motor, Luz e Calor",
+   "fim": "2026-12-31",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/ageas/"
+  },
+  {
+   "id": "p-seguro-directo-repsol-motor",
+   "titulo": "Seguro Directo + Plano Motor",
+   "fim": "2026-12-31",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/"
+  },
+  {
+   "id": "p-seguro-directo-repsol-luz",
+   "titulo": "Seguro Directo + Plano Motor e Luz",
+   "fim": "2026-12-31",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/"
+  },
+  {
+   "id": "p-seguro-directo-repsol-luzgas",
+   "titulo": "Seguro Directo + Plano Motor, Luz e Calor",
+   "fim": "2026-12-31",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/"
+  },
+  {
+   "id": "p-interpass-repsol-motor-simples",
+   "titulo": "Interpass + Plano Motor",
+   "fim": "2026-12-31",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/"
+  },
+  {
+   "id": "p-interpass-repsol-motor-neotech",
+   "titulo": "Interpass + Plano Motor (Neotech e Autogás)",
+   "fim": "2026-12-31",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/"
+  },
+  {
+   "id": "p-interpass-repsol-luz-simples",
+   "titulo": "Interpass + Plano Motor e Luz",
+   "fim": "2026-12-31",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/"
+  },
+  {
+   "id": "p-interpass-repsol-luz-neotech",
+   "titulo": "Interpass + Plano Motor e Luz (Neotech e Autogás)",
+   "fim": "2026-12-31",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/"
+  },
+  {
+   "id": "p-interpass-repsol-luzgas-simples",
+   "titulo": "Interpass + Plano Motor, Luz e Calor",
+   "fim": "2026-12-31",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/"
+  },
+  {
+   "id": "p-interpass-repsol-luzgas-neotech",
+   "titulo": "Interpass + Plano Motor, Luz e Calor (Neotech e Autogás)",
+   "fim": "2026-12-31",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/"
+  },
+  {
+   "id": "p-vodafone-repsol-motor",
+   "titulo": "Vodafone + Plano Motor",
+   "fim": "2026-12-31",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/vodafone/"
+  },
+  {
+   "id": "p-vodafone-repsol-luz",
+   "titulo": "Vodafone + Plano Motor e Luz",
+   "fim": "2026-12-31",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/vodafone/"
+  },
+  {
+   "id": "p-vodafone-repsol-luzgas",
+   "titulo": "Vodafone + Plano Motor, Luz e Calor",
+   "fim": "2026-12-31",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/vodafone/"
+  },
+  {
+   "id": "bp-litro-simples-bp-premierplus",
+   "titulo": "Campanha bp Litro a Litro",
+   "fim": "2026-12-31",
+   "fonte": "https://www.bp.com/pt_pt/portugal/home/campanhas/campanha-litro-a-litro.html"
+  },
+  {
+   "id": "bp-litro-ultimate-bp-premierplus",
+   "titulo": "Campanha bp Litro a Litro (bp Ultimate)",
+   "fim": "2026-12-31",
+   "fonte": "https://www.bp.com/pt_pt/portugal/home/campanhas/campanha-litro-a-litro.html"
+  },
+  {
+   "id": "bp-litro-simples-bp-poupamais",
+   "titulo": "Campanha bp Litro a Litro",
+   "fim": "2026-12-31",
+   "fonte": "https://www.bp.com/pt_pt/portugal/home/campanhas/campanha-litro-a-litro.html"
+  },
+  {
+   "id": "bp-litro-ultimate-bp-poupamais",
+   "titulo": "Campanha bp Litro a Litro (bp Ultimate)",
+   "fim": "2026-12-31",
+   "fonte": "https://www.bp.com/pt_pt/portugal/home/campanhas/campanha-litro-a-litro.html"
+  },
+  {
+   "id": "bp-acp-fds-natal",
+   "titulo": "Cartão ACP na bp — Super Natal (fim de semana)",
+   "fim": "2026-12-31",
+   "fonte": "https://www.acp.pt/assistencia/descontos-e-poupanca/descontos-em-destaque/descontos-na-bp"
+  },
+  {
+   "id": "bp-acp-uteis-natal",
+   "titulo": "Cartão ACP na bp — Super Natal (dias úteis)",
+   "fim": "2026-12-31",
+   "fonte": "https://www.acp.pt/assistencia/descontos-e-poupanca/descontos-em-destaque/descontos-na-bp"
+  },
+  {
+   "id": "bp-acp-dia15-natal",
+   "titulo": "Cartão ACP na bp — Super Natal (dia 15)",
+   "fim": "2026-12-31",
+   "fonte": "https://www.acp.pt/assistencia/descontos-e-poupanca/descontos-em-destaque/descontos-na-bp"
+  },
+  {
+   "id": "ab-vale-ponto-fresco",
+   "titulo": "Alves Bandeira — vale de 5 € Amanhecer-Ponto Fresco",
+   "fim": "2026-12-31",
    "fonte": "https://pontosab.pt/"
+  },
+  {
+   "id": "moeve-gow-simples",
+   "titulo": "Moeve Gow — saldo por litro",
+   "fim": "2026-12-31",
+   "fonte": "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/condicoes-gerais-campanha-saldo-gow.pdf"
+  },
+  {
+   "id": "moeve-gow-max",
+   "titulo": "Moeve Gow — saldo por litro (Max/Óptima)",
+   "fim": "2026-12-31",
+   "fonte": "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/condicoes-gerais-campanha-saldo-gow.pdf"
+  },
+  {
+   "id": "moeve-ev-gow",
+   "titulo": "Moeve — preço único nos carregadores (Gow)",
+   "fim": "2026-12-31",
+   "fonte": "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/condicoes-gerais-da-promocao-opc-ceme-moeve-260831.pdf"
+  },
+  {
+   "id": "moeve-ev-deco",
+   "titulo": "Moeve — preço único nos carregadores (Gow DECO)",
+   "fim": "2026-12-31",
+   "fonte": "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/condicoes-gerais-da-promocao-opc-ceme-moeve-260831.pdf"
+  },
+  {
+   "id": "mbway-bp",
+   "titulo": "MB WAY UP! — cashback na bp",
+   "fim": "2026-12-31",
+   "fonte": "https://www.mbway.pt/mb-way-up/cashback-e-desafios/"
+  },
+  {
+   "id": "p-ageas-sem-app",
+   "titulo": "Ageas (sem My Repsol)",
+   "fim": "2026-12-31",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/ageas/"
+  },
+  {
+   "id": "p-seguro-directo-sem-app",
+   "titulo": "Seguro Directo (sem My Repsol)",
+   "fim": "2026-12-31",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/banca-e-seguros/seguro-directo/"
+  },
+  {
+   "id": "p-interpass-sem-app-simples",
+   "titulo": "Interpass (sem My Repsol)",
+   "fim": "2026-12-31",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/"
+  },
+  {
+   "id": "p-interpass-sem-app-neotech",
+   "titulo": "Interpass (sem My Repsol)",
+   "fim": "2026-12-31",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/outros-parceiros/interpass/"
+  },
+  {
+   "id": "shell-vpower-weekend",
+   "titulo": "Shell V-Power Weekend",
+   "fim": "2026-12-31",
+   "fonte": "https://cdn.sanity.io/files/vhzx0u3q/production/c2ee425add3e67c2d48b8b7050c4bf3dd5cedd9f.pdf"
+  },
+  {
+   "id": "provavel-2026-12-31",
+   "titulo": "124 regras sem data própria (data provável; Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.)",
+   "fim": "2026-12-31",
+   "fonte": "https://www.repsol.pt/particulares/parceiros/"
   }
  ],
  "terminouRecentemente": [
   {
-   "id": "ab-aniversario-22-dez-2026",
-   "titulo": "Alves Bandeira — aniversário dos postos (22/12)",
-   "fim": "2026-12-22",
+   "id": "ab-aniversario-29-dez-2026",
+   "titulo": "Alves Bandeira — aniversário dos postos (29/12)",
+   "fim": "2026-12-29",
    "fonte": "https://pontosab.pt/"
   }
  ],
