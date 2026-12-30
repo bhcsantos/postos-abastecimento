@@ -23,7 +23,7 @@ import email_html
 from marca import MARCA
 from marcas_certas import marca_certa
 from envio import Envio
-from notificacoes import Push, vapid, quer
+from notificacoes import Push, vapid
 from email.utils import parseaddr
 from urllib.parse import quote
 
@@ -607,8 +607,8 @@ def main():
                                                       else "\n\nAbra a app para confirmar ou corrigir."), acoes)
         # notificação no telemóvel/computador (se a pessoa as ativou); de noite fica para a manhã, como os outros avisos
         try:
-            if quer(ud, "faturas", "push"): push.enviar(u.uid, ud, f"{len(partes)} abastecimentos por confirmar" if varios else "Abastecimento por confirmar",
-                        (" | ".join(resumo) or "Recebemos a sua fatura") + ". Toque para confirmar.", SITE + "abastecimentos.html")
+            push.enviar(u.uid, ud, f"{len(partes)} abastecimentos por confirmar" if varios else "Abastecimento por confirmar",
+                        (" | ".join(resumo) or "Recebemos a sua fatura") + ". Toque para confirmar.", SITE + "abastecimentos.html", tipo="faturas")
         except Exception as e:
             print("Push da fatura falhou:", e)
         if not DRY:

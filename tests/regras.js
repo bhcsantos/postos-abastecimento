@@ -91,6 +91,18 @@ const SIM = true, NAO = false;
   await t("ver a tabela das contas sem sessão", NAO, ler(null, "resumoContas/atual"));
   await t("o administrador mudar a tabela das contas", NAO, mudar(adm, "resumoContas/atual", { em: 2 }));
   await t("o administrador ver a conta de outra pessoa", NAO, ler(adm, "users/ana"));
+  // mensagens (avisos guardados na conta)
+  const men = { titulo: "Aviso", corpo: "x", url: "https://enchemais.pt/", tipo: "campanhas", em: 1, lida: false };
+  await criar(DONO, "users/ana/mensagens/m1", men);
+  await t("ver as próprias mensagens", SIM, ler(ana, "users/ana/mensagens"));
+  await t("ver as mensagens de outra pessoa", NAO, ler(mau, "users/ana/mensagens/m1"));
+  await t("o administrador ver as mensagens de outra pessoa", NAO, ler(adm, "users/ana/mensagens/m1"));
+  await t("criar uma mensagem para si", NAO, criar(ana, "users/ana/mensagens/m2", men));
+  await t("criar uma mensagem para outra pessoa", NAO, criar(mau, "users/ana/mensagens/m3", men));
+  await t("marcar a própria mensagem como lida", SIM, mudar(ana, "users/ana/mensagens/m1", { lida: true }));
+  await t("mudar o texto de uma mensagem", NAO, mudar(ana, "users/ana/mensagens/m1", { corpo: "y" }));
+  await t("apagar a mensagem de outra pessoa", NAO, apagar(mau, "users/ana/mensagens/m1"));
+  await t("apagar a própria mensagem", SIM, apagar(ana, "users/ana/mensagens/m1"));
   // bloquear uma conta
   await criar(DONO, "users/bia", { nome: "Bia" }); const bia = conta("bia", "bia@x.pt"), bq = { em: 1, por: "adm" };
   await t("ver a própria conta antes do bloqueio", SIM, ler(bia, "users/bia"));

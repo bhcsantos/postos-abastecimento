@@ -42,6 +42,13 @@ service cloud.firestore {
 
     // Abastecimentos registados pelo próprio (lidos das fotos do talão e do conta-quilómetros; as fotos não são guardadas)
     // e, nos carros partilhados em família, pelos membros a quem o Master atribuiu esse carro ("por" = quem registou).
+    // Mensagens: cópia dos avisos enviados pelo servidor. O próprio lê, marca como lidas e apaga; só o servidor as cria.
+    match /users/{uid}/mensagens/{id} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lida']) && request.resource.data.lida is bool;
+    }
+
     match /users/{uid}/abastecimentos/{id} {
       function doCarro(perfil) {
         let f = get(/databases/$(database)/documents/familias/$(uid)).data;

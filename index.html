@@ -751,6 +751,8 @@ const fuelKind=id=>[2101,2105].includes(+id)?"gasoleo":[3201,3205,3405].includes
 Previsao.fuelType=fuelKind(fuelId);Previsao.load();
 Discounts.renderButton();
 $("discBtn").onclick=()=>Discounts.openPanel();
+/* ligação direta aos cartões (./#cartoes), usada nas mensagens das campanhas */
+if(location.hash==="#cartoes")Discounts.load().then(()=>{Discounts.openPanel();history.replaceState(null,"",location.pathname+location.search)});
 Discounts.onchange=()=>renderList();
 Discounts.load().then(()=>{if(data.length)renderList()});
 new ResizeObserver(()=>map.invalidateSize()).observe(document.getElementById("map"));

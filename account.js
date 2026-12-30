@@ -7,7 +7,7 @@ import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, creat
   setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import "./planos.js"; // window.Planos: contas dos planos e extras
 import { getFirestore, doc, getDoc, setDoc, deleteDoc, addDoc, collection, serverTimestamp, query, where,
-  getDocs, orderBy, updateDoc, runTransaction, arrayUnion, arrayRemove, deleteField, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  getDocs, orderBy, limit, updateDoc, runTransaction, arrayUnion, arrayRemove, deleteField, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // Configuração pública da aplicação web (não é um segredo: a proteção está nas regras do Firestore)
 const firebaseConfig = {
@@ -38,6 +38,8 @@ const limpoFill = f => {
   if (!/^\d{4}-\d\d-\d\d/.test(x.data || "")) x.data = "2000-01-01";
   return x;
 };
+/* Aberta a partir de uma notificação (?msg=<mensagem>): guarda o número, para a marcar como lida, e limpa o endereço */
+const msgAberta = (() => { try { const u = new URL(location.href), m = u.searchParams.get("msg"); if (!m) return null; u.searchParams.delete("msg"); history.replaceState(null, "", u.pathname + u.search + u.hash); return /^[a-z0-9]{1,40}$/.test(m) ? m : null } catch (e) { return null } })();
 const uidShort = () => Math.random().toString(36).slice(2, 9);
 const ERR = {
   "auth/invalid-credential": "Email ou palavra-passe errados.",
@@ -167,6 +169,8 @@ const A = {
     if (mine) for (const d of mine.docs) await deleteDoc(d.ref).catch(() => {});
     const ab = await getDocs(collection(db, "users", u.uid, "abastecimentos")).catch(() => null);
     if (ab) for (const d of ab.docs) await deleteDoc(d.ref).catch(() => {});
+    const ms = await getDocs(collection(db, "users", u.uid, "mensagens")).catch(() => null);
+    if (ms) for (const d of ms.docs) await deleteDoc(d.ref).catch(() => {});
     await deleteDoc(doc(db, "codigos", u.uid)).catch(() => {});
     if (this.data?.calendario?.token) await deleteDoc(doc(db, "calendarios", this.data.calendario.token)).catch(() => {});
     if (this.famPapel === "master") await this.apagarFamilia().catch(() => {});
@@ -219,7 +223,7 @@ const A = {
     const u = this.user; if (!u) return null;
     const pedidos = await getDocs(query(collection(db, "pedidos"), where("uid", "==", u.uid))).then(s => s.docs.map(d => ({ id: d.id, ...d.data() }))).catch(() => []);
     const abastecimentos = await this.listFills().catch(() => []);
-    return { conta: { uid: u.uid, email: u.email, nome: u.displayName, criada: u.metadata.creationTime }, preferencias: this.data, pedidos, abastecimentos };
+    return { conta: { uid: u.uid, email: u.email, nome: u.displayName, criada: u.metadata.creationTime }, preferencias: this.data, pedidos, abastecimentos, mensagens: await this.mensagens().catch(() => []) };
   },
   /* Abastecimentos registados (users/{uid}/abastecimentos): km, litros, preço por litro, total, posto, perfil */
   /* Os abastecimentos de um carro partilhado em família ficam na conta do Master (users/{master}/abastecimentos, com "por" = quem registou) */
@@ -512,6 +516,26 @@ const A = {
   async archiveRequest(id, lado, sim) { await updateDoc(doc(db, "pedidos", id), { [lado === "admin" ? "arquivadoAdmin" : "arquivadoUser"]: !!sim }); if (lado === "admin") { this._novosT = 0; this.checkNovos() } },
   /* Conversa de um pedido: a resposta antiga (campo "resposta") aparece como primeira mensagem do administrador */
   conversa(x) { return [...(x.resposta ? [{ de: "admin", texto: x.resposta, em: null }] : []), ...(x.mensagens || [])] },
+  /* ---------- Mensagens: cópia dos avisos (users/{uid}/mensagens), criada pelo servidor (scripts/notificacoes.py) ---------- */
+  msgAberta,
+  _msg(id) { return doc(db, "users", this.user.uid, "mensagens", id) },
+  async mensagens() { if (!this.user) return []; return (await getDocs(query(collection(db, "users", this.user.uid, "mensagens"), orderBy("em", "desc"), limit(200)))).docs.map(d => ({ ...limpo(d.data()), id: d.id })) },
+  async msgLida(id) { await updateDoc(this._msg(id), { lida: true }) },
+  async msgLote(ids, apagar) { for (let i = 0; i < ids.length; i += 400) { const b = writeBatch(db); ids.slice(i, i + 400).forEach(id => apagar ? b.delete(this._msg(id)) : b.update(this._msg(id), { lida: true })); await b.commit() } },
+  porLer(n) { if (n !== this._porLer) { this._porLer = n; this.renderBadge() } },
+  /* contador 🔔 no topo de todas as páginas (só aparece quando há mensagens por ler) */
+  async checkMensagens() {
+    const uid = this.user?.uid;
+    if (!uid) { this._porLer = 0; this._msgUid = null; return }
+    if (this._msgUid === uid && Date.now() - this._msgT < 5 * 60e3) return;
+    if (this._msgUid !== uid) this._porLer = 0;
+    this._msgUid = uid; this._msgT = Date.now();
+    try {
+      if (msgAberta && !this._msgFeita) { this._msgFeita = true; await this.msgLida(msgAberta).catch(() => {}) }
+      const n = (await getDocs(query(collection(db, "users", uid, "mensagens"), where("lida", "==", false), limit(20)))).size;
+      if (this.user?.uid === uid) this.porLer(n);
+    } catch (e) { }
+  },
   /* Administradores: número de pedidos de funcionalidades ainda por ver (estado "novo"), no topo de todas as páginas */
   async checkNovos() {
     if (!this.user || this._novosUid === this.user.uid && Date.now() - (this._novosT || 0) < 5 * 60e3) return;
@@ -610,9 +634,10 @@ const A = {
       ${this._novos ? `<a class="acctbtn novos" href="admin.html" title="${this._novos} ${this._novos === 1 ? "pedido novo" : "pedidos novos"} de funcionalidades" aria-label="${this._novos} ${this._novos === 1 ? "pedido novo" : "pedidos novos"}">📥<span class="nb">${this._novos}</span></a>` : ""}
       ${this._admin && !this._novos && !/admin\.html$/.test(location.pathname) ? `<a class="acctbtn adm" href="admin.html" title="Administração: pedidos, planos e receita" aria-label="Administração">⚙️</a>` : ""}
       ${(this.convites || []).length && !/conta\.html$/.test(location.pathname) ? `<a class="acctbtn conv" href="conta.html#familia" title="Tem um convite para entrar numa família" aria-label="Convite para a família">👪<span class="nb">${this.convites.length}</span></a>` : ""}
+      ${this._porLer ? `<a class="acctbtn msgs" href="conta.html#mensagens" title="${this._porLer === 1 ? "1 mensagem por ler" : (this._porLer > 19 ? "20 ou mais" : this._porLer) + " mensagens por ler"}" aria-label="Mensagens por ler: ${this._porLer}">🔔<span class="nb">${this._porLer > 19 ? "20+" : this._porLer}</span></a>` : ""}
       <a class="acctbtn fills" href="abastecimentos.html" title="Registar um abastecimento (foto do talão)" aria-label="Os meus abastecimentos">🧾</a>
       <a class="acctbtn me" href="conta.html" title="A minha conta"><span class="av">${esc(ini)}</span><span class="nm">${esc((u.displayName || u.email || "").split(" ")[0])}</span></a>`;
-    this.checkNovos(); this.marcaLembretes();
+    this.checkNovos(); this.checkMensagens(); this.marcaLembretes();
     const sel = document.getElementById("acctProf"); if (sel) sel.onchange = () => this.switchProfile(sel.value);
   }
 };
@@ -633,12 +658,12 @@ css.textContent = `.topbar{display:flex;flex-wrap:wrap;align-items:center;justif
 @media (min-width:601px){.topbar{flex-wrap:nowrap;container-type:inline-size}.topbar>nav.tabs{flex:none}.topright{flex:1 1 auto;min-width:0;flex-wrap:nowrap}.acct{min-width:0}.acctprof{min-width:0;flex:0 1 auto;display:flex}.acctprof select{max-width:100%;min-width:0;text-overflow:ellipsis}.topright .acctbtn,.topright .discbtn{flex:none}}
 @container (max-width:980px){.topbar .tl-x{display:none}}
 .acctbtn.fills,.acctbtn.adm{padding:6px 10px;font-size:1.1rem}
-.acctbtn.novos{position:relative;padding:6px 12px;gap:6px;border-color:#c0392b}
+.acctbtn.novos,.acctbtn.msgs{position:relative;padding:6px 12px;gap:6px;border-color:#c0392b}
 .acctbtn.conv{position:relative;padding:6px 12px;gap:6px;border-color:#1d7a46}
 .acctbtn.conv .nb{background:#1d7a46;color:#fff;border-radius:999px;font-size:.78rem;font-weight:700;min-width:20px;height:20px;display:grid;place-items:center;padding:0 6px}
 .famdica{display:flex;gap:12px;align-items:flex-start;background:var(--accent-soft,#e3ebf8);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .famdica .t{flex:1}.famdica p{margin:2px 0 8px}.famdica .x{background:none;border:0;font-size:1.1rem;cursor:pointer;color:inherit;padding:2px 6px}
-.acctbtn.novos .nb{background:#c0392b;color:#fff;border-radius:999px;font-size:.78rem;font-weight:700;min-width:20px;height:20px;display:grid;place-items:center;padding:0 6px}
+.acctbtn.novos .nb,.acctbtn.msgs .nb{background:#c0392b;color:#fff;border-radius:999px;font-size:.78rem;font-weight:700;min-width:20px;height:20px;display:grid;place-items:center;padding:0 6px}
 .premtag{display:inline-flex;align-items:center;gap:3px;font-size:.72rem;font-weight:700;line-height:1.5;border-radius:999px;padding:0 8px;background:#fff4d6;color:#7a5a00;border:1px solid #e8c45a;vertical-align:middle;white-space:nowrap;cursor:help;font-style:normal}
 .premtag.fam{background:#e7f3ec;color:#1d6b40;border-color:#8cc7a4}
 @media (prefers-color-scheme:dark){.premtag{background:#3a3014;color:#f3d277;border-color:#7a6422}.premtag.fam{background:#163325;color:#8fdcae;border-color:#2f6b4a}}
