@@ -25,6 +25,8 @@ const PAGINAS = [
   ["concelho/porto.html", null],
   ["concelho/", null],
   ["precos/", null],
+  ["noticias/", null],
+  ["noticias/imposto-combustiveis-2027.html", null],
 ];
 
 (async () => {

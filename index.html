@@ -272,6 +272,12 @@ dialog.dlg::backdrop{background:rgba(10,16,26,.55)}
   <script>/* faixa da primeira visita: some ao fechar ou ao abrir a apresentação, e não volta */
   (()=>{let v=null;try{v=localStorage.getItem("pp-bemvindo")}catch(e){}if(v)return;const b=document.getElementById("bemvindo");b.hidden=false;
     const ok=()=>{try{localStorage.setItem("pp-bemvindo","1")}catch(e){}};document.getElementById("bemvX").onclick=()=>{ok();b.hidden=true};b.querySelector("a").onclick=ok})();</script>
+  <div id="aviso" class="bemv" hidden role="status"><span><span id="avisoTxt"></span> <a id="avisoLig" href="noticias/">Saber mais →</a></span><button type="button" aria-label="Fechar o aviso" id="avisoX">✕</button></div>
+  <script>/* aviso importante do dia (data/aviso.json): só aparece entre as datas "de" e "ate"; depois de fechado, não volta */
+  fetch("data/aviso.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(j=>{const h=new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Lisbon"}),a=(j?.avisos||[]).find(x=>x.de<=h&&h<=x.ate);if(!a)return;
+    try{if(localStorage.getItem("pp-aviso")===a.id)return}catch(e){}
+    const b=document.getElementById("aviso");document.getElementById("avisoTxt").textContent=a.texto;document.getElementById("avisoLig").href=a.url;b.hidden=false;
+    document.getElementById("avisoX").onclick=()=>{try{localStorage.setItem("pp-aviso",a.id)}catch(e){}b.hidden=true}}).catch(()=>{});</script>
   <div id="prevBanner" class="prevban" hidden role="status"></div>
 
   <section class="controls" aria-label="Filtros">

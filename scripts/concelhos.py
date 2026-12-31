@@ -36,6 +36,7 @@ CPREP = {"Porto": "do", "Maia": "da", "Trofa": "da", "Póvoa de Varzim": "da", "
          "Sardoal": "do", "Alvito": "do", "Peso da Régua": "do", "Marco de Canaveses": "do"}
 # Páginas fixas do mapa do site
 FIXAS = [("", "hourly", "1.0"), ("carregadores.html", "daily", "0.8"), ("precos/", "daily", "0.9"), ("concelho/", "daily", "0.8"),
+         ("noticias/", "weekly", "0.6"), ("noticias/imposto-combustiveis-2027.html", "monthly", "0.7"),
          ("ajuda.html", "weekly", "0.6"), ("sobre.html", "monthly", "0.5"), ("privacidade.html", "monthly", "0.3")]
 
 
