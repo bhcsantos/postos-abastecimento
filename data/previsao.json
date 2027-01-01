@@ -1,11 +1,12 @@
 {
- "semanaInicio": "2026-12-28",
- "semanaFim": "2027-01-03",
- "gasoleo": 0.03,
- "gasolina": 0.015,
- "fonte": "Estimativa do setor publicada às sextas-feiras (ACP e imprensa), recolhida do Ativos.pt",
- "url": "https://www.ativos.pt/combustiveis/precos-proxima-semana",
- "obtido": "2026-12-28T17:48+00:00",
+ "semanaInicio": "2027-01-04",
+ "semanaFim": "2027-01-10",
+ "gasoleo": -0.04,
+ "gasolina": -0.01,
+ "fonte": "Razão Automóvel, com a estimativa do setor e os impostos de 1 de janeiro (valores face a 30/12)",
+ "url": "https://www.razaoautomovel.com/noticias/previsao-preco-combustiveis-semana-1-2027/",
+ "obtido": "2027-01-01T14:45+00:00",
+ "semAvisos": true,
  "historico": [
   {
    "semanaInicio": "2026-11-23",
@@ -42,6 +43,12 @@
    "semanaFim": "2027-01-03",
    "gasoleo": 0.03,
    "gasolina": 0.015
+  },
+  {
+   "semanaInicio": "2027-01-04",
+   "semanaFim": "2027-01-10",
+   "gasoleo": -0.04,
+   "gasolina": -0.01
   }
  ]
 }
