@@ -5960,7 +5960,7 @@
    "direto": 0,
    "saldo": 0.125,
    "cumulativo": true,
-   "verificado": "2026-12-14",
+   "verificado": "2027-01-01",
    "estado": "confirmado",
    "id": "bp-litro-simples-bp-premierplus",
    "titulo": "Campanha bp Litro a Litro",
@@ -5997,7 +5997,7 @@
      5
     ]
    ],
-   "nota": "Quem tem também o cartão Poupa Mais: o vale não se desconta no mesmo abastecimento que o saldo Poupa Mais (condição do Poupa Mais), por isso o site não soma esta regra ao Poupa Mais (21/12/2026)."
+   "nota": "Campanha terminada: o regulamento (relido a 01/01/2027) só dá vales até 31/12/2026. O \"31 de janeiro\" da página da bp é o último dia para usar os vales já ganhos. Quem tem também o cartão Poupa Mais: o vale não se desconta no mesmo abastecimento que o saldo Poupa Mais (condição do Poupa Mais), por isso o site não soma esta regra ao Poupa Mais (21/12/2026)."
   },
   {
    "marcas": [
@@ -6013,7 +6013,7 @@
    "direto": 0,
    "saldo": 0.15,
    "cumulativo": true,
-   "verificado": "2026-12-14",
+   "verificado": "2027-01-01",
    "estado": "confirmado",
    "id": "bp-litro-ultimate-bp-premierplus",
    "titulo": "Campanha bp Litro a Litro (bp Ultimate)",
@@ -6051,7 +6051,7 @@
      6
     ]
    ],
-   "nota": "Quem tem também o cartão Poupa Mais: o vale não se desconta no mesmo abastecimento que o saldo Poupa Mais (condição do Poupa Mais), por isso o site não soma esta regra ao Poupa Mais (21/12/2026)."
+   "nota": "Campanha terminada: o regulamento (relido a 01/01/2027) só dá vales até 31/12/2026. O \"31 de janeiro\" da página da bp é o último dia para usar os vales já ganhos. Quem tem também o cartão Poupa Mais: o vale não se desconta no mesmo abastecimento que o saldo Poupa Mais (condição do Poupa Mais), por isso o site não soma esta regra ao Poupa Mais (21/12/2026)."
   },
   {
    "marcas": [
@@ -6067,7 +6067,7 @@
    "direto": 0,
    "saldo": 0.125,
    "cumulativo": false,
-   "verificado": "2026-12-14",
+   "verificado": "2027-01-01",
    "estado": "confirmado",
    "id": "bp-litro-simples-bp-poupamais",
    "titulo": "Campanha bp Litro a Litro",
@@ -6104,7 +6104,7 @@
      5
     ]
    ],
-   "nota": "Com o cartão Poupa Mais, o vale não se desconta no mesmo abastecimento que o saldo Poupa Mais (condição do Poupa Mais): o site não soma os dois e escolhe o melhor (21/12/2026)."
+   "nota": "Campanha terminada: o regulamento (relido a 01/01/2027) só dá vales até 31/12/2026. O \"31 de janeiro\" da página da bp é o último dia para usar os vales já ganhos. Com o cartão Poupa Mais, o vale não se desconta no mesmo abastecimento que o saldo Poupa Mais (condição do Poupa Mais): o site não soma os dois e escolhe o melhor (21/12/2026)."
   },
   {
    "marcas": [
@@ -6120,7 +6120,7 @@
    "direto": 0,
    "saldo": 0.15,
    "cumulativo": false,
-   "verificado": "2026-12-14",
+   "verificado": "2027-01-01",
    "estado": "confirmado",
    "id": "bp-litro-ultimate-bp-poupamais",
    "titulo": "Campanha bp Litro a Litro (bp Ultimate)",
@@ -6158,7 +6158,7 @@
      6
     ]
    ],
-   "nota": "Com o cartão Poupa Mais, o vale não se desconta no mesmo abastecimento que o saldo Poupa Mais (condição do Poupa Mais): o site não soma os dois e escolhe o melhor (21/12/2026)."
+   "nota": "Campanha terminada: o regulamento (relido a 01/01/2027) só dá vales até 31/12/2026. O \"31 de janeiro\" da página da bp é o último dia para usar os vales já ganhos. Com o cartão Poupa Mais, o vale não se desconta no mesmo abastecimento que o saldo Poupa Mais (condição do Poupa Mais): o site não soma os dois e escolhe o melhor (21/12/2026)."
   },
   {
    "marcas": [
@@ -6437,8 +6437,8 @@
    "direto": 0.06,
    "saldo": 0,
    "cumulativo": false,
-   "verificado": "2026-12-26",
-   "estado": "confirmado",
+   "verificado": "2027-01-01",
+   "estado": "a confirmar",
    "id": "bp-acp-uteis-simples",
    "titulo": "Cartão ACP na bp (dias úteis, simples e autogás)",
    "combustiveis": [
@@ -6457,7 +6457,7 @@
     5
    ],
    "quando": "em dias úteis",
-   "condicoes": "Sócios ACP (desconto normal; de 28/11 a 31/12/2026 vale a campanha Super Natal): 6 cênt./litro nos combustíveis simples e no autogás (também no gasóleo agrícola) em dias úteis. Acumula com a campanha Litro a Litro, o saldo Via Verde e o saldo EDP. Não acumula com o Poupa Mais (o site escolhe o melhor dos dois). Exceção da bp: o Poupa Mais pode ser usado em conjunto com o cartão ACP Master quando este é o meio de pagamento (a bp não diz quanto se soma; pergunte no posto).",
+   "condicoes": "Sócios ACP: pelo menos 6 cênt./litro nos combustíveis simples e no autogás (também no gasóleo agrícola) em dias úteis. O ACP anuncia 9 cênt. nos simples a partir de 5 de janeiro e a bp ainda mostra 6 cênt.: o site conta o valor mais baixo até se confirmar. Acumula com o saldo Via Verde e o saldo EDP. Não acumula com o Poupa Mais (o site escolhe o melhor dos dois). Exceção da bp: o Poupa Mais pode ser usado em conjunto com o cartão ACP Master quando este é o meio de pagamento (a bp não diz quanto se soma; pergunte no posto).",
    "comoUsar": "Mostre o cartão ACP ao pagar. Não funciona nas bombas com pagamento automático quando o posto está fechado: os cartões de desconto não são aceites nesses terminais.",
    "limite": "Desconto direto na hora.",
    "fonte": "https://www.bp.com/pt_pt/portugal/home/produtos-e-servicos/solucoes-particulares/parcerias-e-descontos.html",
@@ -6465,8 +6465,8 @@
     "https://www.bp.com/pt_pt/portugal/home/produtos-e-servicos/solucoes-particulares/parcerias-e-descontos.html",
     "https://www.acp.pt/assistencia/descontos-e-poupanca/descontos-em-destaque/descontos-na-bp"
    ],
-   "inicio": "2027-01-01",
-   "nota": "Decisão do dono (26/12/2026): enquanto a bp e o ACP disserem coisas diferentes, o site usa sempre o valor mais baixo. Página do ACP (\"Depois da campanha\", relida a 26/12/2026): 6 cênt. também no bp Ultimate nos dias úteis e 15 cênt. no dia 15 também nos simples. Página da bp (vista a 22/12/2026): 9 cênt. no Ultimate e o dia 15 só no Ultimate. Por isso: Ultimate nos dias úteis a 6 cênt. e dia 15 só no Ultimate. Outras páginas do ACP (sócios de 14-17 e de 18-25 anos, lidas a 26/12/2026) dizem o mesmo que a bp, por isso os 9 cênt. são prováveis, mas podem ser textos antigos. A rever em janeiro de 2027."
+   "inicio": "2027-01-05",
+   "nota": "Decisão do dono (26/12/2026): enquanto a bp e o ACP disserem coisas diferentes, o site usa o valor mais baixo. Página do ACP relida a 01/01/2027: \"a partir de 5 de janeiro, serão aplicados novos descontos regulares\": 9 cênt. nos dias úteis e 12 cênt. ao fim de semana (simples e Ultimate), 15 cênt. no dia 15 (simples e Ultimate, exceto Açores). Página da bp relida a 01/01/2027: 6 cênt. nos simples, gasóleo agrícola e autogás e 9 cênt. no Ultimate nos dias úteis; 10 cênt. ao fim de semana; 15 cênt. no dia 15 só no Ultimate."
   },
   {
    "marcas": [
@@ -6477,11 +6477,11 @@
     "gasoleo"
    ],
    "exclui": [],
-   "direto": 0.06,
+   "direto": 0.09,
    "saldo": 0,
    "cumulativo": false,
-   "verificado": "2026-12-26",
-   "estado": "a confirmar",
+   "verificado": "2027-01-01",
+   "estado": "confirmado",
    "id": "bp-acp-uteis-ultimate",
    "titulo": "Cartão ACP na bp (dias úteis, bp Ultimate)",
    "combustiveis": [
@@ -6500,7 +6500,7 @@
     5
    ],
    "quando": "em dias úteis",
-   "condicoes": "Sócios ACP (desconto normal; de 28/11 a 31/12/2026 vale a campanha Super Natal): pelo menos 6 cênt./litro nos combustíveis bp Ultimate em dias úteis. A bp anuncia 9 cênt. e o ACP 6 cênt.: o site conta o valor mais baixo até se confirmar. Acumula com a campanha Litro a Litro, o saldo Via Verde e o saldo EDP. Não acumula com o Poupa Mais (o site escolhe o melhor dos dois). Exceção da bp: o Poupa Mais pode ser usado em conjunto com o cartão ACP Master quando este é o meio de pagamento (a bp não diz quanto se soma; pergunte no posto).",
+   "condicoes": "Sócios ACP: 9 cênt./litro nos combustíveis bp Ultimate em dias úteis. Acumula com o saldo Via Verde e o saldo EDP. Não acumula com o Poupa Mais (o site escolhe o melhor dos dois). Exceção da bp: o Poupa Mais pode ser usado em conjunto com o cartão ACP Master quando este é o meio de pagamento (a bp não diz quanto se soma; pergunte no posto).",
    "comoUsar": "Mostre o cartão ACP ao pagar. Não funciona nas bombas com pagamento automático quando o posto está fechado: os cartões de desconto não são aceites nesses terminais.",
    "limite": "Desconto direto na hora.",
    "fonte": "https://www.bp.com/pt_pt/portugal/home/produtos-e-servicos/solucoes-particulares/parcerias-e-descontos.html",
@@ -6508,8 +6508,8 @@
     "https://www.bp.com/pt_pt/portugal/home/produtos-e-servicos/solucoes-particulares/parcerias-e-descontos.html",
     "https://www.acp.pt/assistencia/descontos-e-poupanca/descontos-em-destaque/descontos-na-bp"
    ],
-   "inicio": "2027-01-01",
-   "nota": "Decisão do dono (26/12/2026): enquanto a bp e o ACP disserem coisas diferentes, o site usa sempre o valor mais baixo. Página do ACP (\"Depois da campanha\", relida a 26/12/2026): 6 cênt. também no bp Ultimate nos dias úteis e 15 cênt. no dia 15 também nos simples. Página da bp (vista a 22/12/2026): 9 cênt. no Ultimate e o dia 15 só no Ultimate. Por isso: Ultimate nos dias úteis a 6 cênt. e dia 15 só no Ultimate. Outras páginas do ACP (sócios de 14-17 e de 18-25 anos, lidas a 26/12/2026) dizem o mesmo que a bp, por isso os 9 cênt. são prováveis, mas podem ser textos antigos. A rever em janeiro de 2027."
+   "inicio": "2027-01-05",
+   "nota": "Decisão do dono (26/12/2026): enquanto a bp e o ACP disserem coisas diferentes, o site usa o valor mais baixo. Página do ACP relida a 01/01/2027: \"a partir de 5 de janeiro, serão aplicados novos descontos regulares\": 9 cênt. nos dias úteis e 12 cênt. ao fim de semana (simples e Ultimate), 15 cênt. no dia 15 (simples e Ultimate, exceto Açores). Página da bp relida a 01/01/2027: 6 cênt. nos simples, gasóleo agrícola e autogás e 9 cênt. no Ultimate nos dias úteis; 10 cênt. ao fim de semana; 15 cênt. no dia 15 só no Ultimate."
   },
   {
    "marcas": [
@@ -6524,8 +6524,8 @@
    "direto": 0.1,
    "saldo": 0,
    "cumulativo": false,
-   "verificado": "2026-12-14",
-   "estado": "confirmado",
+   "verificado": "2027-01-01",
+   "estado": "a confirmar",
    "id": "bp-acp-fds",
    "titulo": "Cartão ACP na bp (fim de semana)",
    "requer": [
@@ -6536,7 +6536,7 @@
     6
    ],
    "quando": "ao fim de semana",
-   "condicoes": "Sócios ACP: 10 cênt./litro (desconto normal; de 28/11 a 31/12/2026 vale a campanha Super Natal, com 13 cênt.) em todos os combustíveis (também gasóleo agrícola e autogás) ao sábado e ao domingo. Acumula com a campanha Litro a Litro, o saldo Via Verde e o saldo EDP. Não acumula com o Poupa Mais (o site escolhe o melhor dos dois). Exceção da bp: o Poupa Mais pode ser usado em conjunto com o cartão ACP Master quando este é o meio de pagamento (a bp não diz quanto se soma; pergunte no posto).",
+   "condicoes": "Sócios ACP: pelo menos 10 cênt./litro em todos os combustíveis (também gasóleo agrícola e autogás) ao sábado e ao domingo. O ACP anuncia 12 cênt. a partir de 5 de janeiro e a bp ainda mostra 10 cênt.: o site conta o valor mais baixo até se confirmar. Acumula com o saldo Via Verde e o saldo EDP. Não acumula com o Poupa Mais (o site escolhe o melhor dos dois). Exceção da bp: o Poupa Mais pode ser usado em conjunto com o cartão ACP Master quando este é o meio de pagamento (a bp não diz quanto se soma; pergunte no posto).",
    "comoUsar": "Mostre o cartão ACP ao pagar. Não funciona nas bombas com pagamento automático quando o posto está fechado: os cartões de desconto não são aceites nesses terminais.",
    "limite": "Desconto direto na hora.",
    "fonte": "https://www.bp.com/pt_pt/portugal/home/produtos-e-servicos/solucoes-particulares/parcerias-e-descontos.html",
@@ -6544,7 +6544,8 @@
     "https://www.bp.com/pt_pt/portugal/home/produtos-e-servicos/solucoes-particulares/parcerias-e-descontos.html",
     "https://www.acp.pt/assistencia/descontos-e-poupanca/descontos-em-destaque/descontos-na-bp"
    ],
-   "inicio": "2027-01-01"
+   "inicio": "2027-01-05",
+   "nota": "Decisão do dono (26/12/2026): enquanto a bp e o ACP disserem coisas diferentes, o site usa o valor mais baixo. Página do ACP relida a 01/01/2027: \"a partir de 5 de janeiro, serão aplicados novos descontos regulares\": 9 cênt. nos dias úteis e 12 cênt. ao fim de semana (simples e Ultimate), 15 cênt. no dia 15 (simples e Ultimate, exceto Açores). Página da bp relida a 01/01/2027: 6 cênt. nos simples, gasóleo agrícola e autogás e 9 cênt. no Ultimate nos dias úteis; 10 cênt. ao fim de semana; 15 cênt. no dia 15 só no Ultimate."
   },
   {
    "marcas": [
@@ -6559,7 +6560,7 @@
    "direto": 0.13,
    "saldo": 0,
    "cumulativo": false,
-   "verificado": "2026-12-28",
+   "verificado": "2027-01-01",
    "estado": "confirmado",
    "id": "bp-acp-fds-natal",
    "titulo": "Cartão ACP na bp — Super Natal (fim de semana)",
@@ -6571,7 +6572,7 @@
     6
    ],
    "quando": "ao fim de semana",
-   "condicoes": "Campanha Super Natal ACP-bp: aos sábados e domingos, 13 cênt./litro de desconto direto em todos os combustíveis (simples e Ultimate, também gasóleo agrícola e autogás; exclui os Açores), em vez dos 10 cênt. habituais. O ACP anuncia \"23 cênt./l\" somando um vale de 3 € em 30 litros, que é o da campanha Litro a Litro: o site conta esse vale à parte, com o cartão BP premierplus ou Poupa Mais. Durante a campanha, nos dias úteis são 10 cênt./l e no dia 15 são 15 cênt./l também nos combustíveis simples. Acumula com a campanha Litro a Litro, o saldo Via Verde e o saldo EDP. Não acumula com o Poupa Mais (o site escolhe o melhor dos dois).",
+   "condicoes": "Campanha Super Natal ACP-bp, de 28/11/2026 a 04/01/2027: aos sábados e domingos, 13 cênt./litro de desconto direto em todos os combustíveis (simples e Ultimate, também gasóleo agrícola e autogás; exclui os Açores). Acumula com o saldo Via Verde e o saldo EDP. Não acumula com o Poupa Mais (o site escolhe o melhor dos dois).",
    "comoUsar": "Mostre o cartão ACP ao pagar, no balcão. Não funciona nas bombas com pagamento automático quando o posto está fechado: os cartões de desconto não são aceites nesses terminais.",
    "limite": "Desconto direto na hora.",
    "fonte": "https://www.acp.pt/assistencia/descontos-e-poupanca/descontos-em-destaque/descontos-na-bp",
@@ -6579,7 +6580,8 @@
     "https://www.acp.pt/assistencia/descontos-e-poupanca/descontos-em-destaque/descontos-na-bp"
    ],
    "inicio": "2026-11-28",
-   "fim": "2026-12-31"
+   "fim": "2027-01-04",
+   "nota": "Página do ACP relida a 01/01/2027: a campanha Super Natal vai de 28 de novembro a 4 de janeiro (antes dizia 31 de dezembro). Os vales de combustível dessa página acabaram a 31/12/2026."
   },
   {
    "marcas": [
@@ -6588,7 +6590,7 @@
    "exclui": [],
    "saldo": 0,
    "cumulativo": false,
-   "verificado": "2026-12-28",
+   "verificado": "2027-01-01",
    "estado": "confirmado",
    "requer": [
     "bp-acp"
@@ -6600,7 +6602,7 @@
     "https://www.acp.pt/assistencia/descontos-e-poupanca/descontos-em-destaque/descontos-na-bp"
    ],
    "inicio": "2026-11-28",
-   "fim": "2026-12-31",
+   "fim": "2027-01-04",
    "id": "bp-acp-uteis-natal",
    "titulo": "Cartão ACP na bp — Super Natal (dias úteis)",
    "direto": 0.1,
@@ -6617,7 +6619,8 @@
     "gasoleo",
     "gas"
    ],
-   "condicoes": "Campanha Super Natal ACP-bp: de segunda a sexta, 10 cênt./litro de desconto direto nos combustíveis simples e bp Ultimate (também gasóleo agrícola e autogás; exclui os Açores), em vez dos 6 cênt. (simples) e 9 cênt. (Ultimate) habituais. O ACP anuncia também vales de 1 € a 5 € (2 € a 6 € no Ultimate) a partir de 20 litros: são os da campanha Litro a Litro da bp, que o site conta à parte com o cartão BP premierplus ou Poupa Mais. Acumula com a campanha Litro a Litro, o saldo Via Verde e o saldo EDP. Não acumula com o Poupa Mais (o site escolhe o melhor dos dois)."
+   "condicoes": "Campanha Super Natal ACP-bp, de 28/11/2026 a 04/01/2027: de segunda a sexta, 10 cênt./litro de desconto direto nos combustíveis simples e bp Ultimate (também gasóleo agrícola e autogás; exclui os Açores). Acumula com o saldo Via Verde e o saldo EDP. Não acumula com o Poupa Mais (o site escolhe o melhor dos dois).",
+   "nota": "Página do ACP relida a 01/01/2027: a campanha Super Natal vai de 28 de novembro a 4 de janeiro (antes dizia 31 de dezembro). Os vales de combustível dessa página acabaram a 31/12/2026."
   },
   {
    "marcas": [
@@ -6626,7 +6629,7 @@
    "exclui": [],
    "saldo": 0,
    "cumulativo": false,
-   "verificado": "2026-12-28",
+   "verificado": "2027-01-01",
    "estado": "confirmado",
    "requer": [
     "bp-acp"
@@ -6638,7 +6641,7 @@
     "https://www.acp.pt/assistencia/descontos-e-poupanca/descontos-em-destaque/descontos-na-bp"
    ],
    "inicio": "2026-11-28",
-   "fim": "2026-12-31",
+   "fim": "2027-01-04",
    "id": "bp-acp-dia15-natal",
    "titulo": "Cartão ACP na bp — Super Natal (dia 15)",
    "direto": 0.15,
@@ -6648,7 +6651,8 @@
     "gasolina",
     "gasoleo"
    ],
-   "condicoes": "Campanha Super Natal ACP-bp: no dia 15, 15 cênt./litro de desconto direto em todos os combustíveis simples e Ultimate (exclui os Açores). Fora da campanha, segundo a bp, os 15 cênt. do dia 15 são só no bp Ultimate (a página do ACP diz simples e Ultimate). O ACP anuncia também vales de 1 € a 5 € (2 € a 6 € no Ultimate) a partir de 20 litros: são os da campanha Litro a Litro da bp, que o site conta à parte com o cartão BP premierplus ou Poupa Mais. Acumula com a campanha Litro a Litro, o saldo Via Verde e o saldo EDP. Não acumula com o Poupa Mais (o site escolhe o melhor dos dois)."
+   "condicoes": "Campanha Super Natal ACP-bp, de 28/11/2026 a 04/01/2027: no dia 15, 15 cênt./litro de desconto direto em todos os combustíveis simples e Ultimate (exclui os Açores). Acumula com o saldo Via Verde e o saldo EDP. Não acumula com o Poupa Mais (o site escolhe o melhor dos dois).",
+   "nota": "Página do ACP relida a 01/01/2027: a campanha Super Natal vai de 28 de novembro a 4 de janeiro (antes dizia 31 de dezembro). Os vales de combustível dessa página acabaram a 31/12/2026."
   },
   {
    "marcas": [
@@ -6662,7 +6666,7 @@
    "direto": 0.15,
    "saldo": 0,
    "cumulativo": false,
-   "verificado": "2026-12-26",
+   "verificado": "2027-01-01",
    "estado": "confirmado",
    "id": "bp-acp-dia15",
    "titulo": "Cartão ACP na bp (dia 15, bp Ultimate)",
@@ -6676,7 +6680,7 @@
    ],
    "diaMes": 15,
    "quando": "no dia 15",
-   "condicoes": "Sócios ACP (desconto normal; de 28/11 a 31/12/2026 vale a campanha Super Natal): 15 cênt./litro nos combustíveis bp Ultimate no dia 15 de cada mês. O ACP diz que vale também nos combustíveis simples, mas a bp só fala no Ultimate: o site conta só no Ultimate. Acumula com a campanha Litro a Litro, o saldo Via Verde e o saldo EDP. Não acumula com o Poupa Mais (o site escolhe o melhor dos dois). Exceção da bp: o Poupa Mais pode ser usado em conjunto com o cartão ACP Master quando este é o meio de pagamento (a bp não diz quanto se soma; pergunte no posto).",
+   "condicoes": "Sócios ACP: 15 cênt./litro nos combustíveis bp Ultimate no dia 15 de cada mês (exceto Açores). O ACP diz que vale também nos combustíveis simples, mas a bp só fala no Ultimate: o site conta só no Ultimate. Acumula com o saldo Via Verde e o saldo EDP. Não acumula com o Poupa Mais (o site escolhe o melhor dos dois). Exceção da bp: o Poupa Mais pode ser usado em conjunto com o cartão ACP Master quando este é o meio de pagamento (a bp não diz quanto se soma; pergunte no posto).",
    "comoUsar": "Mostre o cartão ACP ao pagar. Não funciona nas bombas com pagamento automático quando o posto está fechado: os cartões de desconto não são aceites nesses terminais.",
    "limite": "Desconto direto na hora.",
    "fonte": "https://www.bp.com/pt_pt/portugal/home/produtos-e-servicos/solucoes-particulares/parcerias-e-descontos.html",
@@ -6684,8 +6688,8 @@
     "https://www.bp.com/pt_pt/portugal/home/produtos-e-servicos/solucoes-particulares/parcerias-e-descontos.html",
     "https://www.acp.pt/assistencia/descontos-e-poupanca/descontos-em-destaque/descontos-na-bp"
    ],
-   "inicio": "2027-01-01",
-   "nota": "Decisão do dono (26/12/2026): enquanto a bp e o ACP disserem coisas diferentes, o site usa sempre o valor mais baixo. Página do ACP (\"Depois da campanha\", relida a 26/12/2026): 6 cênt. também no bp Ultimate nos dias úteis e 15 cênt. no dia 15 também nos simples. Página da bp (vista a 22/12/2026): 9 cênt. no Ultimate e o dia 15 só no Ultimate. Por isso: Ultimate nos dias úteis a 6 cênt. e dia 15 só no Ultimate. Outras páginas do ACP (sócios de 14-17 e de 18-25 anos, lidas a 26/12/2026) dizem o mesmo que a bp, por isso os 9 cênt. são prováveis, mas podem ser textos antigos. A rever em janeiro de 2027."
+   "inicio": "2027-01-05",
+   "nota": "Decisão do dono (26/12/2026): enquanto a bp e o ACP disserem coisas diferentes, o site usa o valor mais baixo. Página do ACP relida a 01/01/2027: \"a partir de 5 de janeiro, serão aplicados novos descontos regulares\": 9 cênt. nos dias úteis e 12 cênt. ao fim de semana (simples e Ultimate), 15 cênt. no dia 15 (simples e Ultimate, exceto Açores). Página da bp relida a 01/01/2027: 6 cênt. nos simples, gasóleo agrícola e autogás e 9 cênt. no Ultimate nos dias úteis; 10 cênt. ao fim de semana; 15 cênt. no dia 15 só no Ultimate."
   },
   {
    "marcas": [
