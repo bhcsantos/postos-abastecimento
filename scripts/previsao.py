@@ -137,7 +137,15 @@ def main():
         print(f"Provisória (ENSE, {est['dias']} dias) {est['semanaInicio']}: gasóleo {est['gasoleo']:+.3f} €/l, gasolina {est['gasolina']:+.3f} €/l")
         return
     if not novo:
-        sys.exit("Não encontrei a previsão na página (o formato pode ter mudado). Nada foi alterado.")
+        # Cada erro manda um email ao dono. Página ainda sem valores (atraso, feriado) não é erro:
+        # só falha ao domingo à tarde, se a previsão da semana seguinte continuar por sair.
+        agora = datetime.now(timezone.utc)
+        segunda = (hoje + timedelta(days=7 - hoje.weekday())).isoformat()
+        aviso = "Não encontrei a previsão na página (sem valores ou com outro formato). Nada foi alterado."
+        if hoje.weekday() == 6 and agora.hour >= 15 and (antigo.get("semanaInicio", "") < segunda or antigo.get("provisoria")):
+            sys.exit(aviso)
+        print(aviso)
+        return
     hist = [h for h in antigo.get("historico", []) if h.get("semanaInicio") != novo["semanaInicio"]]
     hist.append({k: novo[k] for k in ("semanaInicio", "semanaFim", "gasoleo", "gasolina")})
     novo["historico"] = hist[-52:]
