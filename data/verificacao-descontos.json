@@ -1,7 +1,8 @@
 {
- "verificado": "2026-12-31",
+ "verificado": "2027-01-01",
  "paginasVerificadas": false,
- "terminaEmBreve": [
+ "terminaEmBreve": [],
+ "terminouRecentemente": [
   {
    "id": "p-ageas-repsol-motor",
    "titulo": "Ageas + Plano Motor",
@@ -117,27 +118,15 @@
    "fonte": "https://www.bp.com/pt_pt/portugal/home/campanhas/campanha-litro-a-litro.html"
   },
   {
-   "id": "bp-acp-fds-natal",
-   "titulo": "Cartão ACP na bp — Super Natal (fim de semana)",
-   "fim": "2026-12-31",
-   "fonte": "https://www.acp.pt/assistencia/descontos-e-poupanca/descontos-em-destaque/descontos-na-bp"
-  },
-  {
-   "id": "bp-acp-uteis-natal",
-   "titulo": "Cartão ACP na bp — Super Natal (dias úteis)",
-   "fim": "2026-12-31",
-   "fonte": "https://www.acp.pt/assistencia/descontos-e-poupanca/descontos-em-destaque/descontos-na-bp"
-  },
-  {
-   "id": "bp-acp-dia15-natal",
-   "titulo": "Cartão ACP na bp — Super Natal (dia 15)",
-   "fim": "2026-12-31",
-   "fonte": "https://www.acp.pt/assistencia/descontos-e-poupanca/descontos-em-destaque/descontos-na-bp"
-  },
-  {
    "id": "ab-vale-ponto-fresco",
    "titulo": "Alves Bandeira — vale de 5 € Amanhecer-Ponto Fresco",
    "fim": "2026-12-31",
+   "fonte": "https://pontosab.pt/"
+  },
+  {
+   "id": "ab-aniversario-29-dez-2026",
+   "titulo": "Alves Bandeira — aniversário dos postos (29/12)",
+   "fim": "2026-12-29",
    "fonte": "https://pontosab.pt/"
   },
   {
@@ -205,14 +194,6 @@
    "titulo": "124 regras sem data própria (data provável; Sem data própria. As ofertas dos parceiros Ageas, Seguro Directo e Interpass na Repsol são válidas até 31/12/2026; em princípio as dos outros parceiros terminam ao mesmo tempo. Confirmar nessa data.)",
    "fim": "2026-12-31",
    "fonte": "https://www.repsol.pt/particulares/parceiros/"
-  }
- ],
- "terminouRecentemente": [
-  {
-   "id": "ab-aniversario-29-dez-2026",
-   "titulo": "Alves Bandeira — aniversário dos postos (29/12)",
-   "fim": "2026-12-29",
-   "fonte": "https://pontosab.pt/"
   }
  ],
  "paginasQueMudaram": [],
